@@ -212,6 +212,11 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
   const lastTurn = input.history.at(-1)
   const lastAyla = lastTurn?.role === 'ayla' ? lastTurn.text : ''
   const aboutShown = asksAboutShown(request.text, input.history, request.context)
+  // "Maak een cv voor die vacature", or "Cv" when she asked where to begin: on the iPhone the CV maker opens for the
+  // vacancy the conversation is about, instead of a plan or a CV in the chat.
+  const application = request.device === 'phone' && !task && !request.results?.length && asksToMakeApplication(request.text, lastAyla)
+    ? vacancyInTalk(request.text, input.history, request.context)
+    : null
   // A search nobody asked for ("wat staat er in mijn kluis?" after talking about vacancies) does not start.
   const lastAylaText = input.history.at(-1)?.role === 'ayla' ? input.history.at(-1)!.text : ''
   const searchWanted = !task && (!!request.results?.length || asksForWork(request.text) || (saysYes(request.text) && asksForWork(lastAylaText))
@@ -422,11 +427,17 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
   // say, the question is the whole answer.
   // A model that asked it in words instead ("Mag ik in je kluis kijken om …?", as its question or in its text) asked
   // for the vault all the same.
-  const purpose = mayAsk ? cleanPurpose(output.askVault) ?? consentAskIn(output.question?.text) ?? consentAskIn(output.text) : null
+  const asked = mayAsk && !application ? cleanPurpose(output.askVault) ?? consentAskIn(output.question?.text) ?? consentAskIn(output.text) : null
+  // About vacancies already on the cards, she asks to see how they fit, not to search: the model often keeps the words
+  // of the search ("vacatures te zoeken die bij je passen") when the user asks about one of them.
+  const purpose = asked && aboutShown && LOOKS_FOR_VACANCIES.test(asked)
+    ? (vacancyInTalk(request.text, input.history, request.context, true) ? ABOUT_ONE_SHOWN : ABOUT_SHOWN)
+    : asked
   if (purpose) {
     reply.accessRequest = { id: deps.newId(), purpose, categories: [] }
     const question = consentQuestion(purpose)
-    const lead = withoutConsentAsk(reply.text)
+    // Before a yes she has not looked: "Ik kijk even in je kluis" goes.
+    const lead = withoutLookingNow(withoutConsentAsk(reply.text))
     reply.text = lead || question
     reply.question = { text: lead ? question : '', choices: consentChoices(request.device) }
     delete reply.navigation
@@ -442,7 +453,7 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
     delete reply.question
     delete reply.navigation
   }
-  const asked = (purpose || pointsAtNothing ? [] : cleanActions(decided.actions, request.device))
+  const requested = (purpose || pointsAtNothing ? [] : cleanActions(decided.actions, request.device))
     // Answering an employer that did not invite you would send a yes to nobody: someone who is not on the list of
     // invitations wrote a mail, and the answer goes there, in the user's own words.
     .map((action) => action.do === 'answerInvitation' && request.device === 'phone' && !invitationListed(action.target, request.app?.invitations)
@@ -461,9 +472,9 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
       ? { do: 'workOnPlan' as const, ...(action.target ? { target: action.target } : {}) }
       : action)
   // What already is so is not done again, and a vacancy is only saved when the user said so, whatever the model says.
-  const notYet = asked.filter((action) => !alreadySo(action, request.app))
+  const notYet = requested.filter((action) => !alreadySo(action, request.app))
   const wanted = notYet.filter((action) => action.do !== 'saveVacancy' || asksToSave(request.text, lastAyla))
-  if (asked.length && !notYet.length && !blocks.length) reply.text = ALREADY_SO_TEXT
+  if (requested.length && !notYet.length && !blocks.length) reply.text = ALREADY_SO_TEXT
   const sure = confirmable(wanted)
   const actions = sure ? sure.actions : asksBeforeDoing(cleanText(decided.text), decided.intent) ? [] : wanted
   if (actions.length) {
@@ -508,7 +519,59 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
   // Only when it is about the plan now: asked for, after a step that is done, or after she looked something up.
   const aboutPlan = !!change || !!decided.educationSearch || !!decided.webLookup || ASKS_ABOUT_PLAN.test(request.text)
   if (edit && aboutPlan) reply.planEdit = edit
+  // The CV maker for that vacancy, whatever the model wrote: no plan first and no CV in the chat.
+  if (application) {
+    reply.text = applicationText(application)
+    reply.actions = [{ do: 'openApplication', target: `${application.title} ${application.company}` }]
+    for (const key of ['question', 'navigation', 'proposedAction', 'planEdit', 'continues', 'accessRequest'] as const) delete reply[key]
+  }
   return reply
+}
+
+/** "vacatures te zoeken die bij je passen", "te laten zien welke vacatures bij je passen": a purpose for a search. */
+const LOOKS_FOR_VACANCIES = /\bvacatures?\b|\bvacanc/i
+const ABOUT_ONE_SHOWN = 'te zien waarom deze vacature bij je past'
+const ABOUT_SHOWN = 'te zien hoe deze vacatures bij je passen'
+
+/** "Ik kijk even wat je al in je kluis hebt": said before a yes, it is not true yet. */
+export function withoutLookingNow(text: string): string {
+  const sentences = text.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter(Boolean)
+  const looksNow = (s: string) => /^(ik (kijk|bekijk|check)\b|eerst kijk ik\b|let me (check|look)\b|i('|’)?m (checking|looking)\b)/i.test(s)
+  return sentences.filter((s) => !looksNow(s)).join(' ')
+}
+
+/** A CV or letter to make: "maak een cv", "laten we de brief schrijven", or only "cv" after she asked where to begin. */
+export function asksToMakeApplication(text: string, lastAyla: string): boolean {
+  const said = text.trim().toLocaleLowerCase('nl').replace(/[.!]+$/, '')
+  const document = /\b(cv|cv'?s|curriculum|motivatiebrief|sollicitatiebrief|brief)\b/
+  if (!document.test(said)) return false
+  // A question about CVs is advice, not an order: "wat moet er in een cv?", "is mijn cv goed?".
+  if (/^(wat|hoe|waarom|welke|is|zijn|moet|heb|hoort)\b/.test(said) && said.endsWith('?')) return false
+  if (/\b(maak|maken|schrijf|schrijven|opstellen|stel\b.*\bop|begin|beginnen|start|starten|opzetten|zet\b.*\bklaar|klaarzetten|aan de slag|gaan maken|bijwerken|open)\b/.test(said)) return true
+  // Only the word, as the answer to her question what to start with ("Cv", "eerst het cv", "de brief").
+  return /^(eerst |met |dan )?(het |de |je |mijn )?(cv|brief|motivatiebrief)$/.test(said) && lastAyla.trim().endsWith('?')
+}
+
+/**
+ * The vacancy the conversation is about: the one open in front of the user, else the one on the cards that was named
+ * last (by the user or by her), else the only card shown. With `onlyNow`, only one this message names.
+ */
+export function vacancyInTalk(text: string, history: PastMessage[], context?: Context, onlyNow = false): { title: string; company: string } | null {
+  if (context?.vacancy) return { title: context.vacancy.title, company: context.vacancy.company }
+  const names = shownNames(history)
+  const cards = names.titles.map((title, i) => ({ title, company: names.companies[i] }))
+  if (!cards.length) return null
+  const said = onlyNow ? [text] : [text, ...[...history].reverse().map((turn) => turn.text.replace(/\(Getoonde vacatures[\s\S]*$/, ''))]
+  for (const line of said) {
+    const heard = words(line)
+    const named = cards.filter((card) => heard.includes(words(card.title)) || (words(card.company).trim().length >= 3 && heard.includes(words(card.company))))
+    if (named.length === 1) return named[0]
+  }
+  return cards.length === 1 && !onlyNow ? cards[0] : null
+}
+
+function applicationText(vacancy: { title: string; company: string }): string {
+  return `Ik open de cv-maker voor ${vacancy.title} bij ${vacancy.company}. Daar schrijven we je cv en brief samen.`
 }
 
 const ALREADY_SO_TEXT = 'Dat staat al zo.'
