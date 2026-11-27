@@ -62,6 +62,8 @@ struct MainBellButton: View {
 
 extension EnvironmentValues {
     @Entry var unreadNotifications = 0
+    /// Unread e-mail conversations, for Berichten in the menu.
+    @Entry var unreadMessages = 0
 }
 
 #Preview {

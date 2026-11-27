@@ -426,6 +426,8 @@ nonisolated enum MIMEBuilder {
         subject: String,
         text: String,
         quoting original: EmailMessage?,
+        /// Earlier messages to quote under `original`, for someone added to the conversation who has never seen them.
+        history: [EmailMessage] = [],
         attachments: [EmailOutgoingAttachment],
         date: Date = .now
     ) -> (data: Data, messageID: String) {
@@ -449,10 +451,14 @@ nonisolated enum MIMEBuilder {
         }
 
         var body = text
-        if let original {
-            let when = original.date.formatted(.dateTime.day().month(.wide).year().hour().minute().locale(Locale(identifier: "nl_NL")))
-            let quoted = (original.body ?? "").components(separatedBy: "\n").map { "> \($0)" }.joined(separator: "\n")
-            body += "\n\nOp \(when) schreef \(original.from.displayName) <\(original.from.address)>:\n\(quoted)"
+        // Newest first, as mail programs quote; each message holds only its new part, so none is repeated.
+        let quotedMessages = (original.map { [$0] } ?? []) + history
+            .filter { $0.id != original?.id }
+            .sorted { $0.date > $1.date }
+        for message in quotedMessages {
+            let when = message.date.formatted(.dateTime.day().month(.wide).year().hour().minute().locale(Locale(identifier: "nl_NL")))
+            let quoted = (message.body ?? "").components(separatedBy: "\n").map { "> \($0)" }.joined(separator: "\n")
+            body += "\n\nOp \(when) schreef \(message.from.displayName) <\(message.from.address)>:\n\(quoted)"
         }
         // Quoted-printable, not base64: the text stays readable, which spam filters trust more.
         let textPart = [

@@ -31,6 +31,11 @@ struct EmailThreadScreen: View {
     @State private var deletingMessage: EmailMessage?
     /// Who the next reply goes to; nil is everyone on the newest message.
     @State private var replyTarget: EmailReplyTarget?
+    /// People added to the conversation, in Cc on the next reply.
+    @State private var addedPeople: [EmailAddress] = []
+    /// The earlier messages go along under that reply, so the people added can read back.
+    @State private var sendsHistory = true
+    @State private var addsPerson = false
     @State private var forwarding: EmailForwarding?
     @State private var formatted: EmailMessage?
     /// Asked once: after this the ✨ in the reply field goes straight to Ayla.
@@ -197,6 +202,7 @@ struct EmailThreadScreen: View {
                     .disabled(ayla?.service == nil || aylaWorking != nil)
             }
             Section {
+                Button { addsPerson = true } label: { Label("Iemand toevoegen", tinted: .iconUserPlusSolid) }
                 Button { forwarding = EmailForwarding(messages: thread.messages) } label: {
                     Label(thread.messages.count == 1 ? "Doorsturen" : "Gesprek doorsturen", tinted: .iconArrowUturnRightSolid)
                 }
@@ -327,6 +333,14 @@ struct EmailThreadScreen: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             composer(thread)
         }
+        .sheet(isPresented: $addsPerson) {
+            EmailAddPersonSheet(excluded: Set(
+                (thread.participants + addedPeople).map { $0.address.lowercased() } + [me.lowercased()]
+            )) { person in
+                withAnimation(.snappy) { addedPeople.append(person) }
+                isReplyFocused = true
+            }
+        }
     }
 
     /// Twice: a lazy list only knows its real height once the last rows have been laid out.
@@ -350,12 +364,13 @@ struct EmailThreadScreen: View {
         isReplyFocused = true
     }
 
-    /// Who the reply goes to, in words: "iedereen" or one name.
+    /// Who the reply goes to, in words: "iedereen" or one name, and whoever you added.
     private func recipientsLabel(_ thread: EmailThread) -> String {
-        guard let replyTarget else { return thread.participantNames }
+        let added = addedPeople.map(\.displayName)
+        guard let replyTarget else { return ([thread.participantNames] + added).joined(separator: ", ") }
         let me = email.account(for: thread.provider)?.address ?? ""
-        let people = replyTarget.recipients(as: me).everyone
-        return people.isEmpty ? thread.participantNames : people.map(\.displayName).joined(separator: ", ")
+        let people = replyTarget.recipients(as: me).everyone.map(\.displayName)
+        return ((people.isEmpty ? [thread.participantNames] : people) + added).joined(separator: ", ")
     }
 
     /// Only after "Antwoord" or "Allen antwoorden" on one message (hold it): who the reply goes to, and a way back. Without
@@ -363,6 +378,7 @@ struct EmailThreadScreen: View {
     @ViewBuilder
     private func recipientsBar(_ thread: EmailThread) -> some View {
         let senders = EmailReplyTarget.senders(in: thread)
+        if !addedPeople.isEmpty { addedBar }
         if replyTarget != nil {
             HStack(spacing: 6) {
                 Menu {
@@ -413,6 +429,67 @@ struct EmailThreadScreen: View {
         }
     }
 
+    /// The people you added, each with a ✕, and whether the earlier messages go along. Until you send.
+    private var addedBar: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 6) {
+                ForEach(addedPeople, id: \.address) { person in
+                    HStack(spacing: 4) {
+                        Text("+ \(person.displayName)")
+                            .textStyle(.meta)
+                            .foregroundStyle(Color.ink)
+                            .lineLimit(1)
+                        Button {
+                            withAnimation(.snappy) { addedPeople.removeAll { $0.address == person.address } }
+                        } label: {
+                            Image(.iconXMark)
+                                .renderingMode(.template)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 8, height: 8)
+                                .foregroundStyle(Color.inkMuted)
+                                .frame(width: 30, height: 30)
+                                .contentShape(.rect)
+                        }
+                        .buttonStyle(.pave)
+                        .accessibilityLabel("\(person.displayName) niet toevoegen")
+                    }
+                    .padding(.leading, 10)
+                    .frame(minHeight: 30)
+                    .background(Color.panel, in: .capsule)
+                    .overlay { Capsule().strokeBorder(Color.cardBorder) }
+                }
+                Button {
+                    PaveHaptics.selection()
+                    sendsHistory.toggle()
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(sendsHistory ? .iconCheck : .iconXMark)
+                            .renderingMode(.template)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 9, height: 9)
+                        Text("Eerdere berichten meesturen")
+                            .textStyle(.meta)
+                            .lineLimit(1)
+                    }
+                    .foregroundStyle(sendsHistory ? Color.paveAccent : Color.inkMuted)
+                    .padding(.horizontal, 10)
+                    .frame(minHeight: 30)
+                    .background(sendsHistory ? Color.paveSurfaceTint : Color.panel, in: .capsule)
+                    .overlay { Capsule().strokeBorder(Color.cardBorder) }
+                }
+                .buttonStyle(.pave)
+                .accessibilityLabel("Eerdere berichten meesturen")
+                .accessibilityValue(sendsHistory ? "Aan" : "Uit")
+                .accessibilityHint("Zo kunnen de mensen die je toevoegt teruglezen waar het over ging.")
+            }
+            .padding(.leading, 12)
+        }
+        .scrollIndicators(.hidden)
+        .transition(.move(edge: .bottom).combined(with: .opacity))
+    }
+
     private func composer(_ thread: EmailThread) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             if let sendError {
@@ -444,6 +521,7 @@ struct EmailThreadScreen: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: dictation.isListening)
+        .animation(.snappy, value: addedPeople)
         // Where Ayla's composer is in her chat: the glass field floats over the conversation, without a bar behind it.
         .padding(.leading, 33)
         .padding(.trailing, 31)
@@ -475,11 +553,14 @@ struct EmailThreadScreen: View {
         do {
             try await email.reply(
                 in: threadID, text: draft.trimmingCharacters(in: .whitespacesAndNewlines), attachments: files,
-                to: replyTarget?.message, onlySender: replyTarget?.onlySender ?? false
+                to: replyTarget?.message, onlySender: replyTarget?.onlySender ?? false,
+                adding: addedPeople, withHistory: sendsHistory
             )
             draft = ""
             files = []
             replyTarget = nil
+            addedPeople = []
+            sendsHistory = true
             PaveHaptics.success()
         } catch {
             sendError = (error as? LocalizedError)?.errorDescription ?? "Je antwoord kon niet worden verstuurd. Probeer opnieuw."

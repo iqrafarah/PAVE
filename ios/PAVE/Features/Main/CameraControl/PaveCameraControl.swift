@@ -56,7 +56,7 @@ final class PaveCameraControl {
         }
     }
 
-    static let destinations: [MainDestination] = [.ayla, .vault, .plan, .profile, .notifications, .settings]
+    static let destinations: [MainDestination] = [.ayla, .vault, .plan, .profile, .messages, .notifications, .settings]
     /// Knopmodus stays chosen: it starts again whenever PAVE is open and unlocked.
     static let enabledKey = "cameraControlEnabled"
 

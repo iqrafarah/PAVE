@@ -40,9 +40,9 @@
       buildConfiguration = "Debug"
       selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
+      shouldUseLaunchSchemeArgsEnv = "YES"
       language = "nl"
-      region = "NL"
-      shouldUseLaunchSchemeArgsEnv = "YES">
+      region = "NL">
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"

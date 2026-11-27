@@ -3133,7 +3133,7 @@ struct AylaChatScreen: View {
             }
             closeShelf()
             email.threadToOpen = thread.id
-            openDestination(.notifications)
+            openDestination(.messages)
         case "renamePlanStep", "describePlanStep":
             guard let plans else { return .failed(AylaMessages.actionUnavailable) }
             let planActions = AylaPlanActions(plans: plans, chatPlan: plans.plan(containing: model.conversationID))

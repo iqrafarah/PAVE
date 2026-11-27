@@ -12,6 +12,10 @@ struct MainSidebarRow: View {
     let destination: MainDestination
     let isSelected: Bool
     let action: () -> Void
+    @Environment(\.unreadMessages) private var unreadMessages
+
+    /// Only Berichten counts in the menu; meldingen have the bell.
+    private var unread: Int { destination == .messages ? unreadMessages : 0 }
 
     var body: some View {
         Button(action: action) {
@@ -20,6 +24,15 @@ struct MainSidebarRow: View {
                     .paveIconFrame(24)
                 Text(destination.title)
                     .textStyle(.listTitle)
+                if unread > 0 {
+                    Spacer(minLength: 8)
+                    Text(unread > 99 ? "99+" : "\(unread)")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(Color.white)
+                        .padding(.horizontal, 6)
+                        .frame(minWidth: 20, minHeight: 20)
+                        .background(Color.paveAccentFill, in: .capsule)
+                }
             }
             .foregroundStyle(isSelected ? Color.paveAccent : .ink)
             .padding(.horizontal, 12)
@@ -31,6 +44,7 @@ struct MainSidebarRow: View {
         .hoverEffect(.highlight)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(destination.title)
+        .accessibilityValue(unread > 0 ? "\(unread) ongelezen" : "")
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 
