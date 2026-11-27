@@ -24,6 +24,10 @@ struct AylaRootView: View {
     @AppStorage("aylaChatsColumnWidth") private var columnWidth = 300.0
     @Environment(\.scenePhase) private var scenePhase
     @Environment(ProfileModel.self) private var profile: ProfileModel?
+    @Environment(PaveCameraControl.self) private var cameraControl: PaveCameraControl?
+
+    /// The plan steps aside while the chat asks, or while the hint of the Camera Control button holds the island.
+    private var planStepsAside: Bool { planIslandHidden || cameraControl?.hint != nil }
 
     /// The chats column follows `showsChats`, so the rail and the column always agree.
     private var columnVisibility: Binding<NavigationSplitViewVisibility> {
@@ -56,10 +60,10 @@ struct AylaRootView: View {
         .onPreferenceChange(PlanIslandHiddenKey.self) { planIslandHidden = $0 }
         // Above the header, so unfolding it never slides under Ayla's buttons.
         .overlay(alignment: .top) {
-            if let island, !showsChats, !planIslandHidden {
+            if let island, !showsChats, !planStepsAside {
                 PlanIslandOverlay(chat: model, island: island, screenWidth: screenWidth)
                     .ignoresSafeArea()
-            } else if let sideIsland, !showsChats, !planIslandHidden {
+            } else if let sideIsland, !showsChats, !planStepsAside {
                 // The whole screen, column included: the island grows out of the camera in it.
                 PlanIslandOverlay(chat: model, island: sideIsland, screenWidth: screenWidth + trailingInset, isSide: true)
                     .ignoresSafeArea()

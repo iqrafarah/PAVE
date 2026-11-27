@@ -219,16 +219,11 @@ struct MainView: View {
         // Knopmodus: a full press does Ayla's choice, or starts talking. The presses are caught on an empty layer
         // behind the screen that only exists in knopmodus: around the whole screen, even switched off, iOS's catcher
         // took every tap on the toolbar buttons. iOS's own green dot shows the camera is on.
-        // What the button rests on in a menu that is not lit up on the screen itself, such as a chat, a step or an action.
-        .overlay(alignment: .top) {
-            if cameraControl.topSource == nil, let highlight = cameraControl.highlight, !CameraMenu.litOnScreen.contains(highlight.menu) {
-                AylaHeadHint(text: "\(highlight.menuTitle): \(highlight.title)", isAnswer: true)
-                    .padding(.top, 52)
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                    .allowsHitTesting(false)
-            }
+        // What the button rests on, grown out of the Dynamic Island in a window of its own, so it shows over sheets too.
+        .onChange(of: cameraControl.isOn, initial: true) { _, isOn in
+            if isOn { CameraControlIslandWindow.show(cameraControl) } else { CameraControlIslandWindow.hide() }
         }
-        .animation(.spring(duration: 0.3, bounce: 0.2), value: cameraControl.highlight)
+        .onDisappear { CameraControlIslandWindow.hide() }
         .background {
             if cameraControl.isOn {
                 PaveCameraControlSurface(camera: cameraControl.camera) { cameraControl.fullPress() }
@@ -242,6 +237,8 @@ struct MainView: View {
     var body: some View {
         framedLayout
         .onAppear {
+            // The button's choices of the account that just signed in.
+            CameraControlSettings.shared.reload()
             cameraControl.onGoTo = { open($0) }
             cameraControl.onAyla = { action in
                 switch action {
