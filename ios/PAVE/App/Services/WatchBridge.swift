@@ -85,9 +85,9 @@ final class WatchBridge: NSObject, WCSessionDelegate {
         guard
             isSignedIn(),
             let auth, !(auth is MockAuthService),
-            let urlString = bundle.object(forInfoDictionaryKey: "SupabaseURL") as? String,
+            let urlString = bundle.paveSetting("SupabaseURL"),
             let url = URL(string: urlString), url.host() != nil,
-            let key = bundle.object(forInfoDictionaryKey: "SupabasePublishableKey") as? String, !key.isEmpty,
+            let key = bundle.paveSetting("SupabasePublishableKey"), !key.isEmpty,
             let token = await auth.accessToken()
         else { return nil }
         return WatchSession(projectURL: url, publishableKey: key, accessToken: token)

@@ -1,0 +1,172 @@
+[
+  {
+    "device": "iphone",
+    "model": "iPhone 17",
+    "os": "27.0",
+    "date": "2026-11-30T12:18:40.985Z",
+    "routes": [
+      {
+        "route": "MainJourneyTests",
+        "test": "testFromVaultToVacancyToCV()",
+        "result": "Passed",
+        "seconds": 174,
+        "steps": [
+          "01 Inloggen met tweestapsverificatie",
+          "02 Werkervaring in de kluis gezet",
+          "03 Terug in het gesprek met Ayla",
+          "04 Ayla gevraagd om vacatures",
+          "05 Ayla vond vacatures; de kaart blijft in de chat",
+          "06 Vacatures geopend",
+          "07 Vacature bekeken",
+          "08 Terug in het gesprek, Ayla vraagt nog om de kluis",
+          "09 Nee op de kluis, dan kan Ravi verder typen",
+          "10 Ayla gevraagd om een cv voor die vacature",
+          "11 Ayla opent de cv-maker",
+          "12 Een ontwerp kiezen"
+        ],
+        "video": "iphone/MainJourneyTests/video.mp4"
+      },
+      {
+        "route": "PlanTests",
+        "test": "testAylaMakesPlanStepDoneAndDelete()",
+        "result": "Passed",
+        "seconds": 71,
+        "steps": [
+          "01 Inloggen met tweestapsverificatie",
+          "02 Ayla gevraagd om een plan",
+          "03 Ayla zet het plan klaar",
+          "04 Het plan staat bovenin het gesprek",
+          "05 Plan uitgeklapt, met de stappen",
+          "06 Plan geopend",
+          "07 Eerste stap afgerond",
+          "08 Plan verwijderd"
+        ],
+        "video": "iphone/PlanTests/video.mp4"
+      },
+      {
+        "route": "SignInTests",
+        "test": "testSignInChoosePinAndUnlock()",
+        "result": "Passed",
+        "seconds": 65,
+        "steps": [
+          "01 Inlogscherm",
+          "02 E-mailadres en wachtwoord ingevuld",
+          "03 Code uit de authenticator-app gevraagd",
+          "04 Code ingevuld",
+          "05 Pincode kiezen",
+          "06 Pincode herhalen",
+          "07 Ingelogd, Ayla staat klaar",
+          "08 PAVE opnieuw geopend en vergrendeld",
+          "09 Foute pincode",
+          "10 Goede pincode, weer in PAVE"
+        ],
+        "video": "iphone/SignInTests/video.mp4"
+      },
+      {
+        "route": "VaultTests",
+        "test": "testAddEvidenceMakeFolderAndDelete()",
+        "result": "Passed",
+        "seconds": 121,
+        "steps": [
+          "01 Inloggen met tweestapsverificatie",
+          "02 De kluis is nog leeg",
+          "03 Bewijs toevoegen, zonder bestand",
+          "04 Basis ingevuld",
+          "05 Documenten, vaardigheden en toestemming",
+          "06 Toegevoegd en meteen geopend, nog niet geverifieerd",
+          "07 Terug in de kluis",
+          "08 Map Werk aangemaakt",
+          "09 In de nieuwe map, nog leeg",
+          "10 Bewijsstuk opnieuw geopend",
+          "11 Bewijsstuk verwijderd"
+        ],
+        "video": "iphone/VaultTests/video.mp4"
+      }
+    ]
+  },
+  {
+    "device": "duo",
+    "model": "iPhone",
+    "os": "27.2",
+    "date": "2026-11-30T12:28:08.579Z",
+    "routes": [
+      {
+        "route": "MainJourneyTests",
+        "test": "testFromVaultToVacancyToCV()",
+        "result": "Passed",
+        "seconds": 170,
+        "steps": [
+          "01 Inloggen met tweestapsverificatie",
+          "02 Werkervaring in de kluis gezet",
+          "03 Terug in het gesprek met Ayla",
+          "04 Ayla gevraagd om vacatures",
+          "05 Ayla vond vacatures; de kaart blijft in de chat",
+          "06 Vacatures geopend",
+          "07 Vacature bekeken",
+          "08 Terug in het gesprek, Ayla vraagt nog om de kluis",
+          "09 Nee op de kluis, dan kan Ravi verder typen",
+          "10 Ayla gevraagd om een cv voor die vacature",
+          "11 Ayla opent de cv-maker",
+          "12 Een ontwerp kiezen"
+        ],
+        "video": "duo/MainJourneyTests/video.mp4"
+      },
+      {
+        "route": "PlanTests",
+        "test": "testAylaMakesPlanStepDoneAndDelete()",
+        "result": "Passed",
+        "seconds": 73,
+        "steps": [
+          "01 Inloggen met tweestapsverificatie",
+          "02 Ayla gevraagd om een plan",
+          "03 Ayla zet het plan klaar",
+          "04 Het plan staat bovenin het gesprek",
+          "05 Plan uitgeklapt, met de stappen",
+          "06 Plan geopend",
+          "07 Eerste stap afgerond",
+          "08 Plan verwijderd"
+        ],
+        "video": "duo/PlanTests/video.mp4"
+      },
+      {
+        "route": "SignInTests",
+        "test": "testSignInChoosePinAndUnlock()",
+        "result": "Passed",
+        "seconds": 85,
+        "steps": [
+          "01 Inlogscherm",
+          "02 E-mailadres en wachtwoord ingevuld",
+          "03 Code uit de authenticator-app gevraagd",
+          "04 Code ingevuld",
+          "05 Pincode kiezen",
+          "06 Pincode herhalen",
+          "07 Ingelogd, Ayla staat klaar",
+          "08 PAVE opnieuw geopend en vergrendeld",
+          "09 Foute pincode",
+          "10 Goede pincode, weer in PAVE"
+        ],
+        "video": "duo/SignInTests/video.mp4"
+      },
+      {
+        "route": "VaultTests",
+        "test": "testAddEvidenceMakeFolderAndDelete()",
+        "result": "Passed",
+        "seconds": 139,
+        "steps": [
+          "01 Inloggen met tweestapsverificatie",
+          "02 De kluis is nog leeg",
+          "03 Bewijs toevoegen, zonder bestand",
+          "04 Basis ingevuld",
+          "05 Documenten, vaardigheden en toestemming",
+          "06 Toegevoegd en meteen geopend, nog niet geverifieerd",
+          "07 Terug in de kluis",
+          "08 Map Werk aangemaakt",
+          "09 In de nieuwe map, nog leeg",
+          "10 Bewijsstuk opnieuw geopend",
+          "11 Bewijsstuk verwijderd"
+        ],
+        "video": "duo/VaultTests/video.mp4"
+      }
+    ]
+  }
+]

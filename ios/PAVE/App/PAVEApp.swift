@@ -6,6 +6,7 @@ struct PAVEApp: App {
     @State private var appState: AppState
 
     init() {
+        PaveE2E.resetIfAsked()
         let appState = AppState(authService: AuthServiceFactory.make())
         _appState = State(initialValue: appState)
         WatchBridge.shared.start(auth: appState.authService) { AppState.isSignedIn() }

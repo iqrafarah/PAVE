@@ -1,5 +1,5 @@
 import type { Vacancy } from './contract.ts'
-import { PROVIDER, SMALL } from './openrouter.ts'
+import { completionsURL, PROVIDER, SMALL } from './openrouter.ts'
 
 export interface FoundVacancy {
   vacancy: Vacancy
@@ -242,7 +242,7 @@ export const JOB_SITES = [
  */
 export function webSearch(apiKey: string, fetchImpl: typeof fetch = fetch, model = SMALL): SearchVacancies {
   return async (what, where) => {
-    const response = await fetchImpl('https://openrouter.ai/api/v1/chat/completions', {
+    const response = await fetchImpl(completionsURL(), {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
