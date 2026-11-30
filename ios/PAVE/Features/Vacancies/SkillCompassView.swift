@@ -1,7 +1,7 @@
 import PAVECore
 import SwiftUI
 
-/// "Skill-kompas": over the vacancies you found, kept and applied for, what you still miss (the most asked first, with
+/// "Wat werkgevers vragen": over the vacancies you found, kept and applied for, what you still miss (the most asked first, with
 /// the one that pays off most on top) and what you can already show with evidence. A missing skill goes into a plan
 /// as a step, or to Ayla to ask how to get it.
 struct SkillCompassView: View {

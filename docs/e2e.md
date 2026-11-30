@@ -157,10 +157,10 @@ Laatste run: **2026-11-30**, op iPhone 17 (iOS 27.0) en de dichte iPhone Duo (iO
 
 | Route | Stappen | iPhone 17 | Dichte Duo |
 |---|---|---|---|
-| 1. Hoofdreis van Ravi | 12 | ✅ geslaagd in 174 s · [video](e2e/iphone/MainJourneyTests/video.mp4) · [stappen](e2e/iphone/MainJourneyTests/) | ✅ geslaagd in 170 s · [video](e2e/duo/MainJourneyTests/video.mp4) · [stappen](e2e/duo/MainJourneyTests/) |
-| 2. Inloggen en pincode | 10 | ✅ geslaagd in 65 s · [video](e2e/iphone/SignInTests/video.mp4) · [stappen](e2e/iphone/SignInTests/) | ✅ geslaagd in 85 s · [video](e2e/duo/SignInTests/video.mp4) · [stappen](e2e/duo/SignInTests/) |
-| 3. Kluis beheren | 11 | ✅ geslaagd in 121 s · [video](e2e/iphone/VaultTests/video.mp4) · [stappen](e2e/iphone/VaultTests/) | ✅ geslaagd in 139 s · [video](e2e/duo/VaultTests/video.mp4) · [stappen](e2e/duo/VaultTests/) |
-| 4. Plan met Ayla | 8 | ✅ geslaagd in 71 s · [video](e2e/iphone/PlanTests/video.mp4) · [stappen](e2e/iphone/PlanTests/) | ✅ geslaagd in 73 s · [video](e2e/duo/PlanTests/video.mp4) · [stappen](e2e/duo/PlanTests/) |
+| 1. Hoofdreis van Ravi | 12 | ✅ geslaagd in 193 s · [video](e2e/iphone/MainJourneyTests/video.mp4) · [stappen](e2e/iphone/MainJourneyTests/) | ✅ geslaagd in 155 s · [video](e2e/duo/MainJourneyTests/video.mp4) · [stappen](e2e/duo/MainJourneyTests/) |
+| 2. Inloggen en pincode | 10 | ✅ geslaagd in 89 s · [video](e2e/iphone/SignInTests/video.mp4) · [stappen](e2e/iphone/SignInTests/) | ✅ geslaagd in 89 s · [video](e2e/duo/SignInTests/video.mp4) · [stappen](e2e/duo/SignInTests/) |
+| 3. Kluis beheren | 11 | ✅ geslaagd in 189 s · [video](e2e/iphone/VaultTests/video.mp4) · [stappen](e2e/iphone/VaultTests/) | ✅ geslaagd in 148 s · [video](e2e/duo/VaultTests/video.mp4) · [stappen](e2e/duo/VaultTests/) |
+| 4. Plan met Ayla | 8 | ✅ geslaagd in 90 s · [video](e2e/iphone/PlanTests/video.mp4) · [stappen](e2e/iphone/PlanTests/) | ✅ geslaagd in 81 s · [video](e2e/duo/PlanTests/video.mp4) · [stappen](e2e/duo/PlanTests/) |
 
 **8 van 8 geslaagd.** Elke stap heeft een screenshot in `docs/e2e/<toestel>/<route>/`.
 
@@ -179,8 +179,9 @@ Volgens de opbouw van [test.md](test.md): **resultaat → verbetering → effect
 |---|---|---|
 | De invoervelden (e-mailadres, wachtwoord en de velden van bewijs) hadden **geen label voor VoiceOver**. Het woord "Wachtwoord" stond er los boven, dus VoiceOver las alleen de voorbeeldtekst ("Vul je wachtwoord in"). De test kon het veld daardoor niet op zijn naam vinden. | `PaveTextField` geeft het veld zijn label (`accessibilityLabel`). | VoiceOver zegt nu "Wachtwoord, beveiligd tekstveld". De test vindt het veld zoals een VoiceOver-gebruiker. |
 | iOS vraagt na het inloggen **"Save Password?"** op een moment dat iOS zelf kiest: soms over het codescherm, soms over de pincode. Wat je dan typt, komt niet aan. | De test tikt de vraag weg en typt opnieuw, zoals een mens. | De test is stabiel. **Voor gebruikerstest 2:** kijken of testers hier last van hebben (de cijfers lijken te verdwijnen). |
-| Na een zoekopdracht ligt Ayla's lijstje **"3 dingen gedaan" over de onderkant van de vacaturekaart**. Een tik daar komt op het lijstje terecht, niet op de kaart. | Nog niet aangepast. De test wacht tot het lijstje weg is. | **Open punt:** het lijstje hoort de kaart niet te bedekken. |
-| Het chatveld "Vraag het aan Ayla" heeft alleen een voorbeeldtekst en geen label. | Nog niet aangepast. De test zoekt op de voorbeeldtekst. | **Open punt** voor VoiceOver, net als de velden hierboven. |
+| Na een zoekopdracht ligt Ayla's lijstje **"3 dingen gedaan" over de onderkant van de vacaturekaart**. Een tik daar komt op het lijstje terecht, niet op de kaart. | Het gesprek maakt ruimte voor het lijstje, zoals voor de melding dat je offline bent. | De kaart staat boven het lijstje. De test tikt de kaart nu aan terwijl het lijstje er nog is. |
+| Na die verbetering **faalde de hoofdreis op de Duo**: als het lijstje na een paar seconden wegging, schoof het gesprek terug omlaag, net op het moment dat de test op de kaart tikte. Een mens kan dat ook overkomen. | De ruimte blijft staan tot je weer iets stuurt. | Niets beweegt meer onder je vinger. Daarna 8 van 8 geslaagd. |
+| Het chatveld "Vraag het aan Ayla" had alleen een voorbeeldtekst en geen label. | De chatvelden (in het gesprek, bij praten en op een pagina) heten voor VoiceOver "Bericht aan Ayla". | VoiceOver zegt wat het veld is, ook als er al tekst in staat. De test vindt het veld op die naam. |
 | De lokale Supabase **startte niet meer** met de Supabase-CLI 2.58.5: de opslag kende een migratie van het echte project niet. | CLI 2.122.1 in `e2e-tests.sh` en `integration-tests.sh`. | Ook de integratietests draaien weer. |
 | Vacatures en opleidingen zoeken op internet ging **altijd naar het echte OpenRouter**, ook lokaal. | Ook die aanroepen gebruiken nu het instelbare adres (`completionsURL`). | Vacatures zoeken is lokaal te testen, gratis. Op de echte server verandert niets. |
 | De tests bevestigen dat de fixes van 27 november werken: de vacaturekaart blijft in de chat tot je tikt, "Bekijken" staat op de kaart, en "maak een cv voor de vacature bij …" opent de cv-maker. | — | Dit was eerder alleen met de hand getest op de Duo. |

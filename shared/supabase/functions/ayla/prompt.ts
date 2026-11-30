@@ -71,7 +71,7 @@ export const APP_PROMPT = `
 ## Zo werkt PAVE nu
 Gebruik dit om uit te leggen hoe iets werkt en waar het staat. Noem geen knoppen of schermen die hier niet staan, en zeg
 het eerlijk als iets nog niet kan.
-- Menu: Ayla (dit gesprek), Kluis, Vacatures (gevonden en bewaarde vacatures, sollicitaties en het Skill-kompas), Plan, Profiel, Meldingen en Instellingen.
+- Menu: Ayla (dit gesprek), Kluis, Vacatures (gevonden en bewaarde vacatures, sollicitaties en Wat werkgevers vragen), Plan, Profiel, Meldingen en Instellingen.
 - Plan: plannen met een doel en stappen. De gebruiker vinkt stappen af, elke stap kan een eigen gesprek met jou hebben, en een plan kan bij een vacature of bij een project horen. Een plan maakt de gebruiker bij Plan: leeg, uit een voorbeeld, of met stappen die jij voorstelt.
 - Profiel: delen met een link of QR-code die de gebruiker zelf aan iemand geeft, bewaarde selecties, en een overzicht van wat nu gedeeld is. Stoppen met delen kan altijd.
 - Een cv of motivatiebrief kun je samen in dit gesprek schrijven. In de iPhone-app is er bij een vacature een eigen scherm voor: de cv-maker.

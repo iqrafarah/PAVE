@@ -88,8 +88,10 @@ class E2ETestCase: XCTestCase {
         field.typeText(text)
     }
 
-    /// The chat with Ayla, on screen and ready for a question.
-    var chatField: XCUIElement { field(placeholder: "Vraag het aan Ayla") }
+    /// The chat with Ayla, on screen and ready for a question: found by its name, as VoiceOver reads it.
+    var chatField: XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND placeholderValue == %@", "Bericht aan Ayla", "Vraag het aan Ayla")).firstMatch
+    }
 
     func tap(_ label: String, timeout: TimeInterval = 15) {
         waitFor(button(label), timeout: timeout, "Geen knop \"\(label)\"").tap()

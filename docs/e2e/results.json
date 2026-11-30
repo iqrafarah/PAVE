@@ -3,13 +3,13 @@
     "device": "iphone",
     "model": "iPhone 17",
     "os": "27.0",
-    "date": "2026-11-30T12:18:40.985Z",
+    "date": "2026-11-30T22:36:47.906Z",
     "routes": [
       {
         "route": "MainJourneyTests",
         "test": "testFromVaultToVacancyToCV()",
         "result": "Passed",
-        "seconds": 174,
+        "seconds": 193,
         "steps": [
           "01 Inloggen met tweestapsverificatie",
           "02 Werkervaring in de kluis gezet",
@@ -30,7 +30,7 @@
         "route": "PlanTests",
         "test": "testAylaMakesPlanStepDoneAndDelete()",
         "result": "Passed",
-        "seconds": 71,
+        "seconds": 90,
         "steps": [
           "01 Inloggen met tweestapsverificatie",
           "02 Ayla gevraagd om een plan",
@@ -47,7 +47,7 @@
         "route": "SignInTests",
         "test": "testSignInChoosePinAndUnlock()",
         "result": "Passed",
-        "seconds": 65,
+        "seconds": 89,
         "steps": [
           "01 Inlogscherm",
           "02 E-mailadres en wachtwoord ingevuld",
@@ -66,7 +66,7 @@
         "route": "VaultTests",
         "test": "testAddEvidenceMakeFolderAndDelete()",
         "result": "Passed",
-        "seconds": 121,
+        "seconds": 189,
         "steps": [
           "01 Inloggen met tweestapsverificatie",
           "02 De kluis is nog leeg",
@@ -88,13 +88,13 @@
     "device": "duo",
     "model": "iPhone",
     "os": "27.2",
-    "date": "2026-11-30T12:28:08.579Z",
+    "date": "2026-11-30T22:48:06.476Z",
     "routes": [
       {
         "route": "MainJourneyTests",
         "test": "testFromVaultToVacancyToCV()",
         "result": "Passed",
-        "seconds": 170,
+        "seconds": 155,
         "steps": [
           "01 Inloggen met tweestapsverificatie",
           "02 Werkervaring in de kluis gezet",
@@ -115,7 +115,7 @@
         "route": "PlanTests",
         "test": "testAylaMakesPlanStepDoneAndDelete()",
         "result": "Passed",
-        "seconds": 73,
+        "seconds": 81,
         "steps": [
           "01 Inloggen met tweestapsverificatie",
           "02 Ayla gevraagd om een plan",
@@ -132,7 +132,7 @@
         "route": "SignInTests",
         "test": "testSignInChoosePinAndUnlock()",
         "result": "Passed",
-        "seconds": 85,
+        "seconds": 89,
         "steps": [
           "01 Inlogscherm",
           "02 E-mailadres en wachtwoord ingevuld",
@@ -151,7 +151,7 @@
         "route": "VaultTests",
         "test": "testAddEvidenceMakeFolderAndDelete()",
         "result": "Passed",
-        "seconds": 139,
+        "seconds": 148,
         "steps": [
           "01 Inloggen met tweestapsverificatie",
           "02 De kluis is nog leeg",

@@ -23,10 +23,9 @@ final class MainJourneyTests: E2ETestCase {
             XCTAssertFalse(button("Bekijken").exists, "Het vacaturescherm hoort pas te openen na een tik op de kaart")
         }
         step("Vacatures geopend") {
-            // Ayla's list of what she did lies over the bottom of the card for a moment; a person taps the card above it.
-            _ = anyContaining("gedaan").waitForNonExistence(timeout: 12)
-            let card = waitFor(button("3 vacatures gevonden"))
-            card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)).tap()
+            // Ayla's steps are still there; the conversation makes room for them, so the card is not under them.
+            XCTAssertTrue(anyContaining("gedaan").exists, "Ayla's stappen horen nog in beeld te zijn")
+            waitFor(button("3 vacatures gevonden")).tap()
             waitFor(anyContaining("Planner logistiek"), timeout: 15)
             waitFor(button("Bekijken"))
         }
