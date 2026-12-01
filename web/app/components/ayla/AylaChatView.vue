@@ -117,6 +117,14 @@ const isReadingAttachment = computed(() => {
 const isReadingFiles = computed(() => isComposerReading.value || isReadingAttachment.value);
 // The vault shows under the chatbox until a chat starts.
 const isFloating = computed(() => Boolean(props.screen));
+// The pill in the chatbox on a page Ayla's chat sits on: which page this is, so you know she knows.
+const SCREEN_PILLS: Partial<Record<AylaScreen, { label: string; icon: string }>> = {
+  vault: { label: AYLA_VAULT_LABEL, icon: '/images/ayla/pill-vault.svg' },
+  plans: { label: PLAN_TITLE, icon: '/images/ayla/pill-plan.svg' },
+  profile: { label: SHARE_PAGE_TITLE, icon: '/images/ayla/pill-profile.svg' },
+  vacancies: { label: VACANCIES_TITLE, icon: '/images/icons/IconBriefcaseSolid.svg' },
+};
+const screenPill = computed(() => (props.screen ? SCREEN_PILLS[props.screen] ?? null : null));
 const errorMessage = computed(() => (state.value.error ? getAylaErrorMessage(state.value.error) : null));
 const errorAction = computed(() => (state.value.error ? ERROR_ACTIONS[state.value.error] : undefined));
 // The user's question that Ayla's newest answer is about.
@@ -728,7 +736,8 @@ defineExpose({ openFilePicker });
         v-model:attachments="attachments"
         class="relative"
         :variant="hasMessages || screen || hasComposerOnTop ? 'chat' : 'home'"
-        :context-label="screen === 'vault' ? AYLA_VAULT_LABEL : undefined"
+        :context-label="screenPill?.label"
+        :context-icon="screenPill?.icon"
         :placeholder="placeholder"
         :is-plain="hasComposerOnTop"
         :is-writing="state.isWriting"

@@ -6,6 +6,8 @@ import type { VacancyTab } from '~/utils/vacancies/vacancy';
 // opens on the same page (?vacature=…), where the cards were, so the back button closes it; asking Ayla or practising
 // goes on in the chat.
 useHead({ title: `${VACANCIES_TITLE} - PAVE` });
+definePageMeta({ showsChats: true });
+useScreenChat();
 
 const TAB_KEY = 'tab';
 const COMPASS_KEY = 'toon';
@@ -75,7 +77,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface">
+  <div class="relative flex min-h-0 flex-1 flex-col">
+    <AylaChatView screen="vacancies">
+      <template #empty>
+  <div class="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface pb-[max(10rem,var(--ayla-float-height,10rem))]">
     <header class="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pt-7.5 sm:px-13.25">
       <div class="justify-self-start"><LayoutMenuLogo /></div>
       <div class="flex items-center justify-center gap-2">
@@ -168,5 +173,8 @@ onMounted(() => {
 
       <p class="sr-only" aria-live="polite">{{ saved.state.value.announcement }}</p>
     </div>
+  </div>
+      </template>
+    </AylaChatView>
   </div>
 </template>

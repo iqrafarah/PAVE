@@ -799,3 +799,11 @@ De pagina Vacatures (`/vacatures`, in het menu onder Kluis) en de vacatures in d
 | Knoppen | Plan maken · Solliciteren |
 | Bij meer vacatures | Klik op een vacature voor je plan · Klik op een vacature voor je cv en brief |
 | Stoppen met kiezen | Niet kiezen |
+
+### Ayla op elke pagina en het startscherm (web)
+
+| Waar | Tekst |
+| --- | --- |
+| Label in het tekstveld | Kluis · Plan · Profiel · Vacatures |
+| Startscherm, uitleg | Ontdek kansen, krijg persoonlijk advies en werk met AI direct in jouw PAVE-omgeving. Van je kluis en ontwikkelplan tot vacatures en sollicitaties. (gelijk aan iOS) |
+| Deadlinekaart | Je deadline is vandaag · Je deadline is morgen · Je deadline is over {n} dagen · {vacature} bij {bedrijf} |

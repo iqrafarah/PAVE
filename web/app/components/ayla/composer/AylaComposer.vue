@@ -11,8 +11,9 @@ const props = defineProps<{
   // While talking with Ayla the field stays as it is: the microphone mutes and the green button stops talking.
   isTalking?: boolean;
   isMuted?: boolean;
-  // Shown above the field when the chat sits on a screen, such as "Kluis" (Figma 1209:55066).
+  // Shown above the field when the chat sits on a screen, such as "Kluis" (Figma 1209:55066), with that screen's pill.
   contextLabel?: string;
+  contextIcon?: string;
   // Replaces "Vraag het aan Ayla", such as "Nieuwe chat in Project" on the start page of a project.
   placeholder?: string;
   // No strip above the field (and no empty room for it): the tray is a plain bar.
@@ -276,7 +277,7 @@ defineExpose({ openFilePicker, focus });
       <template v-if="!isPlain || attachments.length" #strip>
         <slot v-if="!contextLabel && !attachments.length" name="task" />
         <span v-if="contextLabel && !attachments.length" class="flex items-center gap-1.75 font-heading text-xs font-semibold text-heading">
-          <VaultIcon src="/images/ayla/pill-vault.svg" :width="20.3122" :height="18" class="text-brand" />
+          <VaultIcon :src="contextIcon ?? '/images/ayla/pill-vault.svg'" :width="20.3122" :height="18" class="text-brand" />
           {{ contextLabel }}
         </span>
         <AylaAttachmentChip

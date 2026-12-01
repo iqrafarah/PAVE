@@ -6,6 +6,8 @@ import type { ShareSelection, ShareStart, ShareTemplate } from '~/types/share';
 // right (on a small screen one at a time). What is open is in the address (?deel= for a share, ?toon= for a page), so
 // the back button and a link from elsewhere work.
 useHead({ title: `${SHARE_PAGE_TITLE} - PAVE` });
+definePageMeta({ showsChats: true });
+useScreenChat();
 
 type Pane = 'wie-keek' | 'beursdag' | 'uitleg';
 
@@ -73,7 +75,10 @@ const listRow =
 </script>
 
 <template>
-  <main class="flex min-h-0 flex-1 flex-col bg-surface">
+  <div class="relative flex min-h-0 flex-1 flex-col">
+    <AylaChatView screen="profile">
+      <template #empty>
+  <main class="flex min-h-0 flex-1 flex-col bg-surface pb-[var(--ayla-float-height,10rem)]">
     <header class="flex shrink-0 items-center gap-2 px-4 pt-7.5 sm:px-13.25">
       <LayoutMenuLogo />
       <AylaSlashIcon class="h-7.5 w-4.5" />
@@ -230,4 +235,7 @@ const listRow =
     <ShareDialog v-model:open="isShareOpen" :start="shareStart" @shared="show({ deel: $event })" />
     <ShareSelectionDialog v-model:open="isSelectionOpen" :selection="editedSelection" />
   </main>
+      </template>
+    </AylaChatView>
+  </div>
 </template>

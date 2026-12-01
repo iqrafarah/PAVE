@@ -515,3 +515,11 @@ export const APPLY_ASK_PROFILE = 'Schrijf mijn profiel';
 export const APPLY_ASK_LETTER = 'Schrijf de brief';
 export const APPLY_ASK_QUESTIONS = 'Stel me vragen over mijn cv';
 export const APPLY_SAID_UNDONE = 'De vorige tekst staat er weer.';
+
+// On the start screen (iOS AylaDeadlineCard): an application whose deadline is close.
+export function applyDeadlineCard(distance: ApplyDeadlineDistance) {
+  if (distance.kind === 'today') return 'Je deadline is vandaag';
+  if (distance.kind === 'overdue') return 'Je deadline is verlopen';
+  return distance.days === 1 ? 'Je deadline is morgen' : `Je deadline is over ${distance.days} dagen`;
+}
+export const APPLY_OPEN_APPLICATION = 'Opent je sollicitatie';

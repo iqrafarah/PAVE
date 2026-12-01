@@ -2,7 +2,7 @@
 definePageMeta({ showsChats: true });
 useHead({ title: 'Ayla - PAVE' });
 
-// Kluis, Plan and Profiel (Figma Start: three pills under the intro); their screens are still empty, as on the iPhone.
+// Kluis, Plan and Profiel (Figma Start: three pills under the intro): each opens with Ayla's chatbox on it, as on the iPhone.
 const LATER_SHORTCUTS = [
   {
     label: 'Kluis',
@@ -72,6 +72,7 @@ onMounted(async () => {
               </NuxtLink>
             </li>
           </ul>
+          <AylaDeadlineCard class="mt-5.5" />
         </div>
       </template>
     </AylaChatView>
