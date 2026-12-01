@@ -27,6 +27,7 @@ const chats = useAylaChats();
 const projects = useAylaProjects();
 const route = useRoute();
 const retention = useAylaChatRetention();
+const selection = useAylaChatSelection();
 const expiryConfirmRef = useTemplateRef<{ open: () => void }>('expiryConfirm');
 // A Verval that deletes this chat sooner than now, waiting for Ja.
 const pendingExpiry = ref<{ expiryDays: number | null; date: Date } | null>(null);
@@ -46,6 +47,10 @@ const isStartedOnPhone = computed(() => props.conversation.startedOn === 'phone'
 // Like ChatGPT: what you do with the chat itself first, where it goes after that, delete last and in red.
 // A locked chat (under Vergrendelde chats) only has rename, unlock and delete; it is not pinned, moved or dragged.
 const isLocked = computed(() => lock.isLocked(props.conversation.id));
+
+// While selecting, the row is a checkbox instead of a link. A locked chat never gets one (as on iOS).
+const isSelectable = computed(() => selection.isSelecting.value && !isLocked.value);
+const isChosen = computed(() => selection.ids.value.includes(props.conversation.id));
 
 const isInProject = computed(() => Boolean(projects.state.value.chatProjects[props.conversation.id]));
 
@@ -113,6 +118,7 @@ const menuItems = computed<RowMenuItem[]>(() => {
   if (chats.state.value.canExpire && retention.state.value.status === 'ready' && !isInProject.value) {
     items.push({ id: 'expiry', label: RETENTION_EXPIRY, hasSubmenu: true });
   }
+  items.push({ id: 'select', label: AYLA_SELECT });
   items.push({ id: 'remove', label: AYLA_DELETE, isDanger: true });
   return items;
 });
@@ -151,12 +157,22 @@ async function archive() {
   else if (props.isActive) await navigateTo(newChatPath(route));
 }
 
+const checkboxRef = useTemplateRef<HTMLInputElement>('checkbox');
+
+/** The menu button is gone once the row is a checkbox, so the focus goes to that checkbox. */
+async function startSelecting() {
+  selection.start(props.conversation.id);
+  await nextTick();
+  checkboxRef.value?.focus();
+}
+
 function handleMenuChoice(id: string) {
   if (id === 'archive') archive();
   if (id === 'pin') emit('togglePin');
   if (id === 'rename') startRenaming();
   if (id === 'lock') emit('lock');
   if (id === 'unlock') unlock();
+  if (id === 'select') startSelecting();
   if (id === 'remove') emit('remove');
 }
 </script>
@@ -164,11 +180,32 @@ function handleMenuChoice(id: string) {
 <template>
   <li
     class="group relative -mx-2 flex items-center rounded-md hover:bg-surface"
-    :class="{ 'bg-tint': isActive }"
-    :draggable="!isRenaming && !isLocked"
+    :class="{ 'bg-tint': isSelectable ? isChosen : isActive }"
+    :draggable="!isRenaming && !isLocked && !isSelectable"
     @dragstart="startDrag"
   >
-    <form v-if="isRenaming" class="flex-1 p-1" @submit.prevent="finishRenaming">
+    <label
+      v-if="isSelectable"
+      class="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-md px-2 py-1 has-focus-visible:outline-2 has-focus-visible:outline-brand"
+    >
+      <input
+        ref="checkbox"
+        type="checkbox"
+        :checked="isChosen"
+        :aria-label="AYLA_SELECT_CHAT(conversation.title)"
+        class="peer sr-only"
+        @change="selection.toggle(conversation.id)"
+      />
+      <span
+        :class="isChosen ? 'border-brand bg-brand text-white' : 'border-step-todo bg-white text-transparent'"
+        class="flex size-4.5 shrink-0 items-center justify-center rounded-[0.3125rem] border-[1.5px]"
+        aria-hidden="true"
+      >
+        <LayoutPaveIcon name="check" class="size-3" />
+      </span>
+      <span translate="no" class="min-w-0 flex-1 truncate text-sm font-medium text-heading" :title="conversation.title">{{ conversation.title }}</span>
+    </label>
+    <form v-else-if="isRenaming" class="flex-1 p-1" @submit.prevent="finishRenaming">
       <label :for="`rename-${conversation.id}`" class="sr-only">{{ AYLA_RENAME }}</label>
       <input
         :id="`rename-${conversation.id}`"

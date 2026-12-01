@@ -84,6 +84,12 @@ const openMenu = useAylaOpenMenu();
 const deleteTarget = ref<Conversation | null>(null);
 const deleteConfirmRef = useTemplateRef<{ open: () => void }>('deleteConfirm');
 
+// "Selecteren" in a chat's menu (iOS AylaChatList): checkboxes on the chats, and a bar under the list that pins or
+// deletes the chosen ones in one go.
+const selection = useAylaChatSelection();
+const deleteManyConfirmRef = useTemplateRef<{ open: () => void }>('deleteManyConfirm');
+const isDeletingMany = ref(false);
+
 // On the vault the open chat is the one in the page, not one in the address.
 const activeId = computed(() =>
   typeof route.params.id === 'string' ? route.params.id : isOnVault(route) ? conversation.state.value.conversationId : null,
@@ -152,6 +158,49 @@ async function confirmDelete() {
   const { isFailed } = await chats.deleteHidden(item.id);
   if (isFailed) actionError.value = AYLA_DELETE_FAILED;
 }
+
+// Only chats still in the list count: one that was deleted or locked elsewhere meanwhile is no longer chosen.
+const chosen = computed(() =>
+  chats.visibleConversations.value.filter((item) => selection.ids.value.includes(item.id) && !lock.isLocked(item.id)),
+);
+const areAllChosenPinned = computed(() => chosen.value.length > 0 && chosen.value.every((item) => item.pinnedAt));
+
+/** Pins the chosen chats, or unpins them when all of them are pinned already (as on iOS). */
+async function pinChosen() {
+  actionError.value = null;
+  const makePinned = !areAllChosenPinned.value;
+  const items = chosen.value.filter((item) => Boolean(item.pinnedAt) !== makePinned);
+  selection.stop();
+  const results = await Promise.all(items.map((item) => chats.setPinned(item.id, makePinned)));
+  if (results.some((result) => result.isFailed)) actionError.value = AYLA_PIN_FAILED;
+}
+
+/** One chat asks with its name, as from its own menu; several ask once for all of them. */
+function askToDeleteChosen() {
+  actionError.value = null;
+  if (chosen.value.length === 1) {
+    const item = chosen.value[0]!;
+    selection.stop();
+    removeChat(item);
+  } else if (chosen.value.length > 1) {
+    deleteManyConfirmRef.value?.open();
+  }
+}
+
+async function confirmDeleteMany() {
+  const items = chosen.value;
+  selection.stop();
+  if (!items.length) return;
+  isDeletingMany.value = true;
+  for (const item of items) chats.hide(item.id);
+  if (items.some((item) => item.id === activeId.value)) await navigateTo(newChatPath(route));
+  const results = await Promise.all(items.map((item) => chats.deleteHidden(item.id)));
+  isDeletingMany.value = false;
+  if (results.some((result) => result.isFailed)) actionError.value = AYLA_SELECT_DELETE_FAILED;
+}
+
+// Another page, or the steps of a plan in place of the chats: selecting is over.
+watch([() => route.path, () => showsSteps.value], () => selection.stop());
 
 async function togglePin(item: Conversation) {
   actionError.value = null;
@@ -267,7 +316,7 @@ onBeforeUnmount(() => {
       :class="[asideClass, { 'md:hidden': isCollapsed && !isDrawerOpen }]"
       :style="{ '--ayla-sidebar-w': `${width}px` }"
       class="quiet-scroll fixed inset-y-0 left-0 z-40 flex w-66.5 flex-col border-r md:w-(--ayla-sidebar-w) border-rail-line bg-sidebar transition-transform motion-reduce:transition-none"
-      @keydown.esc="closeDrawerAndReturnFocus"
+      @keydown.esc="selection.isSelecting.value ? selection.stop() : closeDrawerAndReturnFocus()"
       @keydown="trapFocus"
     >
       <!-- The steps of a plan end where Figma puts the line above the messages (1363:2668, 368 px from the top). -->
@@ -411,6 +460,48 @@ onBeforeUnmount(() => {
             @lock="askToLock"
           />
         </div>
+
+        <!-- Selecting: what to do with the chosen chats. A solid strip, so the chats never shine through the buttons. -->
+        <div
+          v-if="selection.isSelecting.value && !showsSteps"
+          role="group"
+          :aria-label="AYLA_SELECT_BAR_LABEL"
+          class="flex shrink-0 flex-col gap-2 border-t border-rail-line bg-sidebar px-4 pb-3 pt-2.5"
+        >
+          <div class="flex items-center gap-2">
+            <p role="status" class="min-w-0 flex-1 text-xs font-medium text-subtle">
+              {{ chosen.length ? AYLA_SELECT_COUNT(chosen.length) : AYLA_SELECT_HINT }}
+            </p>
+            <button
+              type="button"
+              class="min-h-8 shrink-0 rounded-lg px-2 text-sm font-medium text-brand hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
+              @click="selection.stop()"
+            >
+              {{ AYLA_SELECT_DONE }}
+            </button>
+          </div>
+          <div class="flex gap-2">
+            <button
+              v-if="chats.state.value.canPin"
+              type="button"
+              :disabled="!chosen.length"
+              class="flex min-h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg bg-tint px-2 text-sm font-medium text-brand hover:bg-drop focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50"
+              @click="pinChosen"
+            >
+              <LayoutPaveIcon :name="areAllChosenPinned ? 'pinFilled' : 'pin'" class="size-3.5 shrink-0" />
+              <span class="truncate">{{ areAllChosenPinned ? AYLA_UNPIN : AYLA_PIN }}</span>
+            </button>
+            <button
+              type="button"
+              :disabled="!chosen.length || isDeletingMany"
+              class="flex min-h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg bg-danger px-2 text-sm font-medium text-white hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50"
+              @click="askToDeleteChosen"
+            >
+              <LayoutPaveIcon name="trash" class="size-3.5 shrink-0" />
+              <span class="truncate">{{ AYLA_SELECT_DELETE(chosen.length) }}</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       <AylaTranscript
@@ -454,6 +545,13 @@ onBeforeUnmount(() => {
       :message="deleteTarget ? getDeleteChatMessage(deleteTarget.title) : undefined"
       :confirm-label="AYLA_DELETE_CONFIRM"
       @confirm="confirmDelete"
+    />
+    <LayoutConfirmSheet
+      ref="deleteManyConfirm"
+      :title="AYLA_SELECT_DELETE_QUESTION(chosen.length)"
+      :message="AYLA_SELECT_DELETE_MESSAGE(chosen.length)"
+      :confirm-label="AYLA_SELECT_DELETE(chosen.length)"
+      @confirm="confirmDeleteMany"
     />
   </div>
 </template>
