@@ -316,11 +316,15 @@ export function useAylaActions() {
       case 'openApplications': return open(AYLA_VACANCIES_PATH, withChat(AYLA_VACANCIES_PATH, { tab: 'sollicitaties' }, conversationId));
       case 'showShares': return open(AYLA_PROFILE_PATH, withChat(AYLA_PROFILE_PATH, {}, conversationId));
       case 'openApplication': {
-        const found = await findApplication(target);
+        // By its job or company first; a place on the cards means that vacancy (iOS: known ?? counted ?? on the cards).
+        const byPlace = target ? null : shownVacancy(value);
+        const found = byPlace ? null : await findApplication(target);
         if (found) return open(AYLA_APPLICATION_PATH(found.id));
         // None yet: the CV maker starts one for the vacancy she means (iOS model.request(.application)).
-        const meant = await vacancyMeant(action);
-        if (!meant || 'problem' in meant) return { outcome: failed(AYLA_ACTION_NO_APPLICATION(target ?? 'die vacature')) };
+        const meant = byPlace ?? (await vacancyMeant(action));
+        if (!meant || 'problem' in meant) return { outcome: failed(meant && 'problem' in meant ? meant.problem : AYLA_ACTION_NO_APPLICATION(target ?? 'die vacature')) };
+        const existing = await findApplication(`${meant.vacancy.title} ${meant.vacancy.company}`);
+        if (existing && existing.id === meant.vacancy.id) return open(AYLA_APPLICATION_PATH(existing.id));
         try {
           sessionStorage.setItem(VACANCY_APPLY_STORAGE_KEY, JSON.stringify(meant.vacancy));
         } catch {
