@@ -114,6 +114,44 @@ async function addFiles(files: File[]) {
   }
 }
 
+// A photo or file on the clipboard is added as an attachment; plain text is pasted as usual.
+function handlePaste(event: ClipboardEvent) {
+  const named = attachments.value.filter((attachment) => attachment.name.startsWith(AYLA_PASTED_PHOTO)).length;
+  const files = pastedFiles(event, named);
+  if (!files.length) return;
+  event.preventDefault();
+  addFiles(files);
+}
+
+// Files dragged from the computer onto the field. The counter keeps the hint steady while the pointer moves over the
+// parts of the field, which each fire their own enter and leave.
+const dragDepth = ref(0);
+const isDraggingFiles = computed(() => dragDepth.value > 0);
+
+function handleDragEnter(event: DragEvent) {
+  if (!holdsFiles(event)) return;
+  event.preventDefault();
+  dragDepth.value += 1;
+}
+
+function handleDragOver(event: DragEvent) {
+  if (!holdsFiles(event)) return;
+  event.preventDefault();
+  if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+}
+
+function handleDragLeave(event: DragEvent) {
+  if (holdsFiles(event)) dragDepth.value = Math.max(0, dragDepth.value - 1);
+}
+
+function handleDrop(event: DragEvent) {
+  if (!holdsFiles(event)) return;
+  event.preventDefault();
+  dragDepth.value = 0;
+  addFiles(Array.from(event.dataTransfer?.files ?? []));
+  focus();
+}
+
 function handleFileChange(event: Event) {
   const input = event.target as HTMLInputElement;
   addFiles(Array.from(input.files ?? []));
@@ -141,7 +179,13 @@ defineExpose({ openFilePicker, focus });
 </script>
 
 <template>
-  <div class="flex w-full flex-col items-center">
+  <div
+    class="flex w-full flex-col items-center"
+    @dragenter="handleDragEnter"
+    @dragover="handleDragOver"
+    @dragleave="handleDragLeave"
+    @drop="handleDrop"
+  >
     <input
       ref="fileInput"
       type="file"
@@ -182,7 +226,10 @@ defineExpose({ openFilePicker, focus });
           @pick-plan="emit('pickPlan')"
         />
       </div>
-      <div class="relative flex min-h-27.25 flex-col rounded-composer bg-white px-4.5 pb-2.75 pt-4.25 shadow-composer">
+      <div
+        :class="isDraggingFiles ? 'outline-2 outline-dashed outline-brand' : ''"
+        class="relative flex min-h-27.25 flex-col rounded-composer bg-white px-4.5 pb-2.75 pt-4.25 shadow-composer"
+      >
         <div class="flex flex-1 gap-2">
           <AylaSlashIcon :blocks="4" class="mt-0.5 h-4.25 w-2.75" />
           <textarea
@@ -195,6 +242,7 @@ defineExpose({ openFilePicker, focus });
             aria-describedby="ayla-composer-notice"
             class="h-10 flex-1 resize-none overflow-y-auto bg-transparent text-xs font-semibold text-heading placeholder:text-subtle/40 focus:outline-none"
             @keydown="handleKeydown"
+          @paste="handlePaste"
           />
         </div>
         <div class="flex items-end gap-2">
@@ -238,7 +286,10 @@ defineExpose({ openFilePicker, focus });
           @remove="removeAttachment(index)"
         />
       </template>
-      <div class="flex min-h-13.25 items-center gap-3 rounded-composer bg-white py-2 pl-4.5 pr-2.75">
+      <div
+        :class="isDraggingFiles ? 'outline-2 outline-dashed outline-brand' : ''"
+        class="flex min-h-13.25 items-center gap-3 rounded-composer bg-white py-2 pl-4.5 pr-2.75"
+      >
         <AylaAttachMenu @add-file="openFilePicker" @add-photo="openPhotoPicker" @pick-item="emit('pickItem')" @pick-plan="emit('pickPlan')" />
         <AylaSlashIcon :blocks="4" class="h-4.25 w-2.75" />
         <textarea
@@ -251,6 +302,7 @@ defineExpose({ openFilePicker, focus });
           aria-describedby="ayla-composer-notice"
           class="h-7 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-1 text-sm font-medium text-heading placeholder:text-subtle/40 focus:outline-none"
           @keydown="handleKeydown"
+          @paste="handlePaste"
         />
         <AylaComposerButtons
           :can-send="canSend"
@@ -271,7 +323,8 @@ defineExpose({ openFilePicker, focus });
     </AylaTray>
 
     <p id="ayla-composer-notice" aria-live="polite" class="w-full max-w-147.75 px-3 text-sm">
-      <span v-if="notice" class="mt-2 block text-danger">{{ notice }}</span>
+      <span v-if="isDraggingFiles" class="mt-2 block font-medium text-brand">{{ AYLA_DROP_HINT }}</span>
+      <span v-else-if="notice" class="mt-2 block text-danger">{{ notice }}</span>
       <span v-else-if="isAtLimit" class="mt-2 block text-subtle">{{ AYLA_TEXT_TOO_LONG }}</span>
     </p>
   </div>
