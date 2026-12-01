@@ -167,14 +167,14 @@ watch(
       </p>
       <LayoutEmptyState
         v-else-if="form.placesFailed.value"
-        icon="search"
+        icon="IconSignalSlash"
         :title="REQUEST_ORGANISATION_FAILED_TITLE"
         :message="REQUEST_ORGANISATION_FAILED_MESSAGE"
         class="py-6"
       />
       <LayoutEmptyState
         v-else-if="!form.places.value.length"
-        icon="search"
+        icon="IconBuildingOfficeSolid"
         :title="REQUEST_ORGANISATION_NONE_TITLE"
         :message="REQUEST_ORGANISATION_NONE_MESSAGE"
         class="py-6"
