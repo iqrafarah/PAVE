@@ -389,9 +389,10 @@ async function runActions(request: AylaActionRequest, isConfirmed = false) {
   const hasFailed = run.results.some((result) => !result.ok);
   const hasMore = request.continues && request.actions.length >= AYLA_STEPS_PER_ROUND;
   const words = run.said.join(' ');
-  if ((hasMore || hasFailed) && !isConfirmed) {
+  // Reading evidence is the start of her answer: with the files she goes on at once, also after your Ja (iOS).
+  if (((hasMore || hasFailed) && !isConfirmed) || run.attachments.length) {
     await pause(500);
-    await conversation.continueAfter(run.results, words || null, aylaActions.appState(chatId));
+    await conversation.continueAfter(run.results, words || null, aylaActions.appState(chatId), run.attachments);
   } else if (words) {
     conversation.say(words);
   }
@@ -600,7 +601,16 @@ watch(
   { immediate: true },
 );
 
+// A mail Ayla wrote: it opens filled in, and you send it yourself.
+const isMailOpen = computed({
+  get: () => aylaActions.mailRequest.value !== null,
+  set: (open) => {
+    if (!open) aylaActions.mailRequest.value = null;
+  },
+});
+
 onMounted(() => {
+  aylaActions.loadAppState();
   if (vacancyChat.state.value.pending) sendVacancyQuestion();
   text.value = readDraft(conversationId.value);
   // A step to talk through: its question is ready in the chatbox.
@@ -661,7 +671,9 @@ defineExpose({ openFilePicker });
       <AylaVoiceDock v-if="voice.isActive.value" class="relative mb-3" />
       <!-- While Ayla saves, above her message, where the chat goes on. -->
       <AylaPixelLoader v-if="isSavingToVault" class="relative mb-4" mode="thinking" :label="AYLA_VAULT_SAVING" />
-      <AylaActivityPill v-if="actionSteps.length" class="relative mb-2.5" :steps="actionSteps" />
+      <Transition name="motion-rise">
+        <AylaActivityPill v-if="actionSteps.length" class="relative mb-2.5" :steps="actionSteps" />
+      </Transition>
       <AylaLatestBubble
         v-if="latestAnswer?.text && !(missingLook && lastAdded)"
         :key="latestAnswer.id"
@@ -788,6 +800,8 @@ defineExpose({ openFilePicker });
       @change="addLook"
     />
     <VaultRequestDialog :item-id="confirmItemId" @close="confirmItemId = null" />
+    <VaultItemEditDialog :item-id="aylaActions.editRequest.value?.itemId ?? null" :changes="aylaActions.editRequest.value?.changes" @close="aylaActions.editRequest.value = null" />
+    <EmailComposeDialog v-model:open="isMailOpen" :prefill="aylaActions.mailRequest.value" @sent="aylaActions.mailRequest.value = null" />
     <AylaVaultPicker ref="picker" @pick="pickItems" />
     <PlanPickerDialog v-model:open="isPickingPlan" :conversation-id="conversationId" @new-plan="isCreatingPlan = true" />
     <PlanEditorDialog v-model:open="isCreatingPlan" :plan="null" @created="joinNewPlan" />

@@ -220,6 +220,8 @@ onMounted(() => {
       @confirm="forgetAll"
     />
 
-    <AylaUndoToast v-if="undoForget.pendingId.value" :message="MEMORY_FORGET" @undo="undoForget.undo" />
+    <Transition name="motion-toast">
+      <AylaUndoToast v-if="undoForget.pendingId.value" :message="MEMORY_FORGET" @undo="undoForget.undo" />
+    </Transition>
   </div>
 </template>

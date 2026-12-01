@@ -15,6 +15,7 @@ const emit = defineEmits<{
 }>();
 
 const filter = ref(emptyVacancyFilter());
+const stagger = useStagger();
 const shown = computed(() => applyVacancyFilter(filter.value, props.vacancies));
 const sources = computed(() => [...new Set(shown.value.map((vacancy) => vacancySource(vacancy.source)).filter(Boolean))]);
 
@@ -40,7 +41,15 @@ defineExpose({ tintOf });
         {{ VACANCY_FILTER_CLEAR }}
       </button>
     </div>
-    <ul class="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+    <!-- The cards come up one after another; with a filter the others move to their new place. -->
+    <TransitionGroup
+      tag="ul"
+      name="motion-cards"
+      appear
+      class="grid grid-cols-[repeat(auto-fill,minmax(min(17rem,100%),1fr))] gap-3.5"
+      @before-enter="stagger.onBeforeEnter"
+      @after-enter="stagger.onAfterEnter"
+    >
       <li v-for="vacancy in shown" :key="vacancy.id">
         <VacancyCard
           :vacancy="vacancy"
@@ -50,7 +59,7 @@ defineExpose({ tintOf });
           @ask="emit('ask', vacancy)"
         />
       </li>
-    </ul>
+    </TransitionGroup>
     <p v-if="sources.length" class="text-center text-xs text-subtle">{{ sources.join(' · ') }}</p>
   </div>
 </template>

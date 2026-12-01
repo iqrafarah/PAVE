@@ -7,6 +7,8 @@ import type { DraftField } from '~/utils/vault/vaultAdd';
 // means it has to be confirmed again, and asks once more before saving. Closing with changes asks first.
 const props = defineProps<{
   itemId: string | null;
+  // Ayla's changes ("eind: 2026-06-30; titel: …"), already filled in; you read them and save yourself.
+  changes?: string | null;
 }>();
 
 const emit = defineEmits<{
@@ -97,7 +99,7 @@ watch(
       organisationLocation: current.organisationLocation ?? '',
       days: { start: current.startDate, end: current.endDate, issued: current.issuedOn },
     };
-    draft.value = { ...loaded };
+    draft.value = props.changes ? withAylaChanges(loaded, props.changes) : { ...loaded };
     initialDraft.value = { ...loaded };
     folderIds.value = [...current.folderIds];
     removedFiles.value = [];

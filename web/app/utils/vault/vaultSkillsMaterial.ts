@@ -1,3 +1,5 @@
+import { isWord, wordText } from '~/utils/vault/vaultWordText';
+
 // What Ayla looks at for her skill proposal besides the form (iOS VaultSkillsMaterialReader): the text of a PDF or text
 // file, and a small JPEG photo of an image or of a PDF without text (a scan). Only sent when she is asked, and nothing
 // of it is stored. A Word file cannot be read here and is left out.
@@ -109,6 +111,10 @@ export async function readSkillsMaterial(documents: File[]): Promise<VaultSkills
       const read = await readPdf(file);
       if (read?.text) material.files.push({ name: file.name, text: read.text });
       else if (read?.photo && material.images.length < MAXIMUM_IMAGES) material.images.push({ name: file.name, data: read.photo });
+    } else if (isWord(file)) {
+      const buffer = await file.arrayBuffer().catch(() => null);
+      const text = buffer ? await wordText(buffer) : null;
+      if (text) material.files.push({ name: file.name, text: text.slice(0, MAXIMUM_TEXT_LENGTH) });
     } else if (isText(file)) {
       const text = (await file.text().catch(() => '')).trim().slice(0, MAXIMUM_TEXT_LENGTH);
       if (text) material.files.push({ name: file.name, text });

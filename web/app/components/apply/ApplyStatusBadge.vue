@@ -15,8 +15,15 @@ const look = computed(() => LOOKS[props.status]);
 </script>
 
 <template>
-  <span :class="look" class="inline-flex h-6 shrink-0 items-center whitespace-nowrap rounded-md px-2 text-xs font-medium">
-    <span class="sr-only">{{ APPLY_STATUS_LABEL }}:</span>
-    {{ APPLY_STATUS_NAMES[status] }}
-  </span>
+  <Transition name="motion-pop" mode="out-in">
+    <span
+      :key="status"
+      :class="look"
+      style="--pop-from: 0.85"
+      class="inline-flex h-6 shrink-0 items-center whitespace-nowrap rounded-md px-2 text-xs font-medium"
+    >
+      <span class="sr-only">{{ APPLY_STATUS_LABEL }}:</span>
+      {{ APPLY_STATUS_NAMES[status] }}
+    </span>
+  </Transition>
 </template>

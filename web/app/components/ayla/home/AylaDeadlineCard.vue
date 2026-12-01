@@ -20,6 +20,7 @@ onMounted(() => void applications.load());
 </script>
 
 <template>
+  <Transition name="motion-rise">
   <NuxtLink
     v-if="near"
     :to="applyRoute(near.draft.vacancy.id)"
@@ -35,4 +36,5 @@ onMounted(() => void applications.load());
     </span>
     <PaveAssetIcon name="IconChevronRight" class="size-3 shrink-0 text-subtle" />
   </NuxtLink>
+  </Transition>
 </template>

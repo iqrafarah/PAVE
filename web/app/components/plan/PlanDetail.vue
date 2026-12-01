@@ -261,6 +261,7 @@ const panel = 'rounded-2xl border border-card-line bg-white';
               {{ step.title }}
             </p>
             <p v-if="step.summary" translate="no" class="text-xs text-subtle">{{ step.summary }}</p>
+            <p v-if="planStepExtras(step)" class="text-xs text-subtle">{{ planStepExtras(step) }}</p>
             <p class="flex items-center gap-1.5 text-xs text-subtle">
               <PaveAssetIcon :name="planStepIcon(step.kind)" :class="step.status === 'active' ? 'text-brand' : 'text-subtle'" class="size-3.5" />
               {{ planKindTitle(step.kind) }}
