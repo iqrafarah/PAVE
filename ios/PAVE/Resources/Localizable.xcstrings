@@ -7477,23 +7477,6 @@
         }
       }
     },
-    "Bevestiging aanvragen": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Request confirmation"
-          }
-        },
-        "pap": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pidi konfirmashon"
-          }
-        }
-      }
-    },
     "Bevestiging aanvragen werkt nog niet in deze versie van PAVE. Er is niets naar %@ gestuurd en niets bewaard.": {
       "extractionState": "manual",
       "localizations": {
@@ -8293,19 +8276,19 @@
         }
       }
     },
-    "Bij deze vestiging kan niemand dit soort bewijs bevestigen.": {
+    "Bij deze vestiging kan niemand dit soort bewijs verifiëren.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No one at this branch can confirm this type of evidence."
+            "value": "No one at this branch can verify this type of evidence."
           }
         },
         "pap": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ningun hende na e sukursal aki por konfirmá e tipo di prueba aki."
+            "value": "Ningun hende na e sukursal aki por verifiká e tipo di prueba aki."
           }
         }
       }
@@ -11931,19 +11914,19 @@
         }
       }
     },
-    "Deze persoon mag dit soort bewijs niet bevestigen. Kies iemand anders.": {
+    "Deze persoon mag dit soort bewijs niet verifiëren. Kies iemand anders.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This person isn't allowed to confirm this type of evidence. Choose someone else."
+            "value": "This person isn't allowed to verify this type of evidence. Choose someone else."
           }
         },
         "pap": {
           "stringUnit": {
             "state": "translated",
-            "value": "E persona aki no mag konfirmá e tipo di prueba aki. Skohe un otro hende."
+            "value": "E persona aki no mag verifiká e tipo di prueba aki. Skohe un otro hende."
           }
         }
       }
@@ -24802,19 +24785,19 @@
         }
       }
     },
-    "Kort: alleen titel, organisatie, periode en status. Uitgebreid: ook de beschrijving en vaardigheden. Bestanden uit je kluis deel je niet.": {
+    "Kort: alleen titel, organisatie, periode en status. Uitgebreid: ook de beschrijving en vaardigheden. Een bestand gaat alleen mee als je dat aanzet.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Short: only title, organisation, period and status. Detailed: also the description and skills. You don't share files from your vault."
+            "value": "Short: only title, organisation, period and status. Detailed: also the description and skills. A file only goes along when you switch it on."
           }
         },
         "pap": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kòrtiku: solamente título, organisashon, periodo i status. Detayá: tambe e deskripshon i abilidatnan. Bo no ta kompartí archivo for di bo kaha fuerte."
+            "value": "Kòrtiku: solamente título, organisashon, periodo i status. Detayá: tambe e deskripshon i abilidatnan. Un archivo ta bai huntu solamente si bo pone esaki aden."
           }
         }
       }

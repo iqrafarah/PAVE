@@ -1,7 +1,7 @@
 import PAVECore
 import SwiftUI
 
-/// Aanpassen, Bevestiging aanvragen, In mappen and Verwijderen, for the menu on the item page and the long press on a card.
+/// Aanpassen, Laten verifiëren, In mappen and Verwijderen, for the menu on the item page and the long press on a card.
 /// In an open folder also Verplaatsen naar: out of this folder into another one, like dragging it.
 struct VaultItemActionButtons: View {
     @Environment(VaultModel.self) private var model

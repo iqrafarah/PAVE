@@ -23,7 +23,9 @@ struct VaultItemDetailView: View {
     @State private var download: VaultDownload?
     @State private var downloadFailed = false
 
-    private var item: VaultItem? { model.items.first { $0.id == itemID } }
+    /// Also an archived item, opened from Instellingen › Archief: it can be looked at and put back, not changed or sent.
+    private var item: VaultItem? { model.items.first { $0.id == itemID } ?? model.archived.first { $0.id == itemID } }
+    private var isArchived: Bool { model.archived.contains { $0.id == itemID } }
     /// Opened from "Bewijs geverifieerd" or "Bewijs afgewezen": the status turns from "In afwachting" into the result,
     /// once. Kept for this view, so it does not turn again when the vault reloads.
     @State private var newsFrom: VaultStatusMorph.Badge?
@@ -56,7 +58,7 @@ struct VaultItemDetailView: View {
         .buttonStyle(.pave)
         .accessibilityHint(VaultMessages.statusInfoHint)
         .popover(isPresented: $showsStatusInfo, attachmentAnchor: .rect(.bounds), arrowEdge: .top) {
-            VaultStatusInfo(item: item, onRequest: item.status == .verified || item.isAwaitingReview ? nil : {
+            VaultStatusInfo(item: item, onRequest: isArchived || item.status == .verified || item.isAwaitingReview ? nil : {
                 showsStatusInfo = false
                 requestsConfirmation = true
             })
@@ -147,8 +149,12 @@ struct VaultItemDetailView: View {
         guard let item else { return [] }
         var actions: [(String, () -> Void)] = []
         if askAylaAbout != nil { actions.append((AylaMessages.askAboutItem, { ask(about: item) })) }
-        actions.append(("Aanpassen", { isEditing = true }))
-        if item.status != .verified { actions.append((VaultMessages.requestAction, { requestsConfirmation = true })) }
+        if isArchived {
+            actions.append((RetentionMessages.restore, { restore(item) }))
+        } else {
+            actions.append(("Aanpassen", { isEditing = true }))
+            if item.status != .verified { actions.append((VaultMessages.requestAction, { requestsConfirmation = true })) }
+        }
         actions.append(("Klaar", { dismiss() }))
         var menus = [CameraMenu(id: "item-actions", title: "Acties", symbol: "ellipsis.circle", items: actions.map(\.0), onPress: { index in
             if actions.indices.contains(index) { actions[index].1() }
@@ -186,6 +192,7 @@ struct VaultItemDetailView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     // In the content rather than the navigation bar: on the outer display of the iPhone Duo the bar puts
                     // its buttons in the status column, where the sheet does not reach.
+                    if !isArchived {
                     Menu {
                         VaultItemActionButtons(
                             item: item,
@@ -202,6 +209,7 @@ struct VaultItemDetailView: View {
                             .contentShape(.circle)
                     }
                     .accessibilityLabel("Meer")
+                    }
                 }
 
                 section("Status") {
@@ -228,7 +236,7 @@ struct VaultItemDetailView: View {
                         }
                         // Also after a change: a verified item that was changed is Niet geverifieerd again and can be sent anew.
                         // While a request is open there is nothing to send: the reviewer decides first.
-                        if item.status != .verified, !item.isAwaitingReview {
+                        if !isArchived, item.status != .verified, !item.isAwaitingReview {
                             PaveSecondaryButton(
                                 title: item.status == .rejected ? VaultMessages.requestAgainAction : VaultMessages.requestAction,
                                 icon: .iconCheckBadgeSolid
@@ -312,11 +320,21 @@ struct VaultItemDetailView: View {
                 if askAylaAbout != nil {
                     PavePrimaryButton(title: AylaMessages.askAboutItem) { ask(about: item) }
                 }
-                PaveSecondaryButton(title: "Aanpassen", icon: .iconPencil) { isEditing = true }
+                if isArchived {
+                    PaveSecondaryButton(title: RetentionMessages.restore, icon: .iconArrowUturnLeftSolid) { restore(item) }
+                } else {
+                    PaveSecondaryButton(title: "Aanpassen", icon: .iconPencil) { isEditing = true }
+                }
             }
             .padding(20)
             .frame(maxWidth: 560, alignment: .leading)
             .frame(maxWidth: .infinity)
+        }
+    }
+
+    private func restore(_ item: VaultItem) {
+        Task {
+            if await model.setArchived(false, item) { PaveHaptics.success() }
         }
     }
 

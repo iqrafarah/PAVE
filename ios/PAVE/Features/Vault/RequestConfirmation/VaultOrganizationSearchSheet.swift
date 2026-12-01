@@ -30,7 +30,7 @@ struct VaultOrganizationSearchSheet: View {
 
     private var query: Query { .init(text: text, kind: kind) }
 
-    /// A page in the stack of "Bevestiging aanvragen" (back button), not a third sheet over it.
+    /// A page in the stack of "Laten verifiëren" (back button), not a third sheet over it.
     var body: some View {
         Group {
             List {
