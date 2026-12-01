@@ -37,7 +37,7 @@ onMounted(() => {
     class="mt-3 flex w-full items-center gap-3 rounded-xl border border-card-border bg-white p-3 text-left hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-60"
     @click="go"
   >
-    <VaultIcon src="/images/plan/general.svg" class="size-4.5 shrink-0 text-brand" />
+    <PaveAssetIcon name="IconMapSolid" class="size-4.5 text-brand" />
     <span class="flex min-w-0 flex-1 flex-col gap-0.5">
       <span class="text-sm font-semibold text-heading">{{ plan ? PLAN_VACANCY_OPEN : PLAN_VACANCY_MAKE }}</span>
       <span class="text-xs text-subtle">{{ line }}</span>

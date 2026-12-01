@@ -7,9 +7,9 @@ const emit = defineEmits<{
 }>();
 
 const ACTIONS = [
-  { id: 'item', label: AYLA_ADD_ITEM_LABEL, icon: '/images/ayla/add-item.svg', width: 18, height: 16 },
-  { id: 'plan', label: AYLA_ADD_PLAN_LABEL, icon: '/images/ayla/add-plan.svg', width: 17, height: 16 },
-  { id: 'file', label: AYLA_ADD_FILE_LABEL, icon: '/images/ayla/add-file.svg', width: 14.6, height: 15.6 },
+  { id: 'item', label: AYLA_ADD_ITEM_LABEL, icon: 'IconFolder', iconClass: 'size-4.5' },
+  { id: 'plan', label: AYLA_ADD_PLAN_LABEL, icon: 'IconMap', iconClass: 'size-4.25' },
+  { id: 'file', label: AYLA_ADD_FILE_LABEL, icon: 'IconPaperclip', iconClass: 'size-4' },
 ] as const;
 
 function choose(id: (typeof ACTIONS)[number]['id']) {
@@ -28,7 +28,7 @@ function choose(id: (typeof ACTIONS)[number]['id']) {
       class="inline-flex items-center gap-2 rounded-md hover:text-brand focus-visible:outline-2 focus-visible:outline-brand"
       @click="choose(action.id)"
     >
-      <VaultIcon :src="action.icon" class="text-brand" :width="action.width" :height="action.height" />
+      <PaveAssetIcon :name="action.icon" :class="action.iconClass" class="text-brand" />
       <span class="whitespace-nowrap max-sm:sr-only">{{ action.label }}</span>
     </button>
   </div>

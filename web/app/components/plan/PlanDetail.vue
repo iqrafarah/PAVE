@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Plan, PlanStep } from '~/types/plan';
+import type { PaveAssetIconName } from '~/utils/icons/paveAssetIcons';
 
 // The page of one plan (iOS PlanDetailView): its goal and progress, all steps, its project and its chats with Ayla.
 // From here you go on with Ayla (the latest chat of the plan, or a new one for the step you are on) and change the
@@ -43,18 +44,20 @@ const planChats = computed(() => {
 });
 const deleteMessage = computed(() => (props.plan.conversations.length ? PLAN_DELETE_BODY_CHATS(props.plan.conversations.length) : PLAN_DELETE_BODY));
 
+const assetSrc = (name: PaveAssetIconName) => `/images/icons/${name}.svg`;
+
 function stepOptions(step: PlanStep, index: number) {
-  const options = [{ id: 'discuss', label: PLAN_DISCUSS_STEP, icon: planStepIcon('conversation') }];
-  if (step.status !== 'done') options.push({ id: 'done', label: PLAN_MARK_DONE, icon: '/images/vault/status-verified.svg' });
-  if (step.status !== 'active') options.push({ id: 'active', label: PLAN_MARK_ACTIVE, icon: planStepIcon('action') });
-  if (step.status === 'done' || step.status === 'skipped') options.push({ id: 'upcoming', label: PLAN_MARK_UPCOMING, icon: '/images/vault/icons/ArrowPath.svg' });
-  if (step.status !== 'skipped' && step.status !== 'done') options.push({ id: 'skipped', label: PLAN_MARK_SKIPPED, icon: '/images/vault/icons/ArrowPath.svg' });
+  const options = [{ id: 'discuss', label: PLAN_DISCUSS_STEP, icon: assetSrc(planStepIcon('conversation')) }];
+  if (step.status !== 'done') options.push({ id: 'done', label: PLAN_MARK_DONE, icon: assetSrc('IconCheckCircleSolid') });
+  if (step.status !== 'active') options.push({ id: 'active', label: PLAN_MARK_ACTIVE, icon: assetSrc(planStepIcon('action')) });
+  if (step.status === 'done' || step.status === 'skipped') options.push({ id: 'upcoming', label: PLAN_MARK_UPCOMING, icon: assetSrc('IconArrowPath') });
+  if (step.status !== 'skipped' && step.status !== 'done') options.push({ id: 'skipped', label: PLAN_MARK_SKIPPED, icon: assetSrc('IconArrowPath') });
   const place = planKindPlace(step.kind);
-  if (place) options.push({ id: 'place', label: place.label, icon: planStepIcon(step.kind) });
-  if (step.conversationId) options.push({ id: 'chat', label: PLAN_OPEN_STEP_CHAT, icon: planStepIcon('conversation') });
-  if (index > 0) options.push({ id: 'up', label: PLAN_MOVE_UP, icon: '/images/vault/icons/ArrowLeft.svg' });
-  if (index < props.plan.steps.length - 1) options.push({ id: 'down', label: PLAN_MOVE_DOWN, icon: '/images/vault/icons/ArrowLeft.svg' });
-  options.push({ id: 'edit', label: PLAN_EDIT_STEP, icon: '/images/vault/icons/Pencil.svg' });
+  if (place) options.push({ id: 'place', label: place.label, icon: assetSrc(planStepIcon(step.kind)) });
+  if (step.conversationId) options.push({ id: 'chat', label: PLAN_OPEN_STEP_CHAT, icon: assetSrc(planStepIcon('conversation')) });
+  if (index > 0) options.push({ id: 'up', label: PLAN_MOVE_UP, icon: assetSrc('IconArrowsRightLeftSolid') });
+  if (index < props.plan.steps.length - 1) options.push({ id: 'down', label: PLAN_MOVE_DOWN, icon: assetSrc('IconArrowsRightLeftSolid') });
+  options.push({ id: 'edit', label: PLAN_EDIT_STEP, icon: assetSrc('IconPencilSolid') });
   return options;
 }
 
@@ -151,21 +154,21 @@ const panel = 'rounded-2xl border border-card-line bg-white';
   <article class="flex flex-col gap-7">
     <div class="flex items-center justify-between gap-2">
       <button type="button" :class="linkButton" @click="emit('back')">
-        <LayoutPaveIcon name="arrowLeft" class="size-4" />
+        <PaveAssetIcon name="IconChevronRightSolid" class="size-4 rotate-180" />
         {{ PLAN_BACK }}
       </button>
       <VaultMenu
         :label="PLAN_MORE"
         align="right"
         :options="[
-          { id: 'edit', label: PLAN_RENAME, icon: '/images/vault/icons/Pencil.svg' },
-          { id: 'add', label: PLAN_ADD_STEP, icon: '/images/vault/icons/Plus.svg' },
-          { id: 'propose', label: PLAN_PROPOSE_STEPS, icon: planStepIcon('conversation') },
-          ...(canReview ? [{ id: 'review', label: PLAN_REVIEW, icon: planStepIcon('conversation') }] : []),
+          { id: 'edit', label: PLAN_RENAME, icon: assetSrc('IconPencilSolid') },
+          { id: 'add', label: PLAN_ADD_STEP, icon: assetSrc('IconPlusCircleSolid') },
+          { id: 'propose', label: PLAN_PROPOSE_STEPS, icon: assetSrc('IconAyla') },
+          ...(canReview ? [{ id: 'review', label: PLAN_REVIEW, icon: assetSrc('IconAyla') }] : []),
           isFinished
-            ? { id: 'reopen', label: PLAN_REOPEN, icon: '/images/vault/icons/ArrowPath.svg' }
-            : { id: 'complete', label: PLAN_COMPLETE, icon: '/images/vault/status-verified.svg' },
-          { id: 'delete', label: PLAN_DELETE, icon: '/images/vault/icons/Trash.svg' },
+            ? { id: 'reopen', label: PLAN_REOPEN, icon: assetSrc('IconArrowUturnLeftSolid') }
+            : { id: 'complete', label: PLAN_COMPLETE, icon: assetSrc('IconCheckCircleSolid') },
+          { id: 'delete', label: PLAN_DELETE, icon: assetSrc('IconTrashSolid') },
         ]"
         toggle-class="flex size-10 items-center justify-center rounded-pill text-heading hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
         @select="
@@ -181,7 +184,7 @@ const panel = 'rounded-2xl border border-card-line bg-white';
         "
       >
         <template #label>
-          <LayoutPaveIcon name="ellipsis" class="size-5" />
+          <PaveAssetIcon name="IconEllipsis" class="size-5" />
           <span class="sr-only">{{ PLAN_MORE }}</span>
         </template>
       </VaultMenu>
@@ -219,7 +222,7 @@ const panel = 'rounded-2xl border border-card-line bg-white';
           <option value="">{{ PLAN_NO_PROJECT }}</option>
           <option v-for="project in projects.state.value.projects" :key="project.id" :value="project.id" translate="no">{{ project.name }}</option>
         </select>
-        <LayoutIcon name="chevronDown" class="pointer-events-none absolute right-3 size-3.5 text-subtle" />
+        <PaveAssetIcon name="IconChevronDown" class="pointer-events-none absolute right-3 size-3.5 text-subtle" />
       </label>
       <p class="text-xs text-subtle">{{ projectId ? PLAN_LINKED_PROJECT_HINT : PLAN_LINK_PROJECT_HINT }}</p>
     </section>
@@ -242,7 +245,7 @@ const panel = 'rounded-2xl border border-card-line bg-white';
             class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             @click="toggleDone(step)"
           >
-            <LayoutIcon v-if="step.status === 'done'" name="check" class="size-3.5" />
+            <PaveAssetIcon v-if="step.status === 'done'" name="IconCheck" class="size-3.5" />
             <span v-else-if="step.status === 'active'" class="size-2 rounded-full bg-brand" />
           </button>
           <div class="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -255,7 +258,7 @@ const panel = 'rounded-2xl border border-card-line bg-white';
             </p>
             <p v-if="step.summary" translate="no" class="text-xs text-subtle">{{ step.summary }}</p>
             <p class="flex items-center gap-1.5 text-xs text-subtle">
-              <VaultIcon :src="planStepIcon(step.kind)" :class="step.status === 'active' ? 'text-brand' : 'text-subtle'" class="size-3.5" />
+              <PaveAssetIcon :name="planStepIcon(step.kind)" :class="step.status === 'active' ? 'text-brand' : 'text-subtle'" class="size-3.5" />
               {{ planKindTitle(step.kind) }}
               <template v-if="step.status === 'active' || step.status === 'skipped'"> · {{ PLAN_STATUS[step.status] }}</template>
             </p>
@@ -268,7 +271,7 @@ const panel = 'rounded-2xl border border-card-line bg-white';
             @select="stepAction(step, $event)"
           >
             <template #label>
-              <LayoutPaveIcon name="ellipsis" class="size-4.5" />
+              <PaveAssetIcon name="IconEllipsis" class="size-4.5" />
               <span class="sr-only">{{ PLAN_STEP_ACTIONS(step.title) }}</span>
             </template>
           </VaultMenu>
@@ -276,7 +279,7 @@ const panel = 'rounded-2xl border border-card-line bg-white';
       </ol>
       <div class="flex flex-wrap gap-1">
         <button type="button" :class="linkButton" @click="addStep">
-          <LayoutPaveIcon name="plus" class="size-3.5" />
+          <PaveAssetIcon name="IconPlus" class="size-3.5" />
           {{ PLAN_ADD_STEP }}
         </button>
         <button type="button" :class="linkButton" @click="isProposing = true">
@@ -299,7 +302,7 @@ const panel = 'rounded-2xl border border-card-line bg-white';
             :to="`/ayla/${chat.id}`"
             class="flex min-h-14 min-w-0 flex-1 items-center gap-3 px-4 py-2 hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
           >
-            <LayoutPaveIcon name="chat" class="size-4 shrink-0 text-brand" />
+            <PaveAssetIcon name="IconChat" class="size-4 text-brand" />
             <span class="flex min-w-0 flex-col">
               <span translate="no" class="truncate text-sm font-medium text-heading">{{ chat.title || PLAN_UNTITLED_CONVERSATION(planChats.length - index) }}</span>
               <span v-if="chat.stepId" translate="no" class="truncate text-xs text-subtle">{{ plan.steps.find((step) => step.id === chat.stepId)?.title }}</span>
@@ -311,7 +314,7 @@ const panel = 'rounded-2xl border border-card-line bg-white';
             class="flex size-9 shrink-0 items-center justify-center rounded-lg text-subtle hover:bg-surface hover:text-danger focus-visible:outline-2 focus-visible:outline-brand"
             @click="plans.detach(plan.id, chat.id)"
           >
-            <LayoutPaveIcon name="xMark" class="size-3.5" />
+            <PaveAssetIcon name="IconMinusCircleSolid" class="size-4" />
             <span class="sr-only">{{ PLAN_DETACH_CONVERSATION }}: {{ chat.title }}</span>
           </button>
         </li>

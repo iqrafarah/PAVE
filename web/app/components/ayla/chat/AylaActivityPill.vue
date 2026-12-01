@@ -37,8 +37,8 @@ const title = computed(() => {
           }"
           aria-hidden="true"
         >
-          <LayoutIcon v-if="step.state === 'done'" name="check" class="!size-2.5 stroke-[3]" />
-          <LayoutIcon v-else-if="step.state === 'failed'" name="close" class="!size-2.5 stroke-[3]" />
+          <PaveAssetIcon v-if="step.state === 'done'" name="IconCheck" class="size-3" />
+          <PaveAssetIcon v-else-if="step.state === 'failed'" name="IconXMark" class="size-2.5" />
         </span>
         <span class="min-w-0 flex-1 break-words text-xs font-medium" :class="step.state === 'waiting' ? 'text-subtle' : 'text-heading'">
           <span translate="no">{{ step.title }}</span>
@@ -62,7 +62,7 @@ const title = computed(() => {
       <span v-if="isBusy && steps.length > 1" class="shrink-0 text-xs tabular-nums text-subtle">
         {{ AYLA_ACTION_PROGRESS(Math.min(finished + 1, steps.length), steps.length) }}
       </span>
-      <LayoutIcon name="chevronDown" class="!size-4 text-subtle transition-transform motion-reduce:transition-none" :class="isOpen ? '' : 'rotate-180'" />
+      <PaveAssetIcon name="IconChevronDown" class="size-4 text-subtle transition-transform motion-reduce:transition-none" :class="isOpen ? '' : 'rotate-180'" />
     </button>
   </section>
 </template>

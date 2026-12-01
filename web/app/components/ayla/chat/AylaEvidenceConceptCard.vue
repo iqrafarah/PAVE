@@ -45,10 +45,7 @@ const files = computed(() => props.item.attachments ?? []);
 <template>
   <section :aria-labelledby="titleId" class="flex flex-col gap-3.5 rounded-2xl border border-card-line bg-white p-4">
     <header class="flex items-center gap-2.5">
-      <span v-if="isAdded" class="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand text-white" aria-hidden="true">
-        <LayoutIcon name="check" class="!size-3 stroke-[3]" />
-      </span>
-      <LayoutIcon v-else name="file" class="text-brand" />
+      <PaveAssetIcon :name="isAdded ? 'IconCheckBadgeSolid' : 'IconDocumentPlusSolid'" class="size-5 text-brand" />
       <h2 :id="titleId" class="text-sm font-semibold text-heading">{{ heading }}</h2>
     </header>
 

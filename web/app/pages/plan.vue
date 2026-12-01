@@ -45,7 +45,7 @@ onMounted(() => plans.load());
           class="flex min-h-10 items-center gap-1.5 rounded-pill bg-brand px-4 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           @click="isCreating = true"
         >
-          <LayoutPaveIcon name="plus" class="size-3.5" />
+          <PaveAssetIcon name="IconPlus" class="size-3.5" />
           {{ PLAN_NEW }}
         </button>
       </div>
@@ -70,7 +70,7 @@ onMounted(() => plans.load());
           class="flex min-h-11 items-center gap-1.5 rounded-pill bg-brand px-5 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           @click="isCreating = true"
         >
-          <LayoutPaveIcon name="plus" class="size-3.5" />
+          <PaveAssetIcon name="IconPlus" class="size-3.5" />
           {{ PLAN_NEW }}
         </button>
       </div>

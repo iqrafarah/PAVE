@@ -1,4 +1,5 @@
-// The icons of the iOS app (ios/PAVE/Resources/Assets.xcassets), by their asset name, in public/images/icons/.
+// The icons of the iOS app (ios/PAVE/Resources/Assets.xcassets and ios/Shared/Assets.xcassets), by their asset
+// name, in public/images/icons/.
 export const PAVE_ASSET_ICONS = [
   'IconAcademicCap',
   'IconAcademicCapOutline',
@@ -53,6 +54,7 @@ export const PAVE_ASSET_ICONS = [
   'IconCloudArrowUpSolid',
   'IconCodeBracketOutline',
   'IconCodeBracketSolid',
+  'IconCompose',
   'IconComputerDesktopSolid',
   'IconDatabase',
   'IconDevicePhoneMobile',

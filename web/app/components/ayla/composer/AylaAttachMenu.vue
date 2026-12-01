@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { PaveAssetIconName } from '~/utils/icons/paveAssetIcons';
+
 // The plus button in the chat field and what it adds to a message (iOS AylaAttachMenu): it opens upwards over the
 // left side of the field. An item from the vault becomes what the conversation is about; "Plan toevoegen" puts the
 // chat in one of your plans or in a new one.
@@ -16,9 +18,8 @@ interface AttachRow {
   id: string;
   label: string;
   note?: string;
-  icon: string;
-  width: number;
-  height: number;
+  icon: PaveAssetIconName;
+  iconClass: string;
   isAvailable: boolean;
 }
 
@@ -27,14 +28,13 @@ const ROWS = computed<AttachRow[]>(() => [
     id: 'item',
     label: AYLA_ATTACH_ITEM_LABEL,
     note: hasVaultItems.value ? undefined : AYLA_VAULT_EMPTY_NOTE,
-    icon: '/images/ayla/add-item.svg',
-    width: 18,
-    height: 16,
+    icon: 'IconFolder',
+    iconClass: 'size-4.5',
     isAvailable: hasVaultItems.value,
   },
-  { id: 'plan', label: AYLA_ADD_PLAN_LABEL, icon: '/images/ayla/add-plan.svg', width: 17, height: 16, isAvailable: true },
-  { id: 'file', label: AYLA_ADD_FILE_LABEL, icon: '/images/ayla/add-file.svg', width: 14.6, height: 15.6, isAvailable: true },
-  { id: 'photo', label: AYLA_ADD_PHOTO_LABEL, icon: '/images/vault/icons/PhotoSolid.svg', width: 16, height: 16, isAvailable: true },
+  { id: 'plan', label: AYLA_ADD_PLAN_LABEL, icon: 'IconMap', iconClass: 'size-4.25', isAvailable: true },
+  { id: 'file', label: AYLA_ADD_FILE_LABEL, icon: 'IconPaperclip', iconClass: 'size-4', isAvailable: true },
+  { id: 'photo', label: AYLA_ADD_PHOTO_LABEL, icon: 'IconPhotoSolid', iconClass: 'size-4', isAvailable: true },
 ]);
 
 const isOpen = ref(false);
@@ -108,12 +108,10 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', handlePointerD
       class="flex size-7 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-brand"
       @click="isOpen ? close(false) : open()"
     >
-      <VaultIcon
-        src="/images/ayla/plus.svg"
-        :width="17"
-        :height="17"
+      <PaveAssetIcon
+        name="IconPlus"
         :class="isOpen ? 'rotate-45' : ''"
-        class="text-heading transition-transform motion-reduce:transition-none"
+        class="size-4.25 text-heading transition-transform motion-reduce:transition-none"
       />
       <span class="sr-only">{{ AYLA_ADD_TO_MESSAGE_LABEL }}</span>
     </button>
@@ -141,7 +139,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', handlePointerD
             @click="choose(row)"
           >
             <span class="flex size-9.25 shrink-0 items-center justify-center rounded-full bg-surface">
-              <VaultIcon :src="row.icon" class="text-brand" :width="row.width" :height="row.height" />
+              <PaveAssetIcon :name="row.icon" :class="row.iconClass" class="text-brand" />
             </span>
             <span class="flex min-w-0 flex-col gap-px">
               <span class="text-sm font-medium text-ink">{{ row.label }}</span>

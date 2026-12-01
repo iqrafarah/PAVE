@@ -15,6 +15,6 @@ withDefaults(
     class="flex shrink-0 items-center justify-center bg-tint text-brand"
     aria-hidden="true"
   >
-    <VaultIcon :src="planTemplateIcon(templateId)" :class="size === 'large' ? 'size-6' : 'size-5'" />
+    <PaveAssetIcon :name="planTemplateIcon(templateId)" :class="size === 'large' ? 'size-6' : 'size-5'" />
   </span>
 </template>

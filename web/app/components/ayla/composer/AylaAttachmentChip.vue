@@ -20,8 +20,8 @@ const emit = defineEmits<{
     ]"
     class="inline-flex items-center bg-tint"
   >
-    <VaultIcon
-      src="/images/ayla/add-file.svg"
+    <PaveAssetIcon
+      name="IconPaperclip"
       :class="isCompact ? 'size-3' : 'size-4'"
       class="shrink-0 text-brand"
     />
@@ -32,7 +32,7 @@ const emit = defineEmits<{
       class="-my-1.5 flex h-11 w-9 shrink-0 items-center justify-center rounded-lg text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
       @click="emit('remove')"
     >
-      <VaultIcon src="/images/ayla/plus.svg" class="size-2.25 rotate-45" />
+      <PaveAssetIcon name="IconPlus" class="size-2.25 rotate-45" />
       <span class="sr-only">{{ AYLA_REMOVE_FILE }}: {{ name }}</span>
     </button>
   </span>

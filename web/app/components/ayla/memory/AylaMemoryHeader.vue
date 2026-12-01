@@ -20,7 +20,7 @@ const emit = defineEmits<{
         :to="backTo"
         class="flex min-h-11 min-w-11 items-center gap-1 rounded-lg px-1 text-sm font-medium text-brand hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
       >
-        <LayoutPaveIcon name="chevronRight" class="size-5 rotate-180" />
+        <PaveAssetIcon name="IconChevronRight" class="size-5 rotate-180" />
         <span class="hidden truncate sm:inline">{{ backLabel }}</span>
       </NuxtLink>
     </div>
@@ -33,7 +33,7 @@ const emit = defineEmits<{
         class="flex size-11 items-center justify-center rounded-full text-heading hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
         @click="emit('add')"
       >
-        <LayoutPaveIcon name="plus" class="size-4.25" />
+        <PaveAssetIcon name="IconPlus" class="size-4.25" />
       </button>
     </div>
   </header>

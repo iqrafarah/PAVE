@@ -201,7 +201,7 @@ function handleMenuChoice(id: string) {
         class="flex size-4.5 shrink-0 items-center justify-center rounded-[0.3125rem] border-[1.5px]"
         aria-hidden="true"
       >
-        <LayoutPaveIcon name="check" class="size-3" />
+        <PaveAssetIcon name="IconCheck" class="size-3" />
       </span>
       <span translate="no" class="min-w-0 flex-1 truncate text-sm font-medium text-heading" :title="conversation.title">{{ conversation.title }}</span>
     </label>
@@ -228,11 +228,11 @@ function handleMenuChoice(id: string) {
         @dblclick.prevent="startRenaming"
       >
         <span class="flex items-center gap-3">
-          <LayoutPaveIcon v-if="showIcon" name="chat" class="size-4 text-brand" />
+          <PaveAssetIcon v-if="showIcon" name="IconChat" class="size-4 text-brand" />
           <span translate="no" class="min-w-0 flex-1 truncate text-sm font-medium text-heading">{{ conversation.title }}</span>
         </span>
         <span v-if="isStartedOnPhone" class="flex items-center gap-1 text-xs text-subtle">
-          <VaultIcon src="/images/settings/phone.svg" class="size-3" />
+          <PaveAssetIcon name="IconDevicePhoneMobile" class="size-3" />
           {{ AYLA_STARTED_ON_PHONE }}
         </span>
       </NuxtLink>
@@ -250,7 +250,7 @@ function handleMenuChoice(id: string) {
           class="flex size-7 items-center justify-center rounded-lg text-brand hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
           @click="emit('togglePin')"
         >
-          <LayoutPaveIcon :name="conversation.pinnedAt ? 'pinFilled' : 'pin'" class="size-3.5" />
+          <PaveAssetIcon :name="conversation.pinnedAt ? 'IconBookmarkSlashSolid' : 'IconBookmarkSolid'" class="size-3.5" />
           <span class="sr-only">{{ conversation.pinnedAt ? AYLA_UNPIN : AYLA_PIN }}: {{ conversation.title }}</span>
         </button>
         <AylaRowMenu

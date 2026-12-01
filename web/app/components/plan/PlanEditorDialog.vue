@@ -121,7 +121,7 @@ const label = 'text-sm font-semibold text-heading';
         class="flex min-h-10 items-center gap-2 self-start rounded-field px-2 text-sm font-semibold text-danger hover:bg-status-rejected-surface focus-visible:outline-2 focus-visible:outline-brand"
         @click="emit('delete')"
       >
-        <LayoutPaveIcon name="trash" class="size-4" />
+        <PaveAssetIcon name="IconTrashSolid" class="size-4" />
         {{ PLAN_DELETE }}
       </button>
     </form>

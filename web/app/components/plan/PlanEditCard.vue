@@ -47,7 +47,7 @@ onMounted(() => {
     :to="{ path: '/plan', query: { plan: plan.id } }"
     class="flex w-fit items-center gap-1.5 rounded-lg px-1 text-sm font-medium text-brand hover:underline focus-visible:outline-2 focus-visible:outline-brand"
   >
-    <LayoutPaveIcon name="check" class="size-3.5" />
+    <PaveAssetIcon name="IconCheckCircle" class="size-3.5" />
     {{ PLAN_EDIT_DONE }} · <span class="underline">{{ PLAN_OPEN }}</span>
   </NuxtLink>
 

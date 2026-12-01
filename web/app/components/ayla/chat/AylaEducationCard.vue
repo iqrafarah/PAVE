@@ -23,7 +23,7 @@ const summary = computed(() => readableEducationSummary(props.education.summary)
 <template>
   <article class="flex h-full gap-3 rounded-2xl border border-line bg-white p-4">
     <span class="flex size-12 shrink-0 items-center justify-center rounded-full border border-line bg-tint text-brand" aria-hidden="true">
-      <LayoutIcon name="building" />
+      <PaveAssetIcon name="IconAcademicCapSolid" class="size-5" />
     </span>
     <div class="flex min-w-0 flex-1 flex-col">
       <h3 translate="no" class="break-words text-base font-semibold text-ink">{{ education.name }}</h3>
@@ -41,13 +41,11 @@ const summary = computed(() => readableEducationSummary(props.education.summary)
           class="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-brand px-3.5 text-sm font-medium text-brand hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
           {{ EDUCATION_OPEN_SITE }}
-          <LayoutIcon name="external" class="!size-4" />
+          <PaveAssetIcon name="IconGlobeEuropeAfricaSolid" class="size-4" />
           <span class="sr-only">({{ EDUCATION_OPENS_NEW_TAB }})</span>
         </a>
         <p v-if="isInPlan" class="inline-flex min-h-10 items-center gap-1.5 px-1 text-sm font-medium text-heading">
-          <span class="flex size-4.5 items-center justify-center rounded-full bg-brand text-white" aria-hidden="true">
-            <LayoutIcon name="check" class="!size-3 stroke-[3]" />
-          </span>
+          <PaveAssetIcon name="IconCheckCircleSolid" class="size-4.5 text-brand" />
           {{ EDUCATION_IN_PLAN }}
         </p>
         <button
@@ -57,7 +55,7 @@ const summary = computed(() => readableEducationSummary(props.education.summary)
           class="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-tint px-3.5 text-sm font-medium text-heading hover:bg-brand/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60"
           @click="emit('plan')"
         >
-          <LayoutIcon name="plus" class="!size-4" />
+          <PaveAssetIcon :name="hasPlan ? 'IconPlusCircleSolid' : 'IconMapSolid'" class="size-4" />
           {{ hasPlan ? EDUCATION_ADD_TO_PLAN : EDUCATION_MAKE_PLAN }}
         </button>
       </div>

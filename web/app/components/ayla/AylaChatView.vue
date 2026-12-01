@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AylaAttachment, AylaErrorCode, AylaScreen, AylaVaultItemProposal } from '~/types/ayla';
+import type { PaveAssetIconName } from '~/utils/icons/paveAssetIcons';
 import type { VaultItem } from '~/types/vault';
 import type { AylaActionRequest } from '~/composables/ayla/useAylaConversation';
 
@@ -118,11 +119,11 @@ const isReadingFiles = computed(() => isComposerReading.value || isReadingAttach
 // The vault shows under the chatbox until a chat starts.
 const isFloating = computed(() => Boolean(props.screen));
 // The pill in the chatbox on a page Ayla's chat sits on: which page this is, so you know she knows.
-const SCREEN_PILLS: Partial<Record<AylaScreen, { label: string; icon: string }>> = {
-  vault: { label: AYLA_VAULT_LABEL, icon: '/images/ayla/pill-vault.svg' },
-  plans: { label: PLAN_TITLE, icon: '/images/ayla/pill-plan.svg' },
-  profile: { label: SHARE_PAGE_TITLE, icon: '/images/ayla/pill-profile.svg' },
-  vacancies: { label: VACANCIES_TITLE, icon: '/images/icons/IconBriefcaseSolid.svg' },
+const SCREEN_PILLS: Partial<Record<AylaScreen, { label: string; icon: PaveAssetIconName }>> = {
+  vault: { label: AYLA_VAULT_LABEL, icon: 'IconFolderSolid' },
+  plans: { label: PLAN_TITLE, icon: 'IconMapSolid' },
+  profile: { label: SHARE_PAGE_TITLE, icon: 'IconUserSolid' },
+  vacancies: { label: VACANCIES_TITLE, icon: 'IconBriefcaseSolid' },
 };
 const screenPill = computed(() => (props.screen ? SCREEN_PILLS[props.screen] ?? null : null));
 const errorMessage = computed(() => (state.value.error ? getAylaErrorMessage(state.value.error) : null));
@@ -700,8 +701,7 @@ defineExpose({ openFilePicker });
         class="relative mb-2.5"
         :title="newChatPlan.name"
         :label="PLAN_IN_PLAN(newChatPlan.name)"
-        icon="folder"
-        :look="{ iconSrc: planTemplateIcon(newChatPlan.templateId), hex: null }"
+        icon="plan"
         @clear="plans.state.value.newChat = null"
       />
       <AylaContextChip

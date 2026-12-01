@@ -115,14 +115,13 @@ onMounted(() => {
                   class="flex size-8 shrink-0 items-center justify-center rounded-lg text-brand"
                   aria-hidden="true"
                 >
-                  <LayoutPaveIcon :name="MEMORY_CATEGORY_STYLES[option.id].icon" class="size-4" />
+                  <PaveAssetIcon :name="MEMORY_CATEGORY_STYLES[option.id].icon" class="size-4" />
                 </span>
                 <span class="min-w-0 flex-1 text-sm font-medium leading-tight text-heading">{{ option.title }}</span>
-                <LayoutPaveIcon
+                <PaveAssetIcon
                   v-if="categories.includes(option.id)"
-                  name="check"
-                  class="size-4 shrink-0 text-brand"
-                  aria-hidden="true"
+                  name="IconCheckCircleSolid"
+                  class="size-4 text-brand"
                 />
               </label>
             </li>

@@ -1,4 +1,5 @@
 import type { PlanTemplate } from '~/types/plan';
+import type { PaveAssetIconName } from '~/utils/icons/paveAssetIcons';
 import { PLAN_EMPTY_TEMPLATE_SUMMARY, PLAN_EMPTY_TEMPLATE_TITLE, PLAN_WITH_AYLA_SUMMARY, PLAN_WITH_AYLA_TITLE } from './planMessages';
 
 // The templates a plan can start with (iOS PlanTemplates; keep them the same). Each step is a kind that leads
@@ -122,29 +123,40 @@ export const WITH_AYLA_TEMPLATE: PlanTemplate = { id: 'with-ayla', name: '', sum
 /** What "Nieuw plan" offers, the empty one first. */
 export const PLAN_TEMPLATES: PlanTemplate[] = [EMPTY_PLAN_TEMPLATE, WITH_AYLA_TEMPLATE, job, internship, career, education, skill, certificate, careerSwitch];
 
-const TEMPLATE_ICONS: Record<string, string> = {
-  job: '/images/vault/icons/BriefcaseSolid.svg',
-  vacancy: '/images/vault/icons/BriefcaseSolid.svg',
-  internship: '/images/vault/icons/BuildingOfficeSolid.svg',
-  career: '/images/vault/icons/RocketLaunchSolid.svg',
-  education: '/images/vault/icons/AcademicCapSolid.svg',
-  skill: '/images/vault/icons/WrenchScrewdriverSolid.svg',
-  certificate: '/images/vault/icons/CheckBadgeSolid.svg',
-  switch: '/images/vault/icons/ArrowPath.svg',
-  empty: '/images/vault/icons/Plus.svg',
-  'with-ayla': '/images/plan/conversation.svg',
+const TEMPLATE_ICONS: Record<string, PaveAssetIconName> = {
+  job: 'IconBriefcaseOutline',
+  vacancy: 'IconBriefcaseOutline',
+  internship: 'IconBuildingOfficeOutline',
+  career: 'IconRocketLaunchOutline',
+  education: 'IconAcademicCapOutline',
+  skill: 'IconWrenchScrewdriverOutline',
+  certificate: 'IconCheckBadgeOutline',
+  switch: 'IconArrowsRightLeftOutline',
+  empty: 'IconPlus',
+  'with-ayla': 'IconChatBubbleLeftEllipsisOutline',
 };
 
-/** The icon of a template, and of a plan that started from it. */
-export function planTemplateIcon(templateId: string | null | undefined) {
-  return TEMPLATE_ICONS[templateId ?? ''] ?? '/images/plan/general.svg';
+/** The icon of a template, and of a plan that started from it (iOS PlanTemplates.icon). */
+export function planTemplateIcon(templateId: string | null | undefined): PaveAssetIconName {
+  return TEMPLATE_ICONS[templateId ?? ''] ?? 'IconMap';
 }
 
-const KIND_ICONS = ['conversation', 'research', 'evidence', 'verification', 'document', 'action', 'reflection', 'milestone', 'profile', 'contact'];
+const KIND_ICONS: Record<string, PaveAssetIconName> = {
+  conversation: 'IconChatBubbleLeftEllipsisSolid',
+  research: 'IconMagnifyingGlassSolid',
+  evidence: 'IconFolderSolid',
+  verification: 'IconShieldCheckSolid',
+  document: 'IconDocumentTextSolid',
+  action: 'IconRocketLaunchSolid',
+  reflection: 'IconLightBulbSolid',
+  milestone: 'IconFlagSolid',
+  profile: 'IconUserSolid',
+  contact: 'IconEnvelopeSolid',
+};
 
 /** The icon of a kind of step, all from the filled family; an unknown kind looks like a general step. */
-export function planStepIcon(kind: string) {
-  return `/images/plan/${KIND_ICONS.includes(kind) ? kind : 'general'}.svg`;
+export function planStepIcon(kind: string): PaveAssetIconName {
+  return KIND_ICONS[kind] ?? 'IconMapSolid';
 }
 
 /** "Leeg plan" and "Stappen van Ayla" have no name of their own. */

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AylaAttachment } from '~/types/ayla';
+import type { PaveAssetIconName } from '~/utils/icons/paveAssetIcons';
 
 const MAX_TEXT_LENGTH = 4000;
 
@@ -13,7 +14,7 @@ const props = defineProps<{
   isMuted?: boolean;
   // Shown above the field when the chat sits on a screen, such as "Kluis" (Figma 1209:55066), with that screen's pill.
   contextLabel?: string;
-  contextIcon?: string;
+  contextIcon?: PaveAssetIconName;
   // Replaces "Vraag het aan Ayla", such as "Nieuwe chat in Project" on the start page of a project.
   placeholder?: string;
   // No strip above the field (and no empty room for it): the tray is a plain bar.
@@ -277,7 +278,7 @@ defineExpose({ openFilePicker, focus });
       <template v-if="!isPlain || attachments.length" #strip>
         <slot v-if="!contextLabel && !attachments.length" name="task" />
         <span v-if="contextLabel && !attachments.length" class="flex items-center gap-1.75 font-heading text-xs font-semibold text-heading">
-          <VaultIcon :src="contextIcon ?? '/images/ayla/pill-vault.svg'" :width="20.3122" :height="18" class="text-brand" />
+          <PaveAssetIcon :name="contextIcon ?? 'IconFolderSolid'" class="size-6 text-brand" />
           {{ contextLabel }}
         </span>
         <AylaAttachmentChip
