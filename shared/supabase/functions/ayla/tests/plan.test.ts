@@ -150,8 +150,9 @@ test('the web gets the plan the user asked for, as the iPhone does', async () =>
   )
   assert.equal(web.proposedAction?.kind, 'createPlan')
   assert.equal(web.proposedAction?.newPlan?.name, 'Stage vinden in Utrecht')
-  // The web sends no list of plans and has no deletePlan: that part of the rule is for the iPhone only.
-  assert.doesNotMatch(buildSystemPrompt({ device: 'web' }), /Zo staat de app nu|deletePlan/)
+  // The web sends its list of plans and can delete one after Ja, so it gets the rule about a plan that is already there.
+  assert.match(buildSystemPrompt({ device: 'web' }), /Heeft een plan onder "Zo staat de app nu" hetzelfde soort doel/)
+  assert.doesNotMatch(buildSystemPrompt({ device: 'watch' }), /Heeft een plan onder "Zo staat de app nu"/)
 })
 
 test('asked for a stappenplan she makes the plan and does not search vacancies', async () => {

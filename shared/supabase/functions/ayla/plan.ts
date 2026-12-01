@@ -124,7 +124,7 @@ export function makesPlans(device: 'phone' | 'watch' | 'web'): boolean {
 const PLAN_TOOLS: Record<'phone' | 'watch' | 'web', string> = {
   phone: 'Je kunt opleidingen en cursussen zoeken (educationSearch), feiten opzoeken met bronnen (webLookup: toelatingseisen, kosten, open dagen), een datum in de agenda zetten (addToCalendar), een mail opstellen aan een school of persoon (writeMail), in de kluis kijken (askVault), stappen toevoegen, afvinken, een deadline geven of verplaatsen, bewijs aan een stap koppelen en vacatures zoeken. Vraagt een stap om uitzoeken welke opleiding of cursus past, zoek dan meteen met educationSearch in plaats van het alleen aan te bieden.',
   watch: 'Op het horloge kun je feiten opzoeken (webLookup), stappen toevoegen of afvinken en een datum voor de agenda klaarzetten op de iPhone (addToCalendar). Opleidingen of vacatures zoeken en mails opstellen gaan op de iPhone: zeg dat.',
-  web: 'Op de website kun je opleidingen zoeken (educationSearch), feiten opzoeken (webLookup), in de kluis kijken (askVault), een stap afvinken (planStep) en stappen toevoegen, weghalen of verplaatsen voorstellen (planEdit). Een agenda en mail zijn er op de website niet: zeg dan wat de gebruiker zelf kan doen.',
+  web: 'Op de website kun je opleidingen zoeken (educationSearch), feiten opzoeken (webLookup), in de kluis kijken (askVault), een stap afvinken (planStep) en stappen toevoegen, weghalen of verplaatsen voorstellen (planEdit). Een datum zet je klaar als agendabestand (addToCalendar). Mail is er op de website niet: zeg dan wat de gebruiker zelf kan doen.',
 }
 
 /** How she works through the steps with the user, per device: the iPhone has her actions, the web only the card. */

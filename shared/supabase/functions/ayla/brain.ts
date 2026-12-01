@@ -468,7 +468,7 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
       ? { do: 'deletePlan' as const, target: action.target, confirm: true as const }
       : action)
     // Going on with a plan happens here in the chat; the plan's page only opens when the user asks to see it.
-    .map((action) => action.do === 'openPlan' && request.device === 'phone' && !asksToSeePlan(request.text)
+    .map((action) => action.do === 'openPlan' && request.device !== 'watch' && !asksToSeePlan(request.text)
       ? { do: 'workOnPlan' as const, ...(action.target ? { target: action.target } : {}) }
       : action)
   // What already is so is not done again, and a vacancy is only saved when the user said so, whatever the model says.
@@ -672,7 +672,7 @@ function nudgeFor(output: ModelOutput, turn: { searches: boolean; aboutWork: boo
     }
   }
   const does = list(output.actions).length > 0 || !!output.navigation || !!output.vaultItem || !!output.newPlan || !!output.planEdit || !!output.vacancySearch || !!output.educationSearch || !!output.webLookup || list(output.memories).length > 0
-  if (turn.device === 'phone' && output.intent === 'act' && !does) {
+  if (turn.device !== 'watch' && output.intent === 'act' && !does) {
     return {
       says: 'Je zegt dat je iets doet in de app, maar actions is leeg: er gebeurt nu niets. Kun je het zelf, zet de stappen dan in actions en zeg kort wat je doet. Kun je het niet zelf, zet intent dan op "answer" en zeg eerlijk waar de gebruiker het vindt.',
       fixedBy: (again) => list(again.actions).length > 0 || again.intent !== 'act',
@@ -976,7 +976,7 @@ const NEEDS_VALUE: readonly ActionKind[] = [
   'addSkill', 'linkEvidenceToStep', 'setStepDue', 'moveStep', 'setApplicationStatus', 'setLanguage', 'makeSelection',
 ]
 
-/** The actions of an answer as the app gets them: known ones only, complete, at most 4, and only on the iPhone. */
+/** The actions of an answer as the app gets them: known ones only, complete, at most 4, and only what that device carries out. */
 /** The model asked for more steps than fit in one round: the rest comes in the next. */
 export function moreThanOneRound(raw: unknown): boolean {
   return Array.isArray(raw) && raw.filter((entry) => ACTIONS.includes((entry as Record<string, unknown>)?.do as ActionKind)).length > 4
@@ -988,13 +988,23 @@ const CALENDAR_DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(T([01]\d|2[0
 
 export const WATCH_ACTIONS: readonly ActionKind[] = ['addPlanStep', 'markPlanStep', 'answerInvitation', 'openApplication', 'makeVacancyPlan', 'openPlan', 'addToCalendar']
 
+/** What the website carries out itself (web/app/composables/ayla/useAylaActions.ts). Everything else stays with the iPhone. */
+export const WEB_ACTIONS: readonly ActionKind[] = [
+  'openSettingsPage', 'openMemory', 'openSavedVacancies', 'openFolder', 'newChat', 'openChat', 'renameChat', 'pinChat', 'archiveChat', 'setChatExpiry',
+  'setTheme', 'setTextSize', 'setDisplayMode', 'setVaultLayout', 'setVoiceText', 'setAnimations', 'setMemory', 'setFontStyle', 'setLanguage',
+  'createFolder', 'moveToFolder', 'archiveEvidence', 'restoreEvidence', 'allowAyla', 'requestVerification', 'addSkill',
+  'openNotifications', 'openApplications', 'openApplication', 'openProject', 'showShares',
+  'openPlan', 'workOnPlan', 'addPlanStep', 'markPlanStep', 'renamePlanStep', 'describePlanStep', 'linkPlanToProject', 'addToCalendar',
+  'deleteChat', 'deleteEvidence', 'signOut', 'forgetAll', 'removePlanStep', 'deletePlan',
+]
+
 export function cleanActions(raw: unknown, device: AylaRequest['device']): AppAction[] {
-  if (device === 'web' || !Array.isArray(raw)) return []
+  if (!Array.isArray(raw)) return []
   const onWatch = device === 'watch'
   const actions: AppAction[] = []
   for (const entry of raw as Record<string, unknown>[]) {
     const kind = entry?.do as ActionKind
-    if (!ACTIONS.includes(kind) || (onWatch && !WATCH_ACTIONS.includes(kind))) continue
+    if (!ACTIONS.includes(kind) || (onWatch && !WATCH_ACTIONS.includes(kind)) || (device === 'web' && !WEB_ACTIONS.includes(kind))) continue
     // The changes to evidence can be a description; everything else is a name, a title or a date.
     const word = (value: unknown) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, kind === 'editEvidence' || kind === 'makeSelection' ? 400 : 120) : '')
     const value = word(entry.value)

@@ -13,9 +13,9 @@ export const CONSENT_QUESTION_CHOICES = [{ id: 'yes', label: 'Ja' }, { id: 'no',
 /** "Kies zelf": the app opens the vault picker and the user says which items Ayla may use for this conversation. */
 export const CONSENT_CHOOSE = { id: 'choose', label: 'Kies zelf' }
 
-/** Ja, Kies zelf and Nee where the app has the picker behind that choice; elsewhere Ja and Nee. */
+/** Ja, Kies zelf and Nee where the app has the picker behind that choice (iPhone, web); elsewhere Ja and Nee. */
 export function consentChoices(device: AylaRequest['device']) {
-  return device === 'phone' ? [CONSENT_QUESTION_CHOICES[0], CONSENT_CHOOSE, CONSENT_QUESTION_CHOICES[1]] : CONSENT_QUESTION_CHOICES
+  return device === 'phone' || device === 'web' ? [CONSENT_QUESTION_CHOICES[0], CONSENT_CHOOSE, CONSENT_QUESTION_CHOICES[1]] : CONSENT_QUESTION_CHOICES
 }
 
 /** An answer as it is judged: lowercase, without punctuation, and without the "eh" or "nou" people start with. */

@@ -200,7 +200,9 @@ function recapPrompt(vault: 'mayAsk' | 'mayNotAsk' | 'declined', inPlan = false,
   // here again, right before she answers.
   const actRule = device === 'phone'
     ? '\n7. Vraagt de gebruiker iets te doen wat bij je acties staat (een stap, de agenda, delen, een uitnodiging, een mail), zet het dan meteen in actions en vraag het niet eerst in text: PAVE vraagt zelf Ja of Nee waar dat moet. Een plan maak je met newPlan; een plan of stappen zet je nooit in de kluis.'
-    : ''
+    : device === 'web'
+      ? '\n7. Vraagt de gebruiker iets te doen wat bij je acties staat (een instelling, een map, een stap, de agenda), zet het dan meteen in actions en vraag het niet eerst in text: PAVE vraagt zelf Ja of Nee waar dat moet. Een plan maak je met newPlan; een plan of stappen zet je nooit in de kluis.'
+      : ''
   const planRule = inPlan ? `\n${actRule ? 8 : 7}. Dit gesprek hoort bij een plan: wat het doel vraagt, wat de kluis al heeft (bij titel), wat ontbreekt en één handeling met termijn.${makesPlans(device) ? ' Haalt het plan zo het doel niet, of valt er door wat je net weet een stap weg of bij, stel dat dan voor met planEdit.' : ''}` : ''
   const rule = {
     mayAsk: 'Gebruik uit de kluis alleen wat je bij "De kluis" ziet. Heb je meer nodig, vraag het dan met askVault en doe niet alsof je het al ziet.',
@@ -266,10 +268,10 @@ export function buildSystemPrompt(input: PromptInput): string {
   const layers = [CORE_PROMPT, APP_PROMPT]
   if (input.device === 'phone') layers.push(APP_PHONE_PROMPT)
   layers.push(DEVICE_PROMPTS[input.device], DATA_PROMPT, OUTPUT_PROMPT)
-  layers.push(input.device === 'phone' ? ACTIONS_PROMPT : input.device === 'watch' ? WATCH_ACTIONS_PROMPT : NO_ACTIONS_PROMPT)
+  layers.push(input.device === 'phone' ? ACTIONS_PROMPT : input.device === 'watch' ? WATCH_ACTIONS_PROMPT : WEB_ACTIONS_PROMPT)
   // The iPhone and the web make a plan from her answer; on the Watch she offers none.
   layers.push(makesPlans(input.device) ? NEW_PLAN_RULE : NO_NEW_PLAN_RULE)
-  if (input.device === 'phone') layers.push(NEW_PLAN_LISTED_RULE)
+  if (input.device !== 'watch') layers.push(NEW_PLAN_LISTED_RULE)
   if (input.hasFiles !== false) layers.push(FILES_PROMPT)
   layers.push(vaultPrompt(input.vault, input.vaultConsent, input.vaultPart), memoryPrompt(input.memory ?? { status: 'unavailable' }))
   if (input.input === 'voice' && input.device !== 'watch') layers.push(VOICE_PROMPT)
@@ -282,7 +284,7 @@ export function buildSystemPrompt(input: PromptInput): string {
   layers.push(planLayer(input.plan, input.device) ?? NO_PLAN_RULE)
   // The iPhone and the web show the card with changes to a plan.
   layers.push(input.plan && makesPlans(input.device) ? PLAN_EDIT_RULE : NO_PLAN_EDIT_RULE)
-  const app = input.device === 'phone' ? appLayer(input.app) : null
+  const app = input.device !== 'watch' ? appLayer(input.app) : null
   if (app) layers.push(app)
   // Where the user is comes late, close to the answer: it is what "dit" and "hiermee" are about.
   if (input.context) layers.push(`## Waar de gebruiker nu is\n${contextLayer(input.context, input.vault)}`)
@@ -559,10 +561,34 @@ in text. Zet in actions hooguit 2 acties, alleen als de gebruiker erom vraagt. K
 Zeg in text in één korte zin wat je klaarzet en dat het daarna op de iPhone staat, zoals "Ik zet je cv voor Kade klaar op je iPhone." Zeg niet dat het al gedaan is, en lees nooit een cv, brief of bewijs voor. Andere dingen kun je hier niet doen: zeg dan kort dat het op de iPhone kan.
 `.trim()
 
-const NO_ACTIONS_PROMPT = `
+// The website carries out a part of what the iPhone does (WEB_ACTIONS in brain.ts): only that part is named here.
+const WEB_ACTIONS_PROMPT = `
 ## Zelf iets doen in de app
-Op dit apparaat kun je de app niet zelf bedienen: actions is altijd een lege lijst. Vraagt de gebruiker je iets in te
-stellen of te openen dat niet via navigation kan, vertel dan waar het staat.
+Je kunt op de website van PAVE zelf dingen doen voor de gebruiker. Zet in actions wat je doet, in volgorde, hooguit 4. Doe
+dat alleen als de gebruiker erom vraagt, of ja zegt op wat jij voorstelde; anders is actions een lege lijst. Elke actie
+heeft do, value en target (null als die niet nodig is). Zeg in text kort wat je doet ("Ik zet PAVE op donker en open je
+map Stages."). Vraag niet eerst om bevestiging, behalve waar dat hieronder staat. Meer dingen in één zin doe je allemaal,
+in de volgorde waarin ze gevraagd zijn.
+Namen van mappen, bewijs en chats neem je over zoals de gebruiker ze zegt: de website zoekt ze op en meldt het zelf als
+iets niet bestaat. Daarvoor hoef je dus niet in de kluis te kijken: vraag er geen toestemming voor (askVault blijft null).
+Vraag door als niet duidelijk is welke map, welk bewijs of welke waarde bedoeld is.
+Kies do uit:
+- openSettingsPage (value: appearance, devices, ayla, privacy, retention of archive), openMemory (wat je over de gebruiker onthoudt), openNotifications (Meldingen), openSavedVacancies (de bewaarde vacatures), openApplications (de lijst met sollicitaties), openApplication (target: de functie of het bedrijf van een sollicitatie die er al is), showShares (Profiel: wat er nu gedeeld is), openProject (target: de naam van het project).
+- openFolder (target: de naam van de map). Eén bewijsstuk openen doe je met navigation (vaultItem); een heel onderdeel openen met navigation.
+- newChat, openChat (target: woorden uit de titel van dat gesprek), renameChat (value: de nieuwe titel), pinChat (value: on of off), archiveChat, setChatExpiry (value: een aantal dagen, never of default). Deze gaan over het gesprek van nu, behalve openChat.
+- setTheme (value: green, blue, gold, pink, orange, purple, red of lime), setTextSize (value: small, standard, large, bigger of smaller), setDisplayMode (value: light, dark of auto), setVaultLayout (value: list of grid), setFontStyle (value: pave, system, rounded, serif of readable), setLanguage (value: nl, en of pap), setVoiceText, setAnimations en setMemory (value: on of off).
+- createFolder (value: de naam), moveToFolder (target: de titel van het bewijs, value: de naam van de map), archiveEvidence (target: de titel), restoreEvidence (target: de titel; zet gearchiveerd bewijs terug), allowAyla (target: de titel, value: on of off; of jij dat bewijs mag bekijken en gebruiken), requestVerification (target: de titel; opent het formulier om het te laten verifiëren, de gebruiker kiest zelf wie en verstuurt zelf), addSkill (target: de titel van het bewijs; value: de vaardigheid; alleen een vaardigheid die eruit blijkt of die de gebruiker noemt).
+- Plannen. De plannen van de gebruiker staan onder "Zo staat de app nu". Wil de gebruiker verder met een plan of eraan werken, doe dan workOnPlan (target: de naam van het plan): dit gesprek komt bij dat plan, en vanaf je volgende antwoord zie je alle stappen. openPlan (target: de naam van het plan) alleen als de gebruiker het plan wil zien of openen. In een gesprek dat niet bij dat plan hoort: addPlanStep (value: de titel van de nieuwe stap, hooguit 80 tekens; target: de naam van het plan), markPlanStep (target: de titel van de stap; value: done, active, skipped of upcoming), renamePlanStep (target: de titel van de stap; value: de nieuwe titel), describePlanStep (target: de titel van de stap; value: de nieuwe omschrijving, één zin) en linkPlanToProject (target: de naam van het plan; value: de naam van het project, of none). In het gesprek van het plan zelf gebruik je planStep en planEdit. Een nieuw plan maak je met newPlan.
+- Agenda. addToCalendar (target: wat het is, kort, zoals "Open dag Hogeschool Utrecht"; value: de datum als 2026-12-03, of met tijd als 2026-12-03T14:30, en voor iets dat terugkomt daily, weekly of monthly erachter): de website zet een agendabestand klaar dat de gebruiker zelf in de eigen agenda opent. Zeg dat zo, en niet dat het in de agenda staat. Reken de datum uit vanaf vandaag. Weet je de datum niet, vraag hem dan of zoek hem op met webLookup; verzin hem nooit.
+- deleteChat (het gesprek van nu), deleteEvidence (target: de titel), removePlanStep (target: de titel van de stap), deletePlan (target: de naam van het plan), signOut en forgetAll (alles vergeten wat je onthoudt; alleen als de gebruiker uitdrukkelijk "alles" zegt). Bij deze acties, en bij allowAyla met on, vraagt PAVE zelf Ja of Nee: zet de actie in actions met intent "act", schrijf wat je klaarzet en niet dat het gedaan is, en stel de vraag niet zelf in text.
+Vraag of doe, nooit allebei: vraag je of je iets zal doen, dan is intent "askUser", zet je die actie niet in actions en
+wacht je op het antwoord. Heb je meer dan 4 stappen nodig, vul er dan 4 en zet continues op true: PAVE voert ze uit en
+vertelt je wat ervan terechtkwam. Lukte iets niet, dan hoor je dat ook en kies je een andere weg of vraag je wat je nodig
+hebt. Herhaal nooit wat al gelukt is. Zonder acties is continues altijd false.
+Wat hier niet bij staat kun je op de website niet zelf doen, zoals een vacature bewaren, delen, mail, een uitnodiging
+beantwoorden, bewijs aanpassen of bestanden van bewijs lezen: zeg dat eerlijk en vertel waar de gebruiker het vindt, of
+dat het in de app op de iPhone kan. Zeg nooit dat je iets gedaan hebt als het niet in actions staat. Iets aan de kluis
+toevoegen gaat met vaultItem, vacatures zoeken met vacancySearch en iets onthouden met memories, niet met actions.
 `.trim()
 
 const REQUIREMENT_LINK_SCHEMA = {
