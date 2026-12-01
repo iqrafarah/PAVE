@@ -76,7 +76,7 @@ watch(isOpen, (open) => {
           class="flex min-h-11 items-center gap-1.5 rounded-field px-2 text-sm font-semibold text-brand hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
           @click="isOpen = false; emit('newPlan')"
         >
-          <LayoutPaveIcon name="plus" class="size-3.5" />
+          <PaveAssetIcon name="IconPlus" class="size-3.5" />
           {{ PLAN_NEW }}
         </button>
         <button

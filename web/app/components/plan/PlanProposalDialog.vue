@@ -81,7 +81,7 @@ watch(isOpen, (open) => {
               <span v-if="step.summary" translate="no" class="text-xs text-subtle">{{ step.summary }}</span>
               <span class="text-xs font-medium text-brand">{{ planKindTitle(step.kind) }}</span>
             </span>
-            <VaultIcon :src="planStepIcon(step.kind)" class="mt-1 size-4 shrink-0 text-subtle" />
+            <PaveAssetIcon :name="planStepIcon(step.kind)" class="mt-1 size-4 text-subtle" />
           </label>
         </li>
       </ul>
