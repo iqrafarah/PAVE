@@ -11,7 +11,7 @@ const studio = useApplicationStudio();
 const applications = useApplications();
 const mode = ref<Mode>('loading');
 const isBeginning = ref(false);
-const stopSheet = useTemplateRef<{ open: () => void }>('stopSheet');
+const stopSheet = useTemplateRef<{ open: () => void }>('stopSheetRef');
 // Leaving the gallery or the content step keeps nothing: asked first, as on iOS ("Stoppen met deze sollicitatie?").
 let leaveTo: string | null = null;
 let isStopping = false;
@@ -124,7 +124,7 @@ onMounted(() => {
       </div>
     </div>
     <LayoutConfirmSheet
-      ref="stopSheet"
+      ref="stopSheetRef"
       :title="APPLY_STOP_QUESTION"
       :message="APPLY_STOP_HINT"
       :confirm-label="APPLY_STOP"

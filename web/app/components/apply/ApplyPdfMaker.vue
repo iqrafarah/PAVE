@@ -6,8 +6,8 @@ import type { ApplyDocument, ApplyDraft } from '~/types/apply';
 const account = useAccount();
 const vault = useVault();
 const making = shallowRef<{ draft: ApplyDraft; document: ApplyDocument } | null>(null);
-const pages = useTemplateRef<{ measured: () => Promise<number> }>('pages');
-const holder = useTemplateRef<HTMLElement>('holder');
+const pages = useTemplateRef<{ measured: () => Promise<number> }>('pagesRef');
+const holder = useTemplateRef<HTMLElement>('holderRef');
 
 const verified = computed(() => (making.value ? applyVerifiedEntries(making.value.draft, vault.state.value.items) : new Set<string>()));
 
@@ -31,8 +31,8 @@ defineExpose({ make });
 
 <template>
   <Teleport to="body">
-    <div v-if="making" ref="holder" class="pointer-events-none fixed left-[-10000px] top-0" aria-hidden="true">
-      <ApplyPages ref="pages" :draft="making.draft" :document="making.document" :photo="account.state.value.avatarUrl" :verified="verified" shows-all :gap="0" />
+    <div v-if="making" ref="holderRef" class="pointer-events-none fixed left-[-10000px] top-0" aria-hidden="true">
+      <ApplyPages ref="pagesRef" :draft="making.draft" :document="making.document" :photo="account.state.value.avatarUrl" :verified="verified" shows-all :gap="0" />
     </div>
   </Teleport>
 </template>

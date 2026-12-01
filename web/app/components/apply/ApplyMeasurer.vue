@@ -6,7 +6,7 @@ import type { ApplyDraft } from '~/types/apply';
 const studio = useApplicationStudio();
 const account = useAccount();
 const candidate = shallowRef<ApplyDraft | null>(null);
-const pages = useTemplateRef<{ measured: () => Promise<number> }>('pages');
+const pages = useTemplateRef<{ measured: () => Promise<number> }>('pagesRef');
 
 async function measure(draft: ApplyDraft) {
   candidate.value = draft;
@@ -21,6 +21,6 @@ onBeforeUnmount(() => studio.setMeasure(null));
 
 <template>
   <div class="pointer-events-none fixed left-[-10000px] top-0 opacity-0" aria-hidden="true" inert>
-    <ApplyPages v-if="candidate" ref="pages" :draft="candidate" document="cv" :photo="account.state.value.avatarUrl" />
+    <ApplyPages v-if="candidate" ref="pagesRef" :draft="candidate" document="cv" :photo="account.state.value.avatarUrl" />
   </div>
 </template>

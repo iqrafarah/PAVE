@@ -16,10 +16,10 @@ const isWide = useWideScreen();
 const showsSide = ref(false);
 const panel = ref<Panel | null>(null);
 const chosen = ref<ApplyTemplate | null>(null);
-const print = useTemplateRef<{ print: (document: ApplyDocument) => Promise<void> }>('print');
+const print = useTemplateRef<{ print: (document: ApplyDocument) => Promise<void> }>('printRef');
 const sharing = useSharing();
 const isSharing = ref(false);
-const asksSent = useTemplateRef<{ open: () => void }>('asksSent');
+const asksSent = useTemplateRef<{ open: () => void }>('asksSentRef');
 const shareStart = computed<ShareStart>(() => ({ kind: 'application', id: draft.value?.vacancy.id ?? '', documents: [state.value.document] }));
 
 /** "Delen" in the editor (iOS): shares the application with only the document you are looking at switched on. */
@@ -247,11 +247,11 @@ onBeforeUnmount(() => studio.settle());
     </template>
 
     <ApplyMeasurer />
-    <ApplyPrint ref="print" />
+    <ApplyPrint ref="printRef" />
     <ShareDialog v-if="draft && state.isKept" v-model:open="isSharing" :start="shareStart" @shared="shared" />
     <LayoutConfirmSheet
       v-if="draft"
-      ref="asksSent"
+      ref="asksSentRef"
       :title="APPLY_MARK_SENT_QUESTION"
       :message="applyMarkSentHint(draft.vacancy.company)"
       :confirm-label="APPLY_MARK_SENT"

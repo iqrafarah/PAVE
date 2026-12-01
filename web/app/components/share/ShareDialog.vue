@@ -26,7 +26,7 @@ const sharing = useSharing();
 const vault = useVault();
 const account = useAccount();
 const applications = useApplications();
-const pdfMaker = useTemplateRef<{ make: (draft: ApplyDraft, document: ApplyDocument) => Promise<Blob> }>('pdfMaker');
+const pdfMaker = useTemplateRef<{ make: (draft: ApplyDraft, document: ApplyDocument) => Promise<Blob> }>('pdfMakerRef');
 
 const step = ref<Step>('choose');
 const choice = ref(WHOLE);
@@ -519,5 +519,5 @@ const option =
       </template>
     </template>
   </VaultSheet>
-  <ApplyPdfMaker ref="pdfMaker" />
+  <ApplyPdfMaker ref="pdfMakerRef" />
 </template>

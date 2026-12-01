@@ -7,7 +7,7 @@ const props = defineProps<{ block: ApplyBlock }>();
 type EntryText = 'title' | 'organisation' | 'period' | 'description';
 
 const studio = useApplicationStudio();
-const confirm = useTemplateRef<{ open: () => void }>('confirm');
+const confirm = useTemplateRef<{ open: () => void }>('confirmRef');
 
 const draft = computed(() => studio.draft.value!);
 const entry = computed(() => (props.block.kind === 'entry' ? studio.entry(props.block.id) : null));
@@ -100,7 +100,7 @@ const showsEntry = computed({
       <button type="button" class="min-h-10 self-start rounded-field px-2 text-sm font-semibold text-danger hover:bg-status-rejected-surface focus-visible:outline-2 focus-visible:outline-brand" @click="confirm?.open()">
         {{ APPLY_REMOVE_PARAGRAPH }}
       </button>
-      <LayoutConfirmSheet ref="confirm" :title="APPLY_REMOVE_PARAGRAPH_QUESTION" :confirm-label="APPLY_REMOVE_PARAGRAPH" :cancel-label="APPLY_CANCEL" @confirm="studio.removeParagraph(paragraph.id)" />
+      <LayoutConfirmSheet ref="confirmRef" :title="APPLY_REMOVE_PARAGRAPH_QUESTION" :confirm-label="APPLY_REMOVE_PARAGRAPH" :cancel-label="APPLY_CANCEL" @confirm="studio.removeParagraph(paragraph.id)" />
     </template>
 
     <template v-else-if="block.kind === 'closing'">

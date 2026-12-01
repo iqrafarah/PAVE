@@ -8,7 +8,7 @@ const PRINTING_CLASS = 'apply-printing';
 const studio = useApplicationStudio();
 const account = useAccount();
 const printing = ref<ApplyDocument | null>(null);
-const pages = useTemplateRef<{ measured: () => Promise<number> }>('pages');
+const pages = useTemplateRef<{ measured: () => Promise<number> }>('pagesRef');
 
 async function print(document: ApplyDocument) {
   const draft = studio.draft.value;
@@ -43,7 +43,7 @@ defineExpose({ print });
 <template>
   <Teleport to="body">
     <div v-if="printing && studio.draft.value" class="apply-print" aria-hidden="true">
-      <ApplyPages ref="pages" :draft="studio.draft.value" :document="printing" :photo="account.state.value.avatarUrl" :verified="studio.verified.value" shows-all :gap="0" />
+      <ApplyPages ref="pagesRef" :draft="studio.draft.value" :document="printing" :photo="account.state.value.avatarUrl" :verified="studio.verified.value" shows-all :gap="0" />
     </div>
   </Teleport>
 </template>

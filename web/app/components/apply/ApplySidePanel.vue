@@ -9,8 +9,8 @@ const emit = defineEmits<{ step: [id: ApplyStepId] }>();
 const isOpen = defineModel<boolean>('open', { required: true });
 
 const studio = useApplicationStudio();
-const scroller = useTemplateRef<HTMLElement>('scroller');
-const aside = useTemplateRef<HTMLElement>('aside');
+const scroller = useTemplateRef<HTMLElement>('scrollerRef');
+const aside = useTemplateRef<HTMLElement>('asideRef');
 
 const state = computed(() => studio.state.value);
 const draft = computed(() => studio.draft.value);
@@ -49,7 +49,7 @@ watch(isOpen, async (open) => {
   <div class="contents">
     <div v-if="isOpen" class="fixed inset-0 z-30 bg-ink/40 md:hidden" aria-hidden="true" @click="isOpen = false" />
     <aside
-      ref="aside"
+      ref="asideRef"
       :aria-label="APPLY_STEPS_LABEL"
       :class="isOpen ? 'max-md:translate-x-0' : 'max-md:-translate-x-full'"
       class="quiet-scroll z-40 flex w-66.5 shrink-0 flex-col border-r border-rail-line bg-sidebar transition-transform motion-reduce:transition-none max-md:fixed max-md:inset-y-0 max-md:left-0"
@@ -91,7 +91,7 @@ watch(isOpen, async (open) => {
         </ol>
       </div>
 
-      <div ref="scroller" class="flex min-h-0 flex-1 flex-col overflow-y-auto px-4.75 pb-4">
+      <div ref="scrollerRef" class="flex min-h-0 flex-1 flex-col overflow-y-auto px-4.75 pb-4">
         <ol class="mt-auto flex flex-col gap-1.5 pt-4" :aria-label="APPLY_CONVERSATION_LABEL">
           <li v-for="message in state.messages" :key="message.id" :class="message.fromUser ? 'items-end' : 'items-start'" class="flex flex-col">
             <p v-if="message.fromUser" class="max-w-52.75 whitespace-pre-wrap break-words rounded-xl bg-bubble px-3.25 py-3 text-xs font-semibold text-heading">

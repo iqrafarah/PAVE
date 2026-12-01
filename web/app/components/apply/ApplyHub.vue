@@ -15,7 +15,7 @@ const sharing = useSharing();
 const vacancyChat = useVacancyChat();
 const isSharing = ref(false);
 const shareStart = ref<ShareStart>({ kind: 'profile' });
-const asksSent = useTemplateRef<{ open: () => void }>('asksSent');
+const asksSent = useTemplateRef<{ open: () => void }>('asksSentRef');
 const now = ref(new Date());
 const showsWholeVacancy = ref(false);
 const ids = { documents: useId(), vacancy: useId(), next: useId(), practice: useId(), share: useId() };
@@ -215,7 +215,7 @@ onBeforeUnmount(() => {
 
     <ShareDialog v-model:open="isSharing" :start="shareStart" @shared="shared" />
     <LayoutConfirmSheet
-      ref="asksSent"
+      ref="asksSentRef"
       :title="APPLY_MARK_SENT_QUESTION"
       :message="applyMarkSentHint(vacancy.company)"
       :confirm-label="APPLY_MARK_SENT"
