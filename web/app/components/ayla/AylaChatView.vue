@@ -742,7 +742,11 @@ defineExpose({ openFilePicker });
         @reading-files="isComposerReading = $event"
         @pick-item="picksForAyla = false; pickerRef?.open()"
         @pick-plan="isPickingPlan = true"
-      />
+      >
+        <template v-if="!screen && hasMessages" #task>
+          <VacancyTrayStrip />
+        </template>
+      </AylaComposer>
       </Transition>
       <p v-if="!hasComposerOnTop" class="relative mt-2 text-center text-xs text-muted">{{ AYLA_DISCLAIMER }}</p>
     </div>

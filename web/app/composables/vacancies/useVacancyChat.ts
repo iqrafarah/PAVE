@@ -16,7 +16,11 @@ interface VacancyChatState {
   open: Vacancy | null;
   // Picked to compare, at most three.
   compareIds: string[];
+  // A button under the chat waits for a vacancy: the next card you click gets a plan or opens the CV maker.
+  picking: VacancyPick | null;
 }
+
+export type VacancyPick = 'plan' | 'apply';
 
 const CHAT_PATHS = /^\/($|ayla\/(?!geheugen))/;
 
@@ -32,6 +36,7 @@ export function useVacancyChat() {
     practice: null,
     open: null,
     compareIds: [],
+    picking: null,
   }));
 
   /** Sends a question in the chat: here when a chat is on screen, else in `conversationId` or in a new chat. */

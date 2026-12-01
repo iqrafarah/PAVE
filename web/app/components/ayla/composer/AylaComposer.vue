@@ -274,6 +274,7 @@ defineExpose({ openFilePicker, focus });
     <!-- Figma Kluis doorzoeken: one-line white field (591 x 53) in the tray. -->
     <AylaTray v-else>
       <template v-if="!isPlain || attachments.length" #strip>
+        <slot v-if="!contextLabel && !attachments.length" name="task" />
         <span v-if="contextLabel && !attachments.length" class="flex items-center gap-1.75 font-heading text-xs font-semibold text-heading">
           <VaultIcon src="/images/ayla/pill-vault.svg" :width="20.3122" :height="18" class="text-brand" />
           {{ contextLabel }}

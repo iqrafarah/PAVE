@@ -218,3 +218,11 @@ export const compassCardHint = (skill: string, count: number, total: number) =>
   `Meest gevraagd wat je mist: ${skill} (${count} van ${total})`;
 export const compassPlanName = (skill: string) => `${skill} leren`;
 export const vacancyFoundCount = (count: number) => (count === 1 ? '1 vacature gevonden' : `${count} vacatures gevonden`);
+
+// The strip above Ayla's field while a chat has vacancies (Figma Vacatureoverzicht: "2 vacatures", Plan maken, CV maken).
+export const vacancyTrayCount = (count: number) => (count === 1 ? '1 vacature' : `${count} vacatures`);
+export const VACANCY_TRAY_PLAN = 'Plan maken';
+export const VACANCY_TRAY_APPLY = 'Solliciteren';
+export const VACANCY_TRAY_PICK_PLAN = 'Klik op een vacature voor je plan';
+export const VACANCY_TRAY_PICK_APPLY = 'Klik op een vacature voor je cv en brief';
+export const VACANCY_TRAY_CANCEL = 'Niet kiezen';

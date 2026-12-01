@@ -43,7 +43,7 @@ const hasExtras = computed(
 </script>
 
 <template>
-  <div class="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-6 sm:px-13.25">
+  <div class="ayla-canvas-scroll relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-6 sm:px-13.25">
     <AylaDataLoader v-if="isReadingFiles" class="-mx-4 h-full sm:-mx-13.25" />
     <!-- Ayla's vacancies stay in the middle while the chat goes on about them; a vacancy opens in the same place. -->
     <template v-else>
@@ -80,3 +80,10 @@ const hasExtras = computed(
     </template>
   </div>
 </template>
+
+<style scoped>
+/* The page under Ayla's answer fades out at the edge instead of being cut off, so it reads as more to scroll. */
+.ayla-canvas-scroll {
+  mask-image: linear-gradient(to bottom, black calc(100% - 2rem), transparent);
+}
+</style>

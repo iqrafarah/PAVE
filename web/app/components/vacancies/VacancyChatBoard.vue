@@ -10,22 +10,24 @@ const { openId, open } = useOpenVacancy();
 const { apply } = useVacancyApply();
 const listRef = useTemplateRef<{ tintOf: (vacancy: Vacancy) => string | undefined }>('list');
 
-const messages = computed(() => conversation.state.value.messages);
-/** The newest search in this chat: what Ayla found, what she searched for and which data she used. */
-const latest = computed(() => {
-  for (let index = messages.value.length - 1; index >= 0; index -= 1) {
-    const found = latestVacancySearch(messages.value[index]?.reply ?? null);
-    if (found) return { ...found, isNewest: index === messages.value.length - 1 };
-  }
-  return null;
-});
-const vacancies = computed(() => latest.value?.vacancies ?? []);
-const opened = computed(() => vacancies.value.find((vacancy) => vacancy.id === openId.value) ?? null);
+const { latest, vacancies, opened } = useChatVacancies();
 const isUnfolded = ref(false);
-const showsCards = computed(() => Boolean(latest.value?.isNewest) || isUnfolded.value);
+const showsCards = computed(() => Boolean(latest.value?.isNewest) || isUnfolded.value || Boolean(vacancyChat.state.value.picking));
 const compareIds = computed(() => vacancyChat.state.value.compareIds.filter((id) => vacancies.value.some((vacancy) => vacancy.id === id)));
 const chosen = computed(() => vacancies.value.filter((vacancy) => compareIds.value.includes(vacancy.id)));
 const canChoose = computed(() => compareIds.value.length < VACANCY_COMPARE_MAX);
+
+const plans = usePlans();
+
+/** A vacancy chosen with a button under the chat ("Plan maken", "Solliciteren") does that at once. */
+async function openOrPick(vacancy: Vacancy) {
+  const picking = vacancyChat.state.value.picking;
+  if (!picking) return open(vacancy.id);
+  vacancyChat.state.value.picking = null;
+  if (picking === 'apply') return apply(vacancy);
+  const plan = plans.planForVacancy(vacancy.id) ?? (await plans.planVacancy(vacancy));
+  if (plan) await navigateTo({ path: '/plan', query: { plan: plan.id } });
+}
 
 function runTask(task: Exclude<VacancyTask, 'compare'>, vacancy: Vacancy) {
   if (task === 'prepare') apply(vacancy);
@@ -36,6 +38,7 @@ function runTask(task: Exclude<VacancyTask, 'compare'>, vacancy: Vacancy) {
 watch(opened, (vacancy) => (vacancyChat.state.value.open = vacancy), { immediate: true });
 watch(() => conversation.state.value.conversationId, () => {
   isUnfolded.value = false;
+  vacancyChat.state.value.picking = null;
   vacancyChat.state.value.compareIds = [];
 });
 onMounted(() => {
@@ -84,7 +87,7 @@ onBeforeUnmount(() => (vacancyChat.state.value.open = null));
         ref="list"
         :vacancies="vacancies"
         :chosen-ids="compareIds"
-        @open="open($event.id)"
+        @open="openOrPick($event)"
         @ask="vacancyChat.ask(vacancyAsk($event))"
       />
     </div>

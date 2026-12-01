@@ -790,3 +790,12 @@ De pagina Vacatures (`/vacatures`, in het menu onder Kluis) en de vacatures in d
 | Link naar de werkgever (schermlezer) | (opent bij de werkgever, in een nieuw tabblad) |
 | Over {bedrijf}, opzoeken mislukt | Opzoeken lukte nu niet. Probeer het opnieuw. |
 | Wat werkgevers vragen | Wat werkgevers vragen / Wat de vacatures vragen en wat je al kunt laten zien / Dat lukte niet. Probeer het opnieuw. / nieuw plan: {vaardigheid} leren — Werk aan {vaardigheid}, Zet je bewijs in je kluis (Een certificaat, project of feedback waaruit blijkt dat je het kunt.), Laat het verifiëren (Geverifieerd bewijs weegt zwaarder bij een werkgever.) |
+
+### Strook boven het tekstveld bij vacatures (web)
+
+| Waar | Tekst |
+| --- | --- |
+| Aantal | 1 vacature / {n} vacatures (of de titel van de open vacature) |
+| Knoppen | Plan maken · Solliciteren |
+| Bij meer vacatures | Klik op een vacature voor je plan · Klik op een vacature voor je cv en brief |
+| Stoppen met kiezen | Niet kiezen |
