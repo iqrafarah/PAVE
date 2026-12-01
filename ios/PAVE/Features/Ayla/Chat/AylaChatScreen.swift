@@ -2424,6 +2424,8 @@ struct AylaChatScreen: View {
             withAnimation(.easeOut(duration: 0.2)) { plans.addStepAfterCurrent(EducationMessages.step(for: education), to: plan.id) }
             PaveHaptics.success()
             AccessibilityNotification.Announcement(EducationMessages.addedTo(plan.name)).post()
+            // The flow goes on: Ayla says what the step of now is and offers help with it, as on the web.
+            model.continueAfter([.init("addPlanStep", ok: true, said: education.cardResult(addedTo: plan.name))], spoken: false, otherwise: nil)
             return
         }
         Task {
@@ -2431,6 +2433,7 @@ struct AylaChatScreen: View {
             putChat(in: made)
             PaveHaptics.success()
             AccessibilityNotification.Announcement(EducationMessages.planMade(made.name)).post()
+            model.continueAfter([.init("workOnPlan", ok: true, said: education.cardResult(madePlan: made.name))], spoken: false, otherwise: nil)
         }
     }
 
@@ -3363,6 +3366,11 @@ struct AylaChatScreen: View {
             shareFromAyla(.share(organisation: who, duration: duration, withApplication: false))
         case "stopSharing":
             guard let shareFromAyla, let who = action.value, !who.isEmpty else { return .failed(AylaMessages.actionUnavailable) }
+            // Only a share that is live can be stopped; otherwise she hears it instead of saying she opened it.
+            if let sharing {
+                if sharing.shares.isEmpty { await sharing.load() }
+                guard sharing.live(named: who) != nil else { return .failed(AylaMessages.actionNotSharing(who)) }
+            }
             closeShelf()
             shareFromAyla(.stop(organisation: who))
         case "showShares":

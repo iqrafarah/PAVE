@@ -80,6 +80,16 @@ public struct AylaEducation: Codable, Equatable, Hashable, Sendable, Identifiabl
             metadata: [Self.urlKey: url.absoluteString, Self.idKey: id]
         )
     }
+
+    /// What goes back to Ayla after a choice on a card, so she goes on with the plan: the server knows the
+    /// "Gekozen op een kaart:" start (contract.ts CARD_RESULT). Not shown to the user.
+    public func cardResult(madePlan plan: String) -> String {
+        "Gekozen op een kaart: van de opleiding \(name) bij \(school) is het plan \(plan) gemaakt."
+    }
+
+    public func cardResult(addedTo plan: String) -> String {
+        "Gekozen op een kaart: de opleiding \(name) bij \(school) staat nu als stap in het plan \(plan)."
+    }
 }
 
 /// What Ayla searched for, so it can be shown and searched again.
@@ -91,4 +101,5 @@ public struct EducationSearch: Codable, Equatable, Sendable {
         self.what = what
         self.where = place
     }
+
 }
