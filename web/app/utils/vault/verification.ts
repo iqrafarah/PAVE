@@ -19,9 +19,12 @@ export function rejectionReason(item: VaultItem) {
   return reason || null;
 }
 
-/** Confirmed evidence first has to change; while a request is open the reviewer decides first. */
+/**
+ * Confirmed evidence first has to change; while a request is open the reviewer decides first. Archived evidence is put
+ * back first: the request window only knows the evidence in the vault.
+ */
 export function canRequestConfirmation(item: VaultItem) {
-  return item.status !== 'verified' && !isAwaitingReview(item);
+  return item.status !== 'verified' && !isAwaitingReview(item) && !item.archivedAt;
 }
 
 /** For comparing names: case, accents and extra spaces do not count (iOS VaultConfirmationRequest.normalised). */

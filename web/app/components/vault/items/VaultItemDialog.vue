@@ -52,6 +52,13 @@ async function remove() {
   await vault.remove(removed);
 }
 
+async function restore() {
+  if (!item.value) return;
+  const restored = item.value;
+  emit('close');
+  await vault.setArchived(restored, false);
+}
+
 function startAsking(about: VaultItem) {
   emit('close');
   return conversation.askAboutItem({ itemId: about.id, title: about.title });
@@ -214,7 +221,7 @@ watch(
         <p v-if="fileProblem" role="alert" class="text-xs text-danger">{{ fileProblem }}</p>
       </section>
 
-      <div class="flex flex-col gap-2">
+      <div v-if="!item.archivedAt" class="flex flex-col gap-2">
         <button
           type="button"
           class="flex min-h-13.25 w-full items-center justify-center rounded-full bg-brand px-4 text-base font-semibold text-white transition-transform hover:bg-ink active:scale-[0.98] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
@@ -234,8 +241,17 @@ watch(
       >
         {{ VAULT_DELETE }}
       </button>
+      <!-- Archived evidence (opened from Instellingen › Archief) is put back first; then it can be changed again. -->
       <button
-        v-if="item"
+        v-if="item?.archivedAt"
+        type="button"
+        class="min-h-10 min-w-25.75 rounded-field bg-field-line px-4 text-base font-medium text-heading hover:bg-tile focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        @click="restore"
+      >
+        {{ RETENTION_RESTORE }}
+      </button>
+      <button
+        v-else-if="item"
         type="button"
         class="min-h-10 min-w-25.75 rounded-field bg-field-line px-4 text-base font-medium text-heading hover:bg-tile focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         @click="emit('edit', item.id)"
