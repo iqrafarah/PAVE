@@ -187,7 +187,7 @@ export const MEMORY_LOADING = 'Laden…';
 export const AYLA_OPEN_CHATS = 'Gesprekken openen';
 export const AYLA_TEXT_TOO_LONG = 'Je bericht is te lang. Het mag maximaal 4000 tekens zijn.';
 export const AYLA_FILE_TYPE_UNSUPPORTED =
-  'Dit bestandstype kan ik nog niet lezen. Probeer een pdf, foto, .txt-, .md- of .csv-bestand.';
+  'Dit bestandstype kan ik nog niet lezen. Probeer een pdf, Word-bestand, foto, .txt-, .md- of .csv-bestand.';
 export const AYLA_FILE_EMPTY = 'In dit bestand staat geen tekst.';
 export const AYLA_FILE_TOO_LONG = 'Dit bestand is te lang. Ayla leest maximaal 20.000 tekens per bestand.';
 export const AYLA_TOO_MANY_FILES = 'Je kunt 5 bestanden tegelijk toevoegen.';

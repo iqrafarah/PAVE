@@ -8,6 +8,7 @@ import type {
 } from '~/types/vault';
 import type { AylaVaultItemProposal } from '~/types/ayla';
 import { isPdf, isText, readPdf, readPhoto } from '~/utils/vault/vaultSkillsMaterial';
+import { isWord, wordPictures, wordText } from '~/utils/vault/vaultWordText';
 
 // "Laat Ayla invullen" on the device (iOS VaultEvidenceReader, VaultAddEvidenceModel+Fill): the documents are read here,
 // only after the user asked for it, and Ayla's proposal is put into the form. She fills in only what the documents say.
@@ -17,20 +18,38 @@ const IMAGE_SIDE = 1400;
 const MAXIMUM_TEXT = 8000;
 const MAXIMUM_TITLE = 200;
 const MAXIMUM_DESCRIPTION = 1200;
+// The pictures in Word files (a letterhead logo, photos) that go along for a logo or a cover (iOS maximumPictures).
+const MAXIMUM_PICTURES = 4;
 
 export interface VaultEvidenceReading {
   documents: VaultEvidenceDocument[];
 }
 
-/** One entry per chosen file, in the same order, so Ayla's numbers point at the right file. */
+/**
+ * One entry per chosen file, in the same order, so Ayla's numbers point at the right file. The pictures in a Word file
+ * follow after them as extra images (iOS VaultEvidenceReader): for a logo or a cover, never documents of the item.
+ */
 export async function readEvidence(files: File[]): Promise<VaultEvidenceReading> {
   const documents: VaultEvidenceDocument[] = [];
+  const pictures: VaultEvidenceDocument[] = [];
   for (const file of files) {
     const document: VaultEvidenceDocument = { name: file.name };
     if (isPdf(file)) {
       const read = await readPdf(file, { side: IMAGE_SIDE, alwaysPhoto: true });
       if (read?.text) document.text = read.text;
       if (read?.photo) document.image = read.photo;
+    } else if (isWord(file)) {
+      const buffer = await file.arrayBuffer().catch(() => null);
+      if (buffer) {
+        const text = await wordText(buffer);
+        if (text) document.text = text.slice(0, MAXIMUM_TEXT);
+        for (const picture of await wordPictures(buffer)) {
+          if (pictures.length >= MAXIMUM_PICTURES) break;
+          const name = `Afbeelding ${pictures.length + 1} uit ${file.name}`;
+          const image = await readPhoto(new File([picture], name, { type: picture.type }), IMAGE_SIDE);
+          if (image) pictures.push({ name, image });
+        }
+      }
     } else if (isText(file)) {
       const text = (await file.text().catch(() => '')).trim().slice(0, MAXIMUM_TEXT);
       if (text) document.text = text;
@@ -40,7 +59,7 @@ export async function readEvidence(files: File[]): Promise<VaultEvidenceReading>
     }
     documents.push(document);
   }
-  return { documents };
+  return { documents: [...documents, ...pictures] };
 }
 
 /** `YYYY-MM-DD` as the month an `<input type="month">` takes. */
@@ -175,9 +194,12 @@ async function part(
   box: VaultEvidenceBox | null,
   name: string,
 ) {
-  if (index === null || !files[index]) return null;
+  if (index === null) return null;
   const image = reading.documents[index]?.image;
-  if (!image || (!box && !files[index].type.startsWith('image/'))) return null;
+  // After the chosen files come the pictures from Word files (a letterhead logo, a photo): whole pictures of their own.
+  const isPicture = index >= files.length;
+  if (!image || (!isPicture && !files[index])) return null;
+  if (!box && !isPicture && !files[index]!.type.startsWith('image/')) return null;
   return cut(image, box, name);
 }
 
