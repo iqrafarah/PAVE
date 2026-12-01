@@ -56,8 +56,8 @@ function resizeWithKeys(event: KeyboardEvent) {
 function startFreshChat() {
   projects.state.value.newChatProjectId = null;
   closeDrawer();
-  // On the vault the link may point at the page you are on already: the chat starts fresh here.
-  if (isOnVault(route)) {
+  // On a page with Ayla's chat the link may point at the page you are on already: the chat starts fresh here.
+  if (isOnScreenChat(route)) {
     conversation.startNew();
     conversation.focusComposer();
   }
@@ -90,9 +90,9 @@ const selection = useAylaChatSelection();
 const deleteManyConfirmRef = useTemplateRef<{ open: () => void }>('deleteManyConfirm');
 const isDeletingMany = ref(false);
 
-// On the vault the open chat is the one in the page, not one in the address.
+// On a page with Ayla's chat the open chat is the one in the page, not one in the address.
 const activeId = computed(() =>
-  typeof route.params.id === 'string' ? route.params.id : isOnVault(route) ? conversation.state.value.conversationId : null,
+  typeof route.params.id === 'string' ? route.params.id : isOnScreenChat(route) ? conversation.state.value.conversationId : null,
 );
 const shownConversations = computed(() => chats.visibleConversations.value);
 const sections = computed(() => groupConversations(shownConversations.value, now.value));

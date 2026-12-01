@@ -33,11 +33,12 @@ const expiryConfirmRef = useTemplateRef<{ open: () => void }>('expiryConfirm');
 const pendingExpiry = ref<{ expiryDays: number | null; date: Date } | null>(null);
 
 /**
- * On the vault a chat opens right there (/kluis?chat=<id>), as a question asked there does; the page stays where it is.
+ * On a page with Ayla's chat (Kluis, Plan, Profiel, Vacatures) a chat opens right there (?chat=<id>), as a question
+ * asked there does; the page stays where it is.
  * A locked chat still goes to its own page, which asks for the PIN first.
  */
 const link = computed(() =>
-  isOnVault(route) && !lock.isLocked(props.conversation.id)
+  isOnScreenChat(route) && !lock.isLocked(props.conversation.id)
     ? { path: route.path, query: { ...route.query, chat: props.conversation.id } }
     : `/ayla/${props.conversation.id}`,
 );

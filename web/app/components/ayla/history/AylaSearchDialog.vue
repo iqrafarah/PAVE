@@ -65,7 +65,7 @@ const projectName = (conversation: Conversation) => {
 };
 
 function chatLink(conversation: Conversation) {
-  return isOnVault(route) && !lock.isLocked(conversation.id)
+  return isOnScreenChat(route) && !lock.isLocked(conversation.id)
     ? { path: route.path, query: { ...route.query, chat: conversation.id } }
     : `/ayla/${conversation.id}`;
 }
