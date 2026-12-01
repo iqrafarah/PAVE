@@ -43,11 +43,16 @@ function showSignInError(error: AuthErrorLike) {
   errorMessage.value = getAuthErrorMessage(error);
 }
 
+// As on iOS: a new code, and on to typing it on the page where the account was made.
 async function handleResend() {
-  const { error } = await resendVerificationEmail(email.value.trim());
-  infoMessage.value = error
-    ? getAuthErrorMessage(error)
-    : 'We hebben de bevestigingsmail opnieuw verstuurd.';
+  const address = email.value.trim();
+  const { error } = await resendVerificationEmail(address);
+  if (error) {
+    infoMessage.value = getAuthErrorMessage(error);
+    return;
+  }
+  useSignUpCodeEmail().value = address;
+  await navigateTo('/register');
 }
 </script>
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+definePageMeta({ showsChats: true });
 useHead({ title: `${SETTINGS_ACCOUNT} - PAVE` });
 
 const account = useAccount();

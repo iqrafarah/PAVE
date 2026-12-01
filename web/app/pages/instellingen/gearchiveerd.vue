@@ -1,4 +1,5 @@
 <script setup lang="ts">
+definePageMeta({ showsChats: true });
 import type { Conversation } from '~/types/ayla';
 import type { VaultItem } from '~/types/vault';
 

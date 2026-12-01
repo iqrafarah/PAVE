@@ -11,7 +11,7 @@ const pinError = ref<string | null>(null);
 const isBusy = ref(false);
 const result = ref<{ text: string; isError: boolean } | null>(null);
 const headingId = useId();
-const deleteRef = useTemplateRef<{ open: () => void }>('deleteAll');
+const deleteRef = useTemplateRef<{ open: () => void }>('deleteAllSheet');
 
 const hasPin = computed(() => lock.state.value.status === 'ready' && lock.state.value.hasPin);
 
@@ -135,7 +135,7 @@ const rowButton =
       @delete-all="deleteRef?.open()"
     />
     <LayoutConfirmSheet
-      ref="deleteAll"
+      ref="deleteAllSheet"
       :title="AYLA_PIN_RESET_QUESTION"
       :message="ACCOUNT_PIN_DELETE_BODY"
       :confirm-label="AYLA_PIN_RESET_CONFIRM"

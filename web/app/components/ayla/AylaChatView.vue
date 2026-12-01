@@ -14,6 +14,10 @@ const props = defineProps<{
   // The start page of a project or of Vergrendelde chats: the chatbox sits at the top, the chat list under it.
   hasComposerOnTop?: boolean;
   placeholder?: string;
+  // What is open on a page without a screen of its own, such as Meldingen: Ayla hears it with the question, and the
+  // chatbox floats over the page with this pill, as on the vault. A question asked there goes on in the chat itself.
+  seeing?: string;
+  pill?: { label: string; icon: PaveAssetIconName };
 }>();
 
 interface ErrorAction {
@@ -117,15 +121,16 @@ const isReadingAttachment = computed(() => {
 });
 const isReadingFiles = computed(() => isComposerReading.value || isReadingAttachment.value);
 // The vault shows under the chatbox until a chat starts.
-const isFloating = computed(() => Boolean(props.screen));
+const isFloating = computed(() => Boolean(props.screen || props.seeing));
 // The pill in the chatbox on a page Ayla's chat sits on: which page this is, so you know she knows.
 const SCREEN_PILLS: Partial<Record<AylaScreen, { label: string; icon: PaveAssetIconName }>> = {
   vault: { label: AYLA_VAULT_LABEL, icon: 'IconFolderSolid' },
   plans: { label: PLAN_TITLE, icon: 'IconMapSolid' },
   profile: { label: SHARE_PAGE_TITLE, icon: 'IconUserSolid' },
   vacancies: { label: VACANCIES_TITLE, icon: 'IconBriefcaseSolid' },
+  settings: { label: SETTINGS_TITLE, icon: 'IconSettings' },
 };
-const screenPill = computed(() => (props.screen ? SCREEN_PILLS[props.screen] ?? null : null));
+const screenPill = computed(() => props.pill ?? (props.screen ? SCREEN_PILLS[props.screen] ?? null : null));
 const errorMessage = computed(() => (state.value.error ? getAylaErrorMessage(state.value.error) : null));
 const errorAction = computed(() => (state.value.error ? ERROR_ACTIONS[state.value.error] : undefined));
 // The user's question that Ayla's newest answer is about.
@@ -259,7 +264,7 @@ async function send(questionText: string, input: 'text' | 'voice' = 'text') {
     attachments: sentAttachments,
     ...(sentAttachments.length ? { carriedAttachments: [] } : { getCarriedAttachments: () => chatAttachmentsOf(chatId) }),
     input,
-    app: aylaActions.appState(chatId),
+    app: { ...aylaActions.appState(chatId), ...(props.seeing ? { seeing: props.seeing.slice(0, 200) } : {}) },
     ...(props.screen ? { context: { screen: props.screen } } : {}),
     ...(chatProjectId.value ? { projectId: chatProjectId.value } : {}),
     ...(startsInPlan
@@ -738,7 +743,7 @@ defineExpose({ openFilePicker });
         v-model:text="text"
         v-model:attachments="attachments"
         class="relative"
-        :variant="hasMessages || screen || hasComposerOnTop ? 'chat' : 'home'"
+        :variant="hasMessages || screen || seeing || hasComposerOnTop ? 'chat' : 'home'"
         :context-label="screenPill?.label"
         :context-icon="screenPill?.icon"
         :placeholder="placeholder"

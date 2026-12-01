@@ -1,4 +1,6 @@
 {
+"Niet geverifieerd": "Not verified",
+"Wordt geverifieerd": "Being verified",
 "%@ berichten": "%@ messages",
 "%@ heeft je bewijs bevestigd. Het staat nu als Geverifieerd in je kluis.": "%@ confirmed your evidence. It now shows as Verified in your vault.",
 "%@ kon je bewijs niet bevestigen. Lees de reden, pas het zo nodig aan en vraag opnieuw bevestiging aan.": "%@ could not confirm your evidence. Read the reason, change it if needed and ask for confirmation again.",

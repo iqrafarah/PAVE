@@ -10,6 +10,8 @@ const LATER_SHORTCUTS = [
 ] as const;
 
 const conversation = useAylaConversation();
+// The first answer of a chat begun here arrives before the chat has its own page: it makes no notification.
+useOpenChatPresence(() => conversation.state.value.conversationId);
 const account = useAccount();
 
 // The name comes from the account the menu and the settings use too: it is kept in this browser, so the greeting is

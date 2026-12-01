@@ -1,4 +1,5 @@
 <script setup lang="ts">
+definePageMeta({ showsChats: true });
 // Instellingen › Gegevens bewaren (iOS SettingsRetentionScreen): after how long chats disappear by themselves ("verval",
 // as in WhatsApp), which chats stay anyway, and what Ayla may do with your archive. Nothing expires unless you choose it;
 // deleting is final, so a choice that can delete chats at once is asked first.
@@ -8,7 +9,7 @@ const retention = useAylaChatRetention();
 const problem = ref<string | null>(null);
 // A choice that deletes more than before, waiting for Ja.
 const pending = ref<PaveRetention | null>(null);
-const confirmRef = useTemplateRef<{ open: () => void }>('confirm');
+const confirmRef = useTemplateRef<{ open: () => void }>('confirmSheet');
 const expiryId = useId();
 const startId = useId();
 
@@ -128,7 +129,7 @@ const selectClass =
     </template>
 
     <LayoutConfirmSheet
-      ref="confirm"
+      ref="confirmSheet"
       :title="RETENTION_CONFIRM_TITLE"
       :message="pending ? getRetentionConfirmMessage(pending.chatExpiry) : undefined"
       :confirm-label="RETENTION_CONFIRM_BUTTON"

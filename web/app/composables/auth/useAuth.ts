@@ -1,13 +1,26 @@
 export type EmailLinkType = 'invite' | 'email' | 'signup';
 
+/** The address whose sign-up code is typed next, handed from the login screen to the page where accounts are made. */
+export function useSignUpCodeEmail() {
+  return useState<string | null>('sign-up-code-email', () => null);
+}
+
 export function useAuth() {
   const supabase = useSupabaseClient();
   const user = useSupabaseUser();
-  const isPasswordReset = useState('is-password-reset', () => false);
+  // Kept in a cookie for the hour the e-mail code is valid, so reloading the page halfway does not drop the reset and
+  // land you in PAVE without a new password.
+  const resetCookie = useCookie<string | null>(PASSWORD_RESET_COOKIE, { default: () => null, maxAge: 3600, sameSite: 'strict', secure: !import.meta.dev });
+  const isPasswordReset = useState('is-password-reset', () => resetCookie.value === '1');
+
+  function setPasswordReset(isActive: boolean) {
+    isPasswordReset.value = isActive;
+    resetCookie.value = isActive ? '1' : null;
+  }
   const confirmUrl = `${useRequestURL().origin}/confirm`;
 
   async function signIn(email: string, password: string) {
-    isPasswordReset.value = false;
+    setPasswordReset(false);
     const { error } = await supabase.auth.signInWithPassword({
       email,
       password,
@@ -49,7 +62,7 @@ export function useAuth() {
   }
 
   async function signOut() {
-    isPasswordReset.value = false;
+    setPasswordReset(false);
     markOwnSignOut();
     const { error } = await supabase.auth.signOut({ scope: 'local' });
     if (!error) await navigateTo('/login');
@@ -67,7 +80,7 @@ export function useAuth() {
       token: code,
       type: 'recovery',
     });
-    if (!error) isPasswordReset.value = true;
+    if (!error) setPasswordReset(true);
     return { error };
   }
 
@@ -76,7 +89,7 @@ export function useAuth() {
    * with the old password is out and must sign in again. If that fails, at least this browser is signed out.
    */
   async function finishPasswordReset() {
-    isPasswordReset.value = false;
+    setPasswordReset(false);
     markOwnSignOut();
     const { error } = await supabase.auth.signOut({ scope: 'global' });
     if (!error) return { error };
