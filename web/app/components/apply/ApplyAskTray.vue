@@ -95,7 +95,7 @@ function onKeydown(event: KeyboardEvent) {
           :title="APPLY_ASK_SEND"
           class="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-40"
         >
-          <LayoutPaveIcon name="arrowDown" class="size-4 rotate-180" />
+          <PaveAssetIcon name="IconSend" class="size-3.5" />
         </button>
       </form>
     </AylaTray>

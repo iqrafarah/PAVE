@@ -14,7 +14,7 @@ const studio = useApplicationStudio();
       class="flex size-7 shrink-0 items-center justify-center rounded-field hover:bg-white/50 focus-visible:outline-2 focus-visible:outline-brand"
       @click="studio.state.value.problem = null"
     >
-      <LayoutPaveIcon name="xMark" class="size-3.5" />
+      <PaveAssetIcon name="IconXMark" class="size-3.5" />
     </button>
   </div>
 </template>

@@ -45,14 +45,14 @@ onMounted(() => applications.load());
     <p v-if="problem" role="alert" class="rounded-xl bg-status-rejected-surface p-3 text-sm text-status-rejected">{{ problem }}</p>
 
     <p v-if="state.status === 'idle' || state.status === 'loading'" role="status" class="py-10 text-center text-sm text-subtle">{{ APPLY_LOADING }}</p>
-    <LayoutEmptyState v-else-if="state.status === 'unavailable'" icon="briefcase" :title="APPLY_APPLICATIONS_TITLE" :message="APPLY_NOT_AVAILABLE" class="py-12" />
+    <VacancyEmptyState v-else-if="state.status === 'unavailable'" icon="IconBriefcase" icon-class="size-6" :title="APPLY_APPLICATIONS_TITLE" :message="APPLY_NOT_AVAILABLE" class="py-12" />
     <div v-else-if="state.status === 'failed'" class="flex flex-col items-center gap-3 py-12 text-center">
       <p class="text-sm text-subtle">{{ APPLY_LOAD_FAILED }}</p>
       <button type="button" :class="APPLY_LINK_BUTTON" @click="applications.load()">{{ APPLY_RETRY }}</button>
     </div>
 
     <div v-else-if="!state.drafts.length" class="flex flex-col items-center gap-5 py-10">
-      <LayoutEmptyState icon="briefcase" :title="APPLY_EMPTY_TITLE" :message="APPLY_EMPTY" />
+      <VacancyEmptyState icon="IconBriefcase" icon-class="size-6" :title="APPLY_EMPTY_TITLE" :message="APPLY_EMPTY" />
       <NuxtLink :to="APPLY_NEW_OWN_ROUTE" :class="APPLY_SECONDARY_BUTTON">{{ APPLY_NEW }}</NuxtLink>
     </div>
 
@@ -62,7 +62,7 @@ onMounted(() => applications.load());
         :class="APPLY_CARD"
         class="flex items-center gap-3 p-3 text-base font-semibold text-heading hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
-        <span class="flex size-11 items-center justify-center rounded-xl bg-tint text-brand" aria-hidden="true"><LayoutPaveIcon name="plus" class="size-4" /></span>
+        <span class="flex size-11 items-center justify-center rounded-xl bg-tint text-brand" aria-hidden="true"><PaveAssetIcon name="IconPlus" class="size-4" /></span>
         {{ APPLY_NEW }}
       </NuxtLink>
 

@@ -62,11 +62,11 @@ watch(isOpen, async (open) => {
             :to="backLink.to"
             class="flex h-6.5 items-center gap-2.5 rounded-pill px-2 font-heading text-pill font-semibold text-heading hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
           >
-            <LayoutPaveIcon name="arrowLeft" class="size-3" />
+            <PaveAssetIcon name="IconArrowLeft" class="size-3" />
             {{ backLink.title }}
           </NuxtLink>
           <button type="button" class="flex size-6 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-brand md:hidden" @click="isOpen = false">
-            <LayoutPaveIcon name="xMark" class="size-3.5 text-brand" />
+            <PaveAssetIcon name="IconXMark" class="size-3.5 text-brand" />
             <span class="sr-only">{{ APPLY_CLOSE_SIDE }}</span>
           </button>
         </div>

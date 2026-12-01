@@ -40,7 +40,7 @@ function available(requirement: ApplyRequirement) {
         <span class="text-sm font-semibold text-heading">{{ APPLY_ASKED }}</span>
         <span class="text-xs text-subtle">{{ summary }}</span>
       </span>
-      <LayoutPaveIcon name="chevronDown" :class="isOpen ? 'rotate-180' : ''" class="size-3.5 shrink-0 text-brand" />
+      <PaveAssetIcon name="IconChevronDown" :class="isOpen ? 'rotate-180' : ''" class="size-3.5 shrink-0 text-brand" />
     </button>
     <ul v-if="isOpen" :id="listId" class="divide-y divide-card-line border-t border-card-line">
       <li v-for="requirement in requirements" :key="requirement.skill" class="flex items-start gap-3 p-4">

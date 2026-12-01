@@ -10,6 +10,6 @@ const box = computed(() => ({ width: `${props.size}px`, height: `${props.size}px
 <template>
   <span class="flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-card-border bg-tint text-brand" :style="box" aria-hidden="true">
     <img v-if="logoUrl && !hasFailed" :src="logoUrl" alt="" class="size-full bg-white object-contain" loading="lazy" referrerpolicy="no-referrer" @error="hasFailed = true" />
-    <LayoutPaveIcon v-else name="briefcase" class="size-1/2" />
+    <PaveAssetIcon v-else name="IconBuilding" class="size-2/5" />
   </span>
 </template>
