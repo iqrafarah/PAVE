@@ -94,6 +94,8 @@ watch(
       issuedMonth: current.issuedOn?.slice(0, 7) ?? '',
       description: current.description ?? '',
       usesPeriod: current.startDate ? true : current.issuedOn ? false : null,
+      organisationLocation: current.organisationLocation ?? '',
+      days: { start: current.startDate, end: current.endDate, issued: current.issuedOn },
     };
     draft.value = { ...loaded };
     initialDraft.value = { ...loaded };

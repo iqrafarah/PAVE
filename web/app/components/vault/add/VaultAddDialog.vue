@@ -109,7 +109,7 @@ const suggestedSkills = computed(() => [...new Set([...vaultAdd.state.value.sugg
 const isDirty = computed(
   () =>
     Boolean(documents.value.length || cover.value || logo.value || skills.value.length) ||
-    Object.entries(draft.value).some(([key, value]) => key !== 'usesPeriod' && String(value).trim() !== ''),
+    Object.entries(draft.value).some(([key, value]) => key !== 'usesPeriod' && key !== 'days' && String(value ?? '').trim() !== ''),
 );
 
 function reset() {
