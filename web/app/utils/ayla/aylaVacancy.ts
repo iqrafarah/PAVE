@@ -28,7 +28,3 @@ export function getCompanyLine(vacancy: Vacancy) {
   const parts = [vacancy.company, vacancy.city].filter(Boolean);
   return parts.join(' - ');
 }
-
-export function getMonogram(company: string) {
-  return company.trim().charAt(0).toUpperCase();
-}

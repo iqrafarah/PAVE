@@ -53,7 +53,7 @@ export interface AylaRequest {
   text: string;
   device: AylaDevice;
   input: AylaInput;
-  context?: { screen: AylaScreen; itemId?: string; itemIds?: string[] };
+  context?: AylaRequestContext;
   attachments?: AylaAttachment[];
   // How the app is set right now, so Ayla can say how something stands and skips what is already so.
   app?: AylaAppState;
@@ -92,6 +92,30 @@ export interface AylaAppState {
   projects?: string[];
 }
 
+/** A vacancy as its card shows it, within the limits the server accepts (iOS AylaRequest.OpenVacancy). */
+export interface OpenVacancy {
+  title: string;
+  company: string;
+  city?: string;
+  summary?: string;
+  matches: string[];
+  skillGap: string[];
+}
+
+/** What you asked for with a button on a vacancy. `compare` needs `compare`; the others need `vacancy`. */
+export type VacancyTask = 'compare' | 'gaps' | 'prepare' | 'interview';
+
+export interface AylaRequestContext {
+  screen: AylaScreen;
+  itemId?: string;
+  itemIds?: string[];
+  // The vacancy that is open, so "past deze bij mij?" is about that one.
+  vacancy?: OpenVacancy;
+  // Two or three vacancies picked to compare.
+  compare?: OpenVacancy[];
+  task?: VacancyTask;
+}
+
 export interface AylaChoice {
   id: string;
   label: string;
@@ -120,6 +144,10 @@ export interface Vacancy {
   logoUrl?: string;
   url?: string;
   source: 'example' | 'adzuna' | 'jooble' | 'web';
+  // A short piece of the vacancy text, as the source gives it: never the whole text.
+  summary?: string;
+  // The day the source last saw it (YYYY-MM-DD), when it says so.
+  postedAt?: string;
   matches: RequirementLink[];
   skillGap: RequirementLink[];
 }
@@ -132,7 +160,20 @@ export interface VaultSelectionBlock {
 export interface VacanciesBlock {
   type: 'vacancies';
   items: Vacancy[];
+  // What Ayla searched for, so the list can say so.
+  search?: VacancySearch;
 }
+
+export interface VacancySearch {
+  what: string;
+  where: string;
+  also?: string;
+}
+
+/** What Ayla is doing while she thinks, sent as `status` events (iOS AylaActivity); other kinds are ignored here. */
+export type AylaStatus =
+  | { kind: 'vacancySearch'; what: string; where?: string; also?: string }
+  | { kind: 'vacancyMatch'; count: number; withVault?: boolean; chosen?: number };
 
 export interface SkillSuggestionsBlock {
   type: 'skillSuggestions';

@@ -75,3 +75,10 @@ export function getSources(reply: AylaReply | null) {
     .flatMap((block) => (block.type === 'sources' ? block.items : []))
     .filter((item) => isObject(item) && isWebPage(item.url));
 }
+
+/** Ayla's vacancies in one answer: what she found, what she searched for and which data she used; null without any. */
+export function latestVacancySearch(reply: AylaReply | null) {
+  const block = getVacancyBlocks(reply).find((entry) => entry.items.length > 0);
+  if (!block || !reply) return null;
+  return { vacancies: block.items, search: block.search ?? null, usedData: reply.usedData ?? [] };
+}
