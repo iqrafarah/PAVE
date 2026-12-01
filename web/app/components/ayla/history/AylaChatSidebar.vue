@@ -352,7 +352,7 @@ onBeforeUnmount(() => {
             class="ml-1.75 flex size-6 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-brand"
             @click="isDrawerOpen ? closeDrawerAndReturnFocus() : setCollapsed(true)"
           >
-            <PaveAssetIcon name="IconMenu" class="size-4.5 text-brand" />
+            <PaveAssetIcon name="IconSidebar" class="size-4 text-brand" />
             <span class="sr-only">{{ AYLA_CLOSE_PANEL }}</span>
           </button>
         </div>
