@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ValidationContact } from '~/types/verification';
 
-// One person in "Bevestiging aanvragen" (iOS personRow): their photo or initials, the name, then function, department
+// One person in "Laten verifiëren" (iOS personRow): their photo or initials, the name, then function, department
 // and location, so two people with the same name differ, and a round tick like a radio button.
 const props = defineProps<{
   person: ValidationContact;

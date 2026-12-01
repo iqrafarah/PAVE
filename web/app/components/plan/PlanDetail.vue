@@ -99,6 +99,12 @@ function resume() {
   else plans.startChat(props.plan, currentStep(props.plan));
 }
 
+/** "Laat Ayla nakijken": in the plan's latest chat, or a new one in the plan, Ayla checks the whole plan against its goal. */
+function review() {
+  plans.ask(props.plan, planChats.value[0]?.id ?? null, PLAN_REVIEW_PROMPT);
+}
+const canReview = computed(() => !isFinished.value && props.plan.steps.length > 0);
+
 /** A plan in a project: its chats move there too, so Ayla uses the project's instructions and sources. */
 async function chooseProject(next: string | null) {
   const isSaved = await plans.setProject(props.plan.id, next);
@@ -155,6 +161,7 @@ const panel = 'rounded-2xl border border-card-line bg-white';
           { id: 'edit', label: PLAN_RENAME, icon: '/images/vault/icons/Pencil.svg' },
           { id: 'add', label: PLAN_ADD_STEP, icon: '/images/vault/icons/Plus.svg' },
           { id: 'propose', label: PLAN_PROPOSE_STEPS, icon: planStepIcon('conversation') },
+          ...(canReview ? [{ id: 'review', label: PLAN_REVIEW, icon: planStepIcon('conversation') }] : []),
           isFinished
             ? { id: 'reopen', label: PLAN_REOPEN, icon: '/images/vault/icons/ArrowPath.svg' }
             : { id: 'complete', label: PLAN_COMPLETE, icon: '/images/vault/status-verified.svg' },
@@ -166,6 +173,7 @@ const panel = 'rounded-2xl border border-card-line bg-white';
             if (id === 'edit') isEditing = true;
             else if (id === 'add') addStep();
             else if (id === 'propose') isProposing = true;
+            else if (id === 'review') review();
             else if (id === 'reopen') plans.reopen(plan.id);
             else if (id === 'complete') plans.complete(plan.id);
             else if (id === 'delete') deleteRef?.open();
@@ -274,6 +282,10 @@ const panel = 'rounded-2xl border border-card-line bg-white';
         <button type="button" :class="linkButton" @click="isProposing = true">
           <AylaSlashIcon :blocks="4" class="h-3.5 w-2" />
           {{ PLAN_PROPOSE_STEPS }}
+        </button>
+        <button v-if="canReview" type="button" :class="linkButton" @click="review">
+          <AylaSlashIcon :blocks="4" class="h-3.5 w-2" />
+          {{ PLAN_REVIEW }}
         </button>
       </div>
     </section>

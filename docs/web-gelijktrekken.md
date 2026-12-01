@@ -28,8 +28,8 @@ Meldingen (inbox, groepen, Recent verwijderd, beoordelen, beurs, seintje van de 
   - De stappen als tijdlijn, zoals Figma FEDDIES 1363:2656 (`PlanChatPanel`, `PlanStepMark`): een rondje per stap (klaar, bezig, nog te doen) met een lijntje naar de volgende, de datum waarop een stap klaar was, de titel en een regel eronder. Een klik op het rondje rondt de stap af of zet hem terug.
   - Ayla's antwoord wordt gevolgd: een plan dat ze maakt (`createPlan`), een stap die ze afvinkt (`updatePlan`) en de kaart "Pas plan aan" (`planEdit`, `PlanEditCard`).
   - De server stuurt `newPlan` en `planEdit` nu ook naar `web` (`makesPlans` in `plan.ts`).
+- **Gebouwd op `feat/web/parity-vault`:** "Laat Ayla nakijken" op de pagina van een plan (iOS `PlanMessages.reviewPlan`): de vraag gaat meteen naar Ayla, in het laatste gesprek van het plan of een nieuw gesprek erin.
 - **Nog te doen:**
-  - "Laat Ayla nakijken" op de pagina van een plan (iOS `PlanMessages.reviewPlan`).
   - De keuze bij een voorstel naar het account (`account_state`, `planEdit/decisions`) zodra die tabel er is; nu blijft die in de browser.
 
 ### 2. Profiel en delen (branch `feat/web/parity-profile`)
@@ -72,6 +72,7 @@ Meldingen (inbox, groepen, Recent verwijderd, beoordelen, beurs, seintje van de 
 - iOS: `AylaAppAction.swift`, `AylaActivityPill`, `AylaPageDriver`.
 
 ### 6. Kluis
+Gebouwd op `feat/web/parity-vault`: de statuswoorden met de uitleg bij het label en "Laten verifiëren", iconen in plaats van letters, en de wallet-demo in Bewijs toevoegen.
 - **Statuswoorden:** web zegt nog "Bevestigd" en "Niet bevestigd" (`vaultMessages.ts`) en "In afwachting" (`verificationMessages.ts`).
   - Wordt: Niet geverifieerd, Wordt geverifieerd, Geverifieerd, Afgewezen.
   - Met de uitleg bij een klik op het label en de knop "Laten verifiëren".
@@ -85,6 +86,7 @@ Meldingen (inbox, groepen, Recent verwijderd, beoordelen, beurs, seintje van de 
 - **Nog niet op web:** het verslag van een oefengesprek (web heeft nog geen oefengesprek).
 
 ### 8. Kleinere punten
+Gebouwd op `feat/web/parity-vault`: chats selecteren, bijlagen plakken en slepen, het scherm voor een sessie die elders eindigde, en "Volgorde" met Weergave in de volgorde van iOS. Nog open: schermroutes, e-mail (de tabel `email_accounts` ontbreekt in de lokale database) en `account_state`.
 - **Chatlijst:** meerdere chats selecteren en in één keer verwijderen (iOS `AylaChatList.swift`).
 - **Bijlagen:** plakken (foto of pdf) en slepen in het tekstveld van de chat.
 - **Sessie elders beëindigd:** iOS heeft een eigen scherm (`SessionEndedView`), web niet.

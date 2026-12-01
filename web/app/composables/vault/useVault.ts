@@ -215,7 +215,7 @@ export function useVault() {
 
   /** The items with their folder links; before migration 20261112130000 folder_id is the only folder. */
   async function readItems() {
-    // With the requests to confirm each item; without them the vault still loads, only "In afwachting" is missing.
+    // With the requests to confirm each item; without them the vault still loads, only "Wordt geverifieerd" is missing.
     const withRequests = await supabase
       .from('vault_items')
       .select(`${ITEM_SELECT},vault_item_folders(folder_id),${REQUEST_SELECT}`)
@@ -418,7 +418,7 @@ export function useVault() {
     return id;
   }
 
-  /** The details and folders of an item. Changing a confirmed one sets it back to "Niet bevestigd" (the database does). */
+  /** The details and folders of an item. Changing a confirmed one sets it back to "Niet geverifieerd" (the database does). */
   async function saveDetails(itemId: string, draft: VaultItemDraft, folderIds: string[]) {
     const { error } = await supabase
       .from('vault_items')

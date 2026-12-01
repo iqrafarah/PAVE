@@ -11,6 +11,11 @@ defineProps<{
   notice?: string | null;
   // The next item Ayla saw when the files were added apart: "Volgende bewijs" continues with it, already filled in.
   nextTitle?: string | null;
+  // The wallet ends here too, with its own words: several items at once, already verified.
+  title?: string;
+  message?: string;
+  consentTitle?: string;
+  finishLabel?: string;
 }>();
 
 const emit = defineEmits<{
@@ -35,8 +40,8 @@ onMounted(() => requestAnimationFrame(() => (hasLanded.value = true)));
     >
       <LayoutPaveIcon name="check" class="size-11" />
     </span>
-    <h2 :id="titleId" class="mt-5.5 font-heading text-2xl font-semibold text-heading">{{ VAULT_DONE_TITLE }}</h2>
-    <p class="mt-2 max-w-85 text-sm font-medium text-subtle">{{ VAULT_DONE_MESSAGE }}</p>
+    <h2 :id="titleId" class="mt-5.5 font-heading text-2xl font-semibold text-heading">{{ title ?? VAULT_DONE_TITLE }}</h2>
+    <p class="mt-2 max-w-85 text-sm font-medium text-subtle">{{ message ?? VAULT_DONE_MESSAGE }}</p>
     <p v-if="notice" class="mt-4 rounded-xl bg-status-pending-surface px-3.5 py-2.5 text-left text-xs font-medium text-status-pending">{{ notice }}</p>
 
     <label
@@ -50,7 +55,7 @@ onMounted(() => requestAnimationFrame(() => (hasLanded.value = true)));
         <AylaSlashIcon class="h-5 w-3 text-white!" />
       </span>
       <span class="flex min-w-0 flex-1 flex-col gap-1">
-        <span class="text-sm font-semibold text-heading">{{ VAULT_CONSENT(hasFile) }}</span>
+        <span class="text-sm font-semibold text-heading">{{ consentTitle ?? VAULT_CONSENT(hasFile) }}</span>
         <span :id="meaningId" class="text-xs font-medium text-subtle">{{ VAULT_CONSENT_MEANING }}</span>
       </span>
       <span class="relative mt-0.5 flex h-7 w-12 shrink-0">
@@ -78,7 +83,7 @@ onMounted(() => requestAnimationFrame(() => (hasLanded.value = true)));
         class="min-h-11 flex-1 rounded-lg bg-brand text-base font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60"
         @click="nextTitle ? emit('next') : emit('finish')"
       >
-        {{ nextTitle ? VAULT_NEXT_EVIDENCE : VAULT_DONE_FINISH }}
+        {{ nextTitle ? VAULT_NEXT_EVIDENCE : (finishLabel ?? VAULT_DONE_FINISH) }}
       </button>
     </div>
   </div>

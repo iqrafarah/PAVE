@@ -76,7 +76,7 @@ const skill: PlanTemplate = {
     { title: 'Wat je al kunt', summary: 'Kijk terug op wat je al hebt gedaan en geleerd.', kind: 'reflection' },
     { title: 'Leren en oefenen', summary: 'Zoek een cursus, project of manier om te oefenen.', kind: 'research' },
     { title: 'Bewijs in je kluis', summary: 'Bewaar een project, resultaat of feedback.', kind: 'evidence' },
-    { title: 'Laten verifiëren', summary: 'Vraag iemand om je bewijs te bevestigen.', kind: 'verification' },
+    { title: 'Laten verifiëren', summary: 'Vraag iemand om je bewijs te verifiëren.', kind: 'verification' },
     { title: 'Je profiel bijwerken', summary: 'Zet de vaardigheid in je profiel.', kind: 'profile' },
   ],
 };
@@ -93,7 +93,7 @@ const certificate: PlanTemplate = {
     { title: 'Leren en oefenen', summary: 'Werk de stof door en oefen met proefexamens.', kind: 'research' },
     { title: 'Het examen', summary: 'De dag van je examen.', kind: 'milestone' },
     { title: 'Certificaat in je kluis', summary: 'Zet je certificaat in je kluis.', kind: 'evidence' },
-    { title: 'Laten verifiëren', summary: 'Laat de uitgever je certificaat bevestigen.', kind: 'verification' },
+    { title: 'Laten verifiëren', summary: 'Laat de uitgever je certificaat verifiëren.', kind: 'verification' },
     { title: 'Je profiel bijwerken', summary: 'Zet het certificaat in je profiel.', kind: 'profile' },
   ],
 };

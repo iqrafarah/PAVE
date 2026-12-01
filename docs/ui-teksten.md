@@ -18,7 +18,7 @@ Na een testronde (november 2026) vond een docent de statussen onduidelijk: de ap
 | Vraag bij aanpassen van geverifieerd bewijs | Opnieuw laten verifiëren? |
 | Na toevoegen | Het staat als Niet geverifieerd in je kluis, tot een school of werkgever het verifieert. |
 
-### Uitleg bij het label (iOS: tik op het label in de bewijsbeschrijving)
+### Uitleg bij het label (iOS: tik op het label in de bewijsbeschrijving; web: klik)
 
 Naast het label staat een (i). Een tik opent een kleine popup met het label, de uitleg hierboven, de drie stappen (de huidige gemarkeerd) en, als dat de volgende stap is, de knop Laten verifiëren.
 
@@ -34,7 +34,7 @@ Naast het label staat een (i). Een tik opent een kleine popup met het label, de 
 | Hint voor VoiceOver | Tik voor uitleg |
 | Naam van de stappen (VoiceOver) | De stappen van verifiëren |
 
-**Web:** gebruikt nu nog "Niet bevestigd" en "Bevestiging aanvragen"; neem bovenstaande woorden over, zodat web en iOS hetzelfde zeggen.
+**Web:** dezelfde woorden (`web/app/utils/vault/vaultMessages.ts`). Het label met de (i) staat op het bewijs zelf; een klik opent dezelfde uitleg met de stappen en de knop Laten verifiëren (`VaultStatusInfo.vue`). Op web heet de hint "Klik voor uitleg" en heet het venster van de aanvraag "Laten verifiëren". Niet geverifieerd is grijs met een leeg keurmerk, alleen Wordt geverifieerd heeft het oranje klokje. Zonder logo toont een kaart een icoon (het soort bestand, anders een gebouw), nooit een letter.
 
 ## Verificatieaanvraag (iOS)
 
@@ -82,9 +82,9 @@ Naast het label staat een (i). Een tik opent een kleine popup met het label, de 
 | --- | --- |
 | In plaats van de knoppen, en voorgelezen | Geverifieerd |
 
-## Bewijs uit je wallet (iOS, demo)
+## Bewijs uit je wallet (web en iOS, demo)
 
-Een eigen route binnen Bewijs toevoegen, met de stappen Kiezen, Controleren en Toestemming.
+Een eigen route binnen Bewijs toevoegen, met de stappen Kiezen, Controleren en Toestemming. Op web staat "Demo" ook naast de keuze bij Bewijs toevoegen en staat de demo-uitleg op alle drie de stappen.
 
 | Onderdeel | Tekst |
 | --- | --- |
@@ -96,6 +96,7 @@ Een eigen route binnen Bewijs toevoegen, met de stappen Kiezen, Controleren en T
 | Kiezen, onderaan | Dit is een demo: de wallet en de controle zijn nagemaakt, met verzonnen bewijs. Er gaat niets naar of uit een echte wallet. |
 | Laden (voorgelezen) | Je wallet openen… |
 | Alles al in de kluis | Alles uit je wallet staat al in je kluis. |
+| Kaart, voorgelezen (web) | Gekozen / Niet gekozen / In je kluis |
 | Knop zonder keuze | Kies eerst iets |
 | Knop | Voeg {n} toe |
 | Controleren, bovenaan | PAVE kijkt bij elk bewijsstuk of het echt is: wie het ondertekende, of die uitgever bekend is en of het nog geldt. |
@@ -226,7 +227,7 @@ Een eigen route binnen Bewijs toevoegen, met de stappen Kiezen, Controleren en T
 | Te grote bijlage | {bestand} is te groot om te versturen. Kies een kleiner bestand. |
 | Versturen mislukt | Je antwoord kon niet worden verstuurd. Probeer opnieuw. |
 
-## Meldingen en bevestiging aanvragen (web)
+## Meldingen en laten verifiëren (web)
 
 Web doet hetzelfde als iOS, met dezelfde teksten (zie de iOS-secties hierboven). Wat op web anders staat:
 
@@ -246,10 +247,11 @@ Web doet hetzelfde als iOS, met dezelfde teksten (zie de iOS-secties hierboven).
 | Kaart als de browser blokkeert | Meldingen staan uit in je browser — Zet ze aan in de instellingen van je browser. |
 | Instellingen › Meldingen | Seintje bij nieuwe meldingen — Een melding van je browser als je bewijs is beoordeeld of er een verificatieaanvraag binnenkomt, ook als PAVE in een ander tabblad staat. Er staat alleen een titel in, nooit je bewijs of je gesprekken. |
 | Onder de schakelaar | Dit werkt zolang PAVE ergens in je browser open staat. Het geldt alleen voor deze browser. |
-| Bevestiging aanvragen: organisatie zoeken | Organisatie kiezen — Organisatie, plaats of adres — Alles / Onderwijs / Bedrijven / Overheid / Overig — één rij per vestiging (McDonald's · Westermarkt, Tilburg, met adres) — Gereed |
-| Bevestiging aanvragen: organisatie | Zoek een organisatie of plaats / Kies een vestiging van {naam} / Andere zoeken — Bij deze vestiging kan niemand dit soort bewijs bevestigen. — Zoek op naam of functie — filters Afdeling en Functie (op naam, alleen van deze vestiging) — met profielfoto's |
-| Bevestiging aanvragen: lijsten | Meer laden ({getoond} van {totaal}) |
-| Persoon mag het niet | Deze persoon mag dit soort bewijs niet bevestigen. Kies iemand anders. |
+| Laten verifiëren: organisatie zoeken | Organisatie kiezen — Organisatie, plaats of adres — Alles / Onderwijs / Bedrijven / Overheid / Overig — één rij per vestiging (McDonald's · Westermarkt, Tilburg, met adres) — Gereed |
+| Laten verifiëren: organisatie | Zoek een organisatie of plaats / Kies een vestiging van {naam} / Andere zoeken — Bij deze vestiging kan niemand dit soort bewijs verifiëren. — Zoek op naam of functie — filters Afdeling en Functie (op naam, alleen van deze vestiging) — met profielfoto's |
+| Laten verifiëren: lijsten | Meer laden ({getoond} van {totaal}) |
+| Persoon mag het niet | Deze persoon mag dit soort bewijs niet verifiëren. Kies iemand anders. |
+| Melding na een beslissing (web) | {organisatie} heeft je bewijs geverifieerd. Het staat nu als Geverifieerd in je kluis. / {organisatie} kon je bewijs niet verifiëren. Lees de reden, pas het zo nodig aan en laat het opnieuw verifiëren. |
 
 ### Taal en lettertype (web)
 
@@ -454,6 +456,38 @@ Het cv volgt wat op een cv gebruikelijk is: elk onderdeel met het nieuwste boven
 | Groep met projecten | Projecten |
 | Groep met de andere chats | Recent |
 | Onder een chat die op de iPhone begon | Op iPhone |
+| Meerdere chats kiezen (iOS: Selecteren bij lang indrukken; web: Selecteren in het menu van een chat, daarna vinkjes) | Selecteren / Tik op de chats die je wilt vastzetten of verwijderen. (web: Kies de chats die je wilt vastzetten of verwijderen.) / Vastzetten, Losmaken / Verwijderen, Verwijder {n} |
+| Meerdere chats kiezen, alleen web | 1 chat gekozen, {n} chats gekozen / Klaar / {titel} selecteren (vinkje, voorgelezen) / {n} chats verwijderen? — De {n} gekozen chats worden voor altijd verwijderd. Dit kan niet terug. / Niet alle chats konden worden verwijderd. Probeer het opnieuw. |
+
+## Bijlagen plakken en slepen (web)
+
+Een foto of bestand op het klembord plak je in het tekstveld van de chat; een bestand van je computer sleep je erop. Het komt erbij als bijlage, net als via het plusje.
+
+| Onderdeel | Tekst |
+| --- | --- |
+| Tijdens het slepen, onder het veld | Laat los om het bestand toe te voegen |
+| Naam van een geplakte schermafdruk | Geplakte foto.png, Geplakte foto 2.png |
+
+## Sessie elders beëindigd (web en iOS)
+
+iOS `SessionEndedView`, web `/uitgelogd`. Alleen als de sessie ergens anders eindigde (nieuw wachtwoord, uitgelogd vanaf een ander apparaat); wie zelf uitlogt, gaat naar het inlogscherm.
+
+| Onderdeel | Tekst |
+| --- | --- |
+| Boven de titel | Uitgelogd |
+| Titel | Log opnieuw in |
+| Uitleg | Je bent op dit apparaat uitgelogd. Dat gebeurt bijvoorbeeld als je wachtwoord is gewijzigd. |
+| Kader | Was jij dit niet? — Kies bij het inloggen 'Wachtwoord vergeten?' en stel een nieuw wachtwoord in. Zo kan alleen jij nog bij je account. |
+| Knop | Opnieuw inloggen |
+
+## Plan laten nakijken (web en iOS)
+
+Op de pagina van een plan dat niet af is en stappen heeft: in het menu en onder de stappen. De vraag gaat naar Ayla in het laatste gesprek van het plan, of in een nieuw gesprek in het plan.
+
+| Onderdeel | Tekst |
+| --- | --- |
+| Knop | Laat Ayla nakijken |
+| Wat Ayla wordt gevraagd | Kijk mijn plan na: haal ik zo mijn doel? Stel voor wat erbij moet of weg kan. |
 
 ## Wat Ayla zelf doet in de app (iOS)
 

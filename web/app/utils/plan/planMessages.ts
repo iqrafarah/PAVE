@@ -37,6 +37,9 @@ export const PLAN_STEPS = 'Stappen';
 export const PLAN_NO_STEPS = 'Dit plan heeft nog geen stappen.';
 export const PLAN_ADD_STEP = 'Stap toevoegen';
 export const PLAN_PROPOSE_STEPS = 'Laat Ayla stappen voorstellen';
+// "Laat Ayla nakijken" (iOS PlanMessages.reviewPlan and reviewPrompt): what Ayla is asked, in the plan's chat.
+export const PLAN_REVIEW = 'Laat Ayla nakijken';
+export const PLAN_REVIEW_PROMPT = 'Kijk mijn plan na: haal ik zo mijn doel? Stel voor wat erbij moet of weg kan.';
 export const PLAN_PROPOSAL_TITLE = 'Voorstel van Ayla';
 export const PLAN_PROPOSAL_THINKING = 'Ayla denkt na over je stappen…';
 export const PLAN_PROPOSAL_FAILED = 'Ayla kon nu geen stappen voorstellen. Probeer het opnieuw.';

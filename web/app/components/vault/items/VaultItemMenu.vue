@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { VaultItem } from '~/types/vault';
 
-// The … menu of a card (iOS VaultItemActionButtons, there on a long press): Aanpassen, Bevestiging aanvragen, In mappen
+// The … menu of a card (iOS VaultItemActionButtons, there on a long press): Aanpassen, Laten verifiëren, In mappen
 // Archiveren and Verwijderen. As on iOS, "In mappen" is a menu of its own that opens beside the first one: every folder is ticked
 // on or off and both stay open meanwhile, since an item can be in several folders. (On a phone there is no room beside
 // it, so the folders show under the row.) The list is placed on the screen itself and opens upwards when

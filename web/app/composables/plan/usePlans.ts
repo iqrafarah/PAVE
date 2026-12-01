@@ -21,6 +21,11 @@ interface PlansState {
   problem: string | null;
   /** A new chat on the start page belongs to this plan (and this step of it): "Bespreken met Ayla". */
   newChat: { planId: string; stepId: string | null; prompt: string | null } | null;
+  /**
+   * A question the Plan page asks Ayla for you, such as "Laat Ayla nakijken": sent as soon as that chat is open (null: the
+   * new chat that starts in the plan).
+   */
+  askAtOnce: { conversationId: string | null; text: string } | null;
   /** The plan whose page should open Ayla's proposal at once: a plan just made "with Ayla". */
   proposesStepsFor: string | null;
   /** The chat whose plan is being saved from Ayla's answer right now. */
@@ -118,6 +123,7 @@ export function usePlans() {
     status: 'idle',
     problem: null,
     newChat: null,
+    askAtOnce: null,
     proposesStepsFor: null,
     makingPlanFor: null,
   }));
@@ -410,7 +416,24 @@ export function usePlans() {
    * question ready. In a plan of a project, the chat starts in that project.
    */
   async function startChat(plan: Plan, step: PlanStep | null) {
+    state.value.askAtOnce = null;
     state.value.newChat = { planId: plan.id, stepId: step?.id ?? null, prompt: step ? PLAN_STEP_PROMPT(step.title) : null };
+    const projectId = planProjectId(plan);
+    if (projectId) useAylaProjects().state.value.newChatProjectId = projectId;
+    await navigateTo('/');
+  }
+
+  /**
+   * A question to Ayla about a plan (iOS MainView.askInPlan): in this chat of the plan, or without one in a new chat
+   * that joins the plan. It is sent at once; her answer comes in the chat.
+   */
+  async function ask(plan: Plan, conversationId: string | null, text: string) {
+    state.value.askAtOnce = { conversationId, text };
+    if (conversationId) {
+      await navigateTo(`/ayla/${conversationId}`);
+      return;
+    }
+    state.value.newChat = { planId: plan.id, stepId: null, prompt: null };
     const projectId = planProjectId(plan);
     if (projectId) useAylaProjects().state.value.newChatProjectId = projectId;
     await navigateTo('/');
@@ -440,6 +463,7 @@ export function usePlans() {
     proposalRequest,
     proposeSteps,
     startChat,
+    ask,
     planOfConversation,
     planOfChat,
     completeStep,

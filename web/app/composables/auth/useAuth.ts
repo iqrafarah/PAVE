@@ -50,6 +50,7 @@ export function useAuth() {
 
   async function signOut() {
     isPasswordReset.value = false;
+    markOwnSignOut();
     const { error } = await supabase.auth.signOut({ scope: 'local' });
     if (!error) await navigateTo('/login');
     return { error };
@@ -76,6 +77,7 @@ export function useAuth() {
    */
   async function finishPasswordReset() {
     isPasswordReset.value = false;
+    markOwnSignOut();
     const { error } = await supabase.auth.signOut({ scope: 'global' });
     if (!error) return { error };
     const { error: localError } = await supabase.auth.signOut({ scope: 'local' });

@@ -57,7 +57,13 @@ onMounted(personal.load);
 </script>
 
 <template>
+  <!-- The same order as iOS (SettingsAppearanceScreen): colour, light or dark, vault view, typeface, text size, motion. -->
   <SettingsPage :title="PERSONAL_TITLE" wide>
+    <section :aria-labelledby="ids.theme" :class="section">
+      <h2 :id="ids.theme" :class="heading">{{ PERSONAL_THEME }}</h2>
+      <SettingsThemePicker v-model="theme" :custom-color="personal.state.value.customColor" @custom="setCustomColor" @commit="personal.saveAccount()" />
+    </section>
+
     <section :aria-labelledby="ids.mode" :class="section">
       <h2 :id="ids.mode" :class="heading">{{ PERSONAL_DISPLAY_MODE }}</h2>
       <div role="radiogroup" :aria-labelledby="ids.mode" class="flex flex-wrap gap-2.5 [&>*]:flex-1">
@@ -76,11 +82,6 @@ onMounted(personal.load);
       </p>
     </section>
 
-    <section :aria-labelledby="ids.theme" :class="section">
-      <h2 :id="ids.theme" :class="heading">{{ PERSONAL_THEME }}</h2>
-      <SettingsThemePicker v-model="theme" :custom-color="personal.state.value.customColor" @custom="setCustomColor" @commit="personal.saveAccount()" />
-    </section>
-
     <section :aria-labelledby="ids.view" :class="section">
       <h2 :id="ids.view" :class="heading">{{ PERSONAL_VAULT_VIEW }}</h2>
       <div role="radiogroup" :aria-labelledby="ids.view" class="flex flex-wrap gap-2.5 [&>*]:flex-1">
@@ -92,6 +93,23 @@ onMounted(personal.load);
         </SettingsChoice>
       </div>
       <p class="text-xs/normal text-subtle">{{ PERSONAL_VAULT_HINT }}</p>
+    </section>
+
+    <section :aria-labelledby="ids.font" :class="section">
+      <h2 :id="ids.font" :class="heading">{{ FONT_STYLE_TITLE }}</h2>
+      <div role="radiogroup" :aria-labelledby="ids.font" class="grid grid-cols-[repeat(auto-fill,minmax(8.25rem,1fr))] gap-2.5">
+        <SettingsChoice
+          v-for="option in PAVE_FONT_STYLES"
+          :key="option"
+          v-model="fontChoice"
+          name="pave-font-style"
+          :value="option"
+          :label="FONT_STYLE_NAMES[option]"
+        >
+          <span :style="{ fontFamily: FONT_SAMPLES[option] }" class="text-[1.0625rem] font-semibold leading-none" translate="no">Aa</span>
+        </SettingsChoice>
+      </div>
+      <p class="text-xs/normal text-subtle">{{ FONT_STYLE_HINT }}</p>
     </section>
 
     <section :aria-labelledby="ids.size" :class="section">
@@ -108,22 +126,6 @@ onMounted(personal.load);
           <span class="flex w-4.5 justify-center"><LayoutAylaGlyph :class="TEXT_SIZE_ICONS[option.id]" /></span>
         </SettingsChoice>
       </div>
-    </section>
-    <section :aria-labelledby="ids.font" :class="section">
-      <h2 :id="ids.font" :class="heading">{{ FONT_STYLE_TITLE }}</h2>
-      <div role="radiogroup" :aria-labelledby="ids.font" class="grid grid-cols-[repeat(auto-fill,minmax(8.25rem,1fr))] gap-2.5">
-        <SettingsChoice
-          v-for="option in PAVE_FONT_STYLES"
-          :key="option"
-          v-model="fontChoice"
-          name="pave-font-style"
-          :value="option"
-          :label="FONT_STYLE_NAMES[option]"
-        >
-          <span :style="{ fontFamily: FONT_SAMPLES[option] }" class="text-[1.0625rem] font-semibold leading-none" translate="no">Aa</span>
-        </SettingsChoice>
-      </div>
-      <p class="text-xs/normal text-subtle">{{ FONT_STYLE_HINT }}</p>
     </section>
     <SettingsSwitchCard v-model="reduceMotion" :title="PERSONAL_REDUCE_MOTION" :explanation="PERSONAL_REDUCE_MOTION_HINT" />
     <p v-if="!sync.problem" role="status" class="px-2 text-xs/normal text-subtle">{{ syncMessage }}</p>

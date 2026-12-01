@@ -75,11 +75,15 @@ export const CATEGORY_TINTS: Record<VaultItemCategory, string> = {
   other: 'bg-card-tint-lavender',
 };
 
-export const VAULT_STATUSES: VaultStatus[] = ['verified', 'toVerify', 'rejected'];
+// In the order of iOS (VaultItem.Status.allCases).
+export const VAULT_STATUSES: VaultStatus[] = ['toVerify', 'verified', 'rejected'];
 
-export const VAULT_STATUS_STYLES: Record<VaultStatus, { icon: string; className: string }> = {
+// Each status its own look, so they cannot be mixed up (iOS VaultStyle): "Niet geverifieerd" is quiet grey with an empty
+// seal, because nothing is happening yet; only "Wordt geverifieerd" has the orange clock of waiting.
+export const VAULT_STATUS_STYLES: Record<VaultStatus | 'awaiting', { icon: string; className: string }> = {
   verified: { icon: '/images/vault/status-verified.svg', className: 'bg-status-verified-surface text-brand' },
-  toVerify: { icon: `${ICONS}/ClockSolid.svg`, className: 'bg-status-pending-surface text-status-pending' },
+  toVerify: { icon: `${ICONS}/CheckBadgeOutline.svg`, className: 'bg-tile text-subtle' },
+  awaiting: { icon: `${ICONS}/ClockSolid.svg`, className: 'bg-status-pending-surface text-status-pending' },
   rejected: { icon: '/images/vault/status-rejected.svg', className: 'bg-status-rejected-surface text-status-rejected' },
 };
 
@@ -199,7 +203,7 @@ export function itemPlace(item: Pick<VaultItem, 'organisationName' | 'organisati
 }
 
 /**
- * Every item can be changed (migration 20261112120000). A confirmed one then goes back to "Niet bevestigd" until it is
+ * Every item can be changed (migration 20261112120000). A confirmed one then goes back to "Niet geverifieerd" until it is
  * confirmed again, so the app says so first (iOS changeNeedsReconfirmation).
  */
 export function needsReconfirmation(item: VaultItem) {
