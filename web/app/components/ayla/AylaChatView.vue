@@ -661,7 +661,9 @@ defineExpose({ openFilePicker });
       <AylaVoiceDock v-if="voice.isActive.value" class="relative mb-3" />
       <!-- While Ayla saves, above her message, where the chat goes on. -->
       <AylaPixelLoader v-if="isSavingToVault" class="relative mb-4" mode="thinking" :label="AYLA_VAULT_SAVING" />
-      <AylaActivityPill v-if="actionSteps.length" class="relative mb-2.5" :steps="actionSteps" />
+      <Transition name="motion-rise">
+        <AylaActivityPill v-if="actionSteps.length" class="relative mb-2.5" :steps="actionSteps" />
+      </Transition>
       <AylaLatestBubble
         v-if="latestAnswer?.text && !(missingLook && lastAdded)"
         :key="latestAnswer.id"

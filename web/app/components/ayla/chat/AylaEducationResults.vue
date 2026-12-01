@@ -10,6 +10,7 @@ const props = defineProps<{
 
 const plans = usePlans();
 const busyId = ref<string | null>(null);
+const stagger = useStagger();
 const notice = ref<string | null>(null);
 const hasFailed = ref(false);
 
@@ -45,7 +46,14 @@ onMounted(() => {
 <template>
   <section class="flex flex-col gap-3" :aria-label="EDUCATION_FOUND(educations.length)">
     <h2 class="text-sm font-medium text-muted">{{ EDUCATION_FOUND(educations.length) }}</h2>
-    <ul class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <TransitionGroup
+      tag="ul"
+      name="motion-cards"
+      appear
+      class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+      @before-enter="stagger.onBeforeEnter"
+      @after-enter="stagger.onAfterEnter"
+    >
       <li v-for="education in educations" :key="education.id">
         <AylaEducationCard
           :education="education"
@@ -55,7 +63,7 @@ onMounted(() => {
           @plan="putInPlan(education)"
         />
       </li>
-    </ul>
+    </TransitionGroup>
     <p v-if="notice" role="status" class="text-sm font-medium" :class="hasFailed ? 'text-danger' : 'text-brand'">{{ notice }}</p>
     <p class="text-sm text-muted">{{ EDUCATION_CHECK_ON_SITE }}</p>
   </section>
