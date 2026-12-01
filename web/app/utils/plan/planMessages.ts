@@ -21,7 +21,9 @@ export const PLAN_DELETE = 'Plan verwijderen';
 export const PLAN_DELETE_QUESTION = 'Plan verwijderen?';
 export const PLAN_DELETE_BODY = 'De stappen van dit plan verdwijnen. Bewijs in je kluis blijft altijd bewaard.';
 export const PLAN_DELETE_BODY_CHATS = (chats: number) =>
-  `De stappen van dit plan verdwijnen. ${chats === 1 ? 'Het gesprek' : `De ${chats} gesprekken`} met Ayla van dit plan ${chats === 1 ? 'komt' : 'komen'} in je gewone chats. Bewijs in je kluis blijft altijd bewaard.`;
+  `Wil je ${chats === 1 ? 'het gesprek' : `de ${chats} gesprekken`} met Ayla van dit plan bewaren? Ze komen dan in je gewone chats. Bewijs in je kluis blijft altijd bewaard.`;
+export const PLAN_DELETE_KEEP_CHATS = 'Verwijderen, gesprekken bewaren';
+export const PLAN_DELETE_WITH_CHATS = 'Verwijderen met gesprekken';
 export const PLAN_COMPLETE = 'Voltooien';
 export const PLAN_REOPEN = 'Weer openen';
 export const PLAN_ACTIVE_SECTION = 'Actief';

@@ -42,7 +42,7 @@ const planChats = computed(() => {
     .filter((chat) => !isComplete || known.some((entry) => entry.id === chat.id))
     .map((chat) => ({ ...chat, title: known.find((entry) => entry.id === chat.id)?.title || chat.title }));
 });
-const deleteMessage = computed(() => (props.plan.conversations.length ? PLAN_DELETE_BODY_CHATS(props.plan.conversations.length) : PLAN_DELETE_BODY));
+const deleteMessage = computed(() => (planChats.value.length ? PLAN_DELETE_BODY_CHATS(planChats.value.length) : PLAN_DELETE_BODY));
 
 const assetSrc = (name: PaveAssetIconName) => `/images/icons/${name}.svg`;
 
@@ -120,9 +120,13 @@ function saveStep(step: { title: string; summary: string; kind: string }) {
   else plans.addPlanSteps(props.plan.id, [step]);
 }
 
-async function deletePlan() {
+/** As on iOS: with chats you choose whether they go too or come back in your normal chats. */
+async function deletePlan(withChats: boolean) {
   isEditing.value = false;
-  if (await plans.remove(props.plan.id)) emit('back');
+  const chatIds = withChats ? planChats.value.map((chat) => chat.id) : [];
+  if (!(await plans.remove(props.plan.id))) return;
+  emit('back');
+  for (const id of chatIds) await chats.deleteHidden(id);
 }
 
 function addStep() {
@@ -330,6 +334,14 @@ const panel = 'rounded-2xl border border-card-line bg-white';
       @delete="editedStep && plans.deleteStep(plan.id, editedStep.id)"
     />
     <PlanProposalDialog v-model:open="isProposing" :plan="plan" @add="plans.addPlanSteps(plan.id, $event)" />
-    <LayoutConfirmSheet ref="confirmDelete" :title="PLAN_DELETE_QUESTION" :message="deleteMessage" :confirm-label="PLAN_DELETE" @confirm="deletePlan" />
+    <LayoutConfirmSheet
+      ref="confirmDelete"
+      :title="PLAN_DELETE_QUESTION"
+      :message="deleteMessage"
+      :confirm-label="planChats.length ? PLAN_DELETE_WITH_CHATS : PLAN_DELETE"
+      :alternative-label="planChats.length ? PLAN_DELETE_KEEP_CHATS : undefined"
+      @confirm="deletePlan(true)"
+      @alternative="deletePlan(false)"
+    />
   </article>
 </template>
