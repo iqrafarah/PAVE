@@ -18,11 +18,11 @@ const nameLines = computed(() => {
       <div class="flex items-center gap-[16px]">
         <div class="flex min-w-0 flex-1 flex-col gap-[4px]">
           <template v-if="cv.name">
-            <span class="ap-f-display ap-c-dark break-words text-[40px] font-extrabold leading-[1.1]">{{ nameLines[0] }}</span>
-            <span v-if="nameLines[1]" class="ap-f-display ap-c-accent break-words text-[26px] font-bold">{{ nameLines[1] }}</span>
+            <span translate="no" class="ap-f-display ap-c-dark break-words text-[40px] font-extrabold leading-[1.1]">{{ nameLines[0] }}</span>
+            <span translate="no" v-if="nameLines[1]" class="ap-f-display ap-c-accent break-words text-[26px] font-bold">{{ nameLines[1] }}</span>
           </template>
           <span v-else class="ap-f-display ap-c-muted text-[36px] font-extrabold">{{ isEditing ? APPLY_NAME : ' ' }}</span>
-          <span v-if="cv.headline" class="ap-f-display ap-c-ink pt-[4px] text-[11.5px] font-semibold">{{ cv.headline }}</span>
+          <span translate="no" v-if="cv.headline" class="ap-f-display ap-c-ink pt-[4px] text-[11.5px] font-semibold">{{ cv.headline }}</span>
           <ApplyCvContact is-row class="pt-[8px]" />
         </div>
         <ApplyCvPhoto :size="128" ring="#fff" :ring-width="6" class="mr-[8px]" />

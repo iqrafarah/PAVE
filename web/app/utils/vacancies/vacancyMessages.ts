@@ -81,7 +81,7 @@ export const EMPLOYER_LOOK_UP_HINT =
   'Ayla zoekt op het web wat er voor een sollicitant toe doet. Alleen de naam en de plaats van het bedrijf gaan mee, niets over jou.';
 export function employerShared(recipient: string, looks: number) {
   if (looks === 0) return `Je deelt met ${recipient}, nog niet bekeken`;
-  return `Je deelt met ${recipient}, ${looks === 1 ? '1 keer' : `${looks} keer`} bekeken`;
+  return looks === 1 ? `Je deelt met ${recipient}, 1 keer bekeken` : `Je deelt met ${recipient}, ${looks} keer bekeken`;
 }
 export const EMPLOYER_AGENCY = 'Uitzendbureau of bemiddelaar (herkend aan de naam)';
 export const EMPLOYER_SOURCES = 'Bronnen';
@@ -107,7 +107,7 @@ export const COMPASS_EVIDENCE_STEP_SUMMARY = 'Een certificaat, project of feedba
 export const COMPASS_VERIFY_STEP = 'Laat het verifiëren';
 export const COMPASS_VERIFY_STEP_SUMMARY = 'Geverifieerd bewijs weegt zwaarder bij een werkgever.';
 
-const DAY_MONTH = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long' });
+const dayAndMonth = (date: Date) => new Intl.DateTimeFormat(paveLocale(), { day: 'numeric', month: 'long' }).format(date);
 
 function vacancyCount(count: number) {
   return count === 1 ? '1 vacature' : `${count} vacatures`;
@@ -148,7 +148,7 @@ export function vacancyFitCount(fits: number, total: number) {
 export function vacancyPosted(day: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
   const date = new Date(`${day}T12:00:00`);
-  return Number.isNaN(date.getTime()) ? null : `Geplaatst op ${DAY_MONTH.format(date)}`;
+  return Number.isNaN(date.getTime()) ? null : `Geplaatst op ${dayAndMonth(date)}`;
 }
 
 export function vacancyTextNote(source: Vacancy['source']) {
@@ -183,11 +183,13 @@ export function vacancyCompareQuestion(vacancies: Vacancy[]) {
   const list = names.length > 2 ? `${names.slice(0, -1).join(', ')} en ${names.at(-1)}` : names.join(' met ');
   return `Vergelijk ${list}. Welke past het best bij mij?`;
 }
-export const vacancyGapsQuestion = (vacancy: Vacancy) => `Wat mis ik nog voor ${nameOf(vacancy)}, en hoe kom ik daar?`;
-export const vacancyPracticeQuestion = (vacancy: Vacancy) => `Oefen een sollicitatiegesprek met mij voor ${nameOf(vacancy)}.`;
-export const vacancyGapAsk = (skill: string, vacancy: Vacancy) => `Hoe kan ik ${skill} halen voor ${nameOf(vacancy)}?`;
+export const vacancyGapsQuestion = (vacancy: Vacancy) =>
+  `Wat mis ik nog voor ${vacancy.title} bij ${vacancy.company}, en hoe kom ik daar?`;
+export const vacancyPracticeQuestion = (vacancy: Vacancy) =>
+  `Oefen een sollicitatiegesprek met mij voor ${vacancy.title} bij ${vacancy.company}.`;
+export const vacancyGapAsk = (skill: string, vacancy: Vacancy) => `Hoe kan ik ${skill} halen voor ${vacancy.title} bij ${vacancy.company}?`;
 export const vacancyAsk = (vacancy: Vacancy) =>
-  `Vertel meer over ${nameOf(vacancy)}: waarom past die bij mij, en wat mis ik nog?`;
+  `Vertel meer over ${vacancy.title} bij ${vacancy.company}: waarom past die bij mij, en wat mis ik nog?`;
 export const vacancyPracticeTitle = (vacancy: Vacancy) => `Oefengesprek · ${vacancy.company}`;
 
 /** "Stop", "ik ben klaar", "genoeg zo": the practice ends after this answer. */
@@ -202,19 +204,21 @@ export const employerNothing = (company: string) =>
   `Ayla vond niets betrouwbaars over ${company}. Kijk anders op de website van het bedrijf.`;
 export function employerFoundBy(foundAt: string) {
   const date = new Date(foundAt);
-  const day = Number.isNaN(date.getTime()) ? '' : ` op ${DAY_MONTH.format(date)}`;
-  return `Opgezocht door Ayla${day}. Controleer het bij de bronnen.`;
+  return Number.isNaN(date.getTime())
+    ? 'Opgezocht door Ayla. Controleer het bij de bronnen.'
+    : `Opgezocht door Ayla op ${dayAndMonth(date)}. Controleer het bij de bronnen.`;
 }
 
 export function compassIntro(count: number) {
-  const vacancies = count === 1 ? 'de vacature' : `de ${count} vacatures`;
-  return `Over ${vacancies} die je vond, bewaarde of waarop je solliciteert: wat ze vragen, wat je al kunt laten zien en wat je nog mist.`;
+  return count === 1
+    ? 'Over de vacature die je vond, bewaarde of waarop je solliciteert: wat ze vragen, wat je al kunt laten zien en wat je nog mist.'
+    : `Over de ${count} vacatures die je vond, bewaarde of waarop je solliciteert: wat ze vragen, wat je al kunt laten zien en wat je nog mist.`;
 }
 export const compassAskedIn = (count: number, total: number) =>
   `Gevraagd in ${count} van de ${total} vacatures, en nog niet in je kluis.`;
 export const compassCount = (count: number, total: number) => `${count} van ${total}`;
 export const compassProof = (titles: string[], isVerified: boolean) =>
-  `${isVerified ? 'Geverifieerd: ' : 'Bewijs: '}${titles.slice(0, 2).join(', ')}`;
+  isVerified ? `Geverifieerd: ${titles.slice(0, 2).join(', ')}` : `Bewijs: ${titles.slice(0, 2).join(', ')}`;
 export const compassStep = (skill: string) => `Werk aan ${skill}`.slice(0, 80);
 export const compassStepSummary = (count: number) =>
   count === 1 ? 'Een vacature die je bekeek vraagt hierom.' : `${count} vacatures die je bekeek vragen hierom.`;

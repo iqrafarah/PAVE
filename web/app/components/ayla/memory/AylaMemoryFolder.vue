@@ -15,7 +15,7 @@ const countLabel = computed(() => getFolderCount(props.count));
 <template>
   <NuxtLink
     :to="{ query: { map: category } }"
-    :aria-label="`${title}, ${countLabel.toLowerCase()}`"
+    :aria-label="`${paveTranslate(title)}, ${paveTranslate(countLabel).toLowerCase()}`"
     :class="{ 'opacity-75': count === 0 }"
     class="flex min-h-32 flex-col items-start rounded-2xl border border-card-border bg-white p-3.5 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
   >

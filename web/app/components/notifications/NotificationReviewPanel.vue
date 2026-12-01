@@ -26,7 +26,7 @@ const coverUrl = computed(() => item.value?.files.find((file) => file.role === '
 const category = computed(() => item.value?.category as VaultItemCategory | undefined);
 const categoryTitle = computed(() => (category.value && VAULT_CATEGORY_TITLES[category.value]) || REVIEW_DEFAULT_TYPE);
 const place = computed(() => (item.value ? itemPlace(item.value) : null));
-const period = computed(() => (item.value ? itemPeriod(item.value) : null));
+const period = computed(() => (item.value ? shownItemPeriod(item.value) : null));
 const documentName = computed(() => item.value?.title ?? props.notification.documentName ?? REJECT_FALLBACK_NAME);
 const canDecide = computed(() => Boolean(review.value) && !isWorking.value);
 

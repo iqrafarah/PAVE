@@ -80,10 +80,11 @@ export const AYLA_CALENDAR_HINT = 'Je krijgt een agendabestand (.ics). Open het 
 export const AYLA_CALENDAR_REPEATS = { daily: 'Elke dag', weekly: 'Elke week', monthly: 'Elke maand' } as const;
 
 /** "Donderdag 3 december 2026" or "donderdag 3 december 2026 om 14:30", as the card says it. */
-export function calendarMomentText(moment: CalendarMoment, locale = 'nl-NL') {
+export function calendarMomentText(moment: CalendarMoment, locale = paveLocale()) {
   const date = new Date(moment.year, moment.month - 1, moment.day, moment.time?.hour ?? 12, moment.time?.minute ?? 0);
   const day = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(date);
-  const text = moment.time ? `${day} om ${String(moment.time.hour).padStart(2, '0')}:${String(moment.time.minute).padStart(2, '0')}` : day;
+  const time = moment.time ? `${String(moment.time.hour).padStart(2, '0')}:${String(moment.time.minute).padStart(2, '0')}` : null;
+  const text = time ? paveFormat('%@ om %@', day, time) : day;
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 

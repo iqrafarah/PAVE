@@ -161,5 +161,5 @@ export const FAIR_ANSWER_FAILED = 'Je antwoord kon niet worden verstuurd. Probee
 
 /** "vrijdag 28 november om 11:00", as iOS ApplyMessages.slot. */
 export function fairSlot(isoDate: string) {
-  return new Date(isoDate).toLocaleString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  return new Date(isoDate).toLocaleString(paveLocale(), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 }

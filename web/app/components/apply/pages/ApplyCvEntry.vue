@@ -18,23 +18,23 @@ const hasTick = computed(() => applyMarksVerified(draft.value) && verified.value
       <span v-if="!isLast" class="ap-bg-accent absolute bottom-0 left-[5.25px] top-[6px] w-[1.5px] opacity-25" />
       <span class="ap-bg-accent ap-ring-tint absolute left-[1.5px] top-[2px] size-[9px] rounded-full" />
     </template>
-    <span v-if="look === 'dateLeft'" class="ap-c-muted w-[84px] shrink-0 text-[8.5px] font-medium">{{ entry.period }}</span>
-    <span v-if="look === 'timeline' && entry.period" class="ap-f-mono ap-c-accent text-[8px] font-medium">{{ entry.period }}</span>
+    <span translate="no" v-if="look === 'dateLeft'" class="ap-c-muted w-[84px] shrink-0 text-[8.5px] font-medium">{{ entry.period }}</span>
+    <span translate="no" v-if="look === 'timeline' && entry.period" class="ap-f-mono ap-c-accent text-[8px] font-medium">{{ entry.period }}</span>
     <div class="flex min-w-0 flex-1 flex-col gap-[2px]">
       <div class="flex items-baseline gap-[8px]">
         <span class="ap-c-ink min-w-0 flex-1 break-words text-[10px] font-semibold">
-          {{ entry.title }}
+          <span translate="no">{{ entry.title }}</span>
           <!-- Verified evidence: a small tick after the title, explained at the foot of the page. -->
           <template v-if="hasTick">
             <ApplyPageIcon name="checkBadge" :size="9.5" class="ap-c-accent ml-[1px] inline-block align-[-1.5px]" />
             <span class="sr-only">, {{ APPLY_VERIFIED_WORD }}</span>
           </template>
         </span>
-        <span v-if="look === 'dateRight' && entry.period" class="ap-c-accent shrink-0 whitespace-nowrap text-[8.5px] font-medium">{{ entry.period }}</span>
+        <span translate="no" v-if="look === 'dateRight' && entry.period" class="ap-c-accent shrink-0 whitespace-nowrap text-[8.5px] font-medium">{{ entry.period }}</span>
       </div>
-      <span v-if="look === 'stacked' && entry.period" class="ap-c-accent text-[8.5px] font-semibold">{{ entry.period }}</span>
-      <span v-if="entry.organisation" class="ap-c-muted break-words text-[9px] font-medium">{{ entry.organisation }}</span>
-      <p v-if="entry.description" class="ap-c-ink whitespace-pre-line break-words pt-[2px] text-[9px] leading-[1.42]">{{ entry.description }}</p>
+      <span translate="no" v-if="look === 'stacked' && entry.period" class="ap-c-accent text-[8.5px] font-semibold">{{ entry.period }}</span>
+      <span translate="no" v-if="entry.organisation" class="ap-c-muted break-words text-[9px] font-medium">{{ entry.organisation }}</span>
+      <p translate="no" v-if="entry.description" class="ap-c-ink whitespace-pre-line break-words pt-[2px] text-[9px] leading-[1.42]">{{ entry.description }}</p>
     </div>
   </div>
 </template>

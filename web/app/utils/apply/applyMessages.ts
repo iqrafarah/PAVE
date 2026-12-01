@@ -17,8 +17,7 @@ import type {
 // The words of making a CV and a letter for a vacancy and of keeping track of an application (iOS ApplyMessages).
 // Kept in docs/ui-teksten.md under "Cv en motivatiebrief" and "Sollicitaties (web)".
 
-const LOCALE = 'nl-NL';
-const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(LOCALE, options);
+const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(paveLocale(), options);
 
 export const APPLY_APPLICATIONS_TITLE = 'Sollicitaties';
 export const APPLY_HUB_TITLE = 'Mijn sollicitatie';
@@ -482,8 +481,9 @@ export const APPLY_UNDO = 'Ongedaan maken';
 export function applyPdfName(document: ApplyDocument, name: string, company: string) {
   return [document === 'cv' ? 'Cv' : 'Motivatiebrief', name, company].filter(Boolean).join(' ').replaceAll('/', '-');
 }
+/** On the letter itself, which stays in the language it is written in. */
 export function applyLetterDate(date: Date) {
-  return format({ day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+  return new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
 }
 
 // The Ayla field and the panel on the left (web)

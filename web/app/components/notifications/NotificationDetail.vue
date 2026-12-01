@@ -15,7 +15,7 @@ const emit = defineEmits<{
 }>();
 
 const received = computed(() =>
-  new Date(props.notification.date).toLocaleString('nl-NL', {
+  new Date(props.notification.date).toLocaleString(paveLocale(), {
     day: 'numeric',
     month: 'long',
     year: 'numeric',

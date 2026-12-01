@@ -48,11 +48,11 @@ const DAY_TITLES: Record<number, string> = { 1: '1 dag', 7: '1 week', 14: '2 wek
 export const SHARE_DAYS_TITLE = (days: number) => DAY_TITLES[days] ?? `${days} dagen`;
 
 function longDay(date: Date | string, withWeekday = false) {
-  return new Date(date).toLocaleDateString('nl-NL', { weekday: withWeekday ? 'long' : undefined, day: 'numeric', month: 'long' });
+  return new Date(date).toLocaleDateString(paveLocale(), { weekday: withWeekday ? 'long' : undefined, day: 'numeric', month: 'long' });
 }
 
 function clock(date: Date | string) {
-  return new Date(date).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+  return new Date(date).toLocaleTimeString(paveLocale(), { hour: '2-digit', minute: '2-digit' });
 }
 
 function capitalised(text: string) {
@@ -211,10 +211,15 @@ export const SHARE_SHARING = 'Bezig met delen…';
 export const SHARE_CHECK_UNTIL_VALUE = (date: Date) => capitalised(longDay(date, true));
 export const SHARE_CHECK_RIGHTS_VALUE = (allowsDownload: boolean) => (allowsDownload ? 'Bekijken en downloaden' : 'Alleen bekijken');
 export function SHARE_CHECK_WHAT_VALUE(items: number, documents: { cv?: unknown; letter?: unknown } = {}) {
-  const parts = [items > 0 ? evidence(items) : '', documents.cv ? 'je cv' : '', documents.letter ? 'je brief' : ''].filter(Boolean);
-  if (!parts.length) return capitalised('je gegevens');
-  const last = parts.pop()!;
-  return capitalised(parts.length ? `${parts.join(', ')} en ${last}` : last);
+  const [cv, letter] = [Boolean(documents.cv), Boolean(documents.letter)];
+  if (items > 0) {
+    if (cv && letter) return `${evidence(items)}, je cv en je brief`;
+    if (cv) return `${evidence(items)} en je cv`;
+    return letter ? `${evidence(items)} en je brief` : evidence(items);
+  }
+  if (cv && letter) return 'Je cv en je brief';
+  if (cv) return 'Je cv';
+  return letter ? 'Je brief' : 'Je gegevens';
 }
 
 export function shareCheckWho(draft: ShareDraft) {
@@ -224,14 +229,23 @@ export function shareCheckWho(draft: ShareDraft) {
     .join(', ');
 }
 
+/** Whole sentences, so each one translates: h is the line under your name, e the e-mail address, p the profile photo. */
+const ABOUT_YOU_LINES: Record<string, string> = {
+  '': 'Naam',
+  h: 'Naam en regel onder je naam',
+  e: 'Naam en e-mail',
+  p: 'Naam en profielfoto',
+  he: 'Naam, regel onder je naam en e-mail',
+  hp: 'Naam, regel onder je naam en profielfoto',
+  ep: 'Naam, e-mail en profielfoto',
+  hep: 'Naam, regel onder je naam, e-mail en profielfoto',
+};
+
 /** "Naam, e-mail en profielfoto": what of yourself goes along. */
 export function shareCheckAbout(draft: ShareDraft) {
-  const parts = ['naam'];
-  if (draft.content.profile?.headline) parts.push('regel onder je naam');
-  if (draft.content.profile?.email) parts.push('e-mail');
-  if (draft.content.profile?.showsPhoto) parts.push('profielfoto');
-  const last = parts.pop()!;
-  return capitalised(parts.length ? `${parts.join(', ')} en ${last}` : last);
+  const profile = draft.content.profile;
+  const key = `${profile?.headline ? 'h' : ''}${profile?.email ? 'e' : ''}${profile?.showsPhoto ? 'p' : ''}`;
+  return ABOUT_YOU_LINES[key] ?? ABOUT_YOU_LINES['']!;
 }
 
 // Shared: the code and the link
@@ -248,7 +262,7 @@ export const SHARE_WAITING = 'Nog niet bekeken';
 export const SHARE_LOOKED = (date: string, name: string | null) =>
   name ? `Bekeken door ${name} om ${clock(date)}` : `Bekeken om ${clock(date)}`;
 export const SHARE_ENDS = (date: string) =>
-  `Stopt vanzelf op ${new Date(date).toLocaleString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}`;
+  `Stopt vanzelf op ${new Date(date).toLocaleString(paveLocale(), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}`;
 export const SHARE_STOP = 'Stop met delen';
 export const SHARE_STOPPED_TITLE = 'Gestopt met delen';
 export const SHARE_STOPPED = 'De link en de QR-code werken niet meer. Wie ze nu opent, ziet niets van je.';
@@ -312,7 +326,10 @@ export const SHARE_REPORT_STOP_HINT = (who: string) =>
   `${who} kan het daarna niet meer openen. Wat al gedownload is, kan PAVE niet terughalen.`;
 export const SHARE_REPORT_WHAT = (downloaded: boolean, title: string) => (downloaded ? `Downloadde je cv of brief · ${title}` : `Bekeek ${title}`);
 export const SHARE_REPORT_SAID = (recipient: string) => `Noemde zichzelf zo; je deelde dit met ${recipient}.`;
-export const SHARE_REPORT_UNTIL = (date: string, looks: number) => `Tot ${longDay(date)} · ${shareLooksCount(looks).toLowerCase()}`;
+export function SHARE_REPORT_UNTIL(date: string, looks: number) {
+  if (looks === 0) return `Tot ${longDay(date)} · nog niet bekeken`;
+  return looks === 1 ? `Tot ${longDay(date)} · 1 keer bekeken` : `Tot ${longDay(date)} · ${looks} keer bekeken`;
+}
 export const SHARE_REPORT_TIME = (date: string) => clock(date);
 
 export function shareReportDay(start: string, now = new Date()) {

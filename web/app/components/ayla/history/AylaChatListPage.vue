@@ -25,7 +25,7 @@ const hasTabs = computed(() => Boolean(props.projectId) && sources.state.value.s
 onMounted(() => props.projectId && sources.load(props.projectId));
 function formatDate(value: string) {
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString(paveLocale(), { day: 'numeric', month: 'short' });
 }
 </script>
 

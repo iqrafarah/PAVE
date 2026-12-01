@@ -151,6 +151,7 @@ function handleBackdropClick(event: MouseEvent) {
               role="checkbox"
               :aria-checked="selected.has(item.id)"
               :aria-label="item.title"
+              translate="no"
               class="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               @click="toggle(item.id)"
             />

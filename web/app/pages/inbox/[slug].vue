@@ -17,7 +17,7 @@ useHead(() => ({ title: inbox.value?.employer ? `${inbox.value.employer.name} ·
 
 const days: Record<string, string> = { maandag: 'ma', dinsdag: 'di', woensdag: 'wo', donderdag: 'do', vrijdag: 'vr', zaterdag: 'za', zondag: 'zo' };
 const when = (date?: string) =>
-  date ? new Intl.DateTimeFormat('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(date)) : '';
+  date ? new Intl.DateTimeFormat(paveLocale(), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(date)) : '';
 
 function startInvite(id: string) {
   const start = new Date(Date.now() + 2 * 86_400_000);

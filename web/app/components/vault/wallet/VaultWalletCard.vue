@@ -22,7 +22,7 @@ const logoUrl = computed(() => (props.credential.logo ? `data:${props.credential
 const logoTint = useImageTint(() => logoUrl.value);
 const band = computed(() => logoTint.value ?? `var(--color-${CATEGORY_TINTS[props.credential.category].replace('bg-', '')})`);
 const where = computed(() => [props.credential.issuer, props.credential.place].filter(Boolean).join(', '));
-const when = computed(() => itemPeriod(props.credential));
+const when = computed(() => shownItemPeriod(props.credential));
 const state = computed(() => {
   if (props.credential.imported) return VAULT_WALLET_IN_VAULT;
   if (isChecking.value) return isVerified.value ? VAULT_STATUS_TITLES.verified : VAULT_WALLET_CHECKS[props.checksDone ?? 0];

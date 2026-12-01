@@ -41,7 +41,7 @@ const statusExplanation = computed(() => {
   if (isAwaitingReview(item.value)) return awaitingReviewExplanation(item.value.lastRequest?.organisationName);
   return VAULT_STATUS_EXPLANATIONS[item.value.status];
 });
-const period = computed(() => (item.value ? itemPeriod(item.value) : null));
+const period = computed(() => (item.value ? shownItemPeriod(item.value) : null));
 // The logo and cover are pictures of the card, not evidence, so they are left out of "Bestanden".
 const documents = computed(() => item.value?.files.filter((file) => file.role === 'document') ?? []);
 

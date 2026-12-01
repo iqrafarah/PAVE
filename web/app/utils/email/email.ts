@@ -110,12 +110,12 @@ export function replySubject(subject: string) {
 /** "Vandaag 21:59", "Gisteren 14:02", otherwise the date and time. */
 export function messageTime(isoDate: string, now = new Date()) {
   const date = new Date(isoDate);
-  const time = date.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+  const time = date.toLocaleTimeString(paveLocale(), { hour: '2-digit', minute: '2-digit' });
   const startOf = (value: Date) => new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime();
   const days = Math.round((startOf(now) - startOf(date)) / 86_400_000);
   if (days <= 0) return EMAIL_TODAY(time);
   if (days === 1) return EMAIL_YESTERDAY(time);
-  return `${date.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: date.getFullYear() === now.getFullYear() ? undefined : 'numeric' })} ${time}`;
+  return `${date.toLocaleDateString(paveLocale(), { day: 'numeric', month: 'short', year: date.getFullYear() === now.getFullYear() ? undefined : 'numeric' })} ${time}`;
 }
 
 export function fileSize(bytes: number) {

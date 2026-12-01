@@ -22,23 +22,23 @@ const posted = computed(() => (props.isDetail && props.vacancy.postedAt ? vacanc
         :is="isDetail ? 'h2' : 'h3'"
         translate="no"
         :class="isDetail ? 'font-heading text-xl' : 'text-base'"
-        class="font-semibold text-heading"
+        class="break-words font-semibold text-heading"
       >
         {{ vacancy.title }}
       </component>
       <ul class="mt-2.5 flex flex-col gap-1.5 text-sm text-subtle">
         <li class="flex items-center gap-2">
-          <PaveAssetIcon name="IconBuilding" class="h-3.75 w-4.5 text-brand" />
+          <PaveAssetIcon name="IconBuilding" class="h-3.75 w-4.5 shrink-0 text-brand" />
           <span class="sr-only">Bedrijf:</span>
-          <span translate="no">{{ getCompanyLine(vacancy) }}</span>
+          <span translate="no" class="min-w-0 break-words">{{ getCompanyLine(vacancy) }}</span>
         </li>
         <li v-if="employmentText" class="flex items-center gap-2">
-          <PaveAssetIcon name="IconBriefcase" class="h-3.75 w-4.5 text-brand" />
+          <PaveAssetIcon name="IconBriefcase" class="h-3.75 w-4.5 shrink-0 text-brand" />
           <span class="sr-only">Uren:</span>
           {{ employmentText }}
         </li>
         <li v-if="salaryText" class="flex items-center gap-2">
-          <PaveAssetIcon name="IconEuro" class="h-3.75 w-4.5 text-brand" />
+          <PaveAssetIcon name="IconEuro" class="h-3.75 w-4.5 shrink-0 text-brand" />
           <span class="sr-only">Salaris:</span>
           {{ salaryText }}
         </li>

@@ -21,7 +21,7 @@ const emit = defineEmits<{
 const titleId = useId();
 
 const period = computed(() =>
-  itemPeriod({
+  shownItemPeriod({
     startDate: props.item.startDate ?? null,
     endDate: props.item.endDate ?? null,
     issuedOn: props.item.issuedOn ?? null,

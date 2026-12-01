@@ -163,7 +163,7 @@ function dateLabel(value: string) {
   const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(date).setHours(0, 0, 0, 0)) / 86_400_000);
   if (days <= 0) return AYLA_TODAY;
   if (days === 1) return AYLA_YESTERDAY;
-  return date.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', ...(date.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) });
+  return date.toLocaleDateString(paveLocale(), { day: 'numeric', month: 'short', ...(date.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) });
 }
 
 let searchCount = 0;

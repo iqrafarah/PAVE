@@ -60,7 +60,7 @@ const isLoading = computed(() =>
 
 function formatDate(value: string) {
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' });
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString(paveLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 async function restoreChat(chat: Conversation) {

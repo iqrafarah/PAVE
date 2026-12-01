@@ -86,7 +86,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', handlePointerD
       @click="isOpen ? close(false) : open()"
     >
       <slot name="label">{{ label }}</slot>
-      <span v-if="summary" class="sr-only">: {{ summary }}</span>
+      <span v-if="summary" class="sr-only">: <span>{{ summary }}</span></span>
     </button>
     <div
       v-if="isOpen"

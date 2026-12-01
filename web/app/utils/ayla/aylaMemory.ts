@@ -42,10 +42,8 @@ export function getUsedCategoryTitles(categories: MemoryCategory[]) {
 }
 
 // As on iOS (.dateTime.day().month(.abbreviated)): "12 nov."
-const DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'short' });
-
 export function formatNoteDate(isoDate: string) {
-  return DATE_FORMAT.format(new Date(isoDate));
+  return new Intl.DateTimeFormat(paveLocale(), { day: 'numeric', month: 'short' }).format(new Date(isoDate));
 }
 
 /** How a folder looks (iOS AylaMemoryCategoryStyle): a solid Heroicon on one of the pastel tints of the vault tiles. */

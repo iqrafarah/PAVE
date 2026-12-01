@@ -8,7 +8,7 @@ const employer = computed(() => employers.value?.[0]);
 const brand = computed(() => fairBrand(slug));
 useHead(() => ({ title: employer.value ? `${employer.value.name} · PAVE` : 'Werkgever · PAVE' }));
 const addedOn = computed(() => employer.value?.created_at
-  ? new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(employer.value.created_at))
+  ? new Intl.DateTimeFormat(paveLocale(), { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(employer.value.created_at))
   : '');
 </script>
 

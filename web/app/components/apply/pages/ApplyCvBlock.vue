@@ -18,8 +18,8 @@ const kinds = computed(() => applyVisibleSections(cv.value).filter((section) => 
         <span class="absolute right-[-30px] top-[-40px] size-[120px] rounded-full bg-white/10" />
         <ApplyCvPhoto :size="92" :radius="18" ring="rgb(255 255 255 / 0.9)" :ring-width="3" class="relative" />
         <div class="relative flex min-w-0 flex-1 flex-col gap-[5px]">
-          <span class="ap-f-display break-words text-[28px] font-extrabold text-white">{{ name }}</span>
-          <span v-if="cv.headline" class="text-[11px] font-medium text-white/85">{{ cv.headline }}</span>
+          <span translate="no" class="ap-f-display break-words text-[28px] font-extrabold text-white">{{ name }}</span>
+          <span translate="no" v-if="cv.headline" class="text-[11px] font-medium text-white/85">{{ cv.headline }}</span>
           <ApplyCvContact is-row on-dark class="pt-[6px]" />
         </div>
       </div>

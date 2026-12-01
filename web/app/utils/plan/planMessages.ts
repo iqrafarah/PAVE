@@ -54,14 +54,20 @@ export function planProposalReads(evidence: number, hasVacancy: boolean) {
   const seen =
     evidence === 0
       ? 'Ze ziet geen bewijs uit je kluis: daar gaf je geen toestemming voor.'
-      : `Van je kluis ziet ze alleen de titels van de ${evidence === 1 ? '1 bewijsstuk' : `${evidence} bewijsstukken`} die ze mag bekijken.`;
-  return `Ayla gebruikt de naam en het doel van je plan${hasVacancy ? ' en de vacature waar het om gaat' : ''}. ${seen} Er wordt niets toegevoegd tot jij kiest.`;
+      : evidence === 1
+        ? 'Van je kluis ziet ze alleen de titels van de 1 bewijsstuk die ze mag bekijken.'
+        : `Van je kluis ziet ze alleen de titels van de ${evidence} bewijsstukken die ze mag bekijken.`;
+  return hasVacancy
+    ? `Ayla gebruikt de naam en het doel van je plan en de vacature waar het om gaat. ${seen} Er wordt niets toegevoegd tot jij kiest.`
+    : `Ayla gebruikt de naam en het doel van je plan. ${seen} Er wordt niets toegevoegd tot jij kiest.`;
 }
 export const PLAN_VACANCY_MAKE = 'Maak een plan voor deze vacature';
 export const PLAN_VACANCY_OPEN = 'Open je plan voor deze vacature';
 export function planVacancyHint(missing: number) {
   if (missing === 0) return 'Stappen van de vacature lezen tot het gesprek oefenen.';
-  return `Met een stap voor ${missing === 1 ? 'wat je nog mist' : `elk van de ${Math.min(missing, 3)} dingen die je nog mist`}, je cv en brief, en het gesprek.`;
+  return missing === 1
+    ? 'Met een stap voor wat je nog mist, je cv en brief, en het gesprek.'
+    : `Met een stap voor elk van de ${Math.min(missing, 3)} dingen die je nog mist, je cv en brief, en het gesprek.`;
 }
 export const PLAN_PRACTISE_TALK = 'Oefen het gesprek met Ayla';
 export const PLAN_PROJECT = 'Project';

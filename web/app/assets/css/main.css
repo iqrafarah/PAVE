@@ -260,6 +260,15 @@
     }
 
     /*
+     * A hidden input (a switch, a colour or a radio drawn by its label) is positioned absolute. Without a positioned
+     * label it lands relative to the page, far below a panel that scrolls, makes the page taller than the window, and
+     * clicking its label scrolls the whole app away to show it.
+     */
+    :where(label):has(input.sr-only) {
+        position: relative;
+    }
+
+    /*
      * Room for the scrollbar is always kept, so the page does not jump sideways a little when a filter, a search or an
      * open folder makes the content shorter or longer and the scrollbar appears or goes away. Screens with scrollbars
      * that float above the content (phones, trackpads) are not affected.

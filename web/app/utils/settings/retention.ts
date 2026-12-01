@@ -104,8 +104,9 @@ export const CHAT_EXPIRY_CHOICES: (number | null)[] = [null, 0, ...CHAT_EXPIRY_P
 /** Before a choice that can delete chats at once. */
 export function getRetentionConfirmMessage(expiry: ChatExpiry) {
   const period = expiry.days === 1 ? '1 dag' : `${expiry.days} dagen`;
-  const since = expiry.start === 'created' ? 'geleden zijn aangemaakt' : 'niet zijn gebruikt';
-  return `Chats die langer dan ${period} ${since} worden verwijderd, ook de bestaande. Dit kan niet ongedaan worden gemaakt.`;
+  return expiry.start === 'created'
+    ? `Chats die langer dan ${period} geleden zijn aangemaakt worden verwijderd, ook de bestaande. Dit kan niet ongedaan worden gemaakt.`
+    : `Chats die langer dan ${period} niet zijn gebruikt worden verwijderd, ook de bestaande. Dit kan niet ongedaan worden gemaakt.`;
 }
 
 const DAY_MS = 86_400_000;

@@ -18,8 +18,8 @@ const size = computed(() => (photo.value ? 190 : 120));
           <ApplyCvPhoto v-if="photo" :size="size * 0.56" class="relative" />
           <ApplyPageIcon v-else name="user" :size="size * 0.22" class="ap-c-accent relative" />
         </div>
-        <span class="ap-f-display ap-c-dark break-words text-[26px] font-light uppercase tracking-[5px]">{{ name }}</span>
-        <span v-if="cv.headline" class="ap-c-accent text-[10.5px] font-semibold">{{ cv.headline }}</span>
+        <span translate="no" class="ap-f-display ap-c-dark break-words text-[26px] font-light uppercase tracking-[5px]">{{ name }}</span>
+        <span translate="no" v-if="cv.headline" class="ap-c-accent text-[10.5px] font-semibold">{{ cv.headline }}</span>
         <ApplyCvContact is-row class="justify-center pt-[4px]" />
       </div>
     </ApplyCvPersonal>

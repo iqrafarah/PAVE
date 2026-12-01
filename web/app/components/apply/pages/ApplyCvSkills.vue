@@ -20,9 +20,9 @@ const pill = computed(() => {
   <ApplyPageBlock v-if="cv.skills.length" :block="{ kind: 'skills' }" :label="APPLY_SKILLS_HEADING" :on-dark="onDark">
     <div class="flex flex-col" :style="{ gap: `${gap ?? 10}px` }">
       <ApplyCvSectionTitle :title="APPLY_SKILLS_HEADING" :look="titleLook" :icon="icon" :on-dark="onDark" />
-      <p v-if="look === 'list'" class="break-words text-[9px] leading-[1.45]" :class="onDark ? 'text-white' : 'ap-c-ink'">{{ cv.skills.join('  ·  ') }}</p>
+      <p translate="no" v-if="look === 'list'" class="break-words text-[9px] leading-[1.45]" :class="onDark ? 'text-white' : 'ap-c-ink'">{{ cv.skills.join('  ·  ') }}</p>
       <ul v-else class="flex flex-wrap gap-[5px]">
-        <li v-for="skill in cv.skills" :key="skill" class="max-w-full break-words rounded-full px-[8px] py-[3.5px] text-[8.5px] font-medium" :style="pill">{{ skill }}</li>
+        <li translate="no" v-for="skill in cv.skills" :key="skill" class="max-w-full break-words rounded-full px-[8px] py-[3.5px] text-[8.5px] font-medium" :style="pill">{{ skill }}</li>
       </ul>
     </div>
   </ApplyPageBlock>
