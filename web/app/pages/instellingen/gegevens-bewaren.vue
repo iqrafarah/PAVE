@@ -1,4 +1,5 @@
 <script setup lang="ts">
+definePageMeta({ showsChats: true });
 // Instellingen › Gegevens bewaren (iOS SettingsRetentionScreen): after how long chats disappear by themselves ("verval",
 // as in WhatsApp), which chats stay anyway, and what Ayla may do with your archive. Nothing expires unless you choose it;
 // deleting is final, so a choice that can delete chats at once is asked first.

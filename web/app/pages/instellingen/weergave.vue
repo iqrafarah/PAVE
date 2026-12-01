@@ -1,4 +1,5 @@
 <script setup lang="ts">
+definePageMeta({ showsChats: true });
 import type { TextSize, ThemeId } from '~/utils/settings/appearance';
 import type { PaveFontStyle } from '~/composables/settings/useFontStyle';
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+definePageMeta({ showsChats: true });
 import type { SignedInDevice } from '~/utils/settings/devices';
 
 // "Ingelogde apparaten" (iOS SignedInDevicesScreen): where the account is signed in. This device first, then the

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+definePageMeta({ showsChats: true });
 import type { PaveLanguage } from '~/utils/settings/language';
 import { PAVE_LANGUAGES } from '~/utils/settings/language';
 
