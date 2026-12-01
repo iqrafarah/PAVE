@@ -20,6 +20,7 @@ const router = useRouter();
 const found = useFoundVacancies();
 const saved = useSavedVacancies();
 const applied = useApplicationVacancies();
+const applications = useApplications();
 const vault = useVault();
 const vacancyChat = useVacancyChat();
 const { openId, open } = useOpenVacancy();
@@ -45,7 +46,10 @@ const compass = computed(() => buildSkillCompass(everyVacancy.value, vault.state
 
 const status = computed(() => (tab.value === 'saved' ? saved.state.value.status : found.state.value.status));
 const isLoading = computed(() => status.value === 'idle' || status.value === 'loading');
-const isOpening = computed(() => Boolean(openId.value) && !opened.value && (found.state.value.status !== 'ready' || saved.state.value.status !== 'ready'));
+const isOpening = computed(() => {
+  if (!openId.value || opened.value) return false;
+  return [found.state.value.status, saved.state.value.status].some((entry) => entry === 'idle' || entry === 'loading');
+});
 
 /** A question about a vacancy Ayla found goes on in the chat she found it in; any other starts a new chat. */
 function chatOf(vacancy: Vacancy) {
@@ -68,7 +72,12 @@ function load() {
   found.load();
   saved.load(true);
   applied.load();
+  applications.load();
 }
+
+// The vacancy that is open goes along with a question typed in Ayla's field here, so "past deze bij mij?" is about it.
+watch(opened, (vacancy) => (vacancyChat.state.value.open = vacancy), { immediate: true });
+onBeforeUnmount(() => (vacancyChat.state.value.open = null));
 
 onMounted(() => {
   load();
@@ -127,7 +136,7 @@ onMounted(() => {
       <div v-show="!showsCompass && !openId" class="flex flex-col gap-4">
         <p class="text-sm font-medium text-subtle">{{ VACANCIES_PAGE_HINT }}</p>
         <VacancySkillCompassCard v-if="compass.vacancyCount > 0" :compass="compass" @open="showCompass(true)" />
-        <VacancyTabs v-model="tab" :found="foundVacancies.length" :saved="saved.state.value.saved.length" />
+        <VacancyTabs v-model="tab" :found="foundVacancies.length" :saved="saved.state.value.saved.length" :applications="applications.state.value.drafts.length" />
 
         <div id="vacancy-tab-panel" role="tabpanel" :aria-labelledby="`vacancy-tab-${tab}`" class="flex flex-col gap-4">
           <ApplyApplicationsList v-if="tab === 'applications'" />
