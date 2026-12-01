@@ -63,9 +63,11 @@ const aylaActions = useAylaActions();
 const stopShareId = ref<string | null>(null);
 watch(
   aylaActions.profileRequest,
-  (request) => {
+  async (request) => {
     if (!request) return;
     aylaActions.profileRequest.value = null;
+    // After the dialogs are on the page: opening one that mounts already open would skip its start.
+    await nextTick();
     if (request.kind === 'share') openShare({ kind: 'template', template: 'employer', recipient: request.who, ...(request.days ? { days: request.days } : {}) });
     else if (request.kind === 'stop') stopShareId.value = request.shareId;
     else editSelection(request.selection);

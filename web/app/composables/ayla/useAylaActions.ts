@@ -508,7 +508,7 @@ export function useAylaActions() {
           mailRequest.value = draft;
         } else {
           const query = new URLSearchParams({ subject: draft.subject, body: draft.text }).toString().replace(/\+/g, '%20');
-          window.location.href = `mailto:${encodeURIComponent(to)}?${query}`;
+          window.location.href = `mailto:${encodeURI(to)}?${query}`;
         }
         return { outcome: { ok: true, said: AYLA_ACTION_MAIL_OPENED } };
       }
