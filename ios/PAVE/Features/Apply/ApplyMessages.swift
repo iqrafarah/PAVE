@@ -414,6 +414,10 @@ enum ApplyMessages {
     static let askOn = "Laat Ayla doorvragen"
     static let asking = "Ayla leest je cv…"
     static let aylaFailed = "Ayla kon nu niet schrijven. Probeer het zo opnieuw."
+    static let vaultQuestion = "Mag ik in je kluis kijken om je cv en brief te schrijven?"
+    static let vaultYes = "Ja"
+    static let vaultChoose = "Kies zelf"
+    static let vaultNo = "Nee"
     static func aylaUses(_ count: Int) -> String {
         count == 0
             ? "Ayla mag nog geen bewijs uit je kluis bekijken, dus ze schrijft algemeen. Zet bij een bewijsstuk \"Ayla mag dit bekijken en gebruiken\" aan."

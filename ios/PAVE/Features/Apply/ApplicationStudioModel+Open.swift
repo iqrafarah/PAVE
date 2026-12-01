@@ -15,6 +15,11 @@ extension ApplicationStudioModel {
             guard draft.problem == nil, await vault.save(draft, itemID: itemID) else { return nil }
             return vault.items
         }
+        studio.allowAyla = { itemIDs in
+            for id in itemIDs { try? await vault.setAylaAllowed(true, itemID: id) }
+            await vault.load()
+            return vault.items
+        }
         studio.syncReminders = { ApplicationReminderScheduler.sync($0) }
         studio.requestReminderAccess = ApplicationReminderScheduler.requestAccess
         return studio

@@ -13,7 +13,10 @@ nonisolated enum AttachmentReader {
         case refused
     }
 
-    static let contentTypes: [UTType] = [.pdf, .image, .plainText, .text]
+    /// A Word file (.docx): its text is read with VaultWordText, as for Laat Ayla invullen.
+    static let wordType = UTType("org.openxmlformats.wordprocessingml.document")
+
+    static let contentTypes: [UTType] = [.pdf, .image, .plainText, .text] + [wordType].compactMap(\.self)
 
     /// A chosen file with its text, and the file itself when the vault accepts its kind and size.
     @concurrent
@@ -60,6 +63,8 @@ nonisolated enum AttachmentReader {
         var image: String?
         if type.conforms(to: .pdf) {
             text = PDFDocument(url: url)?.string ?? ""
+        } else if let wordType, type.conforms(to: wordType) {
+            text = (try? Data(contentsOf: url)).flatMap(VaultWordText.text(of:)) ?? ""
         } else if type.conforms(to: .image) {
             // A photo goes along as a small image too, so Ayla looks at it herself instead of asking what is on it.
             let recognized = try await recognizeText(in: url)
