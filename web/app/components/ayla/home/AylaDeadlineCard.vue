@@ -15,9 +15,8 @@ const near = computed(() => {
   return close.sort((a, b) => a.deadline - b.deadline)[0] ?? null;
 });
 
-onMounted(() => {
-  if (applications.state.value.status === 'idle') applications.load();
-});
+// Every time the start screen shows, so a deadline set on the iPhone is there too.
+onMounted(() => void applications.load());
 </script>
 
 <template>
