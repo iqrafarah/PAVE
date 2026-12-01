@@ -72,6 +72,8 @@ struct AylaChatScreen: View {
     @State private var vacancyTab = VacancyList.Tab.found
     @State private var bottomBarHeight: CGFloat = 0
     @State private var scrollPosition = ScrollPosition(edge: .bottom)
+    /// How far the conversation can scroll, for the Camera Control slider.
+    @State private var scrollRoom: CGFloat = 0
     @State private var isAttachMenuOpen = false
     @State private var isChoosingFile = false
     @State private var isChoosingPhotos = false
@@ -310,7 +312,7 @@ struct AylaChatScreen: View {
         .animation(reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.4), value: shelf)
         .animation(reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.35, bounce: 0.18), value: isAttachMenuOpen)
         .toolbar { toolbar }
-        .cameraControlMenus("chat", menus: cameraMenus, press: isTalking ? { stopVoice() } : nil)
+        .cameraControlMenus("chat", menus: cameraMenus, press: isTalking ? { stopVoice() } : nil, pressTitle: isTalking ? "stoppen met praten" : nil)
         .photosPicker(isPresented: $isChoosingPhotos, selection: $photoItems, maxSelectionCount: max(1, AylaAttachment.maxCount - model.attachments.count), matching: .images, preferredItemEncoding: .compatible)
         .onChange(of: photoItems) { _, items in
             guard !items.isEmpty else { return }
@@ -927,6 +929,10 @@ struct AylaChatScreen: View {
             geometry.contentSize.height - geometry.visibleRect.maxY > 160
         } action: { _, isAway in
             isAwayFromBottom = isAway
+        }
+        .onScrollGeometryChange(for: CGFloat.self) { max(0, $0.contentSize.height - $0.containerSize.height) } action: { _, room in
+            // In steps of a screen, so the slider is not rebuilt while the conversation grows a line at a time.
+            if abs(room - scrollRoom) > 200 || (room == 0) != (scrollRoom == 0) { scrollRoom = room }
         }
         .onChange(of: model.entries.count) { scrollToBottom() }
         .onChange(of: openVacanciesID) { scrollToBottom() }
@@ -1873,6 +1879,12 @@ struct AylaChatScreen: View {
             menus.append(CameraMenu(id: "concept", title: "Bewijs", symbol: "doc.badge.plus", items: [AylaMessages.conceptAdd], onPress: { _ in
                 openProposedEvidence(from: reply)
             }))
+        }
+        // Sliding through the conversation: at the right the newest, at the left the start.
+        if !isTalking, scrollRoom > 0, !model.entries.isEmpty {
+            menus.append(.slider(id: "chat-scroll", title: "Scrollen", symbol: "arrow.up.and.down", value: 1) { value in
+                withAnimation(.easeOut(duration: 0.15)) { scrollPosition.scrollTo(y: CGFloat(value) * scrollRoom) }
+            })
         }
         let chats = Array(model.conversationList.visible.sorted { $0.updatedAt > $1.updatedAt }.prefix(8))
         if !chats.isEmpty, !isTalking {

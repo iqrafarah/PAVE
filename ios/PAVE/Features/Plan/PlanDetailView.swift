@@ -41,6 +41,8 @@ struct PlanDetailView: View {
             activity.isEligibleForPrediction = false
             activity.webpageURL = AylaHandoff.planWebURL
         }
+        // Knopmodus: swipe through the steps and press to tick one off; the plan's actions; a press goes on with Ayla.
+        .cameraControlMenus("plan-\(planID)", menus: cameraMenus, press: plan.map { plan in { resume(plan) } }, pressTitle: PlanMessages.resume.lowercased())
         .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -392,6 +394,37 @@ struct PlanDetailView: View {
     }
 
     /// Back to the latest chat of the plan, or a new one for the step you are on.
+    private var cameraMenus: [CameraMenu] {
+        guard let plan else { return [] }
+        var menus: [CameraMenu] = []
+        if !plan.steps.isEmpty {
+            menus.append(CameraMenu(
+                id: "plan-steps", title: PlanMessages.steps, symbol: "checklist",
+                items: plan.steps.map { ($0.status == .done ? "✓ " : "") + $0.title }, keys: plan.steps.map(\.id),
+                selected: plan.steps.firstIndex { $0.id == plan.currentStep?.id } ?? 0,
+                onPress: { index in
+                    guard plan.steps.indices.contains(index) else { return }
+                    let step = plan.steps[index]
+                    PaveHaptics.success()
+                    model.setStatus(step.status == .done ? .upcoming : .done, of: step.id, in: plan.id)
+                },
+                pressTitle: "afvinken"
+            ))
+        }
+        let actions: [(String, () -> Void)] = [
+            (PlanMessages.resume, { resume(plan) }),
+            (PlanMessages.newConversation, { self.actions.start(plan, plan.currentStep) }),
+            (PlanMessages.reviewPlan, { review(plan) }),
+            (PlanMessages.addStep, { addsStep = true }),
+        ]
+        menus.append(CameraMenu(
+            id: "plan-actions", title: plan.name, symbol: "map", items: actions.map(\.0),
+            onPress: { index in if actions.indices.contains(index) { actions[index].1() } },
+            pressTitle: "doen"
+        ))
+        return menus
+    }
+
     private func resume(_ plan: PavePlan) {
         if let latest = plan.liveConversations(in: chats, isComplete: chatsAreComplete).first {
             actions.open(latest.id)
