@@ -10,6 +10,8 @@ struct ApplicationContentView: View {
 
     @State private var pages = 1
     @State private var isBeginning = false
+    @State private var picksFromVault = false
+    @Environment(VaultModel.self) private var vault: VaultModel?
 
     var body: some View {
         ScrollView {
@@ -65,16 +67,38 @@ struct ApplicationContentView: View {
 
     private var begin: some View {
         VStack(spacing: 8) {
-            // Side by side where both fit, so the list keeps the screen.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) { choices }
-                VStack(spacing: 10) { choices }
+            if model.asksForVault {
+                // As in the chat: she asks before she looks, and Nee still lets her write in general terms.
+                Text(ApplyMessages.vaultQuestion)
+                    .textStyle(.label)
+                    .foregroundStyle(Color.ink)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) { vaultChoices }
+                    VStack(spacing: 10) { vaultChoices }
+                }
+            } else {
+                // Side by side where both fit, so the list keeps the screen.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) { choices }
+                    VStack(spacing: 10) { choices }
+                }
+                Text(model.canWrite ? ApplyMessages.aylaUses(model.itemsForAyla.count) : ApplyMessages.aylaUnavailable)
+                    .textStyle(.caption)
+                    .foregroundStyle(Color.inkMuted)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Text(model.canWrite ? ApplyMessages.aylaUses(model.itemsForAyla.count) : ApplyMessages.aylaUnavailable)
-                .textStyle(.caption)
-                .foregroundStyle(Color.inkMuted)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+        }
+        .sheet(isPresented: $picksFromVault) {
+            if let vault {
+                AylaVaultSelectionSheet { items in
+                    Task { await model.allowAyla(on: items.map(\.id)) }
+                }
+                .environment(vault)
+                .paveSheet(background: .panel)
+            }
         }
         .frame(maxWidth: 520)
         .padding(.horizontal, 20)
@@ -83,6 +107,15 @@ struct ApplicationContentView: View {
         .frame(maxWidth: .infinity)
         .background(Color.canvas)
         .overlay(alignment: .top) { Rectangle().fill(Color.cardBorder).frame(height: 1) }
+    }
+
+    @ViewBuilder
+    private var vaultChoices: some View {
+        PavePrimaryButton(title: ApplyMessages.vaultYes) { Task { await model.allowAyla(on: model.shownSourceIDs) } }
+        if vault != nil {
+            PaveSecondaryButton(title: ApplyMessages.vaultChoose) { picksFromVault = true }
+        }
+        PaveSecondaryButton(title: ApplyMessages.vaultNo) { model.answeredVaultQuestion = true }
     }
 
     @ViewBuilder

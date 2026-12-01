@@ -100,6 +100,23 @@
         }
       }
     },
+    "%@ aan stap %@ koppelen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link %@ to step %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konektá %@ ku stap %@"
+          }
+        }
+      }
+    },
     "%@ actief, %@ gepauzeerd. %@ keer bekeken en %@ keer gedownload in de afgelopen 30 dagen.": {
       "extractionState": "manual",
       "localizations": {
@@ -147,6 +164,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ kompletá%@"
+          }
+        }
+      }
+    },
+    "%@ als bron van het project toevoegen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add %@ as a source of the project"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agregá %@ komo fuente di e proyekto"
           }
         }
       }
@@ -317,6 +351,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bo a warda %@ na %@ kaba."
+          }
+        }
+      }
+    },
+    "%@ bij %@ zetten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add %@ to %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pone %@ na %@"
           }
         }
       }
@@ -1252,6 +1303,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ paso kompletá"
+          }
+        }
+      }
+    },
+    "%@ terugzetten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pone %@ bèk"
           }
         }
       }
@@ -4005,6 +4073,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kontesta pa %@"
+          }
+        }
+      }
+    },
+    "Antwoord aan %@ klaarzetten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get a reply to %@ ready"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepará un kontesta pa %@"
           }
         }
       }
@@ -7031,6 +7116,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Manda archivo %@ huntu"
+          }
+        }
+      }
+    },
+    "Bestand bij %@ zetten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add the file to %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pone e archivo na %@"
           }
         }
       }
@@ -11353,6 +11455,40 @@
         }
       }
     },
+    "Deadline van stap %@ weghalen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the deadline of step %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kita e fecha límite di stap %@"
+          }
+        }
+      }
+    },
+    "Deadline voor stap %@ zetten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set a deadline for step %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pone un fecha límite pa stap %@"
+          }
+        }
+      }
+    },
     "Deel": {
       "extractionState": "manual",
       "localizations": {
@@ -11502,6 +11638,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Retirá kompartimentu ku %@?"
+          }
+        }
+      }
+    },
+    "Delen met %@ klaarzetten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get sharing with %@ ready"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepará pa kompartí ku %@"
+          }
+        }
+      }
+    },
+    "Delen met %@ openen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open sharing with %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habri kompartimentu ku %@"
           }
         }
       }
@@ -14753,19 +14923,36 @@
         }
       }
     },
-    "Formulier openen om %@ te laten bevestigen": {
+    "Formulier openen om %@ aan te passen": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open form to have %@ confirmed"
+            "value": "Open the form to edit %@"
           }
         },
         "pap": {
           "stringUnit": {
             "state": "translated",
-            "value": "Habri formulario pa laga konfirmá %@"
+            "value": "Habri formulario pa kambia %@"
+          }
+        }
+      }
+    },
+    "Formulier openen om %@ te laten verifiëren": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the form to have %@ verified"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habri formulario pa laga verifiká %@"
           }
         }
       }
@@ -16500,6 +16687,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Entrevista na %@"
+          }
+        }
+      }
+    },
+    "Gesprek bij %@ in je agenda zetten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add the interview at %@ to your calendar"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pone e entrevista na %@ den bo agenda"
           }
         }
       }
@@ -20891,6 +21095,23 @@
         }
       }
     },
+    "Je deelt nu niets met %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're not sharing anything with %@ right now."
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bo no ta kompartí nada ku %@ awor."
+          }
+        }
+      }
+    },
     "Je deelt nu niets.": {
       "extractionState": "manual",
       "localizations": {
@@ -23951,6 +24172,23 @@
         }
       }
     },
+    "Kies zelf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose myself"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skohe mi mes"
+          }
+        }
+      }
+    },
     "Kiest in het menu. Bovenin zie je waar je staat en wat indrukken doet.": {
       "extractionState": "manual",
       "localizations": {
@@ -25431,6 +25669,23 @@
         }
       }
     },
+    "Laten zien wat je deelt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show what you share"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mustra kiko bo ta kompartí"
+          }
+        }
+      }
+    },
     "Lavendel": {
       "extractionState": "manual",
       "localizations": {
@@ -25716,6 +25971,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tipo di lèter"
+          }
+        }
+      }
+    },
+    "Lettertype veranderen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change font"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kambia e tipo di lèter"
           }
         }
       }
@@ -26485,6 +26757,74 @@
         }
       }
     },
+    "Mag ik in je kluis kijken om je cv en brief te schrijven?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "May I look in your vault to write your CV and letter?"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi por wak den bo kaha fuerte pa skirbi bo CV i karta?"
+          }
+        }
+      }
+    },
+    "Mail openen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open email"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habri e-mail"
+          }
+        }
+      }
+    },
+    "Mail samenvatten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summarise the email"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumí e e-mail"
+          }
+        }
+      }
+    },
+    "Mail van %@ openen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open email from %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habri e-mail di %@"
+          }
+        }
+      }
+    },
     "Maken": {
       "extractionState": "manual",
       "localizations": {
@@ -26906,6 +27246,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "No por a karga e notifikashonnan. Purba atrobe."
+          }
+        }
+      }
+    },
+    "Meldingen openen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open notifications"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habri notifikashonnan"
           }
         }
       }
@@ -28729,6 +29086,23 @@
         }
       }
     },
+    "Nieuwe mail klaarzetten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get a new email ready"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepará un e-mail nobo"
+          }
+        }
+      }
+    },
     "Nieuwe map": {
       "extractionState": "manual",
       "localizations": {
@@ -29885,6 +30259,23 @@
         }
       }
     },
+    "Oefengesprek starten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start a practice interview"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuminsá un entrevista di prèktika"
+          }
+        }
+      }
+    },
     "Oefengesprek voor %@": {
       "extractionState": "manual",
       "localizations": {
@@ -29915,6 +30306,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Entrevista di práktika pa %@ na %@"
+          }
+        }
+      }
+    },
+    "Oefengesprek voor %@ starten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start a practice interview for %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuminsá un entrevista di prèktika pa %@"
           }
         }
       }
@@ -30085,6 +30493,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deskripshon"
+          }
+        }
+      }
+    },
+    "Omschrijving van stap %@ aanpassen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit the description of step %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kambia deskripshon di stap %@"
           }
         }
       }
@@ -32979,6 +33404,23 @@
         }
       }
     },
+    "Plan %@ aan project %@ koppelen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link plan %@ to project %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konektá plan %@ ku proyekto %@"
+          }
+        }
+      }
+    },
     "Plan %@ gemaakt.": {
       "extractionState": "manual",
       "localizations": {
@@ -32992,6 +33434,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plan %@ traha."
+          }
+        }
+      }
+    },
+    "Plan %@ losmaken van het project": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detach plan %@ from the project"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Separá plan %@ for di e proyekto"
           }
         }
       }
@@ -33145,6 +33604,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kita plan?"
+          }
+        }
+      }
+    },
+    "Plan voor de vacature maken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make a plan for the vacancy"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traha un plan pa e vakatura"
           }
         }
       }
@@ -33638,6 +34114,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Proyekto"
+          }
+        }
+      }
+    },
+    "Project %@ openen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open project %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habri proyekto %@"
           }
         }
       }
@@ -34713,6 +35206,23 @@
         }
       }
     },
+    "Selectie %@ klaarzetten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get selection %@ ready"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepará seleshon %@"
+          }
+        }
+      }
+    },
     "Selectie aanpassen": {
       "extractionState": "manual",
       "localizations": {
@@ -34951,6 +35461,23 @@
         }
       }
     },
+    "Sollicitatie %@ openen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open application %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habri aplikashon %@"
+          }
+        }
+      }
+    },
     "Sollicitatie bij %@ verwijderen?": {
       "extractionState": "manual",
       "localizations": {
@@ -34998,6 +35525,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Solisitutnan"
+          }
+        }
+      }
+    },
+    "Sollicitaties openen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open applications"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habri aplikashonnan"
           }
         }
       }
@@ -35512,6 +36056,23 @@
         }
       }
     },
+    "Stap %@ hernoemen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename step %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kambia nòmber di stap %@"
+          }
+        }
+      }
+    },
     "Stap %@ toevoegen": {
       "extractionState": "manual",
       "localizations": {
@@ -35576,6 +36137,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Paso %@ di 4: %@"
+          }
+        }
+      }
+    },
+    "Stap %@ verplaatsen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move step %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kambia lugá di stap %@"
+          }
+        }
+      }
+    },
+    "Stap %@ weghalen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove step %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kita stap %@"
           }
         }
       }
@@ -35746,6 +36341,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Status"
+          }
+        }
+      }
+    },
+    "Status van %@ bijwerken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update the status of %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualisá e status di %@"
           }
         }
       }
@@ -36188,6 +36800,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Idioma"
+          }
+        }
+      }
+    },
+    "Taal veranderen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change language"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kambia idioma"
           }
         }
       }
@@ -39605,6 +40234,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sigui yena"
+          }
+        }
+      }
+    },
+    "Verder met plan %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue with plan %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigui ku plan %@"
           }
         }
       }
