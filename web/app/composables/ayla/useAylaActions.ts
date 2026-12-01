@@ -67,11 +67,13 @@ export function useAylaActions() {
     return router.resolve(path).matched.length > 0;
   }
 
-  async function ready() {
+  /** What her actions look things up in; a chat that started with this very answer is not in the list yet. */
+  async function ready(conversationId: string | null) {
     const loads: Promise<unknown>[] = [];
     if (vault.state.value.status !== 'ready') loads.push(vault.load());
     if (plans.state.value.status === 'idle') loads.push(plans.load(true));
-    if (chats.state.value.status === 'idle') loads.push(chats.load());
+    const isChatKnown = !conversationId || chats.state.value.conversations.some((entry) => entry.id === conversationId);
+    if (chats.state.value.status === 'idle' || !isChatKnown) loads.push(chats.load());
     if (projects.state.value.status === 'idle') loads.push(projects.load());
     if (memory.state.value.status === 'idle') loads.push(memory.load());
     await Promise.all(loads);
@@ -359,7 +361,7 @@ export function useAylaActions() {
     const setState = (index: number, state: AylaActionStep['state']) => {
       if (shown.value.steps[index]) shown.value.steps[index]!.state = state;
     };
-    await ready();
+    await ready(conversationId);
     const done: AylaActionRun = { results: [], said: [], opens: null };
     for (const [index, action] of actions.entries()) {
       if (index > 0) await wait(STEP_PAUSE_MS);
@@ -382,7 +384,7 @@ export function useAylaActions() {
 
   /** What is missing for the actions that wait for Ja, so she only says it is done when it can be done. */
   async function missingFor(actions: AylaAppAction[], conversationId: string | null): Promise<string | null> {
-    await ready();
+    await ready(conversationId);
     for (const action of actions) {
       if ((action.do === 'deleteEvidence' || action.do === 'allowAyla') && !itemNamed(action.target)) return AYLA_ACTION_NO_ITEM(action.target ?? '');
       if (action.do === 'deletePlan' && !planNamed(action.target, conversationId)) return AYLA_ACTION_NO_PLAN(action.target);
