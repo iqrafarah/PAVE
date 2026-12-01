@@ -25,15 +25,15 @@ const filled =
 <template>
   <div class="grid grid-cols-2 gap-2">
     <button type="button" :class="[filled, showsCompare ? 'order-2' : 'col-span-2']" @click="emit('task', 'prepare')">
-      <VacancyIcon name="document" class="size-4" />
+      <PaveAssetIcon name="IconDocumentTextSolid" class="size-4" />
       {{ VACANCY_ACTION_PREPARE }}
     </button>
     <button type="button" :class="[plain, showsCompare ? 'order-1' : '']" @click="emit('task', 'gaps')">
-      <VacancyIcon name="plus" class="size-4 text-brand" />
+      <PaveAssetIcon name="IconPlus" class="size-2.5 text-brand" />
       {{ VACANCY_ACTION_GAPS }}
     </button>
     <button type="button" :class="[plain, showsCompare ? 'order-3' : '']" @click="emit('task', 'interview')">
-      <VacancyIcon name="chat" class="size-4 text-brand" />
+      <PaveAssetIcon name="IconChatBubbleLeftEllipsisSolid" class="size-4 text-brand" />
       {{ VACANCY_ACTION_PRACTICE }}
     </button>
     <button
@@ -45,7 +45,7 @@ const filled =
       :title="!isChosen && canChoose === false ? VACANCY_COMPARE_FULL : undefined"
       @click="emit('toggleCompare')"
     >
-      <VacancyIcon :name="isChosen ? 'checkBadge' : 'compare'" :class="isChosen ? '' : 'text-brand'" class="size-4" />
+      <PaveAssetIcon :name="isChosen ? 'IconCheckBadgeSolid' : 'IconArrowsRightLeftSolid'" :class="isChosen ? '' : 'text-brand'" class="size-4" />
       {{ isChosen ? VACANCY_ACTION_COMPARE_CHOSEN : VACANCY_ACTION_COMPARE }}
     </button>
   </div>

@@ -72,7 +72,7 @@ const chip = 'inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text
         :class="[chip, isProminent ? 'bg-brand text-white hover:bg-ink' : 'bg-tint text-brand hover:bg-brand-soft']"
         @click="isChoosing = !isChoosing"
       >
-        <VacancyIcon :name="isAdded ? 'checkCircle' : 'map'" class="size-4" />
+        <PaveAssetIcon :name="isAdded ? 'IconCheckCircleSolid' : 'IconMapSolid'" class="size-4" />
         {{ isAdded ? COMPASS_ADDED : COMPASS_TO_PLAN }}
       </button>
       <button v-if="canAsk" type="button" :class="[chip, 'bg-tint text-brand hover:bg-brand-soft']" @click="emit('ask')">
@@ -88,7 +88,7 @@ const chip = 'inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text
           class="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-medium text-heading hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
           @click="addTo(plan.id)"
         >
-          <VacancyIcon name="map" class="size-4 text-brand" />
+          <PaveAssetIcon name="IconMapSolid" class="size-4 text-brand" />
           <span translate="no" class="truncate">{{ plan.name }}</span>
         </button>
       </li>
@@ -99,7 +99,7 @@ const chip = 'inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text
           class="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-medium text-heading hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
           @click="newPlan"
         >
-          <VacancyIcon name="plus" class="size-4 text-brand" />
+          <PaveAssetIcon name="IconPlusCircleSolid" class="size-4 text-brand" />
           {{ COMPASS_NEW_PLAN }}
         </button>
       </li>

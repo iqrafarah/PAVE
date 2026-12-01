@@ -18,7 +18,7 @@ const isSaved = computed(() => saved.isSaved(props.vacancy));
     class="flex size-10 items-center justify-center rounded-full text-brand hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-brand"
     @click.stop="saved.toggle(vacancy)"
   >
-    <VacancyIcon name="bookmark" :filled="isSaved" class="size-5" />
+    <PaveAssetIcon :name="isSaved ? 'IconBookmarkSolid' : 'IconBookmarkOutline'" class="size-5" />
     <span class="sr-only">{{ isSaved ? VACANCY_SAVED_LABEL : VACANCY_SAVE }}: {{ vacancy.title }}</span>
   </button>
 </template>

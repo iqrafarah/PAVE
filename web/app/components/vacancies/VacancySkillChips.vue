@@ -26,7 +26,7 @@ const more = computed(() => props.matches.length + props.gaps.length - chips.val
       :class="chip.isGap ? 'border border-line bg-white text-subtle' : 'bg-tint text-brand'"
       class="inline-flex min-h-6.5 items-center gap-1 rounded-full px-2.5 text-xs font-medium"
     >
-      <VacancyIcon :name="chip.isGap ? 'plus' : 'check'" class="size-3" />
+      <PaveAssetIcon :name="chip.isGap ? 'IconPlus' : 'IconCheck'" :class="chip.isGap ? 'size-2 mx-0.5' : 'size-3'" />
       <span class="sr-only">{{ chip.isGap ? `${VACANCY_MISSING}:` : `${VACANCY_FITS}:` }}</span>
       {{ chip.skill }}
     </span>

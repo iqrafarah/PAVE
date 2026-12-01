@@ -42,6 +42,6 @@ onMounted(() => {
       <span class="text-sm font-semibold text-heading">{{ plan ? PLAN_VACANCY_OPEN : PLAN_VACANCY_MAKE }}</span>
       <span class="text-xs text-subtle">{{ line }}</span>
     </span>
-    <LayoutPaveIcon name="chevronRight" class="size-3 shrink-0 text-subtle" />
+    <PaveAssetIcon name="IconChevronRightSolid" class="size-4.5 shrink-0 text-subtle" />
   </button>
 </template>

@@ -18,7 +18,7 @@ const used = computed(() => {
   <div class="flex flex-col gap-2">
     <p v-if="search" class="text-xs text-subtle">{{ vacancySearchedFor(search) }}</p>
     <p class="flex min-h-11 items-center gap-2.5 rounded-xl bg-tint px-3.5 text-sm font-medium text-heading">
-      <VacancyIcon name="folder" class="size-4.5 text-brand" />
+      <PaveAssetIcon name="IconFolderSolid" class="size-4.5 text-brand" />
       {{ used }}
     </p>
   </div>

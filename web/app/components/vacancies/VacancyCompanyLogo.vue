@@ -44,7 +44,7 @@ watch(() => [props.vacancy.company, props.vacancy.city, props.vacancy.logoUrl], 
       <img :src="logo" alt="" class="size-3/5 object-contain" @error="onError" />
     </span>
     <span v-else class="flex size-full items-center justify-center bg-tint text-brand">
-      <VacancyIcon name="building" :class="small ? 'size-5' : 'size-6'" />
+      <PaveAssetIcon name="IconBuilding" :class="small ? 'size-4' : 'size-5'" />
     </span>
   </span>
 </template>

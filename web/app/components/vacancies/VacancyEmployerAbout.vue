@@ -28,11 +28,11 @@ const link = 'rounded text-brand underline hover:text-ink focus-visible:outline-
     <h3 :id="titleId" class="text-sm font-semibold text-heading">{{ employerTitle(vacancy.company) }}</h3>
     <ul class="flex flex-col gap-2 text-sm text-subtle">
       <li v-if="vacancy.city" class="flex items-center gap-2">
-        <VacancyIcon name="building" class="size-4.5 text-brand" />
+        <PaveAssetIcon name="IconVaultBuildingOutline" class="size-4.5 text-brand" />
         <span translate="no">{{ vacancy.company }} · {{ vacancy.city }}</span>
       </li>
       <li v-if="isVacancyAgency(vacancy.company)" class="flex items-center gap-2">
-        <VacancyIcon name="briefcase" class="size-4.5 text-brand" />
+        <PaveAssetIcon name="IconVaultBuildingOutline" class="size-4.5 text-brand" />
         {{ EMPLOYER_AGENCY }}
       </li>
     </ul>
@@ -42,7 +42,7 @@ const link = 'rounded text-brand underline hover:text-ink focus-visible:outline-
       <p v-if="details.length" class="text-xs text-subtle">{{ details.join(' · ') }}</p>
       <ul v-if="found.facts.length" class="flex flex-col gap-2 rounded-2xl bg-tint p-3.5">
         <li v-for="fact in found.facts" :key="fact.label" class="flex items-start gap-2.5">
-          <VacancyIcon name="checkBadge" class="mt-0.5 size-4 text-brand" />
+          <PaveAssetIcon name="IconCheckBadgeSolid" class="mt-0.5 size-4 text-brand" />
           <span class="flex flex-col">
             <span class="text-sm font-semibold text-heading">{{ fact.label }}</span>
             <span class="text-xs text-subtle">{{ fact.text }}</span>
@@ -51,7 +51,7 @@ const link = 'rounded text-brand underline hover:text-ink focus-visible:outline-
       </ul>
       <a v-if="website" :href="website" target="_blank" rel="noopener noreferrer" :class="link" class="inline-flex items-center gap-1.5 self-start text-sm font-medium">
         {{ found.website }}
-        <VacancyIcon name="external" class="size-3.5" />
+        <PaveAssetIcon name="IconArrowRight" class="size-3" />
         <span class="sr-only">{{ EMPLOYER_OPENS_OUTSIDE }}</span>
       </a>
       <div class="flex flex-col gap-1 text-xs text-subtle">

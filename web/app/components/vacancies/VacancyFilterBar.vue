@@ -81,7 +81,7 @@ function clear() {
         class="inline-flex min-h-10 items-center gap-2 rounded-full border bg-white px-3.5 text-sm font-semibold hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand"
         @click="isOpen = !isOpen"
       >
-        <VacancyIcon name="filter" class="size-4" />
+        <PaveAssetIcon name="IconFunnelSolid" class="size-4" />
         {{ vacancyFilterCount(active) }}
       </button>
     </div>
