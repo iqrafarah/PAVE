@@ -30,7 +30,7 @@ const isLoading = computed(() => sources.state.value.status === 'loading' || sou
 
 function formatDate(value: string) {
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString(paveLocale(), { day: 'numeric', month: 'short' });
 }
 
 function onOutside(event: MouseEvent) {

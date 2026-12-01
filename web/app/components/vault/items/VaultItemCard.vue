@@ -16,7 +16,7 @@ const emit = defineEmits<{
 }>();
 
 const place = computed(() => itemPlace(props.item));
-const period = computed(() => itemPeriod(props.item));
+const period = computed(() => shownItemPeriod(props.item));
 const monogramName = computed(() => props.item.organisationName ?? props.item.title);
 const firstDocument = computed(() => props.item.files.find((file) => file.role === 'document')?.name ?? null);
 const shownSkills = computed(() => props.item.skills.slice(0, props.isGrid ? 1 : 2));

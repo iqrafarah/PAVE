@@ -21,8 +21,8 @@ function doneAt(step: PlanStep) {
   if (step.status !== 'done' || !step.completedAt) return null;
   const at = new Date(step.completedAt);
   if (Number.isNaN(at.getTime())) return null;
-  const day = at.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '');
-  const time = at.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+  const day = at.toLocaleDateString(paveLocale(), { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '');
+  const time = at.toLocaleTimeString(paveLocale(), { hour: '2-digit', minute: '2-digit' });
   return `${day}, ${time}`;
 }
 

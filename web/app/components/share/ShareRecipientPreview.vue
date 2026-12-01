@@ -71,8 +71,8 @@ function filesOf(item: VaultItem) {
             {{ item.status === 'verified' ? SHARE_RECIPIENT_VERIFIED : SHARE_RECIPIENT_NOT_VERIFIED }}
           </span>
         </div>
-        <p v-if="itemPlace(item) || itemPeriod(item)" class="text-xs text-subtle">
-          {{ [itemPlace(item), itemPeriod(item)].filter(Boolean).join(' · ') }}
+        <p v-if="itemPlace(item) || shownItemPeriod(item)" class="text-xs text-subtle">
+          {{ [itemPlace(item), shownItemPeriod(item)].filter(Boolean).join(' · ') }}
         </p>
         <template v-if="!isBrief(item)">
           <p v-if="item.description" class="whitespace-pre-line text-sm text-heading">{{ item.description }}</p>

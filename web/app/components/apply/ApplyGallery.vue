@@ -68,7 +68,9 @@ function setFilter(next: Filter) {
           </span>
           <span class="flex flex-col gap-0.5">
             <span :class="chosen === design.template ? 'text-brand' : 'text-heading'" class="text-sm font-semibold">{{ APPLY_TEMPLATE_NAMES[design.template] }}</span>
-            <span class="truncate text-xs text-subtle">{{ APPLY_TEMPLATE_KINDS[design.template].map((kind) => APPLY_STYLE_NAMES[kind]).join(', ') }}</span>
+            <span class="truncate text-xs text-subtle">
+              <template v-for="(kind, index) in APPLY_TEMPLATE_KINDS[design.template]" :key="kind">{{ index ? ', ' : '' }}<span>{{ APPLY_STYLE_NAMES[kind] }}</span></template>
+            </span>
           </span>
         </button>
       </li>

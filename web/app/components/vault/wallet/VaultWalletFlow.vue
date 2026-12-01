@@ -169,7 +169,7 @@ onBeforeUnmount(() => (isBusy.value = false));
     <div
       ref="content"
       tabindex="-1"
-      :aria-label="`${VAULT_WALLET_STEPS[phaseIndex]} (${phaseIndex + 1}/${VAULT_WALLET_STEPS.length})`"
+      :aria-label="`${paveTranslate(VAULT_WALLET_STEPS[phaseIndex] ?? '')} (${phaseIndex + 1}/${VAULT_WALLET_STEPS.length})`"
       class="min-h-0 flex-1 overflow-y-auto px-9 pb-1 pt-6 focus:outline-none max-sm:px-5"
     >
       <template v-if="phase === 'choose'">

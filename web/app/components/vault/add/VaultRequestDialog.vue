@@ -40,7 +40,7 @@ const isOpen = computed({
     else emit('close');
   },
 });
-const period = computed(() => (item.value ? itemPeriod(item.value) : null));
+const period = computed(() => (item.value ? shownItemPeriod(item.value) : null));
 const shared = computed(() => (item.value ? sharedLine(item.value) : null));
 const errorMessage = computed(() => sendError.value ?? form.directoryError.value);
 const sendTitle = computed(() => {

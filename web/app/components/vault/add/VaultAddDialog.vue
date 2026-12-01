@@ -597,7 +597,7 @@ function handleClose() {
         ref="content"
         tabindex="-1"
         autofocus
-        :aria-label="`${VAULT_ADD_STEPS[stepIndex]} (${stepIndex + 1}/${VAULT_ADD_STEPS.length})`"
+        :aria-label="`${paveTranslate(VAULT_ADD_STEPS[stepIndex] ?? '')} (${stepIndex + 1}/${VAULT_ADD_STEPS.length})`"
         class="min-h-0 flex-1 overflow-y-auto px-9 pb-1 pt-6 focus:outline-none max-sm:px-5"
       >
         <VaultBasisStep

@@ -1,4 +1,5 @@
 import { PERSONAL_THEMES } from '~/utils/settings/settingsMessages';
+import { paveFormat, paveLocale } from '~/utils/settings/language';
 import type {
   VaultFileRole,
   VaultFilter,
@@ -192,30 +193,43 @@ export function folderStyle(folder: VaultFolder, fallback: VaultFolderColorChoic
 
 const MONTHS = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
 
-/** "mrt 2025", the way dates are written on vault cards. */
-export function monthAndYear(day: string) {
-  const [year, month] = day.split('-').map(Number);
-  return `${MONTHS[(month ?? 1) - 1]} ${year}`;
+/** "mrt 2025", the way dates are written on vault cards; "Mar 2025" in another locale. */
+export function monthAndYear(day: string, locale = 'nl-NL') {
+  const [year = 2000, month = 1] = day.split('-').map(Number);
+  if (locale.startsWith('nl')) return `${MONTHS[month - 1]} ${year}`;
+  return new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(Date.UTC(year, month - 1, 1));
 }
 
-/** "3 mrt 2025". */
+/** "3 mrt 2025", in the language PAVE is shown in. */
 export function fullDay(day: string) {
-  return `${Number(day.slice(8, 10))} ${monthAndYear(day)}`;
+  return `${Number(day.slice(8, 10))} ${monthAndYear(day, paveLocale())}`;
 }
 
-/** "mrt 2025 - dec 2025", "nov 2025 - nu" or "jun 2025". */
-export function itemPeriod(item: Pick<VaultItem, 'startDate' | 'endDate' | 'issuedOn' | 'isCurrent'>) {
+type PeriodItem = Pick<VaultItem, 'startDate' | 'endDate' | 'issuedOn' | 'isCurrent'>;
+
+function period(item: PeriodItem, month: (day: string) => string, untilNow: (start: string) => string) {
   const { startDate: start, issuedOn } = item;
   const end = item.isCurrent ? null : item.endDate;
-  if (issuedOn && !start && !item.endDate) return monthAndYear(issuedOn);
-  if (start && item.isCurrent) return `${monthAndYear(start)} - nu`;
+  if (issuedOn && !start && !item.endDate) return month(issuedOn);
+  if (start && item.isCurrent) return untilNow(month(start));
   if (start && end) {
-    const [from, to] = [monthAndYear(start), monthAndYear(end)];
+    const [from, to] = [month(start), month(end)];
     return from === to ? from : `${from} - ${to}`;
   }
-  if (start) return `vanaf ${monthAndYear(start)}`;
-  if (end) return `tot ${monthAndYear(end)}`;
-  return issuedOn ? monthAndYear(issuedOn) : null;
+  if (start) return `vanaf ${month(start)}`;
+  if (end) return `tot ${month(end)}`;
+  return issuedOn ? month(issuedOn) : null;
+}
+
+/** "mrt 2025 - dec 2025", "nov 2025 - nu" or "jun 2025". Always Dutch, as it goes onto a cv; use shownItemPeriod on screen. */
+export function itemPeriod(item: PeriodItem) {
+  return period(item, (day) => monthAndYear(day), (start) => `${start} - nu`);
+}
+
+/** itemPeriod in the language PAVE is shown in: "Nov 2025 - now". */
+export function shownItemPeriod(item: PeriodItem) {
+  const locale = paveLocale();
+  return period(item, (day) => monthAndYear(day, locale), (start) => paveFormat('%@ - nu', start));
 }
 
 /** "Pixelwerk, Eindhoven". */

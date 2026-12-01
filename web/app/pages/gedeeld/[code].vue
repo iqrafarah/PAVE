@@ -12,7 +12,7 @@ const opened = computed(() => view.value !== null);
 
 const until = computed(() =>
   view.value?.expiresAt
-    ? new Date(view.value.expiresAt).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })
+    ? new Date(view.value.expiresAt).toLocaleDateString(paveLocale(), { day: 'numeric', month: 'long', year: 'numeric' })
     : '',
 );
 const groups = computed(() => {
@@ -46,7 +46,7 @@ function toggle(id: string) {
 }
 
 function verifiedOn(date: string) {
-  return new Date(date).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+  return new Date(date).toLocaleDateString(paveLocale(), { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 async function download(kind: 'cv' | 'letter') {
@@ -89,9 +89,9 @@ async function download(kind: 'cv' | 'letter') {
 
     <template v-else-if="view">
       <section class="rounded-2xl bg-tint p-4 text-sm text-ink">
-        Je kijkt tijdelijk mee tot en met <strong>{{ until }}</strong>.
-        {{ !view.allowsDownload ? 'Je mag alleen kijken, niet downloaden.' : view.documents?.length ? 'Je mag het cv en de brief downloaden.' : 'Je mag de bestanden downloaden.' }}
-        Bewaar niets wat je niet nodig hebt.
+        <span>Je kijkt tijdelijk mee tot en met</span> <strong>{{ until }}</strong>.
+        <span>{{ !view.allowsDownload ? 'Je mag alleen kijken, niet downloaden.' : view.documents?.length ? 'Je mag het cv en de brief downloaden.' : 'Je mag de bestanden downloaden.' }}</span>
+        <span>Bewaar niets wat je niet nodig hebt.</span>
       </section>
 
       <section class="relative overflow-hidden rounded-3xl border border-card-border bg-panel p-6">

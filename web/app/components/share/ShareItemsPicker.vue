@@ -28,7 +28,7 @@ function toggled(list: string[], id: string) {
 }
 
 function detail(item: VaultItem) {
-  return [item.organisationName, itemPeriod(item)].filter(Boolean).join(' · ');
+  return [item.organisationName, shownItemPeriod(item)].filter(Boolean).join(' · ');
 }
 
 function fileCount(item: VaultItem) {

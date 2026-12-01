@@ -22,7 +22,7 @@ const explanation = computed(() =>
 );
 const reason = computed(() => (item.value ? rejectionReason(item.value) : null));
 const place = computed(() => (item.value ? itemPlace(item.value) : null));
-const period = computed(() => (item.value ? itemPeriod(item.value) : null));
+const period = computed(() => (item.value ? shownItemPeriod(item.value) : null));
 
 const secondaryButton =
   'inline-flex min-h-10 items-center gap-2 rounded-field border border-field-line px-3.5 text-sm font-medium text-heading hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand';
