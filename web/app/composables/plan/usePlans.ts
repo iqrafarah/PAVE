@@ -73,6 +73,11 @@ const PLAN_SELECT =
 /** A table, column or function that is not there means the migration has not run yet. */
 const NOT_SET_UP = ['PGRST202', 'PGRST204', 'PGRST205', '42P01', '42703', '42883'];
 const STATUSES: PlanStepStatus[] = ['upcoming', 'active', 'done', 'skipped'];
+// Saves shown before they are stored: a load that overlaps one would put the old plan back on screen, and the next
+// save would then store that old plan again.
+let savesStarted = 0;
+let saving: Promise<unknown> = Promise.resolve();
+let savesRunning = 0;
 
 /** Metadata as text values; a number a flow stored becomes text too. */
 function textValues(value: Record<string, unknown> | null) {
@@ -154,6 +159,7 @@ export function usePlans() {
   /** A failure leaves what is shown as it is when `quietly`, such as after Ayla changed a step. */
   async function load(quietly = false) {
     if (state.value.status !== 'ready' && !quietly) state.value.status = 'loading';
+    const startedAt = savesStarted;
     const [plans, chats] = await Promise.all([
       supabase.from('plans').select(PLAN_SELECT).order('updated_at', { ascending: false }),
       supabase.from('ayla_conversations').select('id,title,plan_id,plan_step_id,created_at').not('plan_id', 'is', null),
@@ -166,13 +172,21 @@ export function usePlans() {
       }
       return;
     }
+    if (savesStarted !== startedAt || savesRunning > 0) {
+      await saving;
+      return load(true);
+    }
     const chatRows = chats.error ? [] : (chats.data as ChatRow[]);
     state.value.plans = (plans.data as PlanRow[]).map((row) => toPlan(row, chatRows));
     state.value.status = 'ready';
   }
 
   async function persist(plan: Plan) {
-    const { error } = await supabase.rpc('save_plan', { p_plan: planPayload(plan) });
+    savesStarted += 1;
+    savesRunning += 1;
+    const saved = Promise.resolve(supabase.rpc('save_plan', { p_plan: planPayload(plan) }));
+    saving = Promise.all([saving, saved]);
+    const { error } = await saved.finally(() => (savesRunning -= 1));
     if (!error) return true;
     if (NOT_SET_UP.includes(error.code ?? '')) {
       state.value.status = 'unavailable';
