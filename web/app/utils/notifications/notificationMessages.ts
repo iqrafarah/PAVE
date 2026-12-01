@@ -154,6 +154,7 @@ export const FAIR_DECLINE = 'Kan niet';
 export const FAIR_ACCEPTED = 'Je hebt gezegd dat je komt.';
 export const FAIR_DECLINED = 'Je hebt laten weten dat je niet kunt.';
 export const FAIR_TO_CALENDAR = 'Zet in je agenda';
+export const FAIR_PRACTISE = 'Oefen met Ayla';
 export const FAIR_CALENDAR_TITLE = (employer: string) => `Kennismaking ${employer}`;
 export const FAIR_CALENDAR_NOTES = 'Kennismakingsgesprek, gepland in PAVE. Neem je cv mee.';
 export const FAIR_ANSWER_FAILED = 'Je antwoord kon niet worden verstuurd. Probeer het opnieuw.';

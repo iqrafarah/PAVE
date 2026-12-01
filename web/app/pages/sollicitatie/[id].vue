@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ApplyDocument } from '~/types/apply';
+import type { Vacancy } from '~/types/ayla';
 
 // Mijn sollicitatie (iOS ApplicationHubView): where an application stands, with its deadline, note and timeline, and the
 // way into the editor of the CV and the letter (?bewerk=cv or ?bewerk=brief), so the back button works.
@@ -9,6 +10,8 @@ const route = useRoute();
 const studio = useApplicationStudio();
 const applications = useApplications();
 const mode = ref<Mode>('loading');
+const vacancyChat = useVacancyChat();
+useScreenChat();
 
 const id = computed(() => String(route.params.id ?? ''));
 const editing = computed(() => applyEditDocument(route.query[APPLY_EDIT_QUERY]));
@@ -17,26 +20,37 @@ const vacancy = computed(() => studio.draft.value?.vacancy ?? null);
 useHead({ title: () => `${vacancy.value ? `${vacancy.value.title} · ` : ''}${APPLY_HUB_TITLE} - PAVE` });
 
 async function load() {
-  // Just begun or still open: what is on the screen is newer than what the account gives back.
-  if (studio.state.value.isKept && studio.draft.value?.vacancy.id === id.value) {
-    mode.value = 'ready';
-    return;
-  }
-  mode.value = 'loading';
+  const open = studio.state.value.isKept && studio.draft.value?.vacancy.id === id.value ? studio.draft.value : null;
+  if (!open) mode.value = 'loading';
   if (!(await applications.load())) {
+    // Just begun here and the account cannot be read right now: what is on the screen is still the latest.
+    if (open) return;
     mode.value = applications.state.value.status === 'unavailable' ? 'unavailable' : 'failed';
     return;
   }
   const kept = applications.find(id.value);
   if (!kept) {
+    // Deleted here or on the iPhone: it is gone, also from the studio.
+    if (open) studio.reset();
     mode.value = 'missing';
     return;
   }
+  // The one changed last wins (iOS ApplicationDraftSync): a change made on the iPhone meanwhile replaces what was open.
+  if (open && open.updatedAt >= kept.updatedAt - 1) {
+    mode.value = 'ready';
+    return;
+  }
+  if (open) studio.reset();
   await studio.open(kept);
   if (!studio.state.value.messages.length) studio.say(applySaidOpened(kept.vacancy.company));
   // Opening starts on the CV; a link straight to the letter shows the letter.
   if (editing.value) studio.showDocument(editing.value);
   mode.value = 'ready';
+}
+
+/** Back on this tab: what changed on the iPhone in the meantime shows. */
+function refresh() {
+  if (document.visibilityState === 'visible' && mode.value === 'ready') void load();
 }
 
 function edit(document: ApplyDocument) {
@@ -47,14 +61,29 @@ watch(editing, (document) => {
   if (document) studio.showDocument(document);
   else studio.select(null);
 }, { immediate: true });
+// Ayla's field under Mijn sollicitatie: a question typed there is about this vacancy.
+watch(
+  () => (mode.value === 'ready' && !editing.value ? vacancy.value : null),
+  (open) => (vacancyChat.state.value.open = open as Vacancy | null),
+  { immediate: true },
+);
+onBeforeUnmount(() => (vacancyChat.state.value.open = null));
+
 watch(id, () => void load());
-onMounted(load);
+onMounted(() => {
+  void load();
+  document.addEventListener('visibilitychange', refresh);
+});
+onBeforeUnmount(() => document.removeEventListener('visibilitychange', refresh));
 </script>
 
 <template>
   <ApplyWorkspace v-if="mode === 'ready' && editing" />
 
-  <div v-else class="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface">
+  <div v-else class="relative flex min-h-0 flex-1 flex-col">
+    <AylaChatView screen="vacancies">
+      <template #empty>
+  <div class="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface pb-[max(10rem,var(--ayla-float-height,10rem))]">
     <header class="flex shrink-0 items-center gap-3 px-4 pb-2 pt-5 sm:px-6">
       <LayoutMenuLogo />
       <NuxtLink :to="APPLY_LIST_ROUTE" :class="APPLY_ROUND_BUTTON" :aria-label="APPLY_BACK_TO_APPLICATIONS" :title="APPLY_BACK_TO_APPLICATIONS">
@@ -80,5 +109,8 @@ onMounted(load);
         <ApplyHub @edit="edit" />
       </template>
     </div>
+  </div>
+      </template>
+    </AylaChatView>
   </div>
 </template>

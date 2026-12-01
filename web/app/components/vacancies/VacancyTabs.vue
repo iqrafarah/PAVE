@@ -5,6 +5,7 @@ import type { VacancyTab } from '~/utils/vacancies/vacancy';
 const props = defineProps<{
   found: number;
   saved: number;
+  applications: number;
 }>();
 
 const tab = defineModel<VacancyTab>({ required: true });
@@ -12,9 +13,9 @@ const tab = defineModel<VacancyTab>({ required: true });
 const tabs = computed(() => [
   { id: 'found' as const, title: VACANCY_TAB_FOUND, count: props.found },
   { id: 'saved' as const, title: VACANCY_TAB_SAVED, count: props.saved },
-  { id: 'applications' as const, title: VACANCY_TAB_APPLICATIONS, count: 0 },
+  { id: 'applications' as const, title: VACANCY_TAB_APPLICATIONS, count: props.applications },
 ]);
-const buttons = useTemplateRef<HTMLButtonElement[]>('buttons');
+const buttons = useTemplateRef<HTMLButtonElement[]>('buttonsRef');
 
 /** Arrow keys move between the tabs, as in a tab list. */
 function move(offset: number) {
@@ -31,7 +32,7 @@ function move(offset: number) {
       v-for="entry in tabs"
       :id="`vacancy-tab-${entry.id}`"
       :key="entry.id"
-      ref="buttons"
+      ref="buttonsRef"
       type="button"
       role="tab"
       :aria-selected="tab === entry.id"

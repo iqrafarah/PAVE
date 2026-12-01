@@ -90,7 +90,7 @@ async function download(kind: 'cv' | 'letter') {
     <template v-else-if="view">
       <section class="rounded-2xl bg-tint p-4 text-sm text-ink">
         Je kijkt tijdelijk mee tot en met <strong>{{ until }}</strong>.
-        {{ view.allowsDownload ? 'Je mag het cv en de brief downloaden.' : 'Je mag alleen kijken, niet downloaden.' }}
+        {{ !view.allowsDownload ? 'Je mag alleen kijken, niet downloaden.' : view.documents?.length ? 'Je mag het cv en de brief downloaden.' : 'Je mag de bestanden downloaden.' }}
         Bewaar niets wat je niet nodig hebt.
       </section>
 

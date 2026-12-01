@@ -173,6 +173,14 @@ export const SHARE_ADJUST_HINT =
   'Zet aan wat ze mogen zien. Met bestand kunnen ze het bewijs zelf openen, zoals je cijferlijst of diploma.';
 export const SHARE_EMPTY = 'Er is nog niets om te delen. Voeg eerst bewijs toe aan je kluis.';
 export const SHARE_CHOOSE_SOMETHING = 'Kies minstens één bewijsstuk.';
+export const SHARE_CHOOSE_SOMETHING_OR_DOCUMENT = 'Kies minstens één bewijsstuk, of je cv of brief.';
+export const SHARE_OR_APPLICATION = 'Of een sollicitatie';
+export const SHARE_APPLICATION_OPTION = (title: string) => `${title} · cv en brief`;
+export const SHARE_SHOW_ALL_APPLICATIONS = (count: number) => `Toon alle ${count}`;
+export const SHARE_APPLICATION = 'Cv en brief';
+export const SHARE_APPLICATION_TITLE = (title: string, company: string) => `Sollicitatie ${title} bij ${company}`;
+export const SHARE_DOCUMENTS_FAILED = 'Gedeeld, maar je cv of brief kon niet mee. Deel opnieuw vanuit Mijn sollicitatie als je ze erbij wilt.';
+export const SHARE_MAKING_DOCUMENTS = 'Je cv en brief gaan mee…';
 
 // Meer opties
 export const SHARE_ORGANISATION = 'Organisatie';
@@ -202,7 +210,12 @@ export const SHARE_CONFIRM = 'Deel';
 export const SHARE_SHARING = 'Bezig met delen…';
 export const SHARE_CHECK_UNTIL_VALUE = (date: Date) => capitalised(longDay(date, true));
 export const SHARE_CHECK_RIGHTS_VALUE = (allowsDownload: boolean) => (allowsDownload ? 'Bekijken en downloaden' : 'Alleen bekijken');
-export const SHARE_CHECK_WHAT_VALUE = (items: number) => capitalised(evidence(items));
+export function SHARE_CHECK_WHAT_VALUE(items: number, documents: { cv?: unknown; letter?: unknown } = {}) {
+  const parts = [items > 0 ? evidence(items) : '', documents.cv ? 'je cv' : '', documents.letter ? 'je brief' : ''].filter(Boolean);
+  if (!parts.length) return capitalised('je gegevens');
+  const last = parts.pop()!;
+  return capitalised(parts.length ? `${parts.join(', ')} en ${last}` : last);
+}
 
 export function shareCheckWho(draft: ShareDraft) {
   return [draft.recipientName, draft.recipientOrganisation === draft.recipientName ? '' : draft.recipientOrganisation]
@@ -276,6 +289,7 @@ export function shareLookText(look: ShareLook) {
 export const SHARE_RECIPIENT_FOR = (draft: Pick<ShareDraft, 'recipientName' | 'allowsDownload'>, remaining: string) =>
   `Gedeeld met ${draft.recipientName} · ${remaining.toLowerCase()} · ${draft.allowsDownload ? 'mag downloaden' : 'alleen bekijken'}`;
 export const SHARE_RECIPIENT_FILES = 'Bestanden';
+export const SHARE_RECIPIENT_PDF = 'pdf';
 export const SHARE_RECIPIENT_NO_ITEMS = 'Dit bewijs staat niet meer in je kluis, dus de ontvanger ziet het niet.';
 export const SHARE_RECIPIENT_FOOTER =
   'Geverifieerd betekent: bevestigd door de organisatie zelf, in PAVE. Niet geverifieerd is zelf toegevoegd. Bestanden open je alleen zolang er gedeeld wordt.';

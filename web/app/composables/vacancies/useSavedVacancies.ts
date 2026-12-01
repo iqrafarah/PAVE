@@ -74,7 +74,7 @@ export function useSavedVacancies() {
     const { error } = isSaving
       ? await supabase
           .from('saved_vacancies')
-          .upsert({ vacancy_id: vacancy.id, vacancy }, { onConflict: 'user_id,vacancy_id' })
+          .upsert({ vacancy_id: vacancy.id, vacancy }, { onConflict: 'user_id,vacancy_id', ignoreDuplicates: true })
       : await supabase.from('saved_vacancies').delete().eq('vacancy_id', vacancy.id);
     if (!error) return;
     state.value.saved = before;

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import type { ProfileShare, ShareDays, ShareDraft, ShareSelection, ShareStart } from '~/types/share';
+import type { ApplyDocument, ApplyDraft } from '~/types/apply';
+import type { ProfileShare, ShareDays, ShareDocumentKind, ShareDraft, ShareSelection, ShareStart } from '~/types/share';
 
 // Delen, the one screen for every share (iOS QuickShareSheet, with the check of ShareComposer): your profile (Snel
-// delen), a selection you kept, or what a kind of recipient usually needs. Choose what, with whom and how long; then
+// delen), a selection you kept, what a kind of recipient usually needs, or an application with its CV and letter as pdfs. Choose what, with whom and how long; then
 // read back what will happen and confirm it. Only then the share exists, with its QR code and link. While it is open
 // you see the moment someone looks, and you can stop it right away.
 const props = defineProps<{ start: ShareStart }>();
@@ -18,10 +19,14 @@ type Step = 'choose' | 'preview' | 'check' | 'shown' | 'stopped';
 
 const POLL_MS = 4000;
 const WHOLE = '';
+const APPLICATION_DAYS: ShareDays = 14;
+const SHOWN_APPLICATIONS = 3;
 
 const sharing = useSharing();
 const vault = useVault();
 const account = useAccount();
+const applications = useApplications();
+const pdfMaker = useTemplateRef<{ make: (draft: ApplyDraft, document: ApplyDocument) => Promise<Blob> }>('pdfMakerRef');
 
 const step = ref<Step>('choose');
 const choice = ref(WHOLE);
@@ -38,6 +43,12 @@ const title = ref('');
 const purpose = ref('');
 const allowsDownload = ref(false);
 const created = ref<ProfileShare | null>(null);
+const includesCv = ref(true);
+const includesLetter = ref(true);
+const showsAllApplications = ref(false);
+// The order of the applications, fixed when the screen opens: the one it started on first, then the newest.
+const applicationOrder = ref<string[]>([]);
+const isMakingDocuments = ref(false);
 const isStopping = ref(false);
 const ids = { who: useId(), organisation: useId(), title: useId(), purpose: useId(), what: useId(), more: useId(), adjust: useId() };
 let poll: ReturnType<typeof setInterval> | undefined;
@@ -48,6 +59,14 @@ const selections = computed(() => sharing.state.value.selections ?? []);
 const startTemplate = computed(() => (props.start.kind === 'template' ? props.start.template : null));
 const name = computed(() => account.state.value.fullName ?? account.state.value.preferredName ?? '');
 const hasPhoto = computed(() => Boolean(account.state.value.avatarPath));
+const application = computed(() => (choice.value.startsWith('app:') ? applications.find(choice.value.slice(4)) : null));
+const orderedApplications = computed(() => {
+  const drafts = applications.state.value.drafts;
+  const first = applicationOrder.value.map((id) => drafts.find((draft) => draft.vacancy.id === id)).filter((draft) => draft !== undefined);
+  const rest = drafts.filter((draft) => !applicationOrder.value.includes(draft.vacancy.id)).sort((a, b) => b.updatedAt - a.updatedAt);
+  return [...first, ...rest];
+});
+const shownApplications = computed(() => (showsAllApplications.value ? orderedApplications.value : orderedApplications.value.slice(0, SHOWN_APPLICATIONS)));
 
 /** A kept selection, or for a kind of recipient the one PAVE would start with. */
 const chosenSelection = computed<ShareSelection | null>(() => {
@@ -58,14 +77,23 @@ const chosenSelection = computed<ShareSelection | null>(() => {
   return null;
 });
 
-const template = computed(() => chosenSelection.value?.template ?? 'employer');
+const template = computed(() => (application.value ? 'employer' : (chosenSelection.value?.template ?? 'employer')));
+
+/** The evidence an application's CV is built from, so a tick on the CV can be opened. */
+function behindCv(draft: ApplyDraft) {
+  const ids = new Set(
+    draft.cv.sections.filter((section) => section.isVisible).flatMap((section) => section.entries).filter((entry) => entry.isVisible).map((entry) => entry.sourceItemID),
+  );
+  return shareable.value.map((item) => item.id).filter((id) => ids.has(id));
+}
 
 const draft = computed<ShareDraft>(() => {
   const selection = chosenSelection.value;
-  const wanted = custom.value?.items ?? selection?.itemIds ?? shareable.value.map((item) => item.id);
+  const applied = application.value;
+  const wanted = custom.value?.items ?? (applied ? behindCv(applied) : null) ?? selection?.itemIds ?? shareable.value.map((item) => item.id);
   const itemIds = items.value.map((item) => item.id).filter((id) => wanted.includes(id));
-  // Your whole profile goes briefly; a selection says which pieces do.
-  const brief = selection ? selection.briefIds.filter((id) => itemIds.includes(id)) : itemIds;
+  // Your whole profile goes briefly; a selection says which pieces do; an application shows them in full.
+  const brief = applied ? [] : selection ? selection.briefIds.filter((id) => itemIds.includes(id)) : itemIds;
   const fileIds = custom.value?.files ?? (selection ? selectionFileIds(selection, items.value) : defaultShareFileIds(items.value));
   const files = items.value
     .filter((item) => itemIds.includes(item.id) && fileIds.includes(item.id) && hasShareDocument(item))
@@ -73,21 +101,25 @@ const draft = computed<ShareDraft>(() => {
   const hidden = meaningfulHiddenFiles(custom.value?.hidden ?? selection?.hiddenFileIds ?? [], items.value, files);
   const diploma = newestDiploma(items.value);
   const who = recipient.value.trim();
+  const company = applied?.vacancy.company ?? '';
   return {
-    title: title.value.trim() || SHARE_QUICK_TITLE(selection?.name ?? SHARE_WHOLE),
-    recipientName: who || SHARE_QUICK_RECIPIENT,
-    recipientOrganisation: organisation.value,
+    title: title.value.trim() || (applied ? SHARE_APPLICATION_TITLE(applied.vacancy.title, company) : SHARE_QUICK_TITLE(selection?.name ?? SHARE_WHOLE)),
+    recipientName: who || company || SHARE_QUICK_RECIPIENT,
+    recipientOrganisation: organisation.value.trim() || company,
     purpose: purpose.value,
     template: template.value,
     itemIds,
     content: {
       profile: {
         name: name.value,
-        headline: selection?.headline.trim() || (diploma ? SHARE_STUDENT(diploma.title) : undefined),
+        headline: applied?.cv.headline.trim() || selection?.headline.trim() || (diploma ? SHARE_STUDENT(diploma.title) : undefined),
         email: includesEmail.value ? (account.state.value.email ?? undefined) : undefined,
-        summary: selection?.summary.trim() || undefined,
+        summary: applied?.cv.profile.trim() || selection?.summary.trim() || undefined,
         showsPhoto: includesPhoto.value && hasPhoto.value ? true : undefined,
       },
+      cv: applied && includesCv.value ? applied.cv : undefined,
+      letter: applied && includesLetter.value ? applied.letter : undefined,
+      vacancyID: applied?.vacancy.id,
       brief: brief.length ? brief : undefined,
       files: files.length ? files : undefined,
       hiddenFiles: hidden.length ? hidden : undefined,
@@ -101,15 +133,22 @@ const problem = computed(() => shareDraftProblem(draft.value));
 /** What keeps the button grey, so it is never a puzzle. */
 const whyNot = computed(() => {
   if (!problem.value) return null;
+  if (application.value) return SHARE_CHOOSE_SOMETHING_OR_DOCUMENT;
   return shareable.value.length ? SHARE_CHOOSE_SOMETHING : SHARE_EMPTY;
 });
 const until = computed(() => shareEnd(draft.value.days));
-const fileNames = computed(() =>
-  items.value
-    .filter((item) => draft.value.content.files?.includes(item.id))
-    .flatMap((item) => shareDocuments(item, draft.value.content.hiddenFiles ?? []))
-    .map((file) => file.name),
-);
+const fileNames = computed(() => {
+  // The pdfs of an application go along as files too.
+  const applied = application.value;
+  const pdfs = applied ? (['cv', 'letter'] as const).filter((kind) => draft.value.content[kind]).map((kind) => `${applyPdfName(kind, applied.cv.name, applied.vacancy.company)}.pdf`) : [];
+  return [
+    ...pdfs,
+    ...items.value
+      .filter((item) => draft.value.content.files?.includes(item.id))
+      .flatMap((item) => shareDocuments(item, draft.value.content.hiddenFiles ?? []))
+      .map((file) => file.name),
+  ];
+});
 /** The share as it is now, with its looks, while the window polls. */
 const live = computed(() => (created.value ? (sharing.find(created.value.id) ?? created.value) : null));
 const latestLook = computed(() => live.value?.looks[0] ?? null);
@@ -122,7 +161,7 @@ const sheetTitle = computed(() => {
 });
 const checkRows = computed(() =>
   [
-    { title: SHARE_CHECK_WHAT, value: SHARE_CHECK_WHAT_VALUE(draft.value.itemIds.length) },
+    { title: SHARE_CHECK_WHAT, value: SHARE_CHECK_WHAT_VALUE(draft.value.itemIds.length, draft.value.content) },
     { title: SHARE_CHECK_ABOUT, value: shareCheckAbout(draft.value) },
     { title: SHARE_CHECK_WHO, value: shareCheckWho(draft.value) },
     { title: SHARE_CHECK_PURPOSE, value: draft.value.purpose.trim() },
@@ -145,13 +184,28 @@ function begin() {
   allowsDownload.value = false;
   includesEmail.value = false;
   includesPhoto.value = true;
+  includesCv.value = true;
+  includesLetter.value = true;
+  showsAllApplications.value = false;
+  applicationOrder.value = [];
   days.value = 1;
   sharing.state.value.problem = null;
+  if (applications.state.value.status !== 'ready') void applications.load();
   const { start } = props;
   if (start.kind === 'selection') {
     choice.value = `sel:${start.id}`;
     const kept = selections.value.find((selection) => selection.id === start.id);
-    if (kept?.days) days.value = kept.days;
+    // A selection without its own duration keeps what fits its recipient (share_profiles.duration_days is null then).
+    if (kept) days.value = kept.days ?? shareTemplateDays(kept.template);
+  } else if (start.kind === 'application') {
+    choice.value = `app:${start.id}`;
+    applicationOrder.value = [start.id];
+    recipient.value = applications.find(start.id)?.vacancy.company ?? '';
+    days.value = APPLICATION_DAYS;
+    if (start.documents) {
+      includesCv.value = start.documents.includes('cv');
+      includesLetter.value = start.documents.includes('letter');
+    }
   } else if (start.kind === 'template') {
     choice.value = `kind:${start.template}`;
     days.value = shareTemplateDays(start.template);
@@ -177,8 +231,23 @@ function toggleAdjust() {
 }
 
 async function confirm() {
-  const share = await sharing.create(draft.value);
+  const shared = draft.value;
+  const applied = application.value;
+  const share = await sharing.create(shared);
   if (!share) return;
+  // The link exists from here on: a pdf that does not make it never hides it (iOS SharingModel.create).
+  if (applied && (shared.content.cv || shared.content.letter)) {
+    isMakingDocuments.value = true;
+    try {
+      const files: Partial<Record<ShareDocumentKind, Blob>> = {};
+      if (shared.content.cv) files.cv = await pdfMaker.value!.make(applied, 'cv');
+      if (shared.content.letter) files.letter = await pdfMaker.value!.make(applied, 'letter');
+      if (!(await sharing.attachDocuments(share, files))) sharing.state.value.problem = SHARE_DOCUMENTS_FAILED;
+    } catch {
+      sharing.state.value.problem = SHARE_DOCUMENTS_FAILED;
+    }
+    isMakingDocuments.value = false;
+  }
   created.value = share;
   step.value = 'shown';
 }
@@ -269,6 +338,38 @@ const option =
             <ShareCheckMark :is-on="choice === `kind:${startTemplate}`" round />
           </label>
         </div>
+      </fieldset>
+
+      <fieldset v-if="orderedApplications.length" class="flex flex-col gap-2">
+        <legend class="mb-2 px-1 text-sm font-semibold text-subtle">{{ SHARE_OR_APPLICATION }}</legend>
+        <div class="flex flex-col divide-y divide-card-line overflow-hidden rounded-xl border border-card-line bg-white">
+          <label v-for="kept in shownApplications" :key="kept.vacancy.id" :class="option">
+            <input
+              type="radio"
+              name="share-what"
+              class="sr-only"
+              :checked="choice === `app:${kept.vacancy.id}`"
+              @change="choose(`app:${kept.vacancy.id}`)"
+            />
+            <ShareTileIcon name="IconBriefcaseSolid" :is-muted="choice !== `app:${kept.vacancy.id}`" />
+            <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span class="text-sm font-semibold text-heading">{{ applyTitle(kept.vacancy) }}</span>
+              <span class="text-xs text-subtle">{{ SHARE_APPLICATION_OPTION(kept.vacancy.title) }}</span>
+            </span>
+            <ShareCheckMark :is-on="choice === `app:${kept.vacancy.id}`" round />
+          </label>
+          <button
+            v-if="orderedApplications.length > shownApplications.length"
+            type="button"
+            class="min-h-11 text-sm font-semibold text-brand hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
+            @click="showsAllApplications = true"
+          >
+            {{ SHARE_SHOW_ALL_APPLICATIONS(orderedApplications.length) }}
+          </button>
+        </div>
+      </fieldset>
+
+      <div class="flex flex-col gap-2">
         <p class="flex flex-wrap items-center gap-x-2 px-1 text-xs text-subtle">
           {{ SHARE_GOES(draft.itemIds.length, draft.content.files?.length ?? 0) }}
           <button
@@ -291,7 +392,15 @@ const option =
             :template="template"
           />
         </div>
-      </fieldset>
+      </div>
+
+      <section v-if="application" class="flex flex-col gap-2">
+        <h3 class="px-1 text-sm font-semibold text-subtle">{{ SHARE_APPLICATION }}</h3>
+        <div class="flex flex-col divide-y divide-card-line rounded-xl border border-card-line bg-white">
+          <SettingsSwitch v-model="includesCv" :title="APPLY_CV" class="px-3 py-1" />
+          <SettingsSwitch v-model="includesLetter" :title="APPLY_LETTER" class="px-3 py-1" />
+        </div>
+      </section>
 
       <section class="flex flex-col gap-2">
         <label :for="ids.who" class="px-1 text-sm font-semibold text-subtle">{{ SHARE_WHO }}</label>
@@ -398,9 +507,9 @@ const option =
       </template>
       <button v-else-if="step === 'preview'" type="button" :class="secondaryButton" @click="step = 'choose'">{{ SHARE_BACK }}</button>
       <template v-else-if="step === 'check'">
-        <button type="button" :class="secondaryButton" :disabled="sharing.state.value.isCreating" @click="step = 'choose'">{{ SHARE_BACK }}</button>
-        <button type="button" :class="primaryButton" :disabled="Boolean(problem) || sharing.state.value.isCreating" @click="confirm">
-          {{ sharing.state.value.isCreating ? SHARE_SHARING : SHARE_CONFIRM }}
+        <button type="button" :class="secondaryButton" :disabled="sharing.state.value.isCreating || isMakingDocuments" @click="step = 'choose'">{{ SHARE_BACK }}</button>
+        <button type="button" :class="primaryButton" :disabled="Boolean(problem) || sharing.state.value.isCreating || isMakingDocuments" @click="confirm">
+          {{ isMakingDocuments ? SHARE_MAKING_DOCUMENTS : sharing.state.value.isCreating ? SHARE_SHARING : SHARE_CONFIRM }}
         </button>
       </template>
       <button v-else-if="step === 'shown'" type="button" :class="primaryButton" @click="close">{{ SHARE_DONE }}</button>
@@ -410,4 +519,5 @@ const option =
       </template>
     </template>
   </VaultSheet>
+  <ApplyPdfMaker ref="pdfMakerRef" />
 </template>

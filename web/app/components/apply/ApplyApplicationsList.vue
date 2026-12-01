@@ -10,7 +10,7 @@ const applications = useApplications();
 const source = ref<Source | null>(null);
 const deleting = ref<ApplyDraft | null>(null);
 const problem = ref<string | null>(null);
-const confirm = useTemplateRef<{ open: () => void }>('confirm');
+const confirm = useTemplateRef<{ open: () => void }>('confirmRef');
 const filterId = useId();
 
 const state = computed(() => applications.state.value);
@@ -37,7 +37,11 @@ async function remove() {
   if (source.value && !sources.value.includes(source.value)) source.value = null;
 }
 
-onMounted(() => applications.load());
+const sharing = useSharing();
+onMounted(() => {
+  void applications.load();
+  void sharing.loadShares();
+});
 </script>
 
 <template>
@@ -83,7 +87,7 @@ onMounted(() => applications.load());
     </template>
 
     <LayoutConfirmSheet
-      ref="confirm"
+      ref="confirmRef"
       :title="applyDeleteQuestion(deleting?.vacancy.company ?? '')"
       :message="APPLY_DELETE_HINT"
       :confirm-label="APPLY_DELETE"

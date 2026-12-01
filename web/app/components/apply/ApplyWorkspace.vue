@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ApplyDocument, ApplyStepId, ApplyTemplate } from '~/types/apply';
+import type { ShareStart } from '~/types/share';
 
 // The cv maker in the shape of the Ayla chat on web: on the left the steps of the application (iOS: Ontwerp, Inhoud,
 // Schrijven) with what was said under them, in the middle the work itself (the vacancy, then the designs, what goes
@@ -15,7 +16,22 @@ const isWide = useWideScreen();
 const showsSide = ref(false);
 const panel = ref<Panel | null>(null);
 const chosen = ref<ApplyTemplate | null>(null);
-const print = useTemplateRef<{ print: (document: ApplyDocument) => Promise<void> }>('print');
+const print = useTemplateRef<{ print: (document: ApplyDocument) => Promise<void> }>('printRef');
+const sharing = useSharing();
+const isSharing = ref(false);
+const asksSent = useTemplateRef<{ open: () => void }>('asksSentRef');
+const shareStart = computed<ShareStart>(() => ({ kind: 'application', id: draft.value?.vacancy.id ?? '', documents: [state.value.document] }));
+
+/** "Delen" in the editor (iOS): shares the application with only the document you are looking at switched on. */
+function share() {
+  studio.settle();
+  if (sharing.state.value.status !== 'ready') void sharing.load();
+  isSharing.value = true;
+}
+
+function shared() {
+  if (studio.tracking.value?.status === 'concept') asksSent.value?.open();
+}
 
 const state = computed(() => studio.state.value);
 const draft = computed(() => studio.draft.value);
@@ -146,6 +162,7 @@ onBeforeUnmount(() => studio.settle());
           <button type="button" :class="APPLY_ROUND_BUTTON" :title="`${isCv ? APPLY_DOWNLOAD_CV : APPLY_DOWNLOAD_LETTER}. ${APPLY_DOWNLOAD_HINT}`" :aria-label="isCv ? APPLY_DOWNLOAD_CV : APPLY_DOWNLOAD_LETTER" @click="print?.print(state.document)">
             <PaveAssetIcon name="IconArrowUpTraySolid" class="size-4" />
           </button>
+          <button type="button" :class="applyChip(false)" @click="share">{{ APPLY_SHARE }}</button>
         </template>
       </header>
       <p v-if="step === 'writing'" role="status" class="shrink-0 px-5 text-right text-xs sm:px-7" :class="state.save === 'failed' ? 'font-semibold text-status-rejected' : 'text-subtle'">
@@ -230,6 +247,17 @@ onBeforeUnmount(() => studio.settle());
     </template>
 
     <ApplyMeasurer />
-    <ApplyPrint ref="print" />
+    <ApplyPrint ref="printRef" />
+    <ShareDialog v-if="draft && state.isKept" v-model:open="isSharing" :start="shareStart" @shared="shared" />
+    <LayoutConfirmSheet
+      v-if="draft"
+      ref="asksSentRef"
+      :title="APPLY_MARK_SENT_QUESTION"
+      :message="applyMarkSentHint(draft.vacancy.company)"
+      :confirm-label="APPLY_MARK_SENT"
+      :cancel-label="APPLY_NOT_NOW"
+      is-calm
+      @confirm="studio.setStatus('sent')"
+    />
   </div>
 </template>

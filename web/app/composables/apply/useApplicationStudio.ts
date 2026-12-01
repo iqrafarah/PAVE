@@ -677,7 +677,7 @@ export function useApplicationStudio() {
       say(state.value.questionsProblem ?? (count ? applyAylaAsks(count) : APPLY_NO_QUESTIONS));
       return count ? 'questions' : null;
     }
-    if (/\b(1|een|één) pagina\b|passend/.test(words)) {
+    if (/(^|[^\p{L}\d])(1|een|één) pagina\b|passend/u.test(words)) {
       say((await fitOnOnePage()) ? APPLY_SAID_FITTED : APPLY_SAID_FITS_ALREADY);
       return null;
     }

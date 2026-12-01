@@ -8,7 +8,7 @@ const emit = defineEmits<{ start: [vacancy: ApplyVacancy] }>();
 const own = reactive<ApplyOwnApplication>({ company: '', title: '', city: '', link: '', text: '' });
 const hasTried = ref(false);
 const leftLink = ref(false);
-const form = useTemplateRef<HTMLFormElement>('form');
+const form = useTemplateRef<HTMLFormElement>('formRef');
 
 const problem = computed(() => applyOwnProblem(own));
 const companyProblem = computed(() => (hasTried.value && problem.value === 'noCompany' ? APPLY_OWN_COMPANY_MISSING : null));
@@ -26,7 +26,7 @@ async function start() {
 </script>
 
 <template>
-  <form ref="form" class="mx-auto flex w-full max-w-140 flex-col gap-5" novalidate @submit.prevent="start">
+  <form ref="formRef" class="mx-auto flex w-full max-w-140 flex-col gap-5" novalidate @submit.prevent="start">
     <p class="text-sm text-subtle">{{ APPLY_NEW_INTRO }}</p>
     <ApplyField v-model="own.company" :label="APPLY_OWN_COMPANY" :placeholder="APPLY_OWN_COMPANY_PROMPT" :problem="companyProblem" autocomplete="organization" :maxlength="200" is-required />
     <ApplyField v-model="own.title" :label="APPLY_OWN_TITLE" :placeholder="APPLY_OWN_TITLE_PROMPT" autocomplete="organization-title" :maxlength="200" />

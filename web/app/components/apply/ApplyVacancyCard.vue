@@ -18,7 +18,7 @@ const missing = computed(() => [...new Set(props.vacancy.skillGap.map((link) => 
 <template>
   <section :class="APPLY_CARD" class="flex w-full shrink-0 items-stretch overflow-hidden" :aria-label="APPLY_THE_VACANCY">
     <span class="flex w-20 shrink-0 items-center justify-center bg-tint max-sm:w-16" aria-hidden="true">
-      <ApplyCompanyLogo :logo-url="vacancy.logoUrl" :size="44" />
+      <ApplyCompanyLogo :logo-url="vacancy.logoUrl" :company="vacancy.company" :city="vacancy.city" :size="44" />
     </span>
     <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
       <div class="flex min-w-0 flex-1 basis-60 flex-col gap-1">

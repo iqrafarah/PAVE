@@ -807,3 +807,14 @@ De pagina Vacatures (`/vacatures`, in het menu onder Kluis) en de vacatures in d
 | Label in het tekstveld | Kluis · Plan · Profiel · Vacatures |
 | Startscherm, uitleg | Ontdek kansen, krijg persoonlijk advies en werk met AI direct in jouw PAVE-omgeving. Van je kluis en ontwikkelplan tot vacatures en sollicitaties. (gelijk aan iOS) |
 | Deadlinekaart | Je deadline is vandaag · Je deadline is morgen · Je deadline is over {n} dagen · {vacature} bij {bedrijf} |
+
+### Een sollicitatie delen en de beurspagina's (web)
+
+| Waar | Tekst |
+| --- | --- |
+| Controleer en deel, Wat | {n} bewijsstukken, je cv en je brief (zoals iOS) |
+| Delen, terwijl de pdf's gemaakt worden | Je cv en brief gaan mee… |
+| Voorbeeld voor de ontvanger, cv en brief | Cv en brief · Cv · Motivatiebrief · pdf |
+| Gedeelde pagina, downloaden zonder cv of brief | Je mag de bestanden downloaden. |
+| Mijn sollicitatie, tijdlijn | Gedeeld met {naam} / {naam of Iemand} heeft je sollicitatie bekeken / {naam of Iemand} heeft je cv of brief gedownload / Delen met {naam} gestopt (zoals iOS) |
+| /beurs, /werkgever, /inbox | Even laden… / Nog geen werkgevers — Er staan nog geen werkgevers op de beurs. / Niet gevonden — Deze werkgever staat niet op de beurs. / Geen toegang — Deze werkgeverssleutel klopt niet. (ook zonder sleutel in de link) |

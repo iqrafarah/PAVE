@@ -339,7 +339,8 @@ function ownUrl(link: string) {
   const full = typed.toLowerCase().startsWith('http') ? typed : `https://${typed}`;
   try {
     const url = new URL(full);
-    return url.hostname.includes('.') ? url.toString() : null;
+    // Kept as typed, as on iOS: `new URL` would add a slash at the end.
+    return url.hostname.includes('.') ? full : null;
   } catch {
     return null;
   }

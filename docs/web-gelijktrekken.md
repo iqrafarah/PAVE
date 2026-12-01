@@ -39,8 +39,8 @@ Meldingen (inbox, groepen, Recent verwijderd, beoordelen, beurs, seintje van de 
   - Selecties (`share_profiles`): maken, aanpassen, verwijderen en delen;
   - beheren (`profile_shares`): pauzeren, hervatten, verlengen, intrekken, en het voorbeeld voor de ontvanger;
   - "Wie keek er" (`profile_share_views`), "Zo gaan we met je gegevens om" en Mijn beursdag (`fair_applications`) met antwoorden op een uitnodiging.
+- **Gebouwd op `feat/web/round-work`:** een sollicitatie delen met cv en brief ("Of een sollicitatie" in het deelscherm en "Deel je sollicitatie" in Mijn sollicitatie). De browser maakt de pdf's van dezelfde pagina's als de editor (een afbeelding per A4-pagina, `applyPdfFile.ts`) en zet ze zoals iOS in `profile-shares/{gebruiker}/{share}/cv.pdf` en `letter.pdf`, met de paden in `content.documents`.
 - **Nog te doen:**
-  - een sollicitatie delen met cv en brief (wacht op de cv-maker van punt 4, die de pdf's maakt);
   - de voorstellen bij een afgeronde sollicitatie ("Toegang intrekken?"); nu alleen "Verloopt binnen een dag";
   - "Alles pauzeren" en "Alles intrekken" in één keer.
 - Alleen op iOS: een QR-code scannen, snel solliciteren op de beurs en de stands die je vandaag scande.
