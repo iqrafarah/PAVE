@@ -42,8 +42,8 @@ const secondaryButton =
             <VaultStatusBadge :status="item.status" :is-awaiting="isAwaitingReview(item)" />
           </div>
           <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-subtle">
-            <span v-if="place" class="flex items-center gap-1.5"><VaultIcon src="/images/vault/building.svg" class="size-4" />{{ place }}</span>
-            <span v-if="period" class="flex items-center gap-1.5"><VaultIcon src="/images/vault/calendar.svg" class="size-4" />{{ period }}</span>
+            <span v-if="place" class="flex items-center gap-1.5"><PaveAssetIcon name="IconVaultBuildingOutline" class="size-4" />{{ place }}</span>
+            <span v-if="period" class="flex items-center gap-1.5"><PaveAssetIcon name="IconVaultCalendarOutline" class="size-4" />{{ period }}</span>
           </div>
         </div>
       </div>
@@ -55,7 +55,7 @@ const secondaryButton =
 
       <div class="flex flex-wrap gap-2">
         <button type="button" :class="secondaryButton" @click="emit('openItem', item.id)">
-          <VaultIcon src="/images/vault/icons/FolderSolid.svg" class="size-4.5" />
+          <PaveAssetIcon name="IconFolderSolid" class="size-4.5" />
           {{ NOTIFICATION_OPEN_IN_VAULT }}
         </button>
         <button
@@ -64,7 +64,7 @@ const secondaryButton =
           class="inline-flex min-h-10 items-center gap-2 rounded-field bg-brand px-3.5 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           @click="requestItemId = item.id"
         >
-          <VaultIcon src="/images/vault/icons/CheckBadgeSolid.svg" class="size-4.5" />
+          <PaveAssetIcon name="IconCheckBadgeSolid" class="size-4.5" />
           {{ VAULT_REQUEST_AGAIN_ACTION }}
         </button>
       </div>
