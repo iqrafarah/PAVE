@@ -13,8 +13,8 @@ const emit = defineEmits<{
 }>();
 
 const ADD_OPTIONS = [
-  { id: 'item', label: VAULT_ADD_ITEM, icon: '/images/vault/icons/DocumentPlusSolid.svg' },
-  { id: 'folder', label: VAULT_FOLDER_CREATE, icon: '/images/vault/icons/FolderPlusSolid.svg' },
+  { id: 'item', label: VAULT_ADD_ITEM, icon: '/images/icons/IconDocumentPlusSolid.svg' },
+  { id: 'folder', label: VAULT_FOLDER_CREATE, icon: '/images/icons/IconFolderPlusSolid.svg' },
 ];
 
 function chooseAdd(id: string) {
@@ -99,7 +99,7 @@ const onButton = 'border-transparent bg-brand text-white';
           :class="[iconButton, isGrid ? onButton : offButton]"
           @click="isGrid = true"
         >
-          <VaultIcon src="/images/vault/view-grid.svg" class="size-5" />
+          <PaveAssetIcon name="IconSquares2x2Solid" class="size-5" />
         </button>
         <button
           type="button"
@@ -109,7 +109,7 @@ const onButton = 'border-transparent bg-brand text-white';
           :class="[iconButton, isGrid ? offButton : onButton]"
           @click="isGrid = false"
         >
-          <VaultIcon src="/images/vault/view-list.svg" class="h-3.5 w-4.5" />
+          <PaveAssetIcon name="IconListBulletSolid" class="size-5" />
         </button>
       </div>
       <button
@@ -120,7 +120,7 @@ const onButton = 'border-transparent bg-brand text-white';
         :class="[iconButton, isSearching ? onButton : offButton]"
         @click="isSearching = !isSearching"
       >
-        <VaultIcon src="/images/vault/toolbar-search.svg" class="size-5" />
+        <PaveAssetIcon :name="isSearching ? 'IconXMark' : 'IconSearch'" class="size-5" />
       </button>
       <VaultMenu
         :label="VAULT_ADD_BUTTON"
@@ -130,7 +130,7 @@ const onButton = 'border-transparent bg-brand text-white';
         @select="chooseAdd"
       >
         <template #label>
-          <VaultIcon src="/images/vault/plus.svg" class="h-3 w-3.25" />
+          <PaveAssetIcon name="IconPlus" class="size-3.25" />
           {{ VAULT_ADD_BUTTON }}
         </template>
       </VaultMenu>

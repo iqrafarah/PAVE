@@ -52,7 +52,7 @@ const state = computed(() => {
         v-else-if="isChecking"
         class="inline-flex h-6 items-center gap-1 rounded-md bg-status-pending-surface pl-0.75 pr-1.25 text-xs font-medium text-status-pending"
       >
-        <VaultIcon src="/images/vault/icons/ArrowPath.svg" class="size-4 motion-safe:animate-spin" />
+        <PaveAssetIcon name="IconArrowPath" class="size-4 motion-safe:animate-spin" />
         {{ VAULT_WALLET_CHECKING_BADGE }}
       </span>
       <span
@@ -61,7 +61,7 @@ const state = computed(() => {
         class="flex size-6 items-center justify-center rounded-md border-[1.5px]"
         aria-hidden="true"
       >
-        <LayoutPaveIcon name="check" class="size-4" />
+        <PaveAssetIcon name="IconCheck" class="size-4" />
       </span>
     </span>
 
@@ -77,11 +77,11 @@ const state = computed(() => {
       <span class="text-xs font-medium text-subtle">{{ credential.format }}</span>
       <span translate="no" class="line-clamp-2 text-[0.9375rem]/snug font-semibold text-heading">{{ credential.title }}</span>
       <span class="flex items-start gap-2 text-[0.8125rem] font-medium text-heading">
-        <VaultIcon src="/images/vault/building.svg" class="mt-px size-4.5 text-brand" />
+        <PaveAssetIcon name="IconVaultBuildingOutline" class="mt-px size-4.5 text-brand" />
         <span translate="no" class="line-clamp-1">{{ where }}</span>
       </span>
       <span v-if="when" class="flex items-center gap-2 text-[0.8125rem] font-medium text-heading">
-        <VaultIcon src="/images/vault/calendar.svg" class="size-4.5 text-brand" />
+        <PaveAssetIcon name="IconVaultCalendarOutline" class="size-4.5 text-brand" />
         {{ when }}
       </span>
       <!-- The check that runs now, with the three as small steps. -->

@@ -97,7 +97,7 @@ watch(
       @click="isOpen = !isOpen"
     >
       <VaultStatusBadge :status="item.status" :is-awaiting="isAwaiting" />
-      <VaultIcon src="/images/vault/icons/InformationCircle.svg" class="size-4.5" />
+      <PaveAssetIcon name="IconInformationCircle" class="size-4.5" />
     </button>
 
     <div
@@ -120,7 +120,7 @@ watch(
               :class="row.isReached ? (row.isRejected ? 'bg-status-rejected' : 'bg-brand') : 'border-[1.5px] border-field-line bg-white'"
             >
               <span v-if="row.isReached && row.isCurrent && row.step !== 'done'" class="size-2 rounded-full bg-white" />
-              <LayoutPaveIcon v-else-if="row.isReached" :name="row.isRejected ? 'xMark' : 'check'" class="size-3" />
+              <PaveAssetIcon v-else-if="row.isReached" :name="row.isRejected ? 'IconXMark' : 'IconCheck'" class="size-3" />
             </span>
             <span v-if="index < rows.length - 1" class="min-h-4.5 w-0.5 flex-1" :class="row.isPassed ? 'bg-brand' : 'bg-field-line'" />
           </span>

@@ -38,7 +38,7 @@ onMounted(() => requestAnimationFrame(() => (hasLanded.value = true)));
       class="flex size-26 items-center justify-center rounded-full bg-brand text-white transition duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none"
       aria-hidden="true"
     >
-      <LayoutPaveIcon name="check" class="size-11" />
+      <PaveAssetIcon name="IconCheck" class="size-11" />
     </span>
     <h2 :id="titleId" class="mt-5.5 font-heading text-2xl font-semibold text-heading">{{ title ?? VAULT_DONE_TITLE }}</h2>
     <p class="mt-2 max-w-85 text-sm font-medium text-subtle">{{ message ?? VAULT_DONE_MESSAGE }}</p>

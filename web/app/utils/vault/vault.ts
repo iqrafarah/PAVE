@@ -19,6 +19,8 @@ import type {
 // The rules of the vault, the same as on iOS (PAVECore/Vault and Features/Vault/VaultStyle.swift).
 
 const ICONS = '/images/vault/icons';
+// The iOS assets (public/images/icons), by their asset name.
+const ASSETS = '/images/icons';
 
 export const VAULT_CATEGORIES: VaultItemCategory[] = [
   'diplomas',
@@ -47,18 +49,18 @@ export const VAULT_CATEGORY_PLURALS: Record<VaultItemCategory, string> = {
   other: 'Overige',
 };
 
-/** The filled icon on the folder tiles, as in the design. */
+/** The icon of a kind of evidence (iOS VaultCategory.icon), where it stands without a folder around it. */
 export const CATEGORY_FOLDER_ICONS: Record<VaultItemCategory, string> = {
-  diplomas: `${ICONS}/AcademicCapSolid.svg`,
-  certificates: `${ICONS}/CheckBadgeSolid.svg`,
-  badges: `${ICONS}/StarSolid.svg`,
-  projects: `${ICONS}/WrenchScrewdriverSolid.svg`,
-  workExperience: `${ICONS}/BriefcaseSolid.svg`,
-  internships: `${ICONS}/BuildingOfficeSolid.svg`,
-  skills: `${ICONS}/PaintBrushSolid.svg`,
-  feedback: `${ICONS}/ChatBubbleLeftEllipsisSolid.svg`,
-  reflections: `${ICONS}/DocumentTextSolid.svg`,
-  other: `${ICONS}/FolderClosedSolid.svg`,
+  diplomas: `${ASSETS}/IconAcademicCapSolid.svg`,
+  certificates: `${ASSETS}/IconCheckBadgeSolid.svg`,
+  badges: `${ASSETS}/IconStar.svg`,
+  projects: `${ASSETS}/IconWrenchScrewdriverSolid.svg`,
+  workExperience: `${ASSETS}/IconBriefcaseSolid.svg`,
+  internships: `${ASSETS}/IconBuildingOfficeSolid.svg`,
+  skills: `${ASSETS}/IconPaintBrush.svg`,
+  feedback: `${ASSETS}/IconChatBubbleLeftEllipsisSolid.svg`,
+  reflections: `${ASSETS}/IconDocumentText.svg`,
+  other: `${ASSETS}/IconFolderSolid.svg`,
 };
 
 /** The coloured band on top of a card (iOS VaultCategory.tint). */
@@ -81,10 +83,10 @@ export const VAULT_STATUSES: VaultStatus[] = ['toVerify', 'verified', 'rejected'
 // Each status its own look, so they cannot be mixed up (iOS VaultStyle): "Niet geverifieerd" is quiet grey with an empty
 // seal, because nothing is happening yet; only "Wordt geverifieerd" has the orange clock of waiting.
 export const VAULT_STATUS_STYLES: Record<VaultStatus | 'awaiting', { icon: string; className: string }> = {
-  verified: { icon: '/images/vault/status-verified.svg', className: 'bg-status-verified-surface text-brand' },
-  toVerify: { icon: `${ICONS}/CheckBadgeOutline.svg`, className: 'bg-tile text-subtle' },
-  awaiting: { icon: `${ICONS}/ClockSolid.svg`, className: 'bg-status-pending-surface text-status-pending' },
-  rejected: { icon: '/images/vault/status-rejected.svg', className: 'bg-status-rejected-surface text-status-rejected' },
+  verified: { icon: `${ASSETS}/IconCheckBadgeSolid.svg`, className: 'bg-status-verified-surface text-brand' },
+  toVerify: { icon: `${ASSETS}/IconCheckBadgeOutline.svg`, className: 'bg-tile text-subtle' },
+  awaiting: { icon: `${ASSETS}/IconClockSolid.svg`, className: 'bg-status-pending-surface text-status-pending' },
+  rejected: { icon: `${ASSETS}/IconExclamationCircleSolid.svg`, className: 'bg-status-rejected-surface text-status-rejected' },
 };
 
 export const VAULT_ORIGINS: VaultOrigin[] = ['own', 'organisation', 'ayla'];
@@ -126,6 +128,26 @@ export const VAULT_FOLDER_ICONS: Record<VaultFolderIcon, string> = {
   'document-text': `${ICONS}/DocumentTextSolid.svg`,
   'user-group': `${ICONS}/UserGroupSolid.svg`,
   trophy: `${ICONS}/TrophySolid.svg`,
+};
+
+/** The outline icons of your folders (iOS VaultFolderIcon.image): on the tiles, the header of an open folder and in lists. */
+export const VAULT_FOLDER_OUTLINE_ICONS: Record<VaultFolderIcon, string> = {
+  folder: `${ASSETS}/IconFolderOutline.svg`,
+  briefcase: `${ASSETS}/IconBriefcaseOutline.svg`,
+  'academic-cap': `${ASSETS}/IconAcademicCapOutline.svg`,
+  'check-badge': `${ASSETS}/IconCheckBadgeOutline.svg`,
+  'wrench-screwdriver': `${ASSETS}/IconWrenchScrewdriverOutline.svg`,
+  'chat-bubble-left-ellipsis': `${ASSETS}/IconChatBubbleLeftEllipsisOutline.svg`,
+  star: `${ASSETS}/IconStarOutline.svg`,
+  heart: `${ASSETS}/IconHeartOutline.svg`,
+  'code-bracket': `${ASSETS}/IconCodeBracketOutline.svg`,
+  'light-bulb': `${ASSETS}/IconLightBulbOutline.svg`,
+  'rocket-launch': `${ASSETS}/IconRocketLaunchOutline.svg`,
+  'globe-europe-africa': `${ASSETS}/IconGlobeEuropeAfricaOutline.svg`,
+  'paint-brush': `${ASSETS}/IconPaintBrushOutline.svg`,
+  'document-text': `${ASSETS}/IconDocumentTextOutline.svg`,
+  'user-group': `${ASSETS}/IconUserGroupOutline.svg`,
+  trophy: `${ASSETS}/IconTrophyOutline.svg`,
 };
 
 export function isFolderHex(color: string): color is VaultFolderHex {
@@ -334,7 +356,7 @@ export function buildShelves(items: VaultItem[], folders: VaultFolder[], fallbac
     const style = folderStyle(folder, fallback);
     return {
       folder,
-      iconSrc: VAULT_FOLDER_ICONS[style.icon],
+      iconSrc: VAULT_FOLDER_OUTLINE_ICONS[style.icon],
       hex: style.hex,
       surface: style.surface,
       iconColor: style.iconColor,
