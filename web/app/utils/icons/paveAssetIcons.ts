@@ -53,6 +53,7 @@ export const PAVE_ASSET_ICONS = [
   'IconCloudArrowUpSolid',
   'IconCodeBracketOutline',
   'IconCodeBracketSolid',
+  'IconCompose',
   'IconComputerDesktopSolid',
   'IconDatabase',
   'IconDevicePhoneMobile',
