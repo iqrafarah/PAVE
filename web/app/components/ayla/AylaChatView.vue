@@ -450,6 +450,21 @@ watch(conversation.questionToEdit, async (question) => {
   composerRef.value?.focus();
 });
 
+// A question the Plan page asks for you ("Laat Ayla nakijken"): sent once its chat is open here, or from the start page
+// for a new chat in the plan. Never from a chat that sits on another screen.
+watch(
+  [conversationId, () => state.value.loadStatus, () => plans.state.value.askAtOnce, newChatPlan],
+  () => {
+    const ask = plans.state.value.askAtOnce;
+    if (!ask || props.screen || state.value.loadStatus !== 'ready' || state.value.isWriting) return;
+    if (ask.conversationId !== conversationId.value) return;
+    if (!ask.conversationId && !newChatPlan.value) return;
+    plans.state.value.askAtOnce = null;
+    send(ask.text);
+  },
+  { immediate: true },
+);
+
 onMounted(() => {
   text.value = readDraft(conversationId.value);
   // A step to talk through: its question is ready in the chatbox.
@@ -468,6 +483,7 @@ onBeforeUnmount(() => {
     projects.state.value.newChatProjectId = null;
     lock.state.value.isNewChatLocked = false;
     plans.state.value.newChat = null;
+    if (!plans.state.value.askAtOnce?.conversationId) plans.state.value.askAtOnce = null;
   }
 });
 
