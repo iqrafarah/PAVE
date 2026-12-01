@@ -94,6 +94,7 @@ export function useAylaConversation() {
   const actionRequest = useState<AylaActionRequest | null>('ayla-action-request', () => null);
   const { streamQuestion, loadMessages, removeLastTurn } = useAyla();
   const plans = usePlans();
+  const chats = useAylaChats();
   const vacancyChat = useVacancyChat();
 
   function stop() {
@@ -224,6 +225,8 @@ export function useAylaConversation() {
     state.value.activity = null;
     stopController = null;
     answer.isWriting = false;
+    // The chat list follows at once (a new chat, its title, its place at the top), also when no change comes in live.
+    if (!result.error && state.value.conversationId) chats.load();
     return result;
   }
 
