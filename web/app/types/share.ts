@@ -1,3 +1,5 @@
+import type { ApplyCv, ApplyLetter } from '~/types/apply';
+
 // Profiel en delen, the owner's side (iOS PAVECore/Sharing). The same tables as the iPhone: profile_shares with
 // profile_share_views, share_profiles and fair_applications.
 
@@ -21,11 +23,14 @@ export interface ShareProfile {
   showsPhoto?: boolean;
 }
 
+/** The pdfs a share of an application can take along. */
+export type ShareDocumentKind = 'cv' | 'letter';
+
 /** profile_shares.content, with the keys iOS writes. A share that was taken back keeps `{}`. */
 export interface ShareContent {
   profile?: ShareProfile;
-  cv?: unknown;
-  letter?: unknown;
+  cv?: ApplyCv;
+  letter?: ApplyLetter;
   /** "cv" and "letter" to their path in the bucket profile-shares (made on the iPhone). */
   documents?: Record<string, string>;
   vacancyID?: string;
@@ -99,7 +104,12 @@ export interface ShareSelection {
 }
 
 /** Where the share screen starts: your whole profile, a selection, or a kind of recipient without a selection. */
-export type ShareStart = { kind: 'profile' } | { kind: 'selection'; id: string } | { kind: 'template'; template: ShareTemplate };
+export type ShareStart =
+  | { kind: 'profile' }
+  | { kind: 'selection'; id: string }
+  | { kind: 'template'; template: ShareTemplate }
+  /** An application with its CV and letter (iOS QuickShareSheet.Start.application), by the id of its vacancy. */
+  | { kind: 'application'; id: string };
 
 /** What you left with a vacancy at the fair (fair_applications.card). */
 export interface FairCard {

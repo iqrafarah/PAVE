@@ -15,7 +15,9 @@ const vault = useVault();
 const account = useAccount();
 
 const profile = computed(() => props.content.profile ?? { name: '' });
-const items = computed(() => vault.state.value.items.filter((item) => props.itemIds.includes(item.id)));
+// The recipient never sees evidence that was turned down (share-view leaves it out).
+const items = computed(() => vault.state.value.items.filter((item) => props.itemIds.includes(item.id) && item.status !== 'rejected'));
+const documents = computed(() => [props.content.cv ? APPLY_CV : null, props.content.letter ? APPLY_LETTER : null].filter((title) => title !== null));
 const groups = computed(() =>
   VAULT_CATEGORIES.map((category) => ({ category, items: items.value.filter((item) => item.category === category) })).filter(
     (group) => group.items.length,
@@ -47,6 +49,16 @@ function filesOf(item: VaultItem) {
     <p class="text-xs text-subtle">{{ note }}</p>
     <p class="text-xs font-medium text-brand">{{ SHARE_EVIDENCE_COUNT(items.length, verified) }}</p>
     <p v-if="itemIds.length > items.length" class="text-xs text-subtle">{{ SHARE_RECIPIENT_NO_ITEMS }}</p>
+
+    <SharePanel v-if="documents.length" :title="SHARE_APPLICATION">
+      <div v-for="title in documents" :key="title" class="flex items-center gap-3 px-3 py-3">
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-tint text-brand" aria-hidden="true">
+          <PaveAssetIcon name="IconDocumentTextSolid" class="size-4.5" />
+        </span>
+        <span class="min-w-0 flex-1 text-sm font-semibold text-heading">{{ title }}</span>
+        <span class="text-xs text-subtle">{{ SHARE_RECIPIENT_PDF }}</span>
+      </div>
+    </SharePanel>
 
     <SharePanel v-for="group in groups" :key="group.category" :title="VAULT_CATEGORY_PLURALS[group.category]">
       <article v-for="item in group.items" :key="item.id" class="flex flex-col gap-1.5 px-3 py-3">

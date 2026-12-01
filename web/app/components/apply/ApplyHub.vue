@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import type { ApplyDocument } from '~/types/apply';
+import type { Vacancy } from '~/types/ayla';
+import type { ShareStart } from '~/types/share';
 
 // An application that was made before (iOS ApplicationHubView): where it stands, your CV and letter to go on with, and
 // next to it keeping track, the timeline, the vacancy and what to do next. The status is kept by hand.
@@ -9,9 +11,14 @@ const INVITATION_CHECK_MS = 15_000;
 
 const studio = useApplicationStudio();
 const account = useAccount();
+const sharing = useSharing();
+const vacancyChat = useVacancyChat();
+const isSharing = ref(false);
+const shareStart = ref<ShareStart>({ kind: 'profile' });
+const asksSent = useTemplateRef<{ open: () => void }>('asksSent');
 const now = ref(new Date());
 const showsWholeVacancy = ref(false);
-const ids = { documents: useId(), vacancy: useId(), next: useId(), practice: useId() };
+const ids = { documents: useId(), vacancy: useId(), next: useId(), practice: useId(), share: useId() };
 let timer: ReturnType<typeof setInterval> | null = null;
 
 const draft = computed(() => studio.state.value.shown);
@@ -23,13 +30,38 @@ const events = computed(() => (tracking.value ? applyTimeline(tracking.value, no
 const reports = computed(() => [...(draft.value?.practice ?? [])].reverse());
 const summary = computed(() => vacancy.value?.summary ?? '');
 const open = computed(() => studio.openRequirements.value);
+/** What was shared for this application, newest first; a share taken back keeps nothing, so it drops out (iOS). */
+const shares = computed(() => (vacancy.value ? sharing.state.value.shares.filter((share) => share.content.vacancyID === vacancy.value?.id) : []));
+const liveShare = computed(() => shares.value.find((share) => isShareLive(share)) ?? null);
+const canShare = computed(() => sharing.state.value.status === 'ready');
+
+function share() {
+  if (!vacancy.value) return;
+  studio.settle();
+  shareStart.value = { kind: 'application', id: vacancy.value.id };
+  isSharing.value = true;
+}
+
+/** After sharing, a concept may go to Verstuurd: that is still your own choice (iOS markSentQuestion). */
+function shared() {
+  if (tracking.value?.status === 'concept') asksSent.value?.open();
+}
+
+/** "Wat kan ik doen?" and "Oefen het gesprek" go on in a chat with Ayla, about this vacancy. */
+function ask(task: 'gaps' | 'interview') {
+  if (vacancy.value) void vacancyChat.runTask(task, [vacancy.value as Vacancy]);
+}
+
 const documents: { kind: ApplyDocument; title: string }[] = [
   { kind: 'cv', title: APPLY_EDIT_CV },
   { kind: 'letter', title: APPLY_EDIT_LETTER },
 ];
 
 // The demo invitation comes in a few minutes after "Verstuurd"; it shows without leaving the page.
-onMounted(() => (timer = setInterval(() => (now.value = new Date()), INVITATION_CHECK_MS)));
+onMounted(() => {
+  timer = setInterval(() => (now.value = new Date()), INVITATION_CHECK_MS);
+  void sharing.load();
+});
 onBeforeUnmount(() => {
   if (timer) clearInterval(timer);
   studio.settle();
@@ -57,6 +89,9 @@ onBeforeUnmount(() => {
             <span class="sr-only">{{ APPLY_DEADLINE }}:</span>
             {{ applyDeadlineText(distance) }}
           </span>
+          <span v-if="liveShare" class="inline-flex h-6 items-center rounded-md bg-tint px-2 text-xs font-medium text-brand">
+            {{ applySharedLooks(liveShare.looks.length) }}
+          </span>
         </div>
       </section>
 
@@ -78,6 +113,22 @@ onBeforeUnmount(() => {
           </button>
         </div>
         <p class="px-1 text-xs text-subtle">{{ applyLastChanged(fromSwiftDate(draft.updatedAt)) }}</p>
+      </section>
+
+      <section v-if="canShare" class="flex flex-col gap-2.5" :aria-labelledby="ids.share">
+        <h2 :id="ids.share" :class="APPLY_SECTION_TITLE">{{ applyShareTitle(vacancy.company) }}</h2>
+        <div :class="APPLY_CARD" class="flex flex-col overflow-hidden">
+          <div v-if="shares.length" class="flex flex-col divide-y divide-card-line border-b border-card-line">
+            <ShareRow v-for="entry in shares" :key="entry.id" :share="entry" @open="navigateTo({ path: '/profiel', query: { deel: entry.id } })" />
+          </div>
+          <div class="flex flex-col gap-3 p-4">
+            <template v-if="!shares.length">
+              <p class="text-sm text-heading">{{ applyShareHint(vacancy.company) }}</p>
+              <button type="button" :class="APPLY_PRIMARY_BUTTON" @click="share">{{ APPLY_SHARE_APPLICATION }}</button>
+            </template>
+            <button v-else type="button" :class="APPLY_SECONDARY_BUTTON" @click="share">{{ APPLY_SHARE_AGAIN }}</button>
+          </div>
+        </div>
       </section>
     </div>
 
@@ -134,16 +185,41 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
-      <section v-if="studio.requirements.value.length" class="flex flex-col gap-2.5" :aria-labelledby="ids.next">
+      <section :class="APPLY_CARD" class="p-4">
+        <VacancyEmployerAbout :vacancy="vacancy as Vacancy" />
+      </section>
+
+      <section class="flex flex-col gap-2.5" :aria-labelledby="ids.next">
         <h2 :id="ids.next" :class="APPLY_SECTION_TITLE">{{ APPLY_NEXT_STEPS }}</h2>
-        <div :class="APPLY_CARD" class="flex flex-col gap-1.5 p-4">
+        <div :class="APPLY_CARD" class="flex flex-col gap-3 p-4">
           <p v-if="!open.length" class="text-sm text-heading">{{ APPLY_ALL_COVERED }}</p>
           <template v-else>
-            <p class="text-sm font-semibold text-heading">{{ applyStillMissing(open.length) }}</p>
-            <p class="text-sm text-subtle">{{ open.slice(0, 4).map((requirement) => requirement.skill).join(', ') }}</p>
+            <div class="flex flex-col gap-1">
+              <p class="text-sm font-semibold text-heading">{{ applyStillMissing(open.length) }}</p>
+              <p class="text-sm text-subtle">{{ open.slice(0, 4).map((requirement) => requirement.skill).join(', ') }}</p>
+            </div>
+            <button type="button" :class="APPLY_SECONDARY_BUTTON" @click="ask('gaps')">
+              <PaveAssetIcon name="IconPlus" class="size-3.5" />
+              {{ APPLY_WHAT_CAN_I_DO }}
+            </button>
           </template>
+          <button type="button" :class="APPLY_SECONDARY_BUTTON" @click="ask('interview')">
+            <PaveAssetIcon name="IconChatBubbleLeftEllipsisSolid" class="size-4" />
+            {{ APPLY_PRACTICE }}
+          </button>
         </div>
       </section>
     </div>
+
+    <ShareDialog v-model:open="isSharing" :start="shareStart" @shared="shared" />
+    <LayoutConfirmSheet
+      ref="asksSent"
+      :title="APPLY_MARK_SENT_QUESTION"
+      :message="applyMarkSentHint(vacancy.company)"
+      :confirm-label="APPLY_MARK_SENT"
+      :cancel-label="APPLY_NOT_NOW"
+      is-calm
+      @confirm="studio.setStatus('sent')"
+    />
   </div>
 </template>

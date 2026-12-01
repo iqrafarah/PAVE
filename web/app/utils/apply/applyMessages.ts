@@ -128,6 +128,20 @@ export function applyLastChanged(date: Date) {
   return `Laatst gewijzigd op ${format({ day: 'numeric', month: 'long', year: 'numeric' }).format(date)}`;
 }
 export const APPLY_NEXT_STEPS = 'Volgende stappen';
+export const APPLY_WHAT_CAN_I_DO = 'Wat kan ik doen?';
+export const APPLY_PRACTICE = 'Oefen het gesprek';
+export const applyShareTitle = (company: string) => `Delen met ${company}`;
+export const applyShareHint = (company: string) => `Je kiest zelf wat ${company} ziet en hoe lang. Je kunt het altijd pauzeren of intrekken.`;
+export const APPLY_SHARE_APPLICATION = 'Deel je sollicitatie';
+export const APPLY_SHARE_AGAIN = 'Nog een keer delen';
+export const APPLY_MARK_SENT_QUESTION = 'Zet je sollicitatie op Verstuurd?';
+export const applyMarkSentHint = (company: string) => `Je hebt gedeeld met ${company}. Dit houd je zelf bij; PAVE stuurt niets naar het bedrijf.`;
+export const APPLY_MARK_SENT = 'Op Verstuurd zetten';
+export const APPLY_NOT_NOW = 'Niet nu';
+export function applySharedLooks(count: number) {
+  if (count === 0) return 'Gedeeld, nog niet bekeken';
+  return count === 1 ? 'Gedeeld, 1 keer bekeken' : `Gedeeld, ${count} keer bekeken`;
+}
 export function applyStillMissing(count: number) {
   return count === 1 ? '1 eis staat nog niet op je cv' : `${count} eisen staan nog niet op je cv`;
 }

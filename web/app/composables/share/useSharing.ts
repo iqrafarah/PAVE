@@ -1,5 +1,5 @@
 import type {
-  FairApplication, FairCard, ProfileShare, ShareContent, ShareDays, ShareDraft, ShareLook, ShareSelection,
+  FairApplication, FairCard, ProfileShare, ShareContent, ShareDays, ShareDocumentKind, ShareDraft, ShareLook, ShareSelection,
 } from '~/types/share';
 
 // Your shares in the account (iOS SharingModel and SupabaseShareService): making one, pausing, extending and taking it
@@ -231,6 +231,29 @@ export function useSharing() {
     return share;
   }
 
+  /**
+   * Keeps the pdfs of the CV and the letter with a share that was just made (iOS SharingModel.create): in the bucket
+   * under your own folder and the share, then their paths in its content. The link already works without them.
+   */
+  async function attachDocuments(share: ProfileShare, files: Partial<Record<ShareDocumentKind, Blob>>) {
+    const user = (await supabase.auth.getUser()).data.user;
+    if (!user) return false;
+    const documents: Record<string, string> = {};
+    for (const [kind, file] of Object.entries(files)) {
+      if (!file) continue;
+      const path = `${user.id}/${share.id.toLowerCase()}/${kind}.pdf`;
+      const { error } = await supabase.storage.from(DOCUMENTS_BUCKET).upload(path, file, { contentType: 'application/pdf', upsert: true });
+      if (error) return false;
+      documents[kind] = path;
+    }
+    if (!Object.keys(documents).length) return false;
+    const content = { ...share.content, documents };
+    const { data, error } = await supabase.from('profile_shares').update({ content }).eq('id', share.id).select('id');
+    if (error || !data?.length) return false;
+    state.value.shares = state.value.shares.map((entry) => (entry.id === share.id ? { ...entry, content } : entry));
+    return true;
+  }
+
   async function change(share: ProfileShare, fields: Record<string, unknown>, apply: (share: ProfileShare) => ProfileShare) {
     if (state.value.busyShareId) return false;
     state.value.busyShareId = share.id;
@@ -318,7 +341,7 @@ export function useSharing() {
   }
 
   return {
-    state, live, ended, find, load, loadShares, loadFairApplications, create, setPaused, extend, revoke, saveSelection,
+    state, live, ended, find, load, loadShares, loadFairApplications, create, attachDocuments, setPaused, extend, revoke, saveSelection,
     deleteSelection, answer,
   };
 }
