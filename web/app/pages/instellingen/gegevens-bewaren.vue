@@ -101,7 +101,7 @@ const selectClass =
               <option value="none">{{ RETENTION_NO_EXPIRY }}</option>
               <option v-for="days in CHAT_EXPIRY_PERIODS" :key="days" :value="String(days)">{{ getRetentionPeriod(days) }}</option>
             </select>
-            <LayoutPaveIcon name="chevronDown" class="pointer-events-none absolute right-4 top-1/2 size-3 -translate-y-1/2 text-heading" aria-hidden="true" />
+            <PaveAssetIcon name="IconChevronDown" class="pointer-events-none absolute right-4 top-1/2 size-3 -translate-y-1/2 text-heading" />
           </span>
         </div>
         <p class="text-xs/normal text-subtle">{{ RETENTION_EXPIRY_HINT }}</p>
@@ -115,7 +115,7 @@ const selectClass =
                 <option value="last_message">{{ getRetentionStart('last_message') }}</option>
                 <option value="created">{{ getRetentionStart('created') }}</option>
               </select>
-              <LayoutPaveIcon name="chevronDown" class="pointer-events-none absolute right-4 top-1/2 size-3 -translate-y-1/2 text-heading" aria-hidden="true" />
+              <PaveAssetIcon name="IconChevronDown" class="pointer-events-none absolute right-4 top-1/2 size-3 -translate-y-1/2 text-heading" />
             </span>
           </div>
           <SettingsSwitch v-model="keepsPinned" :title="RETENTION_KEEP_PINNED" />
