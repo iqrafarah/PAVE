@@ -115,7 +115,7 @@ onBeforeUnmount(() => studio.settle());
       <header class="flex shrink-0 flex-wrap items-center gap-2 px-4 pb-2 pt-4 sm:px-6">
         <LayoutMenuLogo />
         <button type="button" :class="APPLY_ROUND_BUTTON" class="md:hidden" :aria-label="APPLY_OPEN_SIDE" :title="APPLY_OPEN_SIDE" aria-haspopup="dialog" @click="showsSide = true">
-          <LayoutPaveIcon name="chat" class="size-4" />
+          <PaveAssetIcon name="IconChatBubbleLeftEllipsisSolid" class="size-4" />
         </button>
         <div class="flex min-w-0 flex-1 items-center gap-2">
           <AylaSlashIcon class="h-6 w-3.5 max-sm:hidden" />
@@ -140,11 +140,11 @@ onBeforeUnmount(() => studio.settle());
           <button type="button" :class="applyChip(side === 'design')" :aria-pressed="side === 'design'" @click="openPanel('design')">{{ APPLY_DESIGN }}</button>
           <button v-if="isCv" type="button" :class="applyChip(side === 'content')" :aria-pressed="side === 'content'" @click="openPanel('content')">{{ APPLY_CONTENT }}</button>
           <button v-else type="button" :class="applyChip(false)" class="flex items-center gap-1.5" @click="studio.addParagraph()">
-            <LayoutPaveIcon name="plus" class="size-3" />
+            <PaveAssetIcon name="IconPlus" class="size-3" />
             {{ APPLY_PARAGRAPH }}
           </button>
           <button type="button" :class="APPLY_ROUND_BUTTON" :title="`${isCv ? APPLY_DOWNLOAD_CV : APPLY_DOWNLOAD_LETTER}. ${APPLY_DOWNLOAD_HINT}`" :aria-label="isCv ? APPLY_DOWNLOAD_CV : APPLY_DOWNLOAD_LETTER" @click="print?.print(state.document)">
-            <LayoutPaveIcon name="download" class="size-4" />
+            <PaveAssetIcon name="IconArrowUpTraySolid" class="size-4" />
           </button>
         </template>
       </header>
@@ -165,7 +165,7 @@ onBeforeUnmount(() => studio.settle());
             @click="openPanel('content')"
           >
             <span class="flex items-center gap-2 text-sm font-semibold text-heading">
-              <LayoutPaveIcon name="database" class="size-4 text-brand" />
+              <PaveAssetIcon name="IconDatabase" class="size-4 text-brand" />
               {{ APPLY_AYLA_MAY_USE }}
             </span>
             <span class="text-xs text-subtle">{{ applyAylaMayUseCount(studio.itemsForAyla.value.length, studio.shownSources.value) }}</span>
@@ -205,7 +205,7 @@ onBeforeUnmount(() => studio.settle());
       <div class="flex shrink-0 items-center justify-between gap-3 px-5 pt-4.75">
         <h2 class="font-heading text-lg font-semibold text-heading">{{ side === 'block' ? APPLY_CONTENT : panelTitles[side] }}</h2>
         <button type="button" class="flex size-9 items-center justify-center rounded-field hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand" :aria-label="APPLY_PANEL_CLOSE" :title="APPLY_PANEL_CLOSE" @click="closeSide">
-          <LayoutPaveIcon name="xMark" class="size-3.5 text-brand" />
+          <PaveAssetIcon name="IconXMark" class="size-3.5 text-brand" />
         </button>
       </div>
       <div class="min-h-0 flex-1 overflow-y-auto p-5">

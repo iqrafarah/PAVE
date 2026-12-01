@@ -93,7 +93,7 @@ onBeforeUnmount(() => {
               {{ APPLY_PRACTICE_REPORT_TITLE }}
               <span class="text-xs font-normal text-subtle">{{ applyPracticeDate(fromSwiftDate(report.madeAt)) }}</span>
             </span>
-            <LayoutPaveIcon name="chevronDown" class="size-3.5 shrink-0 text-brand group-open:rotate-180" />
+            <PaveAssetIcon name="IconChevronDown" class="size-3.5 shrink-0 text-brand group-open:rotate-180" />
           </summary>
           <div class="flex flex-col gap-3 pt-3 text-sm text-heading">
             <p>{{ report.verdict }}</p>
@@ -129,7 +129,7 @@ onBeforeUnmount(() => {
           </template>
           <a v-if="vacancy.url" :href="vacancy.url" target="_blank" rel="noopener noreferrer" :class="APPLY_LINK_BUTTON" class="-ml-2 flex items-center gap-2">
             {{ APPLY_OPEN_VACANCY }}
-            <LayoutPaveIcon name="chevronRight" class="size-3" />
+            <PaveAssetIcon name="IconArrowRight" class="size-3.5" />
           </a>
         </div>
       </section>

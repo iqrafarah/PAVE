@@ -75,9 +75,9 @@ onBeforeUnmount(() => (vacancyChat.state.value.open = null));
       aria-expanded="false"
       @click="isUnfolded = true"
     >
-      <VacancyIcon name="briefcase" class="size-4.5 text-brand" />
+      <PaveAssetIcon name="IconBriefcase" class="size-3.75 text-brand" />
       {{ vacancyFoundCount(vacancies.length) }}
-      <VacancyIcon name="chevronDown" class="size-3.5 text-subtle" />
+      <PaveAssetIcon name="IconChevronRight" class="size-2.25 rotate-90 text-subtle" />
     </button>
 
     <!-- Kept while a vacancy is open, so its colour and the filter are still there on the way back. -->

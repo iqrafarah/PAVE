@@ -103,7 +103,7 @@ function setSectionVisible(index: number, isVisible: boolean) {
               class="flex size-9 items-center justify-center rounded-field text-brand hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-30"
               @click="studio.moveSection(index, -1)"
             >
-              <LayoutPaveIcon name="chevronDown" class="size-3 rotate-180" />
+              <PaveAssetIcon name="IconChevronDown" class="size-3 rotate-180" />
             </button>
             <button
               type="button"
@@ -112,7 +112,7 @@ function setSectionVisible(index: number, isVisible: boolean) {
               class="flex size-9 items-center justify-center rounded-field text-brand hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-30"
               @click="studio.moveSection(index, 1)"
             >
-              <LayoutPaveIcon name="chevronDown" class="size-3" />
+              <PaveAssetIcon name="IconChevronDown" class="size-3" />
             </button>
           </li>
         </ul>

@@ -89,7 +89,7 @@ onMounted(() => {
     <header class="flex shrink-0 items-center gap-3 px-4 pb-2 pt-5 sm:px-6">
       <LayoutMenuLogo />
       <NuxtLink :to="APPLY_LIST_ROUTE" :class="APPLY_ROUND_BUTTON" :aria-label="APPLY_BACK_TO_APPLICATIONS" :title="APPLY_BACK_TO_APPLICATIONS">
-        <LayoutPaveIcon name="arrowLeft" class="size-4" />
+        <PaveAssetIcon name="IconArrowLeft" class="size-4" />
       </NuxtLink>
       <h1 class="min-w-0 flex-1 truncate text-center font-heading text-lg font-semibold text-heading">{{ APPLY_NEW }}</h1>
       <span class="size-11 shrink-0" aria-hidden="true" />

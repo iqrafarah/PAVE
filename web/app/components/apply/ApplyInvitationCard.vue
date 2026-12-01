@@ -57,7 +57,7 @@ onMounted(() => studio.readInvitation());
             @click="studio.chooseSlot(slot)"
           >
             {{ applySlot(fromSwiftDate(slot)) }}
-            <LayoutPaveIcon name="chevronRight" class="size-3 text-brand" />
+            <PaveAssetIcon name="IconChevronRightSolid" class="size-4.5 text-brand" />
           </button>
         </li>
       </ul>

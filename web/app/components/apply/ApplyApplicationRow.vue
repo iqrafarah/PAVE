@@ -45,7 +45,7 @@ const changed = computed(() => applyChangedOn(fromSwiftDate(props.draft.updatedA
       class="relative z-10 flex size-9 shrink-0 items-center justify-center rounded-field text-subtle hover:bg-status-rejected-surface hover:text-danger focus-visible:outline-2 focus-visible:outline-brand"
       @click="emit('delete')"
     >
-      <LayoutPaveIcon name="trash" class="size-4" />
+      <PaveAssetIcon name="IconTrash" class="size-4" />
     </button>
   </li>
 </template>

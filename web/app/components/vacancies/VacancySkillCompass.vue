@@ -40,7 +40,7 @@ const share = (skill: CompassSkill) => (total.value ? skill.vacancies.length / t
       class="-ml-2 inline-flex min-h-10 items-center gap-2 self-start rounded-field px-2 text-sm font-semibold text-brand hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
       @click="emit('back')"
     >
-      <VacancyIcon name="arrowLeft" class="size-4" />
+      <PaveAssetIcon name="IconArrowLeft" class="size-4" />
       {{ COMPASS_BACK }}
     </button>
     <header class="-mt-2 flex flex-col gap-2">
@@ -75,8 +75,8 @@ const share = (skill: CompassSkill) => (total.value ? skill.vacancies.length / t
       <h3 :id="ids.have" class="px-1 text-sm font-semibold text-subtle">{{ COMPASS_HAVE }}</h3>
       <ul class="divide-y divide-card-line rounded-2xl border border-card-line bg-white">
         <li v-for="skill in compass.have" :key="skill.id" class="flex items-start gap-3 p-3.5">
-          <VacancyIcon
-            :name="skill.isVerified ? 'checkBadge' : 'checkCircle'"
+          <PaveAssetIcon
+            :name="skill.isVerified ? 'IconCheckBadgeSolid' : 'IconCheckCircleSolid'"
             :class="skill.isVerified ? 'text-brand' : 'text-subtle'"
             class="mt-0.5 size-4.5"
           />
@@ -91,6 +91,6 @@ const share = (skill: CompassSkill) => (total.value ? skill.vacancies.length / t
       </ul>
     </section>
 
-    <VacancyEmptyState v-if="isEmpty" icon="search" :title="COMPASS_EMPTY_TITLE" :message="COMPASS_EMPTY" class="py-8" />
+    <VacancyEmptyState v-if="isEmpty" icon="IconMagnifyingGlassSolid" :title="COMPASS_EMPTY_TITLE" :message="COMPASS_EMPTY" class="py-8" />
   </article>
 </template>

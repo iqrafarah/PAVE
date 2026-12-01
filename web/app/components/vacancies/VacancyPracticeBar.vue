@@ -10,7 +10,7 @@ const practice = computed(() => vacancyChat.state.value.practice);
     v-if="practice"
     class="mx-auto flex max-w-full items-center gap-2 rounded-full border border-card-line bg-white py-1 pl-3.5 pr-1"
   >
-    <VacancyIcon name="chat" class="size-4 text-brand" />
+    <PaveAssetIcon name="IconChatBubbleLeftEllipsisOutline" class="size-4 text-brand" />
     <p translate="no" class="truncate text-xs font-medium text-heading">{{ vacancyPracticeTitle(practice) }}</p>
     <button
       type="button"

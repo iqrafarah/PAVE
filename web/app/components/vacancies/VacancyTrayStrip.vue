@@ -41,7 +41,7 @@ onMounted(() => {
 <template>
   <div v-if="vacancies.length" class="flex w-full min-w-0 items-center gap-3">
     <span class="flex min-w-16 items-center gap-1.75 font-heading text-xs font-semibold text-heading" aria-live="polite">
-      <VacancyIcon name="briefcase" class="size-4.5 text-brand" />
+      <PaveAssetIcon name="IconBriefcaseSolid" class="size-4.5 text-brand" />
       <span class="truncate">{{ label }}</span>
     </span>
     <span class="ml-auto flex shrink-0 items-center gap-1">
@@ -51,7 +51,7 @@ onMounted(() => {
         class="flex min-h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold text-heading hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-brand"
         @click="vacancyChat.state.value.picking = null"
       >
-        <VacancyIcon name="close" class="size-3.5" />
+        <PaveAssetIcon name="IconXMark" class="size-3.5" />
         {{ VACANCY_TRAY_CANCEL }}
       </button>
       <template v-else>
@@ -62,7 +62,7 @@ onMounted(() => {
           :aria-label="VACANCY_TRAY_PLAN"
           @click="start('plan')"
         >
-          <VacancyIcon name="map" class="size-4 text-brand" />
+          <PaveAssetIcon name="IconMapSolid" class="size-4 text-brand" />
           <span class="max-sm:sr-only">{{ VACANCY_TRAY_PLAN }}</span>
         </button>
         <button
@@ -71,7 +71,7 @@ onMounted(() => {
           :aria-label="VACANCY_TRAY_APPLY"
           @click="start('apply')"
         >
-          <VacancyIcon name="document" class="size-4 text-brand" />
+          <PaveAssetIcon name="IconDocumentTextSolid" class="size-4 text-brand" />
           <span class="max-sm:sr-only">{{ VACANCY_TRAY_APPLY }}</span>
         </button>
       </template>

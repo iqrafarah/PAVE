@@ -1,13 +1,18 @@
 <script setup lang="ts">
 import type { ApplyTimelineEvent } from '~/types/apply';
-import type { PaveIconName } from '~/utils/layout/paveIcons';
+import type { PaveAssetIconName } from '~/utils/icons/paveAssetIcons';
 
 // Mijn sollicitatie › Tijdlijn: what is ahead (the talk, the deadline) and what happened (the status you set, the
 // invitation), on one line down the card (iOS ApplicationTimelineView).
 const props = defineProps<{ events: ApplyTimelineEvent[] }>();
 
 const SHORT_COUNT = 5;
-const ICONS: Record<ApplyTimelineEvent['what']['kind'], PaveIconName> = { status: 'check', invited: 'bell', talk: 'chat', deadline: 'flag' };
+const ICONS: Record<ApplyTimelineEvent['what']['kind'], PaveAssetIconName> = {
+  status: 'IconCheckBadgeSolid',
+  invited: 'IconCalendarDaysSolid',
+  talk: 'IconChatBubbleLeftEllipsisSolid',
+  deadline: 'IconClockSolid',
+};
 
 const showsAll = ref(false);
 const titleId = useId();
@@ -22,7 +27,7 @@ const shown = computed(() => (showsAll.value ? props.events : props.events.slice
         <li v-for="(event, index) in shown" :key="event.id" class="flex gap-3">
           <span class="flex flex-col items-center" aria-hidden="true">
             <span :class="event.isAhead ? 'bg-brand text-white' : 'bg-tint text-brand'" class="flex size-7 shrink-0 items-center justify-center rounded-full">
-              <LayoutPaveIcon :name="ICONS[event.what.kind]" class="size-3.5" />
+              <PaveAssetIcon :name="ICONS[event.what.kind]" class="size-3.5" />
             </span>
             <span v-if="index < shown.length - 1" class="my-1 w-px flex-1 bg-card-line" />
           </span>

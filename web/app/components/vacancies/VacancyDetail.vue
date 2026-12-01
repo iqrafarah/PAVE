@@ -37,7 +37,7 @@ const note = computed(() =>
       class="-ml-2 inline-flex min-h-10 items-center gap-2 self-start rounded-field px-2 text-sm font-semibold text-brand hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
       @click="emit('back')"
     >
-      <VacancyIcon name="arrowLeft" class="size-4" />
+      <PaveAssetIcon name="IconArrowLeft" class="size-4" />
       {{ backLabel ?? VACANCY_BACK }}
     </button>
 
@@ -88,7 +88,7 @@ const note = computed(() =>
         class="flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-brand px-5 text-base font-semibold text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
         {{ VACANCY_OPEN }}
-        <VacancyIcon name="external" class="size-4" />
+        <PaveAssetIcon name="IconArrowRight" class="size-3.75" />
         <span class="sr-only">{{ VACANCY_OPENS_OUTSIDE }}</span>
       </a>
       <p class="text-center text-xs text-subtle">{{ note }}</p>

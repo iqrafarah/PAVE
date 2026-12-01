@@ -44,7 +44,7 @@ const percent = computed(() => vacancyMatchPercent(props.vacancy));
     <div class="flex items-center justify-between gap-2">
       <VacancyAskButton @ask="emit('ask')" />
       <span v-if="isChosen" class="inline-flex items-center gap-1 text-xs font-semibold text-brand">
-        <VacancyIcon name="checkBadge" class="size-4" />
+        <PaveAssetIcon name="IconCheckBadgeOutline" class="size-4" />
         {{ VACANCY_ACTION_COMPARE_CHOSEN }}
       </span>
     </div>

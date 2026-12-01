@@ -31,7 +31,7 @@ defineExpose({ tintOf });
   <div class="flex flex-col gap-4">
     <VacancyFilterBar v-if="vacancies.length > 1" v-model="filter" :vacancies="vacancies" :shown="shown.length" />
     <div v-if="!shown.length && vacancies.length" class="flex flex-col items-center gap-4 py-6">
-      <VacancyEmptyState icon="briefcase" :title="VACANCY_FILTER_NONE" :message="VACANCY_FILTER_NONE_HINT" />
+      <VacancyEmptyState icon="IconBriefcase" icon-class="size-6" :title="VACANCY_FILTER_NONE" :message="VACANCY_FILTER_NONE_HINT" />
       <button
         type="button"
         class="min-h-10 rounded-full border border-card-line bg-white px-4 text-sm font-semibold text-heading hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand"

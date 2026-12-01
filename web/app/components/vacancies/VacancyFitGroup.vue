@@ -28,14 +28,14 @@ const emit = defineEmits<{
           :class="isGap ? 'bg-tint text-subtle' : 'bg-brand text-white'"
           class="mt-0.5 flex size-5.5 shrink-0 items-center justify-center rounded-full"
         >
-          <VacancyIcon :name="isGap ? 'plus' : 'check'" class="size-3" />
+          <PaveAssetIcon :name="isGap ? 'IconPlus' : 'IconCheck'" :class="isGap ? 'size-2' : 'size-3'" />
         </span>
         <span class="flex min-w-0 flex-1 flex-col gap-0.5">
           <span translate="no" class="text-sm font-semibold text-heading">{{ link.skill }}</span>
           <span translate="no" class="text-xs text-subtle">“{{ link.requirement }}”</span>
         </span>
         <template v-if="isGap && canAsk">
-          <VacancyIcon name="arrowRight" class="mt-1.5 size-3.5 text-brand" />
+          <PaveAssetIcon name="IconArrowRight" class="mt-1.5 size-3.25 text-brand" />
           <span class="sr-only">{{ VACANCY_GAP_ASK_HINT }}</span>
         </template>
       </component>
