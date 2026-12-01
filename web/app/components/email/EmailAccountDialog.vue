@@ -9,7 +9,7 @@ const password = ref('');
 const isBusy = ref(false);
 const problem = ref<string | null>(null);
 const ids = { address: useId(), password: useId(), help: useId(), problem: useId() };
-const disconnectRef = useTemplateRef<{ open: () => void }>('disconnect');
+const disconnectRef = useTemplateRef<{ open: () => void }>('disconnectSheet');
 
 const account = computed(() => email.state.value.account);
 const domainProblem = computed(() => {
@@ -142,7 +142,7 @@ const dangerButton =
   </VaultSheet>
 
   <LayoutConfirmSheet
-    ref="disconnect"
+    ref="disconnectSheet"
     :title="EMAIL_DISCONNECT_TITLE"
     :message="EMAIL_DISCONNECT_MESSAGE"
     :confirm-label="EMAIL_DISCONNECT"

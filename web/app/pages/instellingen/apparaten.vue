@@ -9,7 +9,7 @@ useHead({ title: `${DEVICES_TITLE} - PAVE` });
 const devices = useSignedInDevices();
 const state = computed(() => devices.state.value);
 const asked = ref<SignedInDevice | 'allOthers' | null>(null);
-const confirmRef = useTemplateRef<{ open: () => void }>('confirm');
+const confirmRef = useTemplateRef<{ open: () => void }>('confirmSheet');
 const thisHeadingId = useId();
 const othersHeadingId = useId();
 
@@ -93,7 +93,7 @@ const signOutAll =
       <p v-if="state.problem" role="alert" class="px-2 text-xs/normal text-danger">{{ state.problem }}</p>
 
     <LayoutConfirmSheet
-      ref="confirm"
+      ref="confirmSheet"
       :title="question"
       :message="DEVICES_SIGN_OUT_MESSAGE"
       :confirm-label="SETTINGS_SIGN_OUT"
