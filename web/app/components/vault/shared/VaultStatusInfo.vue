@@ -3,7 +3,7 @@ import type { VaultItem } from '~/types/vault';
 
 // "Wat betekent dit?" (iOS VaultStatusInfo): the status of a piece of evidence as a button with a small (i). A click
 // opens what it means, the three steps every piece of evidence goes through with where this one stands, and
-// "Laten verifiëren" when that is the next step.
+// "Laten verifiëren" when that is the next step. On a small screen it starts under the logo, so it fits the window.
 const props = defineProps<{
   item: VaultItem;
 }>();
@@ -105,7 +105,7 @@ watch(
       :id="panelId"
       role="group"
       :aria-label="statusTitle"
-      class="absolute left-0 top-full z-30 mt-2 flex w-80 max-w-[calc(100vw-5rem)] flex-col gap-4 rounded-2xl border border-card-line bg-white p-5 shadow-modal"
+      class="absolute left-0 top-full z-30 mt-2 flex w-80 flex-col gap-4 rounded-2xl border border-card-line bg-white p-5 shadow-modal max-sm:-left-17.5 max-sm:w-[calc(100vw-4.5rem)]"
     >
       <div class="flex flex-col items-start gap-1.5">
         <VaultStatusBadge :status="item.status" :is-awaiting="isAwaiting" />
