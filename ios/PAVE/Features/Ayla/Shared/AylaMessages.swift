@@ -197,6 +197,7 @@ enum AylaMessages {
     static let selectChatsHint = "Tik op de chats die je wilt vastzetten of verwijderen."
     static let vacancyNoMatch = "Ayla heeft deze vacature nog niet met je kluis vergeleken. Vraag het haar hieronder."
     static let vacancyAskButton = "Vraag Ayla"
+    static let vacancyView = "Bekijken"
     static let vacancyActionGaps = "Wat mis ik?"
     static let vacancyActionPrepare = "Solliciteren"
     static let vacancyActionPractice = "Oefen gesprek"

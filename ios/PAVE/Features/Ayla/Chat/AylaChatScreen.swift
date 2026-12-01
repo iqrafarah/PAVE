@@ -528,17 +528,9 @@ struct AylaChatScreen: View {
         .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
-        .onChange(of: model.entries.last?.id) {
-            // A new answer from Ayla replaces what she said about something she did in the app.
-            localReply = nil
-            guard !isVoiceActive, let last = model.entries.last, last.role == .ayla, !Self.vacancies(in: last).isEmpty else { return }
-            // First the answer and its card in the chat, then the panel comes up over it.
-            Task {
-                try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 700))
-                guard model.entries.last?.id == last.id, !isVoiceActive else { return }
-                openVacancies(from: last.id)
-            }
-        }
+        // A new answer from Ayla replaces what she said about something she did in the app. Vacancies she found stay
+        // on their card in the chat until you tap it: the panel coming up by itself was too much.
+        .onChange(of: model.entries.last?.id) { localReply = nil }
         .onChange(of: model.conversationID) { old, _ in
             // A new conversation getting its id while Ayla answers is still the same chat: the page stays open.
             if !model.isAnswering { shelf = nil }
@@ -3117,7 +3109,10 @@ struct AylaChatScreen: View {
             let known = AylaAppAction.best(action.target, in: named).flatMap { found in drafts.first { $0.id == found.id }?.vacancy }
             let shown = shownVacancies
             let counted = action.place.flatMap { place in shown.indices.contains(place == -1 ? shown.count - 1 : place) ? shown[place == -1 ? shown.count - 1 : place] : nil }
-            guard let vacancy = known ?? counted ?? pageDriver.vacancy ?? (drafts.count == 1 ? drafts[0].vacancy : nil) else {
+            // A vacancy on the cards by its job or company ("Magazijnmedewerker Olympia"): a new application for it.
+            let onCards = AylaAppAction.best(action.target, in: shown.map { AylaAppCommand.Named(id: $0.id, name: "\($0.title) \($0.company)") })
+                .flatMap { found in shown.first { $0.id == found.id } }
+            guard let vacancy = known ?? counted ?? onCards ?? pageDriver.vacancy ?? (drafts.count == 1 ? drafts[0].vacancy : nil) else {
                 return .failed(AylaMessages.actionNoApplication(action.target ?? "die vacature"))
             }
             closeShelf()

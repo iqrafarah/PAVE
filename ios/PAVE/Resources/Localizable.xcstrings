@@ -6625,6 +6625,23 @@
         }
       }
     },
+    "Bekijken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira"
+          }
+        }
+      }
+    },
     "Bekijken en downloaden": {
       "extractionState": "manual",
       "localizations": {
