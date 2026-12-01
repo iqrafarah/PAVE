@@ -221,7 +221,7 @@ onBeforeUnmount(() => {
             <!-- The invitations above are what there is: no "nothing here" under them. -->
             <LayoutEmptyState
               v-if="!visible.length && !(showsFair && tab === 'applications')"
-              :icon="isFiltered ? 'search' : 'mailOpen'"
+              :icon="isFiltered ? 'IconSearch' : 'IconEnvelopeOpenSolid'"
               :title="isFiltered ? NOTIFICATIONS_NONE_FOUND_TITLE : emptyText.title"
               :message="isFiltered ? NOTIFICATIONS_NONE_FOUND_MESSAGE : emptyText.message"
               class="py-16"
@@ -247,7 +247,7 @@ onBeforeUnmount(() => {
             @delete="remove(idsOf(selected, inbox))"
             @open-item="openedItemId = $event"
           />
-          <LayoutEmptyState v-else icon="mailOpen" :title="NOTIFICATIONS_PICK_TITLE" :message="NOTIFICATIONS_PICK_MESSAGE" class="h-full justify-center" />
+          <LayoutEmptyState v-else icon="IconEnvelopeOpenSolid" :title="NOTIFICATIONS_PICK_TITLE" :message="NOTIFICATIONS_PICK_MESSAGE" class="h-full justify-center" />
         </div>
       </div>
     </div>
@@ -258,7 +258,7 @@ onBeforeUnmount(() => {
       role="status"
       class="fixed inset-x-4 bottom-4 z-50 mx-auto flex min-h-13 max-w-md items-center gap-2.5 rounded-2xl border border-card-line bg-white px-4 py-3 shadow-lg"
     >
-      <VaultIcon src="/images/vault/status-verified.svg" class="size-4.5 shrink-0 text-brand" />
+      <PaveAssetIcon name="IconCheckCircleSolid" class="size-4.5 shrink-0 text-brand" />
       <span class="text-sm font-medium text-heading">{{ resolved }}</span>
     </div>
     <NotificationTrashDialog v-model:open="isTrashOpen" :notifications="trash" @restore="restore([$event])" />

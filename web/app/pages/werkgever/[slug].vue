@@ -14,7 +14,7 @@ const addedOn = computed(() => employer.value?.created_at
 
 <template>
   <div class="flex flex-col gap-5">
-    <LayoutEmptyState v-if="error" icon="briefcase" title="Niet gevonden" message="Deze werkgever staat niet op de beurs." />
+    <LayoutEmptyState v-if="error" icon="IconBriefcase" title="Niet gevonden" message="Deze werkgever staat niet op de beurs." />
     <template v-else-if="employer">
       <p v-if="employer.is_example" class="rounded-2xl bg-tint p-4 text-sm text-ink">
         Voorbeeldwerkgever: verzonnen voor de banenbeurs.

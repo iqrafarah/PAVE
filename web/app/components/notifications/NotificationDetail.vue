@@ -40,7 +40,7 @@ const from = computed(() => {
           class="-ml-2 flex h-8 items-center gap-2 rounded-lg px-2 text-sm font-medium text-subtle hover:bg-surface hover:text-heading focus-visible:outline-2 focus-visible:outline-brand lg:hidden"
           @click="emit('back')"
         >
-          <VaultIcon src="/images/vault/icons/ArrowLeft.svg" class="size-4" />
+          <PaveAssetIcon name="IconChevronRightSolid" class="size-4 rotate-180" />
           {{ NOTIFICATIONS_BACK }}
         </button>
         <span class="rounded-md bg-surface px-2 py-0.5 text-xs font-medium text-subtle max-lg:hidden">
@@ -53,7 +53,7 @@ const from = computed(() => {
           class="flex size-9 items-center justify-center rounded-lg text-subtle hover:bg-status-rejected-surface hover:text-danger focus-visible:outline-2 focus-visible:outline-brand"
           @click="emit('delete')"
         >
-          <LayoutPaveIcon name="trash" class="size-4.5" />
+          <PaveAssetIcon name="IconTrash" class="size-4.5" />
         </button>
       </div>
       <div class="mt-3 flex items-start gap-4">
@@ -88,7 +88,7 @@ const from = computed(() => {
         :to="`/ayla/${notification.conversationId}`"
         class="inline-flex min-h-10 items-center gap-2 rounded-field bg-brand px-4 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
-        <LayoutPaveIcon name="chat" class="size-4.5" />
+        <PaveAssetIcon name="IconChat" class="size-4.5" />
         {{ NOTIFICATION_OPEN_CONVERSATION }}
       </NuxtLink>
     </div>

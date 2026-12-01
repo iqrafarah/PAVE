@@ -47,7 +47,7 @@ function dismiss() {
       class="flex size-8 items-center justify-center rounded-lg text-subtle hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand"
       @click="dismiss"
     >
-      <LayoutPaveIcon name="xMark" class="size-3.5" />
+      <PaveAssetIcon name="IconXMark" class="size-3.5" />
     </button>
   </div>
 </template>

@@ -31,7 +31,7 @@ const row =
 <template>
   <article class="flex min-h-full flex-col">
     <SharePaneHeader :title="share.title" @back="$emit('back')">
-      <template #icon><ShareTileIcon :src="SHARE_TEMPLATE_ICONS[share.template]" :is-muted="!isLive" /></template>
+      <template #icon><ShareTileIcon :name="SHARE_TEMPLATE_ICONS[share.template]" :is-muted="!isLive" /></template>
       <p class="mt-1 text-sm text-subtle">{{ shareRecipient(share) }}</p>
       <p :class="state === 'paused' ? 'text-warning' : isLive ? 'text-brand' : 'text-subtle'" class="mt-1 text-xs font-semibold">
         {{ shareRemaining(share) }}
@@ -51,7 +51,7 @@ const row =
 
         <SharePanel :title="SHARE_MANAGE">
           <button type="button" :class="row" class="text-heading" :disabled="isBusy" @click="sharing.setPaused(share, state !== 'paused')">
-            <ShareTileIcon :src="state === 'paused' ? '/images/share/play.svg' : '/images/share/pause.svg'" />
+            <ShareTileIcon :name="state === 'paused' ? 'IconPlaySolid' : 'IconPauseSolid'" />
             {{ state === 'paused' ? SHARE_RESUME : SHARE_PAUSE }}
           </button>
           <div class="flex flex-col">
@@ -64,9 +64,9 @@ const row =
               :aria-controls="extendId"
               @click="isExtending = !isExtending"
             >
-              <ShareTileIcon src="/images/vault/icons/ClockSolid.svg" />
+              <ShareTileIcon name="IconClockSolid" />
               <span class="flex-1">{{ SHARE_EXTEND }}</span>
-              <LayoutPaveIcon name="chevronDown" :class="isExtending ? 'rotate-180' : ''" class="size-3 text-subtle" />
+              <PaveAssetIcon name="IconChevronDown" :class="isExtending ? 'rotate-180' : ''" class="size-3 text-subtle" />
             </button>
             <div v-if="isExtending" :id="extendId" class="flex flex-wrap gap-2 px-3 pb-3 pl-15">
               <button
@@ -82,12 +82,12 @@ const row =
             </div>
           </div>
           <button type="button" :class="row" class="text-heading" @click="isPreviewOpen = true">
-            <ShareTileIcon src="/images/share/user.svg" />
+            <ShareTileIcon name="IconUserSolid" />
             {{ SHARE_PREVIEW }}
           </button>
           <button type="button" :class="row" class="text-danger" :disabled="isBusy" @click="confirmSheet?.open()">
             <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-status-rejected-surface" aria-hidden="true">
-              <VaultIcon src="/images/share/trash.svg" class="size-4.5" />
+              <PaveAssetIcon name="IconTrashSolid" class="size-4.5" />
             </span>
             {{ SHARE_REVOKE }}
           </button>
@@ -97,7 +97,7 @@ const row =
       <SharePanel :title="SHARE_LOOKS_TITLE">
         <p v-if="!share.looks.length" class="px-3 py-3 text-sm text-subtle">{{ SHARE_NO_LOOKS }}</p>
         <div v-for="look in share.looks.slice(0, 50)" :key="look.id" class="flex items-center gap-3 px-3 py-2.5">
-          <ShareTileIcon :src="look.action === 'download' ? '/images/share/folder-arrow-down.svg' : '/images/share/eye.svg'" />
+          <ShareTileIcon :name="look.action === 'download' ? 'IconFolderArrowDownSolid' : 'IconEyeSolid'" />
           <span class="min-w-0 flex-1 text-sm font-medium text-heading">{{ shareLookText(look) }}</span>
           <time :datetime="look.date" class="shrink-0 text-xs tabular-nums text-subtle">{{ notificationTime(look.date) }}</time>
         </div>

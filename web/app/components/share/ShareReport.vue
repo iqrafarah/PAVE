@@ -42,7 +42,7 @@ function stop() {
         </div>
       </dl>
 
-      <ShareEmptyState v-if="!days.length" src="/images/share/eye.svg" :title="SHARE_REPORT_EMPTY_TITLE" :message="SHARE_REPORT_EMPTY" class="py-8" />
+      <ShareEmptyState v-if="!days.length" name="IconEyeSolid" :title="SHARE_REPORT_EMPTY_TITLE" :message="SHARE_REPORT_EMPTY" class="py-8" />
       <SharePanel v-for="day in days" :key="day.start" :title="shareReportDay(day.start)">
         <button
           v-for="entry in day.entries"
@@ -51,7 +51,7 @@ function stop() {
           class="flex w-full items-start gap-3 px-3 py-3 text-left hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
           @click="$emit('open', entry.share.id)"
         >
-          <ShareTileIcon :src="SHARE_TEMPLATE_ICONS[entry.share.template]" :is-muted="!isShareLive(entry.share)" />
+          <ShareTileIcon :name="SHARE_TEMPLATE_ICONS[entry.share.template]" :is-muted="!isShareLive(entry.share)" />
           <span class="flex min-w-0 flex-1 flex-col gap-0.5">
             <span class="text-sm font-semibold text-heading">{{ entry.who }}</span>
             <span class="text-xs text-subtle">{{ SHARE_REPORT_WHAT(entry.look.action === 'download', entry.share.title) }}</span>
@@ -63,7 +63,7 @@ function stop() {
 
       <SharePanel v-if="sharing.live.value.length" :title="SHARE_REPORT_STILL_VISIBLE">
         <div v-for="share in sharing.live.value" :key="share.id" class="flex items-center gap-3 px-3 py-3">
-          <ShareTileIcon :src="SHARE_TEMPLATE_ICONS[share.template]" />
+          <ShareTileIcon :name="SHARE_TEMPLATE_ICONS[share.template]" />
           <span class="flex min-w-0 flex-1 flex-col gap-0.5">
             <span class="text-sm font-semibold text-heading">{{ shareRecipient(share) }}</span>
             <span class="text-xs text-subtle">{{ SHARE_REPORT_UNTIL(share.expiresAt, share.looks.length) }}</span>

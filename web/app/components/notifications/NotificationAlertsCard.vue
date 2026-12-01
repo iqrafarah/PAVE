@@ -9,7 +9,7 @@ const isShown = computed(() => alerts.permission.value !== 'unsupported' && !ale
 <template>
   <div v-if="isShown" class="flex flex-wrap items-center gap-2.75 rounded-2xl border border-card-line bg-white p-2.5">
     <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-tint text-brand" aria-hidden="true">
-      <LayoutPaveIcon name="bell" class="size-4.5" />
+      <PaveAssetIcon name="IconBellSolid" class="size-4.5" />
     </span>
     <span class="flex min-w-0 flex-1 flex-col gap-0.5">
       <span class="text-sm font-medium text-heading">{{ isBlocked ? ALERTS_CARD_BLOCKED_TITLE : ALERTS_CARD_TITLE }}</span>

@@ -14,7 +14,7 @@ const { data: employers, error } = await useAsyncData('fair', () => loadFairEmpl
         Deze werkgevers zijn verzonnen.
       </p>
     </section>
-    <LayoutEmptyState v-if="error" icon="userGroup" title="De beurs kon niet laden" message="Probeer het zo opnieuw." />
+    <LayoutEmptyState v-if="error" icon="IconUserGroupSolid" title="De beurs kon niet laden" message="Probeer het zo opnieuw." />
     <ul class="grid gap-4 sm:grid-cols-2">
       <li v-for="employer in employers ?? []" :key="employer.slug" class="flex flex-col items-center gap-3 rounded-2xl border border-card-border bg-panel p-5 text-center">
         <p class="font-heading text-lg font-semibold text-heading">{{ employer.name }}</p>

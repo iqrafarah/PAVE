@@ -87,8 +87,8 @@ watch(() => props.notification.id, load, { immediate: true });
               </div>
               <p class="text-xs text-subtle">{{ categoryTitle }}</p>
               <div class="flex flex-wrap gap-x-5 gap-y-1.5 text-sm font-medium text-heading">
-                <span v-if="place" class="flex items-center gap-2"><VaultIcon src="/images/vault/building.svg" class="size-4.5 text-subtle" />{{ place }}</span>
-                <span v-if="period" class="flex items-center gap-2"><VaultIcon src="/images/vault/calendar.svg" class="size-4.5 text-subtle" />{{ period }}</span>
+                <span v-if="place" class="flex items-center gap-2"><PaveAssetIcon name="IconBuildingOfficeSolid" class="size-4.5 text-subtle" />{{ place }}</span>
+                <span v-if="period" class="flex items-center gap-2"><PaveAssetIcon name="IconCalendarDaysSolid" class="size-4.5 text-subtle" />{{ period }}</span>
               </div>
             </div>
           </div>
@@ -119,9 +119,9 @@ watch(() => props.notification.id, load, { immediate: true });
               rel="noopener"
               class="flex items-center gap-2.5 rounded-xl border border-card-line bg-white p-3 text-sm font-medium text-heading hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand"
             >
-              <VaultIcon src="/images/vault/icons/DocumentSolid.svg" class="size-5 text-brand" />
+              <PaveAssetIcon name="IconDocumentText" class="size-5 text-brand" />
               <span translate="no" class="min-w-0 flex-1 truncate">{{ file.name }}</span>
-              <LayoutIcon name="external" class="size-4 text-subtle" />
+              <PaveAssetIcon name="IconEyeSolid" class="size-4 text-subtle" />
             </a>
           </li>
         </ul>

@@ -55,7 +55,7 @@ function toggleFile(item: VaultItem, file: VaultFile) {
 <template>
   <div class="flex flex-col gap-5">
     <div v-if="!groups.length" class="flex flex-col items-center gap-4 py-6">
-      <LayoutEmptyState icon="folder" :title="SHARE_VAULT_EMPTY_TITLE" :message="SHARE_VAULT_EMPTY" />
+      <LayoutEmptyState icon="IconFolder" :title="SHARE_VAULT_EMPTY_TITLE" :message="SHARE_VAULT_EMPTY" />
       <NuxtLink
         to="/kluis"
         class="flex min-h-10 items-center rounded-field bg-field-line px-4 text-sm font-medium text-heading hover:bg-tile focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"

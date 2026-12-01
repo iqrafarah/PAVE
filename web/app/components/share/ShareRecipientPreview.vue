@@ -71,7 +71,7 @@ function filesOf(item: VaultItem) {
         <div v-if="filesOf(item).length" class="flex flex-col gap-1">
           <p class="text-xs font-semibold text-subtle">{{ SHARE_RECIPIENT_FILES }}</p>
           <p v-for="file in filesOf(item)" :key="file.id" class="flex items-center gap-1.5 text-xs text-heading">
-            <VaultIcon src="/images/vault/icons/DocumentSolid.svg" class="size-3.5 text-brand" />
+            <PaveAssetIcon :name="file.mimeType.startsWith('image/') ? 'IconPhotoSolid' : 'IconDocumentSolid'" class="size-3.5 text-brand" />
             <span class="break-all">{{ file.name }}</span>
           </p>
         </div>

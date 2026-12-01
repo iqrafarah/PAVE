@@ -31,7 +31,7 @@ const verified = computed(() => vault.state.value.items.filter((item) => item.st
       class="flex min-h-12 items-center justify-center gap-2 rounded-full bg-tint px-4 text-sm font-semibold text-brand hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50"
       @click="$emit('quickShare')"
     >
-      <VaultIcon src="/images/share/qrcode.svg" class="size-4.5" />
+      <PaveAssetIcon name="IconQrcode" class="size-4.5" />
       {{ SHARE_QUICK }}
     </button>
   </section>
