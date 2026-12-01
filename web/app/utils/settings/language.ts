@@ -129,7 +129,9 @@ export class PaveTranslationTable {
   private translateLabel(text: string) {
     const end = text.indexOf(': ');
     const label = end > 0 ? this.exact.get(text.slice(0, end)) : undefined;
-    return label === undefined ? text : `${label}${text.slice(end)}`;
+    if (label === undefined) return text;
+    const rest = text.slice(end + 2);
+    return `${label}: ${this.exact.get(rest) ?? rest}`;
   }
 
   /** Only pieces that are a key themselves, or a key with numbers in it ("Stap 1 van 4"): never a sentence of yours. */
