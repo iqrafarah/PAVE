@@ -33,6 +33,14 @@ const errorMessage = ref('');
 const isSaving = ref(false);
 const isDone = ref(false);
 
+// Coming from the login screen with an account whose e-mail code was never typed: straight to typing it.
+const codeEmail = useSignUpCodeEmail();
+if (codeEmail.value) {
+  email.value = codeEmail.value;
+  isDone.value = true;
+  codeEmail.value = null;
+}
+
 async function handleSubmit() {
   if (!canSubmit.value) return;
   errorMessage.value = '';
