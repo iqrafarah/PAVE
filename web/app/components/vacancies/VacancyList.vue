@@ -46,7 +46,7 @@ defineExpose({ tintOf });
       tag="ul"
       name="motion-cards"
       appear
-      class="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3"
+      class="grid grid-cols-[repeat(auto-fill,minmax(min(17rem,100%),1fr))] gap-3.5"
       @before-enter="stagger.onBeforeEnter"
       @after-enter="stagger.onAfterEnter"
     >
