@@ -440,6 +440,28 @@ Het cv volgt wat op een cv gebruikelijk is: elk onderdeel met het nieuwste boven
 | Mijn sollicitatie | De vacature / Lees meer / Minder / Bekijk de vacature / Deel je sollicitatie |
 | Fouten | Dat lukte niet (titel) / Je kluis kon niet worden geladen, dus je cv zou leeg blijven. Probeer het zo opnieuw. / Ayla is nu niet bereikbaar. Je kunt alles zelf invullen. |
 
+## Sollicitaties: cv, brief en Mijn sollicitatie (web)
+
+Web gebruikt de woorden van "Cv en motivatiebrief" en "Zelf een sollicitatie maken" hierboven. De cv-maker heeft op web de vorm van de Ayla-chat: links de stappen (Ontwerp, Inhoud, Schrijven) met eronder wat er gezegd is, in het midden de vacature en het werk, daaronder het veld van Ayla met de taak en de keuzes, en rechts het paneel om een onderdeel, het ontwerp of de inhoud aan te passen. Delen met een werkgever gaat op web via Profiel en is geen stap. Alleen wat op web anders of nieuw is, staat hieronder.
+
+| Waar | Tekst |
+| --- | --- |
+| Lijst | Sollicitaties / Je sollicitaties worden geladen… / Je sollicitaties konden niet worden geladen. / Opnieuw proberen / Sollicitaties zijn hier nog niet beschikbaar. / Klik bij een vacature op Solliciteren, of maak er zelf een. Hier houd je bij hoe het ermee staat. |
+| Herkomst in de lijst | Alles / Ayla / Zelf |
+| Verwijderen | Verwijder sollicitatie / Sollicitatie bij {bedrijf} verwijderen? / Je cv, brief en wat je bijhield gaan weg uit je account, ook op je iPhone. Wat je al deelde, beheer je bij Profiel. / Verwijderen lukte niet. Probeer het zo opnieuw. |
+| Niet gevonden | Deze sollicitatie is er niet meer / Ze is verwijderd, of hoort bij een ander account. / Terug naar Sollicitaties |
+| Mijn sollicitatie | Deadline weghalen / Zet in je agenda (bewaart een agendabestand) / Bekijk de vacature / Demo (label bij de nagespeelde uitnodiging) |
+| Bewaren | Bewaren… / Bewaard in je account / Je wijziging kon niet worden bewaard. Controleer je verbinding; we proberen het opnieuw zodra je verder typt. |
+| Stappen links | Ontwerp: Kies een ontwerp / {ontwerp}. Inhoud: Kies wat erop komt / {n} onderdelen op je cv. Schrijven: Cv en brief schrijven en nalezen / Klik op een onderdeel of vraag het Ayla. Terug: Sollicitaties / Mijn sollicitatie |
+| Vacature boven het werk | Wat je nog mist / Wat Ayla mag gebruiken: {n} van de {m} bewijsstukken op je cv |
+| Veld van Ayla | Cv maken / Brief schrijven / Vraag het aan Ayla / Verstuur / Bijvoorbeeld: maak mijn profiel korter, schrijf de brief, of leg de nadruk op samenwerken. |
+| Snelle vragen | Schrijf mijn profiel / Schrijf de brief / Stel me vragen over mijn cv / Maak passend op 1 pagina / Korter / Sterker voor deze vacature / In het Engels / Formeler / Persoonlijker / Ongedaan maken |
+| Wat Ayla zegt (vaste zinnen van de app) | Kies een ontwerp voor je cv en brief. Ze zijn al ingevuld met wat in je kluis staat; wisselen kan later altijd. / Dit is mijn voorstel voor wat erop komt, zodat je cv op één pagina past. Zet aan of uit wat je wilt laten zien. / Ayla maakt een voorstel… / Hier is je sollicitatie bij {bedrijf}. Klik op een onderdeel om het aan te passen, of vraag het mij. / Je cv staat klaar met wat in je kluis staat. De teksten schrijf je zelf: klik op een onderdeel, of vraag het mij. / Ik schrijf je profiel, wat je deed bij je werk en projecten, en je brief. Dit kan even duren. / Je cv en brief staan klaar. Lees ze na en pas aan wat niet klopt. |
+| Na een vraag | Ik heb je profiel geschreven. Lees het na; met Ongedaan maken komt je eigen tekst terug. / Ik heb je profiel (je brief) geschreven met de nadruk op "{woorden}", voor zover je bewijs dat laat zien. / Ik heb je brief geschreven. Lees hem na en pas aan wat niet klopt. / Ik heb de tekst herschreven: {manier}. Met Ongedaan maken komt de vorige terug. / De vorige tekst staat er weer. / Ik heb weggelaten wat het minst bij de vacature past. Je cv past nu op 1 pagina. / Je cv past al op 1 pagina. |
+| Als Ayla niet kan schrijven | Ayla kon nu niet schrijven. Probeer het zo opnieuw. / Ayla kon nu niet schrijven. Wat uit je kluis komt, staat er al; de teksten kun je zelf invullen of je vraagt het Ayla zo opnieuw. |
+| Bewerken | Klik op een onderdeel om het aan te passen. / {onderdeel} aanpassen (naam van een blok voor de schermlezer) / Omhoog / Omlaag (volgorde van onderdelen) / Paneel sluiten / Stappen en gesprek openen |
+| Pdf | Cv als pdf / Brief als pdf / Kies in het afdrukvenster "Opslaan als pdf". |
+
 ## Animaties uitzetten (web en iOS, Instellingen › Weergave)
 
 | Onderdeel | Tekst |
