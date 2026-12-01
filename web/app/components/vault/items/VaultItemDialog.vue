@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { VaultFile, VaultItem } from '~/types/vault';
 
-// Everything about one item (iOS VaultItemDetailView): where it comes from, whether it is confirmed, the folders it is
+// Everything about one item (iOS VaultItemDetailView): where it comes from, whether it is verified, the folders it is
 // in and its documents. Changing it (details, folders, logo, cover, files, skills, Ayla) happens in "Aanpassen".
 const props = defineProps<{
   itemId: string | null;
@@ -116,7 +116,7 @@ watch(
         <VaultLogo :name="item.organisationName ?? item.title" :logo-url="item.logoUrl" :file-name="documents[0]?.name" :size="56" />
         <div class="flex min-w-0 flex-1 flex-col items-start gap-2">
           <p translate="no" class="font-heading text-xl font-semibold text-heading">{{ item.title }}</p>
-          <VaultStatusBadge :status="item.status" :is-awaiting="isAwaitingReview(item)" />
+          <VaultStatusInfo :item="item" @request="emit('requestConfirmation', item.id)" />
         </div>
       </div>
 
@@ -128,7 +128,7 @@ watch(
             <p class="text-xs font-medium text-subtle">{{ rejectionReasonTitle(item.lastRequest?.organisationName) }}</p>
             <p class="mt-1 whitespace-pre-wrap text-sm font-medium text-heading">{{ reason }}</p>
           </div>
-          <!-- Also after a change: a confirmed item that was changed is Niet bevestigd again and can be sent anew. While a
+          <!-- Also after a change: a verified item that was changed is Niet geverifieerd again and can be sent anew. While a
                request is open there is nothing to send: the reviewer decides first. -->
           <button
             v-if="canRequestConfirmation(item)"

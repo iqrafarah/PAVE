@@ -2,7 +2,7 @@
 import type { VaultItem } from '~/types/vault';
 import type { ValidationContact, ValidationFilters, ValidationOrganizationKind, ValidationPlace } from '~/types/verification';
 
-// "Bevestiging aanvragen", as iOS VaultRequestConfirmationSheet: the evidence and what comes with it on top, then the
+// "Laten verifiëren", as iOS VaultRequestConfirmationSheet: the evidence and what comes with it on top, then the
 // organisation with one of its locations ("McDonald's · Westermarkt, Tilburg": from an earlier request or the evidence
 // by ID, a "Bedoel je …?" from the typed name, or found with the search and its kinds), then one person there from
 // those who may confirm this kind of evidence, with their photo, and the button with the name.
@@ -188,7 +188,7 @@ watch(
             class="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
             @click="chooseOrganization(entry)"
           >
-            <VaultLogo :name="entry.organizationName" :logo-url="entry.logoUrl" :size="34" />
+            <VaultLogo :name="entry.organizationName" :logo-url="entry.logoUrl" :size="34" looks-up />
             <span class="flex min-w-0 flex-1 flex-col gap-0.5">
               <span class="text-sm font-medium text-heading">{{ entry.organizationName }}</span>
               <span class="text-xs text-subtle">{{ placeDetails(entry, !form.placeKind.value) }}</span>
@@ -228,7 +228,7 @@ watch(
       <section :aria-labelledby="ids.organization" :class="sectionCard">
         <h3 :id="ids.organization" :class="sectionTitle">{{ REQUEST_ORGANISATION }}</h3>
         <div v-if="form.place.value" class="flex items-center gap-3">
-          <VaultLogo :name="form.place.value.organizationName" :logo-url="form.place.value.logoUrl" :size="40" />
+          <VaultLogo :name="form.place.value.organizationName" :logo-url="form.place.value.logoUrl" :size="40" looks-up />
           <span class="flex min-w-0 flex-1 flex-col gap-0.5">
             <span class="line-clamp-2 text-sm font-semibold text-heading">{{ form.place.value.organizationName }}</span>
             <span class="line-clamp-2 text-xs text-subtle">{{ placeDetails(form.place.value) }}</span>
@@ -241,7 +241,7 @@ watch(
         <p v-else-if="form.isStarting.value" role="status" class="py-1.5 text-sm text-subtle">{{ REQUEST_LOADING }}</p>
         <template v-else>
           <div v-if="form.suggestion.value" class="flex items-center gap-3">
-            <VaultLogo :name="form.suggestion.value.organizationName" :logo-url="form.suggestion.value.logoUrl" :size="40" />
+            <VaultLogo :name="form.suggestion.value.organizationName" :logo-url="form.suggestion.value.logoUrl" :size="40" looks-up />
             <span class="flex min-w-0 flex-1 flex-col gap-0.5">
               <span class="line-clamp-2 text-sm font-semibold text-heading">{{ REQUEST_SUGGESTION(form.suggestion.value.organizationName) }}</span>
               <span class="line-clamp-2 text-xs text-subtle">{{ placeDetails(form.suggestion.value) }}</span>

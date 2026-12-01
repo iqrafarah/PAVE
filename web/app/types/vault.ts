@@ -66,7 +66,7 @@ export interface VaultItem {
   status: VaultStatus;
   source: VaultSource;
   // The round image on the card: the organisation's logo (organizations.logo_url), else your own logo, else the cover
-  // (as on iOS). Without any of them the card shows the first letter.
+  // (as on iOS). Without any of them the card shows an icon, never a letter.
   logoUrl: string | null;
   // A short-lived link to the cover ("Omslag"), shown in the band of a grid card.
   coverUrl: string | null;
@@ -81,7 +81,7 @@ export interface VaultItem {
   updatedAt: string;
   // Its place in "Eigen volgorde", once you dragged your evidence into an order of your own (vault_items.position).
   position: number | null;
-  // The newest request to confirm it: "In afwachting" while it is open, the reason after a rejection. Null without one.
+  // The newest request to verify it: "Wordt geverifieerd" while it is open, the reason after a rejection. Null without one.
   lastRequest: VaultValidationRequest | null;
 }
 
@@ -157,7 +157,7 @@ export type VaultOrigin = 'own' | 'organisation' | 'ayla';
 // 'custom' is the order you dragged your evidence into; what you never moved comes after it, newest first.
 export type VaultOrder = 'newest' | 'oldest' | 'custom';
 
-/** Status, Bron and Datum in the design, plus search (iOS VaultFilter). */
+/** Status, Bron and Volgorde, plus search (iOS VaultFilter). */
 export interface VaultFilter {
   shelf: VaultShelf;
   status: VaultStatus | null;
@@ -169,7 +169,7 @@ export interface VaultFilter {
 export interface VaultMenuOption {
   id: string;
   label: string;
-  // Set for a choice (Status, Bron, Datum); left out for an action (Item toevoegen, Map aanmaken).
+  // Set for a choice (Status, Bron, Volgorde); left out for an action (Item toevoegen, Map aanmaken).
   isChecked?: boolean;
   icon?: string;
 }
@@ -216,3 +216,30 @@ export interface VaultEvidenceProposal {
   // The logo from the organisation's website, when the documents have none.
   logo: { data: string; mimeType: string; source: string } | null;
 }
+
+/**
+ * One credential in the demo wallet ("Uit je wallet", iOS VaultWalletCredential): evidence a school or employer already
+ * signed, which comes into the vault verified. The wallet is made up per account by the Edge Function vault-wallet;
+ * nothing is real.
+ */
+export interface VaultWalletCredential {
+  id: string;
+  category: VaultItemCategory;
+  // The kind of credential, such as "Open Badge", "Diploma" or "Werkgeversverklaring".
+  format: string;
+  title: string;
+  issuer: string;
+  place: string | null;
+  issuedOn: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  isCurrent: boolean;
+  description: string | null;
+  skills: string[];
+  // Already taken into the vault.
+  imported: boolean;
+  // The issuer's logo from its own site (base64), when it has one.
+  logo: { data: string; mimeType: string } | null;
+}
+
+export type VaultWalletPhase = 'choose' | 'checking' | 'done';

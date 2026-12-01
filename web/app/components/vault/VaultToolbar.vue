@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { VaultFilter, VaultOrder, VaultOrigin, VaultStatus } from '~/types/vault';
 
-// The bar above the vault items (Figma 1209:55066): Alle, Status, Bron and Datum on the left; grid or list, search and
+// The bar above the vault items (Figma 1209:55066): Alle, Status, Bron and Volgorde on the left; grid or list, search and
 // "Toevoegen" on the right. "Toevoegen" opens "Item toevoegen" and "Map aanmaken", like the plus menu on iOS.
 const filter = defineModel<VaultFilter>('filter', { required: true });
 const isGrid = defineModel<boolean>('isGrid', { required: true });
@@ -46,7 +46,7 @@ function clearFilters() {
   filter.value.origin = null;
 }
 
-// Figma: "Alle" is a chip, Status, Bron and Datum are plain words until one of them filters.
+// Figma: "Alle" is a chip, Status, Bron and Volgorde are plain words until one of them filters.
 const tab = 'flex h-9 items-center rounded-lg text-[0.9375rem] font-medium text-heading focus-visible:outline-2 focus-visible:outline-brand';
 const allOn = `${tab} bg-tint px-3.25`;
 const allOff = `${tab} px-3.25 hover:bg-surface`;
@@ -81,7 +81,7 @@ const onButton = 'border-transparent bg-brand text-white';
         @select="selectOrigin"
       />
       <VaultMenu
-        :label="VAULT_FILTER_DATE"
+        :label="VAULT_FILTER_ORDER"
         :options="orderOptions"
         :toggle-class="tabOff"
         :summary="VAULT_ORDER_TITLES[filter.order]"

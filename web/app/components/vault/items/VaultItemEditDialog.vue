@@ -170,7 +170,7 @@ async function save() {
   isSaving.value = true;
   saveError.value = null;
   try {
-    // The details only when they changed: saving them sets a confirmed item back to "Niet bevestigd".
+    // The details only when they changed: saving them sets a confirmed item back to "Niet geverifieerd".
     if (detailsChanged.value) await vault.saveDetails(current.id, draft.value, folderIds.value);
     else if (foldersChanged.value) await vault.saveFolders(current.id, folderIds.value);
     for (const file of removedFiles.value) await vault.removeFile(file);

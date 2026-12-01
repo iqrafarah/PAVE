@@ -7,7 +7,7 @@ import {
   REQUEST_SHARED_SKILLS,
 } from './verificationMessages';
 
-/** A request is open: shown as "In afwachting", and a new one cannot be sent until it is decided. */
+/** A request is open: shown as "Wordt geverifieerd", and a new one cannot be sent until it is decided. */
 export function isAwaitingReview(item: VaultItem) {
   return item.status === 'toVerify' && item.lastRequest?.status === 'pending';
 }

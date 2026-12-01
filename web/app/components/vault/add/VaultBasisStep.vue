@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Step 1 "Basis" (Figma 1167:12715): upload the evidence, or add an experience without a file. As on iOS, a picked file
+// Step 1 "Basis" (Figma 1167:12715): upload the evidence, add an experience without a file, or take evidence from the demo wallet. As on iOS, a picked file
 // keeps you on this step, so you can add more (up to five) before going on with Volgende.
 const props = defineProps<{
   files: File[];
@@ -11,6 +11,7 @@ const emit = defineEmits<{
   pick: [file: File];
   removeFile: [index: number];
   withoutFile: [];
+  wallet: [];
 }>();
 
 const problem = ref<string | null>(null);
@@ -62,6 +63,22 @@ function pick(file: File) {
         <span class="flex min-w-0 flex-1 flex-col gap-1">
           <span class="text-sm font-semibold text-heading">{{ VAULT_WITHOUT_FILE_TITLE }}</span>
           <span class="text-xs font-medium text-subtle">{{ VAULT_WITHOUT_FILE_MESSAGE }}</span>
+        </span>
+        <VaultIcon src="/images/vault/chevron-right.svg" :width="8.14407" :height="14.2767" class="text-brand" />
+      </button>
+
+      <!-- Demo (iOS VaultChoiceCard walletChoiceTitle): its own way through this window, with its own steps. -->
+      <button
+        type="button"
+        class="mt-2.5 flex w-full items-center gap-3 rounded-xl border border-field-line bg-white p-5 text-left hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        @click="emit('wallet')"
+      >
+        <span class="flex min-w-0 flex-1 flex-col gap-1">
+          <span class="flex flex-wrap items-center gap-2 text-sm font-semibold text-heading">
+            {{ VAULT_WALLET_CHOICE_TITLE }}
+            <span class="rounded-md bg-tint px-1.75 py-0.5 text-xs font-medium text-brand">{{ VAULT_WALLET_DEMO }}</span>
+          </span>
+          <span class="text-xs font-medium text-subtle">{{ VAULT_WALLET_CHOICE_MESSAGE }}</span>
         </span>
         <VaultIcon src="/images/vault/chevron-right.svg" :width="8.14407" :height="14.2767" class="text-brand" />
       </button>
