@@ -27,16 +27,16 @@ const hasExtras = computed(
 <template>
   <div class="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-6 sm:px-13.25">
     <AylaDataLoader v-if="isReadingFiles" class="-mx-4 h-full sm:-mx-13.25" />
+    <!-- Ayla's vacancies stay in the middle while the chat goes on about them; a vacancy opens in the same place. -->
+    <template v-else>
+      <VacancyPracticeBar class="mt-4 shrink-0" />
+      <VacancyChatBoard class="shrink-0" />
+    </template>
 
-    <template v-else-if="latestAnswer && !isWriting">
+    <template v-if="!isReadingFiles && latestAnswer && !isWriting">
       <div v-if="hasEmptySearch" class="flex h-full items-center justify-center">
         <AylaPixelLoader mode="empty" :label="AYLA_NOTHING_FOUND" />
       </div>
-      <ul v-if="vacancies.length" class="grid grid-cols-1 gap-5 pt-4 sm:grid-cols-2 lg:grid-cols-3">
-        <li v-for="vacancy in vacancies" :key="vacancy.id">
-          <AylaVacancyCard :vacancy="vacancy" />
-        </li>
-      </ul>
       <div v-if="hasExtras" class="mx-auto mt-6 flex max-w-135 flex-col gap-4">
         <PlanEditCard v-if="planEdit" :key="planEdit.id" :edit="planEdit" />        <AylaNavigationButton v-if="navigation" :screen="navigation.screen" />
         <AylaMemorySuggestion

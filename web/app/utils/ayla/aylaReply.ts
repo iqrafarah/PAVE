@@ -52,3 +52,10 @@ export function getVacancyBlocks(reply: AylaReply | null) {
   if (!reply?.blocks) return [];
   return reply.blocks.filter((block) => block.type === 'vacancies');
 }
+
+/** Ayla's vacancies in one answer: what she found, what she searched for and which data she used; null without any. */
+export function latestVacancySearch(reply: AylaReply | null) {
+  const block = getVacancyBlocks(reply).find((entry) => entry.items.length > 0);
+  if (!block || !reply) return null;
+  return { vacancies: block.items, search: block.search ?? null, usedData: reply.usedData ?? [] };
+}

@@ -1,4 +1,4 @@
-import type { AylaAttachment, AylaErrorCode, AylaInput, ChatMessage, AylaReply, AylaScreen } from '~/types/ayla';
+import type { AylaAttachment, AylaErrorCode, AylaInput, AylaRequestContext, ChatMessage, AylaReply } from '~/types/ayla';
 
 export type ConversationLoadStatus = 'idle' | 'loading' | 'ready' | 'notFound' | 'failed';
 
@@ -9,6 +9,8 @@ interface ConversationState {
   isWriting: boolean;
   error: AylaErrorCode | null;
   announcement: string;
+  // One line about what Ayla is doing while she thinks ("Ayla zoekt vacatures: …"); null is plain thinking.
+  activity: string | null;
 }
 
 /** The vault item a new chat is about ("Vraag Ayla over dit bewijs"): every question then goes with it. */
@@ -28,7 +30,7 @@ export interface SendOptions {
   getCarriedAttachments?: () => Promise<AylaAttachment[]>;
   input?: AylaInput;
   // What the user has open, such as the vault, so Ayla knows where the question comes from.
-  context?: { screen: AylaScreen; itemId?: string; itemIds?: string[] };
+  context?: AylaRequestContext;
   // Starts a new chat inside this project; ignored when the chat already exists.
   projectId?: string;
   // Starts a new chat inside this plan, for this step of it; ignored when the chat already exists.
@@ -54,6 +56,7 @@ function createEmptyState(): ConversationState {
     isWriting: false,
     error: null,
     announcement: '',
+    activity: null,
   };
 }
 
@@ -74,6 +77,7 @@ export function useAylaConversation() {
   const nextItemContext = useState<AylaItemContext | null>('ayla-next-item-context', () => null);
   const { streamQuestion, loadMessages, removeLastTurn } = useAyla();
   const plans = usePlans();
+  const vacancyChat = useVacancyChat();
 
   function stop() {
     stopController?.abort();
@@ -81,6 +85,7 @@ export function useAylaConversation() {
 
   function startNew() {
     stop();
+    vacancyChat.endPractice();
     state.value = { ...createEmptyState(), loadStatus: 'ready' };
     itemContext.value = nextItemContext.value;
     nextItemContext.value = null;
@@ -111,10 +116,15 @@ export function useAylaConversation() {
     itemContext.value = null;
   }
 
-  function getRequestContext(options: SendOptions) {
-    if (itemContext.value?.itemIds?.length) return { screen: 'vault' as const, itemIds: itemContext.value.itemIds };
-    if (itemContext.value) return { screen: 'vaultItem' as const, itemId: itemContext.value.itemId };
+  function getChatContext(options: SendOptions): AylaRequestContext | undefined {
+    if (itemContext.value?.itemIds?.length) return { screen: 'vault', itemIds: itemContext.value.itemIds };
+    if (itemContext.value) return { screen: 'vaultItem', itemId: itemContext.value.itemId };
     return options.context;
+  }
+
+  /** A button on a vacancy, a practice interview or the vacancy that is open goes along too (iOS requestContext). */
+  function getRequestContext(options: SendOptions) {
+    return vacancyChat.contextFor(options.text, getChatContext(options));
   }
 
   async function open(conversationId: string) {
@@ -122,6 +132,7 @@ export function useAylaConversation() {
     if (isAlreadyOpen) return;
 
     stop();
+    vacancyChat.endPractice();
     // The item belongs to the chat it was asked in, not to another chat opened from the list.
     clearItemContext();
     state.value = { ...createEmptyState(), conversationId, loadStatus: 'loading' };
@@ -158,6 +169,7 @@ export function useAylaConversation() {
     if (!text || state.value.isWriting) return nothingFailed;
 
     state.value.error = null;
+    state.value.activity = null;
     state.value.isWriting = true;
     stopController = new AbortController();
     const { questionId, answer } = addTurn(text, attachments);
@@ -191,6 +203,9 @@ export function useAylaConversation() {
         onText(writtenText) {
           answer.text = writtenText;
         },
+        onStatus(status) {
+          state.value.activity = vacancyActivity(status);
+        },
         onReply(reply) {
           answer.text = reply.text;
           answer.reply = reply;
@@ -205,6 +220,7 @@ export function useAylaConversation() {
     );
 
     state.value.isWriting = false;
+    state.value.activity = null;
     stopController = null;
     answer.isWriting = false;
 
@@ -224,6 +240,8 @@ export function useAylaConversation() {
     // The model does not always fill in `navigation`; a plain "open mijn kluis" is understood from the question itself.
     const screen = reply.navigation?.screen ?? screenAskedFor(asked);
     if (!screen || offersToAddEvidence(reply)) return;
+    // Vacancies Ayla just found are already in the middle of this chat.
+    if (screen === 'vacancies' && latestVacancySearch(reply)) return;
     const route = getScreenRoute(screen);
     if (!route || !hasPageAt(router.getRoutes(), route.path)) return;
     if (router.currentRoute.value.path === route.path) return;

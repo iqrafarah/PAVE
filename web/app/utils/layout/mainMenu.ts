@@ -14,6 +14,7 @@ export interface MainPlace {
 export const MAIN_PLACES: MainPlace[] = [
   { label: 'Ayla', path: '/', icon: 'ayla' },
   { label: 'Kluis', path: '/kluis', icon: 'folderClosed', activeIcon: 'folder' },
+  { label: 'Vacatures', path: '/vacatures', icon: 'briefcase' },
   { label: 'Plan', path: '/plan', icon: 'map' },
   { label: 'Profiel', path: '/profiel', icon: 'person' },
 ];

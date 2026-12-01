@@ -14,6 +14,7 @@ const SCREEN_ROUTES: Partial<Record<AylaScreen, ScreenRoute>> = {
   settings: { path: MEMORY_PAGE_PATH, name: 'instellingen' },
   vault: { path: '/kluis', name: 'je kluis' },
   plans: { path: '/plan', name: 'je plan' },
+  vacancies: { path: '/vacatures', name: 'vacatures' },
   profile: { path: '/profiel', name: 'je profiel' },
 };
 

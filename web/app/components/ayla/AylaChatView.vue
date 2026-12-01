@@ -50,6 +50,8 @@ const proposalPlanId = ref<string | null>(null);
 const isProposingSteps = ref(false);
 const proposalPlan = computed(() => plans.find(proposalPlanId.value));
 const { readDraft, saveDraft } = useAylaDraft();
+// A question from a vacancy ("Wat mis ik?", "Vraag Ayla"), asked here or on Vacatures: sent once this chat is on screen.
+const vacancyChat = useVacancyChat();
 
 const text = ref('');
 const attachments = ref<AylaAttachment[]>([]);
@@ -450,7 +452,18 @@ watch(conversation.questionToEdit, async (question) => {
   composerRef.value?.focus();
 });
 
+function sendVacancyQuestion() {
+  // After the page around this chat has started or opened its conversation.
+  setTimeout(() => {
+    if (props.screen) return;
+    const question = vacancyChat.takePending();
+    if (question) send(question);
+  }, VACANCY_QUESTION_DELAY_MS);
+}
+watch(() => vacancyChat.state.value.pending?.id, (id) => id && sendVacancyQuestion());
+
 onMounted(() => {
+  if (vacancyChat.state.value.pending) sendVacancyQuestion();
   text.value = readDraft(conversationId.value);
   // A step to talk through: its question is ready in the chatbox.
   const prompt = conversationId.value ? null : plans.state.value.newChat?.prompt;
@@ -516,10 +529,10 @@ defineExpose({ openFilePicker });
         @answer-again="conversation.changeLastTurn('answerAgain')"
       />
       <AylaPixelLoader
-        v-if="isThinking && !isReadingAttachment && !voice.isActive.value"
+        v-if="(isThinking || state.activity) && !isReadingAttachment && !voice.isActive.value"
         class="relative mb-10.25"
         mode="thinking"
-        :label="AYLA_THINKING"
+        :label="state.activity ?? AYLA_THINKING"
       />
       <div v-if="errorMessage" class="relative mb-6 flex flex-col items-center gap-3 px-4">
         <AylaPixelLoader mode="failed" :label="errorMessage" />
