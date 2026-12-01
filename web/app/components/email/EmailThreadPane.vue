@@ -136,7 +136,7 @@ const iconButton =
 <template>
   <LayoutEmptyState
     v-if="!thread"
-    icon="mailOpen"
+    icon="IconEnvelopeSolid"
     :title="EMAIL_THREAD_NOT_FOUND_TITLE"
     :message="EMAIL_THREAD_NOT_FOUND_MESSAGE"
     class="h-full justify-center"
@@ -144,7 +144,7 @@ const iconButton =
   <section v-else class="flex h-full min-h-0 flex-col" :aria-label="names">
     <header class="flex shrink-0 items-center gap-2 border-b border-card-line px-3 py-3 sm:px-5">
       <button type="button" :aria-label="EMAIL_BACK" :class="iconButton" class="lg:hidden" @click="emit('back')">
-        <LayoutPaveIcon name="arrowLeft" class="size-4" />
+        <PaveAssetIcon name="IconChevronRightSolid" class="size-4 rotate-180" />
       </button>
       <NotificationKindIcon kind="email" />
       <div class="min-w-0 flex-1">
@@ -152,7 +152,7 @@ const iconButton =
         <p v-if="subject" translate="no" class="truncate text-xs text-subtle">{{ subject }}</p>
       </div>
       <button type="button" :aria-label="EMAIL_DELETE_THREAD" :title="EMAIL_DELETE_THREAD" :class="iconButton" class="hover:text-danger" @click="deleteRef?.open()">
-        <LayoutPaveIcon name="trash" class="size-4" />
+        <PaveAssetIcon name="IconTrash" class="size-4" />
       </button>
     </header>
 
@@ -180,7 +180,7 @@ const iconButton =
               :aria-label="EMAIL_ATTACHMENT_OPEN(file.name)"
               class="flex max-w-64 items-center gap-2 rounded-xl border border-card-border bg-white px-2.5 py-2 text-xs hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand"
             >
-              <LayoutPaveIcon name="download" class="size-3.5 shrink-0 text-brand" />
+              <PaveAssetIcon name="IconDocumentTextSolid" class="size-3.5 shrink-0 text-brand" />
               <span translate="no" class="truncate font-medium text-heading">{{ file.name }}</span>
               <span class="shrink-0 text-subtle">{{ fileSize(file.size) }}</span>
             </a>
@@ -227,7 +227,7 @@ const iconButton =
             class="flex size-5 items-center justify-center rounded-full text-subtle hover:bg-white hover:text-heading"
             @click="removeFile(index)"
           >
-            <LayoutPaveIcon name="xMark" class="size-2.5" />
+            <PaveAssetIcon name="IconXMark" class="size-2.5" />
           </button>
         </li>
       </ul>
@@ -235,7 +235,7 @@ const iconButton =
       <div class="flex items-end gap-2">
         <input :id="ids.files" ref="fileInput" type="file" multiple class="sr-only" tabindex="-1" @change="addFiles" />
         <button type="button" :aria-label="EMAIL_ADD_ATTACHMENT" :title="EMAIL_ADD_ATTACHMENT" :class="iconButton" @click="fileInputRef?.click()">
-          <LayoutPaveIcon name="plus" class="size-4.5" />
+          <PaveAssetIcon name="IconPlus" class="size-4.5" />
         </button>
         <label :for="ids.text" class="sr-only">{{ EMAIL_MESSAGE_PLACEHOLDER }}</label>
         <textarea

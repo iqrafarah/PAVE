@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// A button above the vault that opens a short list. For Status, Bron and Datum the chosen option has a check, and
+// A button above the vault that opens a short list. For Status, Bron and Volgorde the chosen option has a check, and
 // choosing it again turns the filter off, so "Alle" needs no row of its own (as on iOS). For "Toevoegen" the rows are
 // actions with an icon (iOS: the plus menu with "Item toevoegen" and "Map aanmaken").
 import type { VaultMenuOption } from '~/types/vault';
@@ -106,7 +106,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', handlePointerD
         @click="choose(option.id)"
       >
         <span v-if="isChoice" class="flex size-4 items-center justify-center text-brand">
-          <LayoutPaveIcon v-if="option.isChecked" name="check" class="size-4" />
+          <PaveAssetIcon v-if="option.isChecked" name="IconCheck" class="size-4" />
         </span>
         <VaultIcon v-else-if="option.icon" :src="option.icon" class="size-5 text-brand" />
         {{ option.label }}

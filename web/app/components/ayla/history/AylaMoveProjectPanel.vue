@@ -69,7 +69,7 @@ onMounted(() => inputRef.value?.focus({ preventScroll: true }));
     />
     <div class="my-1 border-t border-line" />
     <button type="button" :disabled="isBusy" :class="rowClass" @click="createAndMove">
-      <LayoutIcon name="plus" class="size-4 shrink-0 text-brand" />
+      <PaveAssetIcon name="IconFolderPlusSolid" class="size-4 text-brand" />
       <span class="min-w-0 truncate">{{ trimmedQuery && !hasExactMatch ? AYLA_MOVE_CREATE(trimmedQuery) : AYLA_NEW_PROJECT }}</span>
     </button>
     <ul class="mt-1 max-h-60 overflow-y-auto border-t border-line pt-1">
@@ -77,13 +77,13 @@ onMounted(() => inputRef.value?.focus({ preventScroll: true }));
         <button type="button" :disabled="isBusy" :class="rowClass" @click="moveTo(project.id)">
           <VaultIcon :src="projectLook(project).iconSrc" :style="{ color: projectLook(project).hex ?? undefined }" class="size-4 shrink-0 text-brand" />
           <span translate="no" class="min-w-0 flex-1 truncate">{{ project.name }}</span>
-          <LayoutPaveIcon v-if="project.id === currentProjectId" name="check" class="size-4 shrink-0 text-brand" />
+          <PaveAssetIcon v-if="project.id === currentProjectId" name="IconCheckCircleSolid" class="size-4 text-brand" />
         </button>
       </li>
       <li v-if="!shown.length && trimmedQuery" class="px-3 py-2 text-xs text-subtle">{{ AYLA_MOVE_NOTHING_FOUND }}</li>
       <li v-if="currentProjectId" class="mt-1 border-t border-line pt-1">
         <button type="button" :disabled="isBusy" :class="rowClass" @click="moveTo(null)">
-          <LayoutIcon name="close" class="size-4 shrink-0 text-brand" />
+          <PaveAssetIcon name="IconXMark" class="size-4 text-brand" />
           {{ AYLA_REMOVE_FROM_PROJECT }}
         </button>
       </li>

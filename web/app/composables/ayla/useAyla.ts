@@ -2,6 +2,7 @@ import type {
   AylaErrorCode,
   AylaReply,
   AylaRequest,
+  AylaStatus,
   ChatMessage,
 } from '~/types/ayla';
 
@@ -9,6 +10,18 @@ interface StreamHandlers {
   onStart: (conversationId: string) => void;
   onText: (text: string) => void;
   onReply: (reply: AylaReply) => void;
+  // What Ayla is doing while she thinks, such as searching vacancies; kinds the web does not know are skipped.
+  onStatus?: (status: AylaStatus) => void;
+}
+
+const KNOWN_STATUSES = ['vacancySearch', 'vacancyMatch'];
+
+function readStatus(data: unknown): AylaStatus | null {
+  const status = (data ?? {}) as { kind?: string; what?: unknown; count?: unknown };
+  if (!status.kind || !KNOWN_STATUSES.includes(status.kind)) return null;
+  if (status.kind === 'vacancySearch' && !(typeof status.what === 'string' && status.what)) return null;
+  if (status.kind === 'vacancyMatch' && !(typeof status.count === 'number' && status.count > 0)) return null;
+  return data as AylaStatus;
 }
 
 interface StreamResult {
@@ -95,6 +108,10 @@ export function useAyla() {
     const values = (data ?? {}) as { conversationId?: string; text?: string };
     if (name === 'start' && values.conversationId) handlers.onStart(values.conversationId);
     if (name === 'text' && typeof values.text === 'string') handlers.onText(values.text);
+    if (name === 'status') {
+      const status = readStatus(data);
+      if (status) handlers.onStatus?.(status);
+    }
     if (name !== 'reply') return false;
 
     const reply = parseReply(data);

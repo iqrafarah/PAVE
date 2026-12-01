@@ -43,7 +43,7 @@ onBeforeUnmount(() => clearInterval(timer));
         class="flex h-13.25 w-11 items-center justify-center rounded-full text-heading hover:text-critical focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand"
         @click="emit('cancel')"
       >
-        <LayoutPaveIcon name="xMark" class="size-5" />
+        <PaveAssetIcon name="IconPlus" class="size-3.75 rotate-45" />
       </button>
       <AylaLevelWave :get-level="meter.getMicrophoneLevel" />
       <span class="text-xs font-medium tabular-nums text-subtle" aria-hidden="true">{{ time }}</span>
@@ -55,7 +55,7 @@ onBeforeUnmount(() => clearInterval(timer));
         class="flex size-7.5 items-center justify-center rounded-full bg-brand text-white shadow-composer hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         @click="emit('done')"
       >
-        <LayoutPaveIcon name="check" class="size-4.5" />
+        <PaveAssetIcon name="IconCheck" class="size-4.5" />
       </button>
     </div>
   </div>

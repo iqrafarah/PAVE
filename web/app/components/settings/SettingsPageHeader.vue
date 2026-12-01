@@ -19,7 +19,7 @@ defineProps<{
         :aria-label="backLabel"
         class="flex min-h-11 min-w-11 items-center gap-1 justify-self-start rounded-lg px-1 text-sm font-medium text-brand hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
       >
-        <LayoutPaveIcon name="chevronRight" class="size-5 rotate-180" />
+        <PaveAssetIcon name="IconChevronRightSolid" class="size-6 rotate-180" />
         <span class="hidden sm:inline">{{ backLabel }}</span>
       </NuxtLink>
       <div v-else class="min-w-11 justify-self-start"><LayoutMenuLogo /></div>

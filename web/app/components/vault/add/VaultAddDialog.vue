@@ -38,6 +38,10 @@ const isSaving = ref(false);
 const saveError = ref<string | null>(null);
 const progress = ref(createSaveProgress());
 const allowsAyla = ref(false);
+// "Haal bewijs uit je wallet" (demo): its own way through this window, with its own steps (iOS VaultWalletFlow).
+const showsWallet = ref(false);
+const isWalletBusy = ref(false);
+const isWalletFinished = ref(false);
 
 // "Laat Ayla invullen" (iOS VaultAddEvidenceModel+Fill): she reads the files and fills in the form, only after you ask.
 // What she did not see in the files stays empty; you check everything. More than one item stays one item unless you add
@@ -105,10 +109,13 @@ const suggestedSkills = computed(() => [...new Set([...vaultAdd.state.value.sugg
 const isDirty = computed(
   () =>
     Boolean(documents.value.length || cover.value || logo.value || skills.value.length) ||
-    Object.entries(draft.value).some(([key, value]) => key !== 'usesPeriod' && String(value).trim() !== ''),
+    Object.entries(draft.value).some(([key, value]) => key !== 'usesPeriod' && key !== 'days' && String(value ?? '').trim() !== ''),
 );
 
 function reset() {
+  showsWallet.value = false;
+  isWalletBusy.value = false;
+  isWalletFinished.value = false;
   step.value = 'basis';
   documents.value = [];
   draft.value = createDraft();
@@ -506,7 +513,7 @@ async function finish(continueWithNext = false) {
 
 /** ✕, Escape or a click next to the card. Once saved it simply closes; halfway it asks first. */
 function requestClose() {
-  if (isSaving.value) return;
+  if (isSaving.value || isWalletBusy.value) return;
   if (!isSaved.value && isDirty.value) discardRef.value?.open();
   else vaultAdd.close();
 }
@@ -530,14 +537,25 @@ function handleClose() {
   <dialog
     ref="dialog"
     :aria-labelledby="titleId"
-    :class="isDone ? 'max-w-120' : 'max-w-154'"
+    :class="(showsWallet ? isWalletFinished : isDone) ? 'max-w-120' : 'max-w-154'"
     class="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-hidden rounded-modal bg-white p-0 text-heading shadow-modal backdrop:bg-backdrop"
     @cancel="handleCancel"
     @close="handleClose"
     @click="handleBackdropClick"
   >
+    <VaultWalletFlow
+      v-if="showsWallet"
+      v-model:busy="isWalletBusy"
+      v-model:finished="isWalletFinished"
+      :title-id="titleId"
+      :folder-id="vaultAdd.state.value.folderId"
+      @back="showsWallet = false"
+      @close="requestClose"
+      @done="vaultAdd.close()"
+    />
+
     <VaultAddDone
-      v-if="isDone"
+      v-else-if="isDone"
       v-model:allows-ayla="allowsAyla"
       :title-id="titleId"
       :is-saving="isSaving"
@@ -558,7 +576,7 @@ function handleClose() {
           class="-mr-2 flex size-9 shrink-0 items-center justify-center rounded-field hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand"
           @click="requestClose"
         >
-          <VaultIcon src="/images/vault/close.svg" :width="13.6909" :height="13.6909" class="text-brand" />
+          <PaveAssetIcon name="IconXMark" class="size-6 text-brand" />
         </button>
       </div>
 
@@ -589,6 +607,7 @@ function handleClose() {
           @pick="pickDocument"
           @remove-file="removeDocument"
           @without-file="addWithoutFile"
+          @wallet="showsWallet = true"
         />
         <VaultDetailsStep
           v-else-if="step === 'details'"

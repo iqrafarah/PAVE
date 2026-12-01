@@ -49,7 +49,7 @@ onMounted(() => (isOpen.value = true));
       <div class="flex items-center gap-3.5 rounded-composer bg-tint px-4 py-3.5">
         <AylaProjectIconPicker v-if="canStyle" v-model:icon="icon" v-model:color="color" />
         <span v-else class="flex size-12 shrink-0 items-center justify-center rounded-pill bg-white text-brand">
-          <VaultIcon src="/images/vault/icons/FolderClosedSolid.svg" class="size-6" />
+          <PaveAssetIcon name="IconFolderClosedSolid" class="size-6" />
         </span>
         <div class="flex min-w-0 flex-1 flex-col">
           <label :for="nameId" class="text-xs font-semibold text-subtle">{{ AYLA_PROJECT_NAME_LABEL }}</label>

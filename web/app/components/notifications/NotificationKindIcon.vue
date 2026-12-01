@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { NotificationKind } from '~/types/notifications';
+import type { PaveAssetIconName } from '~/utils/icons/paveAssetIcons';
 
 // The coloured tile in front of a notification: green for a confirmation, red for a rejection, amber for a request.
 const props = withDefaults(
@@ -10,12 +11,12 @@ const props = withDefaults(
   { size: 'small' },
 );
 
-const ICONS: Record<NotificationKind, string> = {
-  conversation: '/images/vault/icons/ChatBubbleLeftEllipsisSolid.svg',
-  evidence_verified: '/images/vault/status-verified.svg',
-  evidence_rejected: '/images/vault/status-rejected.svg',
-  verification_request: '/images/vault/icons/CheckBadgeSolid.svg',
-  email: '/images/notifications/envelope.svg',
+const ICONS: Record<NotificationKind, PaveAssetIconName> = {
+  conversation: 'IconChat',
+  evidence_verified: 'IconCheckBadgeSolid',
+  evidence_rejected: 'IconExclamationCircleSolid',
+  verification_request: 'IconDocumentTextSolid',
+  email: 'IconEnvelopeSolid',
 };
 const TILES: Record<NotificationKind, string> = {
   conversation: 'bg-tint text-brand',
@@ -32,6 +33,6 @@ const sizes = computed(() =>
 
 <template>
   <span :class="[TILES[kind], sizes.tile]" class="flex shrink-0 items-center justify-center" aria-hidden="true">
-    <VaultIcon :src="ICONS[kind]" :class="sizes.icon" />
+    <PaveAssetIcon :name="ICONS[kind]" :class="sizes.icon" />
   </span>
 </template>

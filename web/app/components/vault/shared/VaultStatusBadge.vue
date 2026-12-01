@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import type { VaultStatus } from '~/types/vault';
 
-// Whether an item is confirmed, with the colours from the design (Figma "Geverifieerd", "Afgewezen"). While a request is
-// open it says "In afwachting" with a clock (iOS VaultStatusBadge).
+// Whether an item is verified, with the colours from the design (Figma "Geverifieerd", "Afgewezen"). While a request is
+// open it says "Wordt geverifieerd" with a clock (iOS VaultStatusBadge).
 const props = defineProps<{
   status: VaultStatus;
   isAwaiting?: boolean;
 }>();
 
-const style = computed(() => VAULT_STATUS_STYLES[props.isAwaiting ? 'toVerify' : props.status]);
-const title = computed(() => (props.isAwaiting ? REQUEST_AWAITING_TITLE : VAULT_STATUS_TITLES[props.status]));
+const style = computed(() => VAULT_STATUS_STYLES[props.isAwaiting ? 'awaiting' : props.status]);
+const title = computed(() => (props.isAwaiting ? VAULT_STATUS_AWAITING_TITLE : VAULT_STATUS_TITLES[props.status]));
 </script>
 
 <template>

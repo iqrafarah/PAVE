@@ -21,7 +21,7 @@ const label = computed(() => (isCollapsed.value ? SECTION_COLLAPSED(props.title,
       @click="isCollapsed = !isCollapsed"
     >
       {{ label }}
-      <LayoutPaveIcon name="chevronRight" :class="isCollapsed ? '' : 'rotate-90'" class="size-3 transition-transform motion-reduce:transition-none" />
+      <PaveAssetIcon name="IconChevronRightSolid" :class="isCollapsed ? '' : 'rotate-90'" class="size-4.5 transition-transform motion-reduce:transition-none" />
     </button>
   </h3>
 </template>

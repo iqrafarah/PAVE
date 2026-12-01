@@ -18,7 +18,7 @@ function emptyFilters(): ValidationFilters {
 }
 
 /**
- * "Bevestiging aanvragen" (iOS VaultConfirmationRequest and VaultRequestConfirmationSheet): an organisation with one of
+ * "Laten verifiëren" (iOS VaultConfirmationRequest and VaultRequestConfirmationSheet): an organisation with one of
  * its locations in one go ("Albert Heijn · Breda"), then one person there. The location comes from an earlier request
  * or from the organisation of the evidence by its ID, at the city the evidence names; a typed name only suggests one.
  * Department and function only narrow the persons; the request goes to the chosen person.

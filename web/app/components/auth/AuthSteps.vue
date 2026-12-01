@@ -60,16 +60,7 @@ function getStatus(index: number): StepStatus {
         class="relative z-10 flex size-6 items-center justify-center rounded-full border text-xs font-semibold"
         aria-hidden="true"
       >
-        <svg
-          v-if="item.status === 'done'"
-          class="size-3.5"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke-width="3"
-          stroke="currentColor"
-        >
-          <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-        </svg>
+        <PaveAssetIcon v-if="item.status === 'done'" name="IconCheck" class="size-3.5" />
         <template v-else>{{ item.number }}</template>
       </span>
       <span :class="item.titleClass" class="px-1 text-xs">

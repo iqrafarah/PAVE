@@ -99,7 +99,7 @@ const FUNCTION_ERROR_MESSAGES: Record<string, string> = {
   organization_not_found: 'Deze organisatie is niet bekend bij PAVE. Controleer de naam of neem contact op met je organisatie.',
   item_not_awaiting_verification: 'Dit bewijs kan niet meer worden aangevraagd. Vernieuw de kluis en probeer opnieuw.',
   invalid_choice: 'Deze organisatie-, vestigings- of contactkeuze is niet meer geldig. Kies de gegevens opnieuw.',
-  not_authorized: 'Deze persoon mag dit soort bewijs niet bevestigen. Kies iemand anders.',
+  not_authorized: 'Deze persoon mag dit soort bewijs niet verifiëren. Kies iemand anders.',
   message_too_long: 'Je bericht is te lang. Houd het korter dan 2000 tekens.',
   offline: 'Meldingen zijn niet bereikbaar. Controleer je internetverbinding en probeer het opnieuw.',
 };
@@ -124,9 +124,9 @@ export const NOTIFICATION_CONVERSATION_MESSAGE = 'Ayla heeft gereageerd in dit g
 export const NOTIFICATION_OPEN_CONVERSATION = 'Open gesprek';
 export const NOTIFICATION_OPEN_IN_VAULT = 'Bekijk in je kluis';
 export const NOTIFICATION_VERIFIED_MESSAGE = (organisation: string) =>
-  `${organisation} heeft je bewijs bevestigd. Het staat nu als Geverifieerd in je kluis.`;
+  `${organisation} heeft je bewijs geverifieerd. Het staat nu als Geverifieerd in je kluis.`;
 export const NOTIFICATION_REJECTED_MESSAGE = (organisation: string) =>
-  `${organisation} kon je bewijs niet bevestigen. Lees de reden, pas het zo nodig aan en vraag opnieuw bevestiging aan.`;
+  `${organisation} kon je bewijs niet verifiëren. Lees de reden, pas het zo nodig aan en laat het opnieuw verifiëren.`;
 
 // The tabs above Meldingen (iOS NotificationTab).
 export const NOTIFICATION_TABS = {
@@ -154,6 +154,7 @@ export const FAIR_DECLINE = 'Kan niet';
 export const FAIR_ACCEPTED = 'Je hebt gezegd dat je komt.';
 export const FAIR_DECLINED = 'Je hebt laten weten dat je niet kunt.';
 export const FAIR_TO_CALENDAR = 'Zet in je agenda';
+export const FAIR_PRACTISE = 'Oefen met Ayla';
 export const FAIR_CALENDAR_TITLE = (employer: string) => `Kennismaking ${employer}`;
 export const FAIR_CALENDAR_NOTES = 'Kennismakingsgesprek, gepland in PAVE. Neem je cv mee.';
 export const FAIR_ANSWER_FAILED = 'Je antwoord kon niet worden verstuurd. Probeer het opnieuw.';

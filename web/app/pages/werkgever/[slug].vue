@@ -3,7 +3,7 @@
 // their vacancies and share your profile with them.
 definePageMeta({ layout: 'public' });
 const slug = String(useRoute().params.slug ?? '');
-const { data: employers, error } = await useAsyncData(`fair-${slug}`, () => loadFairEmployers(slug), { server: false });
+const { data: employers, error, status } = await useAsyncData(`fair-${slug}`, () => loadFairEmployers(slug), { server: false });
 const employer = computed(() => employers.value?.[0]);
 const brand = computed(() => fairBrand(slug));
 useHead(() => ({ title: employer.value ? `${employer.value.name} · PAVE` : 'Werkgever · PAVE' }));
@@ -14,8 +14,9 @@ const addedOn = computed(() => employer.value?.created_at
 
 <template>
   <div class="flex flex-col gap-5">
-    <LayoutEmptyState v-if="error" icon="briefcase" title="Niet gevonden" message="Deze werkgever staat niet op de beurs." />
-    <template v-else-if="employer">
+    <p v-if="status === 'idle' || status === 'pending'" role="status" class="py-10 text-center text-sm text-subtle">Even laden…</p>
+    <LayoutEmptyState v-else-if="error || !employer" icon="IconBriefcase" title="Niet gevonden" message="Deze werkgever staat niet op de beurs." />
+    <template v-else>
       <p v-if="employer.is_example" class="rounded-2xl bg-tint p-4 text-sm text-ink">
         Voorbeeldwerkgever: verzonnen voor de banenbeurs.
       </p>

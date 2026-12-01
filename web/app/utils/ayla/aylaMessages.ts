@@ -74,7 +74,6 @@ export const AYLA_ADD_PLAN_LABEL = 'Plan toevoegen';
 export const AYLA_NOT_AVAILABLE_YET = 'Nog niet beschikbaar';
 export const AYLA_ADD_TO_MESSAGE_LABEL = 'Toevoegen aan je bericht';
 export const AYLA_VAULT_EMPTY_NOTE = 'Je kluis is nog leeg';
-export const AYLA_NO_PLAN_NOTE = 'Je hebt nog geen plan';
 export const AYLA_COPY_LABEL = 'Kopiëren';
 export const AYLA_NEW_ANSWER_LABEL = 'Nieuw antwoord';
 export const AYLA_EDIT_QUESTION_LABEL = 'Aanpassen';
@@ -153,7 +152,7 @@ export function getHomeHeading(firstName: string | null) {
 
 // Written for the web (no iOS counterpart)
 export const AYLA_HOME_INTRO =
-  'Ayla helpt je bij werk en opleiding. Je krijgt advies, hulp bij je cv en vacatures die bij je passen.';
+  'Ontdek kansen, krijg persoonlijk advies en werk met AI direct in jouw PAVE-omgeving. Van je kluis en ontwikkelplan tot vacatures en sollicitaties.';
 export const AYLA_OFFLINE = 'Geen verbinding. Probeer het zo opnieuw.';
 export const AYLA_NEW_CHAT = 'Nieuwe chat';
 

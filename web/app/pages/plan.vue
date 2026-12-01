@@ -2,6 +2,8 @@
 // Plan (iOS PlanScreen): your plans, the ones still going first and the finished ones under Voltooid, with "Nieuw plan".
 // One plan opens on the same page (?plan=…), so the back button and a link from elsewhere work.
 useHead({ title: `${PLAN_TITLE} - PAVE` });
+definePageMeta({ showsChats: true });
+useScreenChat();
 
 const QUERY_KEY = 'plan';
 const route = useRoute();
@@ -26,7 +28,10 @@ onMounted(() => plans.load());
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface">
+  <div class="relative flex min-h-0 flex-1 flex-col">
+    <AylaChatView screen="plans">
+      <template #empty>
+  <div class="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface pb-[max(10rem,var(--ayla-float-height,10rem))]">
     <header class="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pt-7.5 sm:px-13.25">
       <div class="justify-self-start"><LayoutMenuLogo /></div>
       <div class="flex items-center justify-center gap-2">
@@ -40,7 +45,7 @@ onMounted(() => plans.load());
           class="flex min-h-10 items-center gap-1.5 rounded-pill bg-brand px-4 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           @click="isCreating = true"
         >
-          <LayoutPaveIcon name="plus" class="size-3.5" />
+          <PaveAssetIcon name="IconPlus" class="size-3.5" />
           {{ PLAN_NEW }}
         </button>
       </div>
@@ -65,7 +70,7 @@ onMounted(() => plans.load());
           class="flex min-h-11 items-center gap-1.5 rounded-pill bg-brand px-5 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           @click="isCreating = true"
         >
-          <LayoutPaveIcon name="plus" class="size-3.5" />
+          <PaveAssetIcon name="IconPlus" class="size-3.5" />
           {{ PLAN_NEW }}
         </button>
       </div>
@@ -83,5 +88,8 @@ onMounted(() => plans.load());
     </div>
 
     <PlanEditorDialog v-model:open="isCreating" :plan="null" @created="open" />
+  </div>
+      </template>
+    </AylaChatView>
   </div>
 </template>

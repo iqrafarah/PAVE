@@ -56,8 +56,8 @@ function resizeWithKeys(event: KeyboardEvent) {
 function startFreshChat() {
   projects.state.value.newChatProjectId = null;
   closeDrawer();
-  // On the vault the link may point at the page you are on already: the chat starts fresh here.
-  if (isOnVault(route)) {
+  // On a page with Ayla's chat the link may point at the page you are on already: the chat starts fresh here.
+  if (isOnScreenChat(route)) {
     conversation.startNew();
     conversation.focusComposer();
   }
@@ -84,9 +84,15 @@ const openMenu = useAylaOpenMenu();
 const deleteTarget = ref<Conversation | null>(null);
 const deleteConfirmRef = useTemplateRef<{ open: () => void }>('deleteConfirm');
 
-// On the vault the open chat is the one in the page, not one in the address.
+// "Selecteren" in a chat's menu (iOS AylaChatList): checkboxes on the chats, and a bar under the list that pins or
+// deletes the chosen ones in one go.
+const selection = useAylaChatSelection();
+const deleteManyConfirmRef = useTemplateRef<{ open: () => void }>('deleteManyConfirm');
+const isDeletingMany = ref(false);
+
+// On a page with Ayla's chat the open chat is the one in the page, not one in the address.
 const activeId = computed(() =>
-  typeof route.params.id === 'string' ? route.params.id : isOnVault(route) ? conversation.state.value.conversationId : null,
+  typeof route.params.id === 'string' ? route.params.id : isOnScreenChat(route) ? conversation.state.value.conversationId : null,
 );
 const shownConversations = computed(() => chats.visibleConversations.value);
 const sections = computed(() => groupConversations(shownConversations.value, now.value));
@@ -114,6 +120,26 @@ const transcript = computed(() => {
   const isOpenChat = Boolean(activeId.value) && state.conversationId === activeId.value;
   return isOpenChat ? state.messages : [];
 });
+// The plan of the open chat (or of the new chat about to start in one): its steps take the place of the chats, and
+// the pill above them goes to the chats and back.
+const plans = usePlans();
+const chatPlan = computed(() => plans.planOfChat(activeId.value));
+const showsChats = ref(false);
+// Asked Ayla for a plan: while she writes it and it is saved, its place already shows that she is making it.
+const lastQuestion = computed(() => transcript.value.findLast((message) => message.role === 'user')?.text ?? '');
+const isMakingPlan = computed(
+  () =>
+    !chatPlan.value &&
+    asksForNewPlan(lastQuestion.value) &&
+    (conversation.state.value.isWriting || (Boolean(activeId.value) && plans.state.value.makingPlanFor === activeId.value)),
+);
+const showsSteps = computed(() => (Boolean(chatPlan.value) || isMakingPlan.value) && !showsChats.value);
+// Another chat or a plan that was just made: its steps show first, and a folded panel opens for a new plan.
+watch([activeId, () => chatPlan.value?.id], ([id, planId], [previousId, previousPlanId]) => {
+  showsChats.value = false;
+  const isNewPlan = Boolean(planId) && !previousPlanId && id === previousId;
+  if (isNewPlan && isCollapsed.value) setCollapsed(false);
+});
 const status = computed(() => chats.state.value.status);
 const hasNoChats = computed(() => status.value === 'ready' && chats.visibleConversations.value.length === 0);
 
@@ -132,6 +158,49 @@ async function confirmDelete() {
   const { isFailed } = await chats.deleteHidden(item.id);
   if (isFailed) actionError.value = AYLA_DELETE_FAILED;
 }
+
+// Only chats still in the list count: one that was deleted or locked elsewhere meanwhile is no longer chosen.
+const chosen = computed(() =>
+  chats.visibleConversations.value.filter((item) => selection.ids.value.includes(item.id) && !lock.isLocked(item.id)),
+);
+const areAllChosenPinned = computed(() => chosen.value.length > 0 && chosen.value.every((item) => item.pinnedAt));
+
+/** Pins the chosen chats, or unpins them when all of them are pinned already (as on iOS). */
+async function pinChosen() {
+  actionError.value = null;
+  const makePinned = !areAllChosenPinned.value;
+  const items = chosen.value.filter((item) => Boolean(item.pinnedAt) !== makePinned);
+  selection.stop();
+  const results = await Promise.all(items.map((item) => chats.setPinned(item.id, makePinned)));
+  if (results.some((result) => result.isFailed)) actionError.value = AYLA_PIN_FAILED;
+}
+
+/** One chat asks with its name, as from its own menu; several ask once for all of them. */
+function askToDeleteChosen() {
+  actionError.value = null;
+  if (chosen.value.length === 1) {
+    const item = chosen.value[0]!;
+    selection.stop();
+    removeChat(item);
+  } else if (chosen.value.length > 1) {
+    deleteManyConfirmRef.value?.open();
+  }
+}
+
+async function confirmDeleteMany() {
+  const items = chosen.value;
+  selection.stop();
+  if (!items.length) return;
+  isDeletingMany.value = true;
+  for (const item of items) chats.hide(item.id);
+  if (items.some((item) => item.id === activeId.value)) await navigateTo(newChatPath(route));
+  const results = await Promise.all(items.map((item) => chats.deleteHidden(item.id)));
+  isDeletingMany.value = false;
+  if (results.some((result) => result.isFailed)) actionError.value = AYLA_SELECT_DELETE_FAILED;
+}
+
+// Another page, or the steps of a plan in place of the chats: selecting is over.
+watch([() => route.path, () => showsSteps.value], () => selection.stop());
 
 async function togglePin(item: Conversation) {
   actionError.value = null;
@@ -226,7 +295,7 @@ onMounted(async () => {
   } catch {
     width.value = DEFAULT_WIDTH;
   }
-  await Promise.all([chats.load(), lock.load()]);
+  await Promise.all([chats.load(), lock.load(), plans.state.value.status === 'idle' ? plans.load(true) : null]);
   channel = await chats.subscribe();
 });
 
@@ -247,11 +316,15 @@ onBeforeUnmount(() => {
       :class="[asideClass, { 'md:hidden': isCollapsed && !isDrawerOpen }]"
       :style="{ '--ayla-sidebar-w': `${width}px` }"
       class="quiet-scroll fixed inset-y-0 left-0 z-40 flex w-66.5 flex-col border-r md:w-(--ayla-sidebar-w) border-rail-line bg-sidebar transition-transform motion-reduce:transition-none"
-      @keydown.esc="closeDrawerAndReturnFocus"
+      @keydown.esc="selection.isSelecting.value ? selection.stop() : closeDrawerAndReturnFocus()"
       @keydown="trapFocus"
     >
+      <!-- The steps of a plan end where Figma puts the line above the messages (1363:2668, 368 px from the top). -->
       <div
-        :class="transcript.length ? 'h-76.75 shrink-0 border-b border-rail-line' : 'min-h-0 flex-1'"
+        :class="[
+          transcript.length ? 'border-b border-rail-line' : '',
+          !transcript.length ? 'min-h-0 flex-1' : showsSteps ? 'h-92 shrink-0' : 'h-76.75 shrink-0',
+        ]"
         class="flex flex-col"
       >
         <div class="flex items-center pl-5.5 pr-5.25 pt-4.75">
@@ -260,7 +333,7 @@ onBeforeUnmount(() => {
             class="flex flex-1 items-center gap-2 rounded-md text-sm font-medium text-heading focus-visible:outline-2 focus-visible:outline-brand"
             @click="startFreshChat"
           >
-            <LayoutPaveIcon name="compose" class="size-4 text-brand" />
+            <PaveAssetIcon name="IconCompose" class="size-4 text-brand" />
             {{ AYLA_NEW_CHAT }}
           </NuxtLink>
           <button
@@ -271,7 +344,7 @@ onBeforeUnmount(() => {
             class="flex size-6 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-brand"
             @click="search.open()"
           >
-            <LayoutPaveIcon name="search" class="size-4 text-brand" />
+            <PaveAssetIcon name="IconSearch" class="size-3.5 text-brand" />
             <span class="sr-only">{{ AYLA_SEARCH_CHATS }}</span>
           </button>
           <button
@@ -279,12 +352,43 @@ onBeforeUnmount(() => {
             class="ml-1.75 flex size-6 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-brand"
             @click="isDrawerOpen ? closeDrawerAndReturnFocus() : setCollapsed(true)"
           >
-            <AylaPanelIcon />
+            <PaveAssetIcon name="IconMenu" class="size-4.5 text-brand" />
             <span class="sr-only">{{ AYLA_CLOSE_PANEL }}</span>
           </button>
         </div>
 
-        <div class="min-h-0 flex-1 space-y-5.25 overflow-y-auto px-5.5 pb-4 pt-9.5">
+        <!-- In a plan's chat the steps take the place of the chats, under a pill to the chats (Figma FEDDIES 1363:2656). -->
+        <div v-if="showsSteps" class="flex min-h-0 flex-1 flex-col">
+          <button
+            type="button"
+            :aria-label="PLAN_TO_CHATS_LABEL"
+            class="mx-auto mt-3.5 flex h-6.5 items-center gap-2.5 rounded-pill px-3 font-heading text-pill font-semibold text-heading hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
+            @click="showsChats = true"
+          >
+            <PaveAssetIcon name="IconArrowLeft" class="size-3" />
+            {{ PLAN_TO_CHATS }}
+          </button>
+          <div class="flex min-h-0 flex-1 flex-col pb-4 pl-5 pr-5.25 pt-3.5">
+            <PlanChatPanel v-if="chatPlan" :plan="chatPlan" />
+            <p v-else role="status" class="flex items-center gap-3.5 font-step text-sm font-semibold text-subtle">
+              <span class="size-5 animate-spin rounded-full border-2 border-step-ring border-t-brand motion-reduce:animate-none" aria-hidden="true" />
+              {{ PLAN_MAKING }}
+            </p>
+          </div>
+        </div>
+
+        <div v-else class="min-h-0 flex-1 space-y-5.25 overflow-y-auto px-5.5 pb-4" :class="chatPlan ? 'pt-3.5' : 'pt-9.5'">
+          <!-- Back to the steps of this chat's plan, in the same place as the pill to the chats. -->
+          <button
+            v-if="chatPlan"
+            type="button"
+            :aria-label="PLAN_TO_STEPS_LABEL(chatPlan.name)"
+            class="mx-auto flex h-6.5 items-center gap-2.5 rounded-pill px-3 font-heading text-pill font-semibold text-heading hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
+            @click="showsChats = false"
+          >
+            {{ PLAN_TO_STEPS }}
+            <PaveAssetIcon name="IconArrowLeft" class="size-3 rotate-180" />
+          </button>
           <p v-if="actionError" role="alert" class="text-sm text-danger">{{ actionError }}</p>
           <p v-if="status === 'loading' || status === 'idle'" class="text-sm text-subtle">{{ AYLA_CHATS_LOADING }}</p>
           <AylaNotice
@@ -356,6 +460,48 @@ onBeforeUnmount(() => {
             @lock="askToLock"
           />
         </div>
+
+        <!-- Selecting: what to do with the chosen chats. A solid strip, so the chats never shine through the buttons. -->
+        <div
+          v-if="selection.isSelecting.value && !showsSteps"
+          role="group"
+          :aria-label="AYLA_SELECT_BAR_LABEL"
+          class="flex shrink-0 flex-col gap-2 border-t border-rail-line bg-sidebar px-4 pb-3 pt-2.5"
+        >
+          <div class="flex items-center gap-2">
+            <p role="status" class="min-w-0 flex-1 text-xs font-medium text-subtle">
+              {{ chosen.length ? AYLA_SELECT_COUNT(chosen.length) : AYLA_SELECT_HINT }}
+            </p>
+            <button
+              type="button"
+              class="min-h-8 shrink-0 rounded-lg px-2 text-sm font-medium text-brand hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
+              @click="selection.stop()"
+            >
+              {{ AYLA_SELECT_DONE }}
+            </button>
+          </div>
+          <div class="flex gap-2">
+            <button
+              v-if="chats.state.value.canPin"
+              type="button"
+              :disabled="!chosen.length"
+              class="flex min-h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg bg-tint px-2 text-sm font-medium text-brand hover:bg-drop focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50"
+              @click="pinChosen"
+            >
+              <PaveAssetIcon :name="areAllChosenPinned ? 'IconBookmarkSlashSolid' : 'IconBookmarkSolid'" class="size-3.5" />
+              <span class="truncate">{{ areAllChosenPinned ? AYLA_UNPIN : AYLA_PIN }}</span>
+            </button>
+            <button
+              type="button"
+              :disabled="!chosen.length || isDeletingMany"
+              class="flex min-h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg bg-danger px-2 text-sm font-medium text-white hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50"
+              @click="askToDeleteChosen"
+            >
+              <PaveAssetIcon name="IconTrash" class="size-3.5" />
+              <span class="truncate">{{ AYLA_SELECT_DELETE(chosen.length) }}</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       <AylaTranscript
@@ -399,6 +545,13 @@ onBeforeUnmount(() => {
       :message="deleteTarget ? getDeleteChatMessage(deleteTarget.title) : undefined"
       :confirm-label="AYLA_DELETE_CONFIRM"
       @confirm="confirmDelete"
+    />
+    <LayoutConfirmSheet
+      ref="deleteManyConfirm"
+      :title="AYLA_SELECT_DELETE_QUESTION(chosen.length)"
+      :message="AYLA_SELECT_DELETE_MESSAGE(chosen.length)"
+      :confirm-label="AYLA_SELECT_DELETE(chosen.length)"
+      @confirm="confirmDeleteMany"
     />
   </div>
 </template>

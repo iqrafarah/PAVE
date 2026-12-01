@@ -106,25 +106,7 @@ function blockPaste(event: Event) {
         class="absolute right-3.5 top-1/2 flex -translate-y-1/2 items-center gap-2 text-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-brand"
         @click="isVisible = !isVisible"
       >
-        <svg
-          class="size-5"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke-width="1.5"
-          stroke="currentColor"
-          aria-hidden="true"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"
-          />
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
-          />
-        </svg>
+        <PaveAssetIcon :name="isVisible ? 'IconEyeOff' : 'IconEye'" class="size-5" />
         {{ toggleText }}
       </button>
     </div>
@@ -134,20 +116,7 @@ function blockPaste(event: Event) {
       role="alert"
       class="mt-2 flex items-center gap-1.5 text-sm text-danger"
     >
-      <svg
-        class="size-4 shrink-0"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke-width="1.5"
-        stroke="currentColor"
-        aria-hidden="true"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"
-        />
-      </svg>
+      <PaveAssetIcon name="IconExclamationCircle" class="size-4" />
       {{ error }}
     </p>
     <div v-if="status" aria-live="polite">
@@ -166,20 +135,7 @@ function blockPaste(event: Event) {
         v-if="isCapsLockOn"
         class="mt-2 inline-flex items-center gap-1.5 rounded-md bg-warning-soft px-2 py-1 text-sm font-medium text-warning"
       >
-        <svg
-          class="size-4 shrink-0"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke-width="1.5"
-          stroke="currentColor"
-          aria-hidden="true"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M4.5 10.5 12 3m0 0 7.5 7.5M12 3v18"
-          />
-        </svg>
+        <PaveAssetIcon name="IconArrowDown" class="size-4 rotate-180" />
         {{ CAPS_LOCK_ON_MESSAGE }}
       </p>
     </div>

@@ -98,8 +98,10 @@ export function checkDraft(draft: VaultItemDraft): Partial<Record<DraftField, st
   return problems;
 }
 
-function toDate(month: string) {
-  return month ? `${month}-01` : null;
+/** The first of the month, or the known day when it falls in that month. */
+function toDate(month: string, knownDay: string | null | undefined) {
+  if (!month) return null;
+  return knownDay && knownDay.slice(0, 7) === month && /^\d{4}-\d{2}-\d{2}/.test(knownDay) ? knownDay.slice(0, 10) : `${month}-01`;
 }
 
 /** The columns for vault_items, like VaultItemDraft.row on iOS: only the dates that fit the category are sent. */
@@ -110,9 +112,10 @@ export function toVaultItemRow(draft: VaultItemDraft) {
     title: draft.title.trim(),
     description: draft.description.trim() || null,
     organisation_name: draft.organisationName.trim() || null,
-    start_date: withPeriod ? toDate(draft.startMonth) : null,
-    end_date: withPeriod ? toDate(draft.endMonth) : null,
-    issued_on: withPeriod ? null : toDate(draft.issuedMonth),
+    ...(draft.organisationLocation === undefined ? {} : { organisation_location: draft.organisationLocation.trim() || null }),
+    start_date: withPeriod ? toDate(draft.startMonth, draft.days?.start) : null,
+    end_date: withPeriod ? toDate(draft.endMonth, draft.days?.end) : null,
+    issued_on: withPeriod ? null : toDate(draft.issuedMonth, draft.days?.issued),
     // Started and not ended: something you still do ("nov 2025 - nu").
     is_current: withPeriod && Boolean(draft.startMonth) && !draft.endMonth,
   };

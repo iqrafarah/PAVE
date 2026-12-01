@@ -95,7 +95,7 @@ watch(() => memory.state.value.status, prepareLines, { immediate: true });
     class="mt-3 flex flex-col gap-2.5 rounded-pill border border-card-border bg-white p-3 shadow-modal"
   >
     <h3 :id="headingId" class="flex items-center gap-2 font-heading text-base font-semibold text-heading">
-      <LayoutAylaGlyph class="size-4 shrink-0 text-brand" />{{ heading }}</h3>
+      <AylaSlashIcon :blocks="4" class="h-4 w-2.5" />{{ heading }}</h3>
     <ul class="flex flex-col gap-1">
       <li v-for="line in lines" :key="line.id">
         <label class="flex cursor-pointer items-start gap-3 rounded-field p-2 hover:bg-tint">

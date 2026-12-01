@@ -65,7 +65,7 @@ const projectName = (conversation: Conversation) => {
 };
 
 function chatLink(conversation: Conversation) {
-  return isOnVault(route) && !lock.isLocked(conversation.id)
+  return isOnScreenChat(route) && !lock.isLocked(conversation.id)
     ? { path: route.path, query: { ...route.query, chat: conversation.id } }
     : `/ayla/${conversation.id}`;
 }
@@ -245,7 +245,7 @@ function backdropClick(event: MouseEvent) {
     <h2 :id="titleId" class="sr-only">{{ AYLA_SEARCH_PLACEHOLDER }}</h2>
 
     <div class="flex items-center gap-3 px-5 pb-2 pt-4">
-      <LayoutPaveIcon name="search" class="size-5 shrink-0 text-brand" aria-hidden="true" />
+      <PaveAssetIcon name="IconSearch" class="size-4.5 text-brand" />
       <input
         ref="input"
         v-model="query"
@@ -270,9 +270,7 @@ function backdropClick(event: MouseEvent) {
         class="flex size-8 items-center justify-center rounded-lg text-subtle hover:bg-surface hover:text-heading focus-visible:outline-2 focus-visible:outline-brand"
         @click="close"
       >
-        <svg viewBox="0 0 12 12" class="size-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-          <path d="M2 2l8 8M10 2L2 10" />
-        </svg>
+        <PaveAssetIcon name="IconXMark" class="size-4.5" />
         <span class="sr-only">{{ AYLA_SEARCH_CLOSE }}</span>
       </button>
     </div>
@@ -296,7 +294,7 @@ function backdropClick(event: MouseEvent) {
       <li v-for="result in results" :key="result.key">
         <button v-if="result.file" type="button" data-result class="flex w-full items-center gap-4 rounded-xl px-3 py-3 text-left hover:bg-surface focus-visible:bg-surface focus-visible:outline-2 focus-visible:outline-brand" @click="openFile(result.file)">
           <img v-if="result.icon" :src="result.icon" alt="" class="size-5 shrink-0" />
-          <LayoutPaveIcon v-else :name="result.kind === 'chat' ? 'chat' : 'folder'" class="size-5 shrink-0 text-subtle" aria-hidden="true" />
+          <PaveAssetIcon v-else :name="result.kind === 'chat' ? 'IconChat' : 'IconDocumentText'" class="size-5 text-subtle" />
           <span class="flex min-w-0 flex-1 flex-col">
             <span translate="no" class="truncate text-base font-medium text-heading">
               <template v-for="(piece, index) in pieces(result.title)" :key="index">
@@ -321,7 +319,7 @@ function backdropClick(event: MouseEvent) {
           @click="close"
         >
           <img v-if="result.icon" :src="result.icon" alt="" class="size-5 shrink-0" />
-          <LayoutPaveIcon v-else :name="result.kind === 'chat' ? 'chat' : 'folder'" class="size-5 shrink-0 text-subtle" aria-hidden="true" />
+          <PaveAssetIcon v-else :name="result.kind === 'chat' ? 'IconChat' : 'IconDocumentText'" class="size-5 text-subtle" />
           <span class="flex min-w-0 flex-1 flex-col">
             <span translate="no" class="truncate text-base font-medium text-heading">
               <template v-for="(piece, index) in pieces(result.title)" :key="index">

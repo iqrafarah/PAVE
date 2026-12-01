@@ -39,6 +39,7 @@ async function sendInvite() {
 }
 
 onMounted(() => {
+  if (!secret) return;
   load();
   timer = setInterval(load, 10_000);
 });
@@ -47,20 +48,21 @@ onBeforeUnmount(() => clearInterval(timer));
 
 <template>
   <div class="flex flex-col gap-5">
-    <LayoutEmptyState v-if="problem === 'wrong_key'" icon="briefcase" title="Geen toegang" message="Deze werkgeverssleutel klopt niet." />
-    <LayoutEmptyState v-else-if="problem === 'failed' && !inbox" icon="briefcase" title="Niet geladen" message="De inbox kon niet worden geladen. Probeer het opnieuw." />
-    <template v-else-if="inbox">
+    <LayoutEmptyState v-if="!secret || problem === 'wrong_key'" icon="IconBriefcase" title="Geen toegang" message="Deze werkgeverssleutel klopt niet." />
+    <LayoutEmptyState v-else-if="problem === 'failed' && !inbox" icon="IconBriefcase" title="Niet geladen" message="De inbox kon niet worden geladen. Probeer het opnieuw." />
+    <p v-else-if="!inbox" role="status" class="py-10 text-center text-sm text-subtle">Even laden…</p>
+    <template v-else>
       <section>
         <p class="text-xs font-semibold uppercase tracking-wide text-brand">Werkgever-modus</p>
         <h1 class="font-heading text-2xl font-semibold text-heading">{{ inbox.employer?.name }}</h1>
         <p class="text-sm text-subtle">Zo ziet de werkgever wie er bij de stand solliciteerde. Hier speelt een medespeler de recruiter.</p>
       </section>
-      <LayoutEmptyState v-if="!inbox.applications.length" icon="briefcase" title="Nog niemand" message="Laat iemand de poster of de stand scannen en snel solliciteren." />
+      <LayoutEmptyState v-if="!inbox.applications.length" icon="IconBriefcase" title="Nog niemand" message="Laat iemand de poster of de stand scannen en snel solliciteren." />
       <article v-for="application in inbox.applications" :key="application.id" class="flex flex-col gap-2 rounded-2xl border border-card-border bg-panel p-5">
         <div class="flex items-center gap-3">
           <img v-if="application.photo" :src="application.photo" alt="" width="48" height="48" class="size-12 shrink-0 rounded-full object-cover" />
           <div v-else class="flex size-12 shrink-0 items-center justify-center rounded-full bg-tint text-brand" aria-hidden="true">
-            <LayoutPaveIcon name="person" class="size-6" />
+            <PaveAssetIcon name="IconUserSolid" class="size-7.5" />
           </div>
           <div class="min-w-0">
             <h2 class="text-lg font-semibold text-ink break-words">{{ application.name || 'Sollicitant' }}</h2>
