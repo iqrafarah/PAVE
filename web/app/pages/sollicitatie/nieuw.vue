@@ -11,6 +11,10 @@ const studio = useApplicationStudio();
 const applications = useApplications();
 const mode = ref<Mode>('loading');
 const isBeginning = ref(false);
+const stopSheet = useTemplateRef<{ open: () => void }>('stopSheet');
+// Leaving the gallery or the content step keeps nothing: asked first, as on iOS ("Stoppen met deze sollicitatie?").
+let leaveTo: string | null = null;
+let isStopping = false;
 
 const state = computed(() => studio.state.value);
 const vacancy = computed(() => studio.draft.value?.vacancy ?? null);
@@ -75,6 +79,20 @@ async function begin(withAyla: boolean) {
   else studio.say(APPLY_SAID_SELF);
 }
 
+onBeforeRouteLeave((to) => {
+  if (mode.value !== 'studio' || studio.state.value.isKept || isStopping) return true;
+  leaveTo = to.fullPath;
+  stopSheet.value?.open();
+  return false;
+});
+
+function stop() {
+  isStopping = true;
+  forget();
+  studio.reset();
+  if (leaveTo) void navigateTo(leaveTo);
+}
+
 onMounted(() => {
   const next = route.query.zelf ? null : handedOver();
   if (next) void startFor(next);
@@ -83,25 +101,35 @@ onMounted(() => {
 </script>
 
 <template>
-  <ApplyWorkspace v-if="mode === 'studio'" :is-beginning="isBeginning" @begin="begin" />
+  <div class="contents">
+    <ApplyWorkspace v-if="mode === 'studio'" :is-beginning="isBeginning" @begin="begin" />
 
-  <div v-else class="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface">
-    <header class="flex shrink-0 items-center gap-3 px-4 pb-2 pt-5 sm:px-6">
-      <LayoutMenuLogo />
-      <NuxtLink :to="APPLY_LIST_ROUTE" :class="APPLY_ROUND_BUTTON" :aria-label="APPLY_BACK_TO_APPLICATIONS" :title="APPLY_BACK_TO_APPLICATIONS">
-        <PaveAssetIcon name="IconArrowLeft" class="size-4" />
-      </NuxtLink>
-      <h1 class="min-w-0 flex-1 truncate text-center font-heading text-lg font-semibold text-heading">{{ APPLY_NEW }}</h1>
-      <span class="size-11 shrink-0" aria-hidden="true" />
-    </header>
+    <div v-else class="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface">
+      <header class="flex shrink-0 items-center gap-3 px-4 pb-2 pt-5 sm:px-6">
+        <LayoutMenuLogo />
+        <NuxtLink :to="APPLY_LIST_ROUTE" :class="APPLY_ROUND_BUTTON" :aria-label="APPLY_BACK_TO_APPLICATIONS" :title="APPLY_BACK_TO_APPLICATIONS">
+          <PaveAssetIcon name="IconArrowLeft" class="size-4" />
+        </NuxtLink>
+        <h1 class="min-w-0 flex-1 truncate text-center font-heading text-lg font-semibold text-heading">{{ APPLY_NEW }}</h1>
+        <span class="size-11 shrink-0" aria-hidden="true" />
+      </header>
 
-    <div class="flex flex-1 flex-col gap-5 px-4 pb-6 pt-2 sm:px-6">
-      <p v-if="mode === 'loading'" role="status" class="py-16 text-center text-sm text-subtle">{{ APPLY_LOADING }}</p>
-      <div v-else-if="mode === 'failed'" class="flex flex-col items-center gap-3 py-16 text-center">
-        <p class="max-w-100 text-sm text-subtle">{{ state.problem ?? APPLY_OPEN_FAILED }}</p>
-        <button v-if="handedOver()" type="button" :class="APPLY_LINK_BUTTON" @click="startFor(handedOver()!)">{{ APPLY_RETRY }}</button>
+      <div class="flex flex-1 flex-col gap-5 px-4 pb-6 pt-2 sm:px-6">
+        <p v-if="mode === 'loading'" role="status" class="py-16 text-center text-sm text-subtle">{{ APPLY_LOADING }}</p>
+        <div v-else-if="mode === 'failed'" class="flex flex-col items-center gap-3 py-16 text-center">
+          <p class="max-w-100 text-sm text-subtle">{{ state.problem ?? APPLY_OPEN_FAILED }}</p>
+          <button v-if="handedOver()" type="button" :class="APPLY_LINK_BUTTON" @click="startFor(handedOver()!)">{{ APPLY_RETRY }}</button>
+        </div>
+        <ApplyNewForm v-else @start="startOwn" />
       </div>
-      <ApplyNewForm v-else @start="startOwn" />
     </div>
+    <LayoutConfirmSheet
+      ref="stopSheet"
+      :title="APPLY_STOP_QUESTION"
+      :message="APPLY_STOP_HINT"
+      :confirm-label="APPLY_STOP"
+      :cancel-label="APPLY_GO_ON"
+      @confirm="stop"
+    />
   </div>
 </template>
