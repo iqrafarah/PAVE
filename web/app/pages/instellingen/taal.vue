@@ -32,7 +32,8 @@ const id = useId();
       </SettingsChoice>
     </div>
     <p class="px-3 text-xs/normal text-subtle">
-      {{ LANGUAGE_HINT }} {{ language.state.value.savesToAccount ? LANGUAGE_SYNCED : LANGUAGE_LOCAL }}
+      <span>{{ LANGUAGE_HINT }}</span>
+      <span>{{ language.state.value.savesToAccount ? LANGUAGE_SYNCED : LANGUAGE_LOCAL }}</span>
     </p>
     <p v-if="language.problem.value" role="alert" class="px-3 text-sm text-danger">{{ language.problem.value }}</p>
   </SettingsPage>
