@@ -323,9 +323,13 @@ export function useAylaActions() {
       case 'linkPlanToProject': {
         const plan = planNamed(target, conversationId);
         if (!plan) return { outcome: failed(AYLA_ACTION_NO_PLAN(target)) };
-        if (value.toLowerCase() === 'none') return saved(await plans.setProject(plan.id, null));
-        const project = bestNamed(value, projects.state.value.projects);
-        return project ? saved(await plans.setProject(plan.id, project.id)) : { outcome: failed(AYLA_ACTION_NO_PROJECT(value)) };
+        const isNone = ['none', 'geen', 'geen project'].includes(value.toLowerCase());
+        const project = isNone ? null : bestNamed(value, projects.state.value.projects);
+        if (!isNone && !project) return { outcome: failed(AYLA_ACTION_NO_PROJECT(value)) };
+        if (!(await plans.setProject(plan.id, project?.id ?? null))) return { outcome: failed(AYLA_ACTION_UNAVAILABLE) };
+        // Its chats so far go along (iOS), so the project shows everything of the plan; taken out, they stay.
+        if (project) for (const entry of plan.conversations) await projects.moveChat(entry.id, project.id);
+        return { outcome: DONE };
       }
       case 'addToCalendar':
         // The card with the file is under her answer; nothing is written to a calendar from here.
