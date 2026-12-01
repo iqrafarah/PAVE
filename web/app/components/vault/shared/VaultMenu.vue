@@ -106,7 +106,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', handlePointerD
         @click="choose(option.id)"
       >
         <span v-if="isChoice" class="flex size-4 items-center justify-center text-brand">
-          <LayoutPaveIcon v-if="option.isChecked" name="check" class="size-4" />
+          <PaveAssetIcon v-if="option.isChecked" name="IconCheck" class="size-4" />
         </span>
         <VaultIcon v-else-if="option.icon" :src="option.icon" class="size-5 text-brand" />
         {{ option.label }}

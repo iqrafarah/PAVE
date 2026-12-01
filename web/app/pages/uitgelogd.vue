@@ -8,7 +8,7 @@ useHead({ title: `${SESSION_ENDED_TITLE} - PAVE` });
 <template>
   <AuthEduidCard :eyebrow="SESSION_ENDED_EYEBROW" :title="SESSION_ENDED_TITLE" :description="SESSION_ENDED_MESSAGE">
     <template #icon>
-      <LayoutPaveIcon name="signOut" class="size-5" />
+      <PaveAssetIcon name="IconSignOut" class="size-5" />
     </template>
 
     <AuthInfoBox :title="SESSION_ENDED_NOT_YOU_TITLE">{{ SESSION_ENDED_NOT_YOU_MESSAGE }}</AuthInfoBox>

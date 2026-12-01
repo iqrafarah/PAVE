@@ -76,7 +76,7 @@ onMounted(account.load);
                 {{ state.avatarUrl ? PERSONAL_PHOTO_CHANGE : PERSONAL_PHOTO_CHOOSE }}
               </button>
               <button v-if="state.avatarPath" type="button" :disabled="state.isSaving" class="flex min-h-9 items-center gap-1 rounded-lg px-2 text-sm text-heading hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-60" @click="removeRef?.open()">
-                <LayoutPaveIcon name="trash" class="size-3.5" />
+                <PaveAssetIcon name="IconTrashSolid" class="size-3.5" />
                 {{ PERSONAL_PHOTO_REMOVE }}
               </button>
             </div>

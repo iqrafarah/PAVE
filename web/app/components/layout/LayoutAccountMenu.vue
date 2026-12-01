@@ -88,7 +88,7 @@ onMounted(account.load);
         class="flex min-h-11 items-center gap-3 rounded-xl px-3 text-base text-heading hover:bg-surface focus-visible:bg-surface focus-visible:outline-2 focus-visible:outline-brand"
         @click="close(false)"
       >
-        <LayoutPaveIcon name="settings" class="size-5" />
+        <PaveAssetIcon name="IconSettings" class="size-5" />
         {{ SETTINGS_TITLE }}
       </NuxtLink>
       <button
@@ -97,7 +97,7 @@ onMounted(account.load);
         class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-base text-danger hover:bg-surface focus-visible:bg-surface focus-visible:outline-2 focus-visible:outline-brand"
         @click="askSignOut"
       >
-        <LayoutPaveIcon name="signOut" class="size-5" />
+        <PaveAssetIcon name="IconSignOut" class="size-5" />
         {{ SETTINGS_SIGN_OUT }}
       </button>
     </div>

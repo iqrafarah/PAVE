@@ -42,30 +42,30 @@ onMounted(() => {
           <span class="truncate font-heading text-xl font-semibold text-heading">{{ account.state.value.fullName ?? SETTINGS_YOUR_ACCOUNT }}</span>
           <span class="truncate text-xs text-subtle">{{ account.state.value.email ?? SETTINGS_ACCOUNT_SUBTITLE }}</span>
         </span>
-        <LayoutPaveIcon name="chevronRight" class="size-3.5 text-brand" />
+        <PaveAssetIcon name="IconChevronRightSolid" class="size-5 text-brand" />
       </NuxtLink>
 
       <section :aria-labelledby="generalHeadingId" class="flex flex-col gap-3 pt-2">
         <SettingsSectionTitle :id="generalHeadingId" :title="SETTINGS_GENERAL" />
         <SettingsGroup>
-          <SettingsRow :to="SETTINGS_APPEARANCE_PATH" :title="PERSONAL_TITLE" icon="/images/settings/appearance.svg" :value="themeName" />
-          <SettingsRow :to="SETTINGS_LANGUAGE_PATH" :title="LANGUAGE_TITLE" icon="/images/settings/globe.svg" :value="languageName" is-value-name />
-          <SettingsRow :to="SETTINGS_NOTIFICATIONS_PATH" :title="ALERTS_SETTINGS_TITLE" icon="/images/settings/bell.svg" :value="alertsSummary" />
-          <SettingsRow :to="DEVICES_PATH" :title="DEVICES_TITLE" icon="/images/settings/phone.svg" />
+          <SettingsRow :to="SETTINGS_APPEARANCE_PATH" :title="PERSONAL_TITLE" icon="IconPaintBrushSolid" :value="themeName" />
+          <SettingsRow :to="SETTINGS_LANGUAGE_PATH" :title="LANGUAGE_TITLE" icon="IconGlobeEuropeAfricaSolid" :value="languageName" is-value-name />
+          <SettingsRow :to="SETTINGS_NOTIFICATIONS_PATH" :title="ALERTS_SETTINGS_TITLE" icon="IconBellSolid" :value="alertsSummary" />
+          <SettingsRow :to="DEVICES_PATH" :title="DEVICES_TITLE" icon="IconDevicePhoneMobileSolid" />
         </SettingsGroup>
       </section>
       <section :aria-labelledby="aylaHeadingId" class="flex flex-col gap-3 pt-2">
         <SettingsSectionTitle :id="aylaHeadingId" :title="SETTINGS_AYLA_PRIVACY" />
         <SettingsGroup>
-          <SettingsRow :to="SETTINGS_AYLA_PATH" :title="SETTINGS_AYLA" icon="/images/settings/chat.svg" :value="memorySummary" />
-          <SettingsRow :to="SETTINGS_PRIVACY_PATH" :title="SETTINGS_PRIVACY" icon="/images/settings/privacy.svg" />
+          <SettingsRow :to="SETTINGS_AYLA_PATH" :title="SETTINGS_AYLA" icon="IconChatBubbleLeftEllipsisSolid" :value="memorySummary" />
+          <SettingsRow :to="SETTINGS_PRIVACY_PATH" :title="SETTINGS_PRIVACY" icon="IconShieldCheckSolid" />
         </SettingsGroup>
       </section>
       <section :aria-labelledby="dataHeadingId" class="flex flex-col gap-3 pt-2">
         <SettingsSectionTitle :id="dataHeadingId" :title="RETENTION_SECTION" />
         <SettingsGroup>
-          <SettingsRow :to="SETTINGS_DATA_PATH" :title="RETENTION_TITLE" icon="/images/settings/clock.svg" :value="retentionSummary" />
-          <SettingsRow :to="SETTINGS_ARCHIVE_PATH" :title="RETENTION_ARCHIVE_TITLE" icon="/images/settings/archive.svg" />
+          <SettingsRow :to="SETTINGS_DATA_PATH" :title="RETENTION_TITLE" icon="IconClockSolid" :value="retentionSummary" />
+          <SettingsRow :to="SETTINGS_ARCHIVE_PATH" :title="RETENTION_ARCHIVE_TITLE" icon="IconArchiveBoxSolid" />
         </SettingsGroup>
       </section>
     </div>

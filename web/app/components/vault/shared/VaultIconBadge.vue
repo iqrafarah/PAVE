@@ -33,6 +33,6 @@ const fileIcon = computed(() => {
     aria-hidden="true"
   >
     <img v-if="fileIcon" :src="fileIcon" alt="" class="block" :style="{ width: `${size * 0.6}px`, height: `${size * 0.6}px` }" />
-    <VaultIcon v-else src="/images/vault/building.svg" :width="size * 0.46" :height="size * 0.46" />
+    <PaveAssetIcon v-else name="IconBuilding" :style="{ width: `${size * 0.34}px`, height: `${size * 0.34}px` }" />
   </span>
 </template>

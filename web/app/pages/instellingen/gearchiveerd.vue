@@ -148,7 +148,7 @@ const rowButton =
           <option value="oldest">{{ ARCHIVE_SORT_OLDEST }}</option>
           <option value="name">{{ ARCHIVE_SORT_NAME }}</option>
         </select>
-        <LayoutPaveIcon name="chevronDown" class="pointer-events-none absolute right-4 top-1/2 size-3 -translate-y-1/2 text-subtle" aria-hidden="true" />
+        <PaveAssetIcon name="IconChevronDown" class="pointer-events-none absolute right-4 top-1/2 size-3 -translate-y-1/2 text-subtle" />
       </label>
     </div>
 
@@ -158,7 +158,7 @@ const rowButton =
 
     <template v-else-if="kind === 'chats'">
       <div v-if="!chats.archivedConversations.value.length" class="flex flex-col items-center gap-2 py-8 text-center">
-        <VaultIcon src="/images/settings/archive.svg" class="size-8 text-brand" />
+        <PaveAssetIcon name="IconArchiveBoxSolid" class="size-8 text-brand" />
         <p class="text-base font-semibold text-heading">{{ ARCHIVE_CHATS_EMPTY_TITLE }}</p>
         <p class="max-w-80 text-sm text-subtle">{{ ARCHIVE_CHATS_EMPTY_BODY }}</p>
       </div>
@@ -170,7 +170,7 @@ const rowButton =
             class="flex min-h-11 min-w-0 flex-1 basis-48 items-center gap-3.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand text-white">
-              <VaultIcon src="/images/vault/icons/ChatBubbleLeftEllipsisSolid.svg" class="size-4.25" />
+              <PaveAssetIcon name="IconChatBubbleLeftEllipsisSolid" class="size-4.25" />
             </span>
             <span class="flex min-w-0 flex-col gap-0.5">
               <span translate="no" class="truncate text-base font-semibold text-heading">{{ chat.title }}</span>
@@ -191,7 +191,7 @@ const rowButton =
 
     <template v-else>
       <div v-if="!vault.state.value.archived.length" class="flex flex-col items-center gap-2 py-8 text-center">
-        <VaultIcon src="/images/settings/archive.svg" class="size-8 text-brand" />
+        <PaveAssetIcon name="IconArchiveBoxSolid" class="size-8 text-brand" />
         <p class="text-base font-semibold text-heading">{{ ARCHIVE_EVIDENCE_EMPTY_TITLE }}</p>
         <p class="max-w-80 text-sm text-subtle">{{ ARCHIVE_EVIDENCE_EMPTY_BODY }}</p>
       </div>
@@ -204,7 +204,7 @@ const rowButton =
             @click="openedItemId = item.id"
           >
             <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand text-white">
-              <VaultIcon src="/images/vault/icons/FolderSolid.svg" class="size-4.25" />
+              <PaveAssetIcon name="IconFolderSolid" class="size-4.25" />
             </span>
             <span class="flex min-w-0 flex-col gap-0.5">
               <span translate="no" class="truncate text-base font-semibold text-heading">{{ item.title }}</span>

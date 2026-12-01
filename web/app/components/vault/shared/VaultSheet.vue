@@ -63,7 +63,7 @@ function handleCancel(event: Event) {
           class="-mr-2 flex size-9 shrink-0 items-center justify-center rounded-field hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand"
           @click="requestClose"
         >
-          <VaultIcon src="/images/vault/close.svg" :width="13.6909" :height="13.6909" class="text-brand" />
+          <PaveAssetIcon name="IconXMark" class="size-6 text-brand" />
         </button>
       </div>
       <div tabindex="-1" autofocus class="min-h-0 flex-1 overflow-y-auto px-9 pb-1 pt-6 focus:outline-none max-sm:px-5">

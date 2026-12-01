@@ -22,7 +22,6 @@ const FONT_SAMPLES: Record<PaveFontStyle, string> = {
   serif: 'ui-serif, "New York", Georgia, "Times New Roman", serif',
   readable: '"Atkinson Hyperlegible", system-ui, sans-serif',
 };
-const AUTO_ICON = 'M12 3a9 9 0 1 0 0 18V3Z M12 3v18';
 const sync = computed(() => personal.sync.value);
 const syncMessage = computed(() => {
   if (sync.value.isLoading) return PERSONAL_SYNC_LOADING;
@@ -68,13 +67,13 @@ onMounted(personal.load);
       <h2 :id="ids.mode" :class="heading">{{ PERSONAL_DISPLAY_MODE }}</h2>
       <div role="radiogroup" :aria-labelledby="ids.mode" class="flex flex-wrap gap-2.5 [&>*]:flex-1">
         <SettingsChoice v-model="mode" name="pave-display-mode" value="auto" :label="PERSONAL_DISPLAY_AUTO">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="size-6"><circle cx="12" cy="12" r="9" /><path :d="AUTO_ICON" fill="currentColor" /></svg>
+          <PaveAssetIcon name="IconDevicePhoneSolid" class="size-6" />
         </SettingsChoice>
         <SettingsChoice v-model="mode" name="pave-display-mode" value="light" :label="PERSONAL_DISPLAY_LIGHT">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="size-6"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></svg>
+          <PaveAssetIcon name="IconSunSolid" class="size-6" />
         </SettingsChoice>
         <SettingsChoice v-model="mode" name="pave-display-mode" value="dark" :label="PERSONAL_DISPLAY_DARK">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="size-6"><path d="M20.5 14.3A8.8 8.8 0 0 1 9.7 3.5a8.8 8.8 0 1 0 10.8 10.8Z" /></svg>
+          <PaveAssetIcon name="IconMoonSolid" class="size-6" />
         </SettingsChoice>
       </div>
       <p class="text-xs/normal text-subtle">
@@ -86,10 +85,10 @@ onMounted(personal.load);
       <h2 :id="ids.view" :class="heading">{{ PERSONAL_VAULT_VIEW }}</h2>
       <div role="radiogroup" :aria-labelledby="ids.view" class="flex flex-wrap gap-2.5 [&>*]:flex-1">
         <SettingsChoice v-model="vaultView" name="pave-vault-view" value="list" :label="PERSONAL_VIEW_LIST">
-          <VaultIcon src="/images/settings/list.svg" class="size-6" />
+          <PaveAssetIcon name="IconListBulletSolid" class="size-6" />
         </SettingsChoice>
         <SettingsChoice v-model="vaultView" name="pave-vault-view" value="grid" :label="PERSONAL_VIEW_GRID">
-          <VaultIcon src="/images/settings/grid.svg" class="size-6" />
+          <PaveAssetIcon name="IconSquares2x2Solid" class="size-6" />
         </SettingsChoice>
       </div>
       <p class="text-xs/normal text-subtle">{{ PERSONAL_VAULT_HINT }}</p>

@@ -1,6 +1,8 @@
 // A place where the account is signed in (iOS PAVECore/Devices/SignedInDevice.swift): one session, described from the
 // browser or app that started it.
 
+import type { PaveAssetIconName } from '../icons/paveAssetIcons';
+
 export type DeviceKind = 'iPhone' | 'iPad' | 'mac' | 'windows' | 'android' | 'linux' | 'unknown';
 
 export interface SignedInDevice {
@@ -65,11 +67,11 @@ export function deviceName(device: SignedInDevice) {
   return device.kind === 'unknown' ? client : `${client} op ${KIND_NAMES[device.kind]}`;
 }
 
-export function deviceIcon(device: SignedInDevice) {
-  if (device.kind === 'iPhone' || device.kind === 'android') return '/images/settings/phone.svg';
-  if (device.kind === 'iPad') return '/images/settings/tablet.svg';
-  if (device.kind === 'unknown') return device.client === 'paveApp' ? '/images/settings/phone.svg' : '/images/settings/unknown.svg';
-  return '/images/settings/computer.svg';
+export function deviceIcon(device: SignedInDevice): PaveAssetIconName {
+  if (device.kind === 'iPhone' || device.kind === 'android') return 'IconDevicePhoneMobileSolid';
+  if (device.kind === 'iPad') return 'IconDeviceTabletSolid';
+  if (device.kind === 'unknown') return device.client === 'paveApp' ? 'IconDevicePhoneMobileSolid' : 'IconQuestionMarkCircleSolid';
+  return 'IconComputerDesktopSolid';
 }
 
 /** "Nu actief" or "Actief 2 uur geleden". */

@@ -138,11 +138,7 @@ function handleEnter() {
               @click="toggle(name)"
             >
               <span class="min-w-0 flex-1">{{ name }}</span>
-              <VaultIcon
-                :src="isSelected(name) ? '/images/vault/skill-check.svg' : '/images/vault/skill-add.svg'"
-                :width="isSelected(name) ? 16.464 : 16.9733"
-                :height="isSelected(name) ? 17.5 : 16.9733"
-              />
+              <PaveAssetIcon :name="isSelected(name) ? 'IconCheckCircleOutline' : 'IconPlusCircleOutline'" class="size-5.5" />
             </button>
           </li>
         </ul>
@@ -166,11 +162,7 @@ function handleEnter() {
                   <span>{{ row.name }}</span>
                   <span v-if="row.reason" class="text-[0.6875rem] font-medium opacity-80">{{ row.reason }}</span>
                 </span>
-                <VaultIcon
-                  :src="isSelected(row.name) ? '/images/vault/skill-check-ayla.svg' : '/images/vault/skill-add-light.svg'"
-                  :width="isSelected(row.name) ? 16.4704 : 16.9767"
-                  :height="isSelected(row.name) ? 17.5 : 16.9767"
-                />
+                <PaveAssetIcon :name="isSelected(row.name) ? 'IconCheckCircleOutline' : 'IconPlusCircleOutline'" class="size-5.5" />
               </button>
             </li>
           </ul>
@@ -197,7 +189,7 @@ function handleEnter() {
     <label :for="searchId" class="mb-3 mt-6.5 text-base font-semibold text-heading">{{ VAULT_SKILLS_ADD_OWN }}</label>
     <div class="relative">
       <div class="flex h-9.75 items-center gap-4 rounded-field border border-field-line bg-white pl-2.25 pr-3 focus-within:border-subtle">
-        <VaultIcon src="/images/vault/search.svg" :width="18" :height="18" class="text-brand" />
+        <PaveAssetIcon name="IconSearch" class="size-4 text-brand" />
         <input
           :id="searchId"
           v-model="query"

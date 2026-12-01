@@ -23,7 +23,7 @@ onMounted(() => {
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-5 overflow-y-auto bg-surface px-8 py-10" role="alert">
-    <LayoutEmptyState icon="folder" :title="ERROR_PAGE_TITLE" :message="ERROR_PAGE_MESSAGE" />
+    <LayoutEmptyState icon="IconExclamationCircleSolid" :title="ERROR_PAGE_TITLE" :message="ERROR_PAGE_MESSAGE" />
     <div class="flex flex-wrap justify-center gap-2.5">
       <button
         type="button"

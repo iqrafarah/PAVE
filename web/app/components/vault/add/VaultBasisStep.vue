@@ -64,7 +64,7 @@ function pick(file: File) {
           <span class="text-sm font-semibold text-heading">{{ VAULT_WITHOUT_FILE_TITLE }}</span>
           <span class="text-xs font-medium text-subtle">{{ VAULT_WITHOUT_FILE_MESSAGE }}</span>
         </span>
-        <VaultIcon src="/images/vault/chevron-right.svg" :width="8.14407" :height="14.2767" class="text-brand" />
+        <PaveAssetIcon name="IconChevronRight" class="h-3.5 w-2 text-brand" />
       </button>
 
       <!-- Demo (iOS VaultChoiceCard walletChoiceTitle): its own way through this window, with its own steps. -->
@@ -80,7 +80,7 @@ function pick(file: File) {
           </span>
           <span class="text-xs font-medium text-subtle">{{ VAULT_WALLET_CHOICE_MESSAGE }}</span>
         </span>
-        <VaultIcon src="/images/vault/chevron-right.svg" :width="8.14407" :height="14.2767" class="text-brand" />
+        <PaveAssetIcon name="IconChevronRight" class="h-3.5 w-2 text-brand" />
       </button>
     </template>
   </div>

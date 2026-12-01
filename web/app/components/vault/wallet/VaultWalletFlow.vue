@@ -160,7 +160,7 @@ onBeforeUnmount(() => (isBusy.value = false));
         class="-mr-2 flex size-9 shrink-0 items-center justify-center rounded-field hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-40"
         @click="emit('close')"
       >
-        <VaultIcon src="/images/vault/close.svg" :width="13.6909" :height="13.6909" class="text-brand" />
+        <PaveAssetIcon name="IconXMark" class="size-6 text-brand" />
       </button>
     </div>
 
@@ -196,7 +196,7 @@ onBeforeUnmount(() => (isBusy.value = false));
             </li>
           </ul>
           <p class="mt-1 flex items-start gap-2 text-xs/normal font-medium text-subtle">
-            <VaultIcon src="/images/vault/icons/InformationCircle.svg" class="mt-px size-4" />
+            <PaveAssetIcon name="IconInformationCircle" class="mt-px size-4" />
             {{ VAULT_WALLET_DEMO_MESSAGE }}
           </p>
         </div>
@@ -210,7 +210,7 @@ onBeforeUnmount(() => (isBusy.value = false));
           </li>
         </ul>
         <p class="mt-1 flex items-start gap-2 text-xs/normal font-medium text-subtle">
-          <VaultIcon src="/images/vault/icons/InformationCircle.svg" class="mt-px size-4" />
+          <PaveAssetIcon name="IconInformationCircle" class="mt-px size-4" />
           {{ VAULT_WALLET_DEMO_MESSAGE }}
         </p>
       </div>

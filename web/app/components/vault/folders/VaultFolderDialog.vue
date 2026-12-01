@@ -111,7 +111,7 @@ function takeProblem() {
         aria-hidden="true"
         inert
         :title="previewName"
-        :icon="VAULT_FOLDER_ICONS[icon]"
+        :icon="VAULT_FOLDER_OUTLINE_ICONS[icon]"
         :color="folderHex(color)"
         :surface="folderSurface(color)"
         :icon-color="folderIconColor(color)"
@@ -188,7 +188,7 @@ function takeProblem() {
               :value="option"
               class="sr-only"
             />
-            <VaultIcon :src="VAULT_FOLDER_ICONS[option]" class="size-5" />
+            <VaultIcon :src="VAULT_FOLDER_OUTLINE_ICONS[option]" class="size-5" />
             <span class="sr-only">{{ VAULT_FOLDER_ICON_TITLES[option] }}</span>
           </label>
         </div>
