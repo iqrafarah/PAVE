@@ -137,12 +137,18 @@ const whyNot = computed(() => {
   return shareable.value.length ? SHARE_CHOOSE_SOMETHING : SHARE_EMPTY;
 });
 const until = computed(() => shareEnd(draft.value.days));
-const fileNames = computed(() =>
-  items.value
-    .filter((item) => draft.value.content.files?.includes(item.id))
-    .flatMap((item) => shareDocuments(item, draft.value.content.hiddenFiles ?? []))
-    .map((file) => file.name),
-);
+const fileNames = computed(() => {
+  // The pdfs of an application go along as files too.
+  const applied = application.value;
+  const pdfs = applied ? (['cv', 'letter'] as const).filter((kind) => draft.value.content[kind]).map((kind) => `${applyPdfName(kind, applied.cv.name, applied.vacancy.company)}.pdf`) : [];
+  return [
+    ...pdfs,
+    ...items.value
+      .filter((item) => draft.value.content.files?.includes(item.id))
+      .flatMap((item) => shareDocuments(item, draft.value.content.hiddenFiles ?? []))
+      .map((file) => file.name),
+  ];
+});
 /** The share as it is now, with its looks, while the window polls. */
 const live = computed(() => (created.value ? (sharing.find(created.value.id) ?? created.value) : null));
 const latestLook = computed(() => live.value?.looks[0] ?? null);
