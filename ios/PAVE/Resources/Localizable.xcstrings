@@ -6763,6 +6763,23 @@
         }
       }
     },
+    "Bericht aan Ayla": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message to Ayla"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensahe pa Ayla"
+          }
+        }
+      }
+    },
     "Bericht wordt geladen": {
       "extractionState": "manual",
       "localizations": {
@@ -34764,23 +34781,6 @@
         }
       }
     },
-    "Skill-kompas": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skill compass"
-          }
-        },
-        "pap": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kompas di abilidat"
-          }
-        }
-      }
-    },
     "Sla over": {
       "extractionState": "manual",
       "localizations": {
@@ -43141,6 +43141,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ki tipo di trabou bo ta buska?"
+          }
+        }
+      }
+    },
+    "Wat werkgevers vragen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What employers ask for"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiko dunadónan di trabou ta pidi"
           }
         }
       }

@@ -90,6 +90,7 @@ struct AylaComposer: View {
                 .foregroundStyle(Color.ink)
                 .tint(.paveAccent)
                 .lineLimit(1...5)
+                .accessibilityLabel("Bericht aan Ayla")
                 .submitLabel(.send)
                 .focused(isFocused)
                 .onSubmit(send)

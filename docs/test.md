@@ -17,7 +17,7 @@ Hoe we de iOS-app van PAVE testen, wat eruit kwam, wat we verbeterden en wat dat
 | Soort | Wat we doen | Wanneer | Vraag |
 |---|---|---|---|
 | **Tijdens de ontwikkeling** (Workshop) | Elke wijziging nalopen op een echte iPhone Duo (dicht en open) en in de simulator op iPhone, open Duo en iPad. Een tweede reviewer (mens of AI) leest de code mee. Pull requests met goedkeuring van een teamlid. | Na elke wijziging | Doet het wat we bedoelden? |
-| **Automatisch** (Showroom) | Ruim 550 unit tests (Swift Testing) in `ios/PAVECore` en `ios/PAVETests`, waaronder een test die de inlogteksten van iOS naast die van web legt. Een stresstest met de lastigste realistische gegevens (`break-ui`). | Bij elke wijziging | Werkt het technisch correct? |
+| **Automatisch** (Showroom) | Ruim 550 unit tests (Swift Testing) in `ios/PAVECore` en `ios/PAVETests`, waaronder een test die de inlogteksten van iOS naast die van web legt. Een stresstest met de lastigste realistische gegevens (`break-ui`). End-to-end tests die de app zelf bedienen, van inloggen tot de cv-maker, op iPhone en Duo ([e2e.md](e2e.md)). | Bij elke wijziging | Werkt het technisch correct? |
 | **Met de doelgroep** (Lab) | Gebruikerstests met studenten: taken uitvoeren, hardop denken, tijd en succes meten. | Per sprint | Snapt, wil en kan de gebruiker het? |
 
 We trianguleren door dezelfde vraag uit minstens twee van deze drie te halen. Voorbeeld: "lukt het om met de goede code in te loggen?" kwam uit de gebruikerstest (4 van 5 zochten in hun mail) én uit het nalopen (de uitleg stond in een blokje dat niemand las).

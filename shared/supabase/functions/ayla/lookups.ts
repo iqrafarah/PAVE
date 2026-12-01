@@ -1,7 +1,7 @@
 // Facts Ayla looks up on the web instead of answering from memory: admission requirements, costs, dates of open days,
 // salaries, who offers a certificate. The search writes down what its pages say, numbered by page; Ayla answers from
 // that, and the pages go along as sources, so the user can check every fact.
-import { PROVIDER, SMALL } from './openrouter.ts'
+import { completionsURL, PROVIDER, SMALL } from './openrouter.ts'
 
 export interface LookupSource { title: string; url: string }
 export interface LookupResult { material: string; sources: LookupSource[] }
@@ -11,7 +11,7 @@ export const MAX_SOURCES = 4
 
 export function webLookup(apiKey: string, fetchImpl: typeof fetch = fetch, model = SMALL): LookUp {
   return async (question) => {
-    const response = await fetchImpl('https://openrouter.ai/api/v1/chat/completions', {
+    const response = await fetchImpl(completionsURL(), {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({

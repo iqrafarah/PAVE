@@ -5,15 +5,18 @@
 #   ios/scripts/integration-tests.sh --reset   start from an empty database first
 set -e
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-CLI="npx -y supabase@2.58.5"
+CLI="npx -y supabase@2.122.1"
 FAKE_PORT=55399
 ENV_FILE="$ROOT/shared/supabase/functions/.env"
 
 docker info >/dev/null 2>&1 || { echo "Start Docker first."; exit 1; }
 
 # The local edge functions talk to the fake OpenRouter. Docker reaches this Mac as host.docker.internal.
+# A real key in .env (for the evals) is kept aside and put back afterwards.
 RESTART=0
+BACKUP="${TMPDIR:-/tmp}/pave-integration-env.backup"
 if ! grep -q "host.docker.internal:$FAKE_PORT" "$ENV_FILE" 2>/dev/null; then
+  [ -f "$ENV_FILE" ] && cp "$ENV_FILE" "$BACKUP"
   printf '%s\n' \
     "# Local only (git-ignored): Ayla talks to the fake OpenRouter of ios/scripts/integration-tests.sh." \
     "OPENROUTER_API_KEY=fake-key" \
@@ -23,7 +26,7 @@ fi
 
 node "$ROOT/ios/scripts/fake-openrouter.mjs" &
 FAKE_PID=$!
-trap 'kill $FAKE_PID 2>/dev/null' EXIT INT TERM
+trap 'kill $FAKE_PID 2>/dev/null; [ -f "$BACKUP" ] && mv "$BACKUP" "$ENV_FILE"' EXIT INT TERM
 
 cd "$ROOT/shared"
 for arg in "$@"; do
