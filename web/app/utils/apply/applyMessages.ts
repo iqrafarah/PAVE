@@ -163,6 +163,12 @@ export function applyTimelineLine(what: ApplyTimelineKind) {
       return 'Kennismakingsgesprek';
     case 'deadline':
       return 'Deadline om te versturen';
+    case 'shared':
+      return `Gedeeld met ${what.recipient}`;
+    case 'looked':
+      return what.downloaded ? `${what.by ?? 'Iemand'} heeft je cv of brief gedownload` : `${what.by ?? 'Iemand'} heeft je sollicitatie bekeken`;
+    case 'stoppedSharing':
+      return `Delen met ${what.recipient} gestopt`;
   }
 }
 function sameDay(a: Date, b: Date) {

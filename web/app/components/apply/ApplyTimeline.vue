@@ -12,6 +12,9 @@ const ICONS: Record<ApplyTimelineEvent['what']['kind'], PaveAssetIconName> = {
   invited: 'IconCalendarDaysSolid',
   talk: 'IconChatBubbleLeftEllipsisSolid',
   deadline: 'IconClockSolid',
+  shared: 'IconArrowUpTraySolid',
+  looked: 'IconEyeSolid',
+  stoppedSharing: 'IconXMark',
 };
 
 const showsAll = ref(false);

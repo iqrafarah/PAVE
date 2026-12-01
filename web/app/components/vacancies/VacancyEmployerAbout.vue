@@ -12,6 +12,20 @@ const { state, canLookUp, lookUp } = useCompanyAbout(
   () => props.vacancy.city,
 );
 const titleId = useId();
+const sharing = useSharing();
+
+/** A share with this company, by its name in the recipient's organisation, while it still runs (iOS). */
+const share = computed(() => {
+  const company = props.vacancy.company.toLowerCase();
+  return sharing.state.value.shares.find((entry) => {
+    const organisation = entry.recipientOrganisation?.trim().toLowerCase();
+    return organisation && isShareLive(entry) && (organisation.includes(company) || company.includes(organisation));
+  }) ?? null;
+});
+
+onMounted(() => {
+  if (sharing.state.value.status !== 'ready') void sharing.loadShares();
+});
 
 const found = computed(() => (state.value.status === 'found' ? state.value.about : null));
 const details = computed(() => {
@@ -35,6 +49,7 @@ const link = 'rounded text-brand underline hover:text-ink focus-visible:outline-
         <PaveAssetIcon name="IconVaultBuildingOutline" class="size-4.5 text-brand" />
         {{ EMPLOYER_AGENCY }}
       </li>
+      <li v-if="share" class="text-xs font-medium text-brand">{{ employerShared(share.recipientName, share.looks.length) }}</li>
     </ul>
 
     <div v-if="found" class="flex flex-col gap-3">

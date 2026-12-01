@@ -26,7 +26,7 @@ const vacancy = computed(() => draft.value?.vacancy);
 const tracking = computed(() => studio.tracking.value);
 const distance = computed(() => (draft.value ? applyOpenDeadline(draft.value, now.value) : null));
 const invitation = computed(() => (tracking.value ? applyArrivedInvitation(tracking.value, now.value) : null));
-const events = computed(() => (tracking.value ? applyTimeline(tracking.value, now.value) : []));
+const events = computed(() => (tracking.value ? applyTimeline(tracking.value, now.value, shares.value) : []));
 const reports = computed(() => [...(draft.value?.practice ?? [])].reverse());
 const summary = computed(() => vacancy.value?.summary ?? '');
 const open = computed(() => studio.openRequirements.value);
@@ -73,7 +73,7 @@ onBeforeUnmount(() => {
     <div class="flex min-w-0 flex-col gap-5">
       <section :class="APPLY_CARD" class="flex flex-col gap-3.5 p-4">
         <div class="flex items-center gap-3.5">
-          <ApplyCompanyLogo :logo-url="vacancy.logoUrl" :size="52" />
+          <ApplyCompanyLogo :logo-url="vacancy.logoUrl" :company="vacancy.company" :city="vacancy.city" :size="52" />
           <div class="flex min-w-0 flex-col gap-0.5">
             <h2 class="break-words text-lg font-semibold text-heading">{{ vacancy.title }}</h2>
             <p class="break-words text-sm text-subtle">{{ [vacancy.company, vacancy.city].filter(Boolean).join(' · ') }}</p>

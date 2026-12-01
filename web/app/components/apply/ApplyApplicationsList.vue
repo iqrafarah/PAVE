@@ -37,7 +37,11 @@ async function remove() {
   if (source.value && !sources.value.includes(source.value)) source.value = null;
 }
 
-onMounted(() => applications.load());
+const sharing = useSharing();
+onMounted(() => {
+  void applications.load();
+  void sharing.loadShares();
+});
 </script>
 
 <template>

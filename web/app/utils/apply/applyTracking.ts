@@ -1,5 +1,7 @@
 import type { ApplyDeadlineDistance, ApplyDraft, ApplyInvitation, ApplyStatus, ApplyTimelineEvent, ApplyTracking, SwiftDate } from '~/types/apply';
+import type { ProfileShare } from '~/types/share';
 import { applyTracking, fromSwiftDate, toSwiftDate } from './applyDraft';
+import { shareRecipient } from '../share/share';
 
 // Where an application stands, as the user says it does (iOS ApplicationTracking, ApplicationInvitation,
 // ApplicationTimeline, ApplicationDeadline and VacancyDeadlineFinder). PAVE sends nothing to an employer.
@@ -76,13 +78,22 @@ export function applyOpenDeadline(draft: Pick<ApplyDraft, 'tracking'>, now: Date
  * Everything that happened with one application, from what you kept yourself: what is ahead first (the soonest on
  * top), then what happened, newest first.
  */
-export function applyTimeline(tracking: ApplyTracking, now: Date): ApplyTimelineEvent[] {
+export function applyTimeline(tracking: ApplyTracking, now: Date, shares: ProfileShare[] = []): ApplyTimelineEvent[] {
   const past: ApplyTimelineEvent[] = tracking.history.map((change, index) => ({
     id: `status-${index}`,
     date: fromSwiftDate(change.date),
     what: { kind: 'status', status: change.status },
     isAhead: false,
   }));
+  // What the shares of this application saw: made, looked at, stopped.
+  for (const share of shares) {
+    const recipient = shareRecipient(share);
+    past.push({ id: `shared-${share.id}`, date: new Date(share.createdAt), what: { kind: 'shared', recipient }, isAhead: false });
+    for (const look of share.looks) {
+      past.push({ id: `look-${look.id}`, date: new Date(look.date), what: { kind: 'looked', by: look.viewerName, downloaded: look.action === 'download' }, isAhead: false });
+    }
+    if (share.revokedAt) past.push({ id: `stopped-${share.id}`, date: new Date(share.revokedAt), what: { kind: 'stoppedSharing', recipient }, isAhead: false });
+  }
   const ahead: ApplyTimelineEvent[] = [];
   const invitation = applyArrivedInvitation(tracking, now);
   if (invitation) {

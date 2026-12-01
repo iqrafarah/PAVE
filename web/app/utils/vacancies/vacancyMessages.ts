@@ -79,6 +79,10 @@ export const EMPLOYER_LOOK_UP = 'Laat Ayla opzoeken';
 export const EMPLOYER_TRY_AGAIN = 'Opnieuw opzoeken';
 export const EMPLOYER_LOOK_UP_HINT =
   'Ayla zoekt op het web wat er voor een sollicitant toe doet. Alleen de naam en de plaats van het bedrijf gaan mee, niets over jou.';
+export function employerShared(recipient: string, looks: number) {
+  if (looks === 0) return `Je deelt met ${recipient}, nog niet bekeken`;
+  return `Je deelt met ${recipient}, ${looks === 1 ? '1 keer' : `${looks} keer`} bekeken`;
+}
 export const EMPLOYER_AGENCY = 'Uitzendbureau of bemiddelaar (herkend aan de naam)';
 export const EMPLOYER_SOURCES = 'Bronnen';
 export const EMPLOYER_FAILED = 'Opzoeken lukte nu niet. Probeer het opnieuw.';

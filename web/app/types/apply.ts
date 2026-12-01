@@ -173,7 +173,10 @@ export type ApplyTimelineKind =
   | { kind: 'status'; status: ApplyStatus }
   | { kind: 'invited' }
   | { kind: 'talk' }
-  | { kind: 'deadline' };
+  | { kind: 'deadline' }
+  | { kind: 'shared'; recipient: string }
+  | { kind: 'looked'; by: string | null; downloaded: boolean }
+  | { kind: 'stoppedSharing'; recipient: string };
 
 export interface ApplyTimelineEvent {
   id: string;

@@ -11,11 +11,14 @@ const tracking = computed(() => applyTracking(props.draft));
 const distance = computed(() => applyOpenDeadline(props.draft, new Date()));
 const source = computed(() => (vacancy.value.source === 'own' ? APPLY_SOURCE_NAMES.own : APPLY_SOURCE_NAMES.ayla));
 const changed = computed(() => applyChangedOn(fromSwiftDate(props.draft.updatedAt)));
+const sharing = useSharing();
+/** Shared now for this application: how often it was looked at (iOS ApplicationRow). */
+const liveShare = computed(() => sharing.state.value.shares.find((share) => share.content.vacancyID === vacancy.value.id && isShareLive(share)) ?? null);
 </script>
 
 <template>
   <li :class="APPLY_CARD" class="relative flex items-start gap-3.5 p-4 hover:bg-surface has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand">
-    <ApplyCompanyLogo :logo-url="vacancy.logoUrl" :size="44" />
+    <ApplyCompanyLogo :logo-url="vacancy.logoUrl" :company="vacancy.company" :city="vacancy.city" :size="44" />
     <div class="flex min-w-0 flex-1 flex-col gap-2">
       <div class="flex min-w-0 flex-col gap-0.5">
         <!-- The link covers the whole card; the delete button lies on top of it. -->
@@ -35,6 +38,7 @@ const changed = computed(() => applyChangedOn(fromSwiftDate(props.draft.updatedA
           <span class="sr-only">{{ APPLY_DEADLINE }}:</span>
           {{ applyDeadlineText(distance) }}
         </span>
+        <span v-if="liveShare" class="inline-flex h-6 items-center rounded-md bg-tint px-2 text-xs font-medium text-brand">{{ applySharedLooks(liveShare.looks.length) }}</span>
       </div>
       <p class="line-clamp-2 break-words text-xs text-subtle">{{ changed }}<template v-if="tracking.note"> · {{ tracking.note }}</template></p>
     </div>
