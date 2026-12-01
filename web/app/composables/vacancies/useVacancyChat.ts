@@ -61,8 +61,12 @@ export function useVacancyChat() {
     if (state.value.practice) ask(VACANCY_PRACTICE_STOP_QUESTION);
   }
 
-  /** Ends the practice at once, such as when the conversation changes. */
+  /**
+   * Another conversation opens: a practice that was going on ends at once. Not when the chat opens for a question
+   * that is still waiting; that question, and the practice it starts, belong to the chat that opens.
+   */
   function endPractice() {
+    if (state.value.pending) return;
     state.value.practice = null;
     state.value.nextContext = null;
   }

@@ -37,15 +37,16 @@ Meldingen (inbox, groepen, Recent verwijderd, beoordelen, beurs, seintje van de 
 - Web heeft de kant van de ontvanger al, de kant van de eigenaar nog niet. Volgens [`gap-analyse.md`](gap-analyse.md) is dit het grootste gat.
 - iOS: `ios/PAVE/Features/Profile/Sharing/`.
 
-### 3. Vacatures
-- Web toont alleen een raster kaarten (`AylaCanvas.vue`). Op web ontbreekt nog:
-  - de tabs Gevonden, Bewaard en Sollicitaties, en het detail met "Past bij jou" en "Wat je nog mist";
-  - bewaren in `saved_vacancies`;
-  - de vier knoppen (`context.task`);
-  - de statusregels `vacancySearch` en `vacancyMatch`;
-  - logo's (`company-logo`), filters, Skill-kompas en "Over {bedrijf}".
-- Vorm op web: het detail opent in het middenvlak, waar de kaarten nu staan, niet in een paneel van onderen.
-- iOS: `ios/PAVE/Features/Ayla/Cards/Vacancies/`, `ios/PAVE/Features/Vacancies/`.
+### 3. Vacatures (branch `feat/web/parity-vacancies`)
+- **Gebouwd:**
+  - De pagina Vacatures (`/vacatures`, in het menu) met de tabs Gevonden, Bewaard en Sollicitaties. Gevonden leest het nieuwste antwoord met vacatures uit `ayla_messages`, omdat een browsertab na herladen geen open chat heeft.
+  - Het detail met "Past bij jou" en "Wat je nog mist", in het middenvlak, op de pagina en in de chat (`VacancyDetail`, `VacancyChatBoard`).
+  - Bewaren in `saved_vacancies`, de vier knoppen (`context.task`), het oefengesprek dat doorloopt tot Stoppen, de statusregels `vacancySearch` en `vacancyMatch`, logo's (`company-logo`), filters, "Wat werkgevers vragen" en "Over {bedrijf}" (`company-about`).
+  - Solliciteren zet de vacature in `sessionStorage` (`pave:apply:vacancy`) en opent `/sollicitatie/nieuw` (punt 4).
+- **Nog te doen:**
+  - "Kies" en "Wijzig" bij welke gegevens Ayla gebruikte (hangt aan punt 5, "Kies zelf").
+  - "Je deelt met {naam}" bij Over {bedrijf} (hangt aan punt 2).
+  - Het verslag na een oefengesprek (punt 7).
 
 ### 4. Sollicitaties: cv, brief en Mijn sollicitatie
 - Staat nog niet op web (`application_drafts`).

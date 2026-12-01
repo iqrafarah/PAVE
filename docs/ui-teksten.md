@@ -679,3 +679,25 @@ Een flow met stappen heeft linksboven een pijl terug naar de vorige stap, en op 
 | Ayla doet meer met bewijs, plan en sollicitaties | Ik kon {titel} niet vinden in het archief. / {vaardigheid} staat er al bij. / Ik kon geen sollicitatie of vacature vinden bij {naam}. / onder een stap: Voor {datum} · {n} bewijsstukken (rood als de deadline voorbij is) / Watch: {titel} in je agenda zetten — Open je iPhone om het in je agenda te bewaren. |
 | Ayla: bestand bij bewijs, selectie, herhalen | Zal ik het bestand uit dit gesprek bij "{bewijs}" in je kluis zetten? / Zal ik "{bestand}" bij "{bewijs}" in je kluis zetten? / Ik zie geen bestand in dit gesprek. Stuur de foto of het bestand eerst hier. / De selectie {naam} staat klaar bij Profiel. Kijk hem na en bewaar hem. / agenda herhaalt elke dag, week of maand / Ayla ziet: niet geverifieerd, verificatie aangevraagd bij {organisatie}, wacht op antwoord |
 | Plan-eiland op de dichte Duo | Het eiland groeit uit de camera in de zijkolom naar links (ring en {n}/{m}); uitleg: Je plan staat hier — Tik op het eiland of veeg naar links voor je stappen. Houd vast om het hele plan te openen. Open Duo: het balkje onder de kop. |
+
+## Vacatures (web)
+
+De pagina Vacatures (`/vacatures`, in het menu onder Kluis) en de vacatures in de chat gebruiken de woorden van iOS hierboven. Een vacature opent in het middenvlak, waar de kaarten staan. Het iOS-scherm "Skill-kompas" heet "Wat werkgevers vragen". Alleen op web, of anders dan op iOS:
+
+| Onderdeel | Tekst |
+| --- | --- |
+| Menu en titel | Vacatures |
+| Terug | Terug naar Vacatures (pagina) / Terug naar de vacatures (chat) |
+| Laden | Vacatures laden… |
+| Vacature niet meer gevonden | Deze vacature staat niet meer bij wat Ayla vond of wat je bewaarde. |
+| Laden mislukt (Gevonden) | Wat Ayla laatst vond kon niet worden geladen. / Opnieuw proberen |
+| Bewaard leeg | Nog niets bewaard - Klik op Bewaren bij een vacature om hem hier terug te vinden, ook op je andere apparaten. |
+| Nog niet vergeleken | Ayla heeft deze vacature nog niet met je kluis vergeleken. Vraag het haar met Vraag Ayla. |
+| Volgorde (keuzelijst) | Volgorde: Zoals gevonden / Beste match eerst |
+| Vergelijken (chat) | Vergelijk / Gekozen / Kies nog een vacature om te vergelijken / Je kunt er 3 tegelijk vergelijken / Vergelijk {n} vacatures / Stop met kiezen |
+| Oefengesprek (chat) | Oefengesprek · {bedrijf} / Stoppen (jouw bericht: Ik wil stoppen met oefenen.) |
+| Vacatures ingeklapt in de chat | 1 vacature gevonden / {n} vacatures gevonden |
+| Voorbeeldvacature | Voorbeeld / Voorbeeldvacature / Een verzonnen vacature, als voorbeeld. |
+| Link naar de werkgever (schermlezer) | (opent bij de werkgever, in een nieuw tabblad) |
+| Over {bedrijf}, opzoeken mislukt | Opzoeken lukte nu niet. Probeer het opnieuw. |
+| Wat werkgevers vragen | Wat werkgevers vragen / Wat de vacatures vragen en wat je al kunt laten zien / Dat lukte niet. Probeer het opnieuw. / nieuw plan: {vaardigheid} leren — Werk aan {vaardigheid}, Zet je bewijs in je kluis (Een certificaat, project of feedback waaruit blijkt dat je het kunt.), Laat het verifiëren (Geverifieerd bewijs weegt zwaarder bij een werkgever.) |
