@@ -220,7 +220,9 @@ export function useVault() {
       .from('vault_items')
       .select(`${ITEM_SELECT},vault_item_folders(folder_id),${REQUEST_SELECT}`)
       .order('updated_at', { ascending: false });
-    if (!withRequests.error) return withRequests;
+    // Only a database without the requests is asked again: without a connection the next try fails the same way, and
+    // waiting for its retries only keeps the loading shapes on screen longer.
+    if (!withRequests.error || !isNotThereYet(withRequests.error)) return withRequests;
     const withFolders = await supabase
       .from('vault_items')
       .select(`${ITEM_SELECT},vault_item_folders(folder_id)`)
