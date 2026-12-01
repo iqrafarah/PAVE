@@ -13648,19 +13648,19 @@
         }
       }
     },
-    "Een pdf, foto of tekstbestand. Alleen de tekst gaat naar Ayla.": {
+    "Een pdf, Word-bestand, foto of tekstbestand. Alleen de tekst gaat naar Ayla.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A PDF, photo or text file. Only the text goes to Ayla."
+            "value": "A PDF, Word file, photo or text file. Only the text goes to Ayla."
           }
         },
         "pap": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un PDF, foto òf archivo di teksto. Solamente e teksto ta bai na Ayla."
+            "value": "Un PDF, archivo di Word, foto òf archivo di teksto. Solamente e teksto ta bai na Ayla."
           }
         }
       }
