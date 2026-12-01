@@ -245,6 +245,8 @@ async function send(questionText: string, input: 'text' | 'voice' = 'text') {
   const startedWithoutConversation = !conversationId.value;
   // Decided when sending, so nothing that happens while Ayla answers can drop it.
   const shouldLock = isNewChatLocked.value;
+  // Also decided now: once the chat exists it is no longer a new chat, so the plan it starts in is gone from view.
+  const startsInPlan = newChatPlan.value;
   conversation.redoError.value = null;
   aylaActions.clearSteps();
   text.value = '';
@@ -260,11 +262,11 @@ async function send(questionText: string, input: 'text' | 'voice' = 'text') {
     app: aylaActions.appState(chatId),
     ...(props.screen ? { context: { screen: props.screen } } : {}),
     ...(chatProjectId.value ? { projectId: chatProjectId.value } : {}),
-    ...(newChatPlan.value
-      ? { planId: newChatPlan.value.id, ...(plans.state.value.newChat?.stepId ? { planStepId: plans.state.value.newChat.stepId } : {}) }
+    ...(startsInPlan
+      ? { planId: startsInPlan.id, ...(plans.state.value.newChat?.stepId ? { planStepId: plans.state.value.newChat.stepId } : {}) }
       : {}),
     onConversationStarted(newId) {
-      if (newChatPlan.value) {
+      if (startsInPlan) {
         plans.state.value.newChat = null;
         plans.load(true);
       }
@@ -587,7 +589,8 @@ watch(
     if (ask.conversationId !== conversationId.value) return;
     if (!ask.conversationId && !newChatPlan.value) return;
     plans.state.value.askAtOnce = null;
-    send(ask.text);
+    // Not during the mount: the start page clears the chat when it mounts, after this, and would drop the answer.
+    setTimeout(() => send(ask.text));
   },
   { immediate: true },
 );
