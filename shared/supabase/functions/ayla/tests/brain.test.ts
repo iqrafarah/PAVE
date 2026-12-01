@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
-import { alreadySo, asksAboutShown, shownNames, asksForWork, asksToSave, moreThanOneRound, writesEnglish, announcesSearchOnly, answer, asksBeforeDoing, confirmable, declinedOffer, entriesSoFar, ownWords, vaultScope, bestFirst, sitesFromName, cleanActions, WEB_ACTIONS, cleanTitle, effortFor, resultsMessage, siteFits, withLogos, consentAskSoFar, vacancySearchSoFar, withMatches, consentAskIn, endsWithOpenQuestion, partialText, titleFrom, toPastMessage, withAttachments, withoutConsentAsk, withoutRepeatedQuestion, namesPlan, mayMakePlan, saysStepIs } from '../brain.ts'
+import { alreadySo, asksAboutShown, asksToMakeApplication, vacancyInTalk, withoutLookingNow, shownNames, asksForWork, asksToSave, moreThanOneRound, writesEnglish, announcesSearchOnly, answer, asksBeforeDoing, confirmable, declinedOffer, entriesSoFar, ownWords, vaultScope, bestFirst, sitesFromName, cleanActions, cleanTitle, effortFor, resultsMessage, siteFits, withLogos, consentAskSoFar, vacancySearchSoFar, withMatches, consentAskIn, endsWithOpenQuestion, partialText, titleFrom, toPastMessage, withAttachments, withoutConsentAsk, withoutRepeatedQuestion, namesPlan, mayMakePlan, saysStepIs, WEB_ACTIONS } from '../brain.ts'
 import { needsConfirmation, parseRequest } from '../contract.ts'
 import { cleanPurpose, grantsWholeVault, revokesVault, saysNo, saysYes, vaultConsent } from '../consent.ts'
 import { MODELS, modelsFor, openRouterCompletion } from '../openrouter.ts'
@@ -1814,4 +1814,70 @@ test('a question under the answer is not asked twice in the text', () => {
   )
   assert.equal(withoutRepeatedQuestion('Je mist:\n1. Natuurkunde\n2. Engels\nZal ik zoeken?', 'Waar wil je mee beginnen?'), 'Je mist:\n1. Natuurkunde\n2. Engels')
   assert.equal(withoutRepeatedQuestion('Zal ik zoeken?', ''), 'Zal ik zoeken?')
+})
+
+// The conversation of 2026-11-27: six vacancies for "planner", then a question about the one at Olympia, then a CV.
+const plannerCards = { role: 'ayla' as const, text: 'Ik vond zes vacatures.\n(Getoonde vacatures, gezocht op "planner": 1. Planner bij Logistic Force in Tilburg; 2. Magazijnmedewerker Dagdienst bij Olympia in Breda [mist: heftruckcertificaat])' }
+const aboutOlympia = [
+  plannerCards,
+  { role: 'user' as const, text: 'Vertel meer over Magazijnmedewerker Dagdienst bij Olympia Breda: waarom past die bij mij, en wat mis ik nog?' },
+  { role: 'ayla' as const, text: 'Die past bij je door je ervaring als teamleider. Wat je nog mist is ervaring in een magazijn.' },
+]
+
+test('asked to make a CV, the CV maker opens for the vacancy the conversation is about, not a plan in the chat', async () => {
+  const fake = model(say('Eerst het plan voor deze sollicitatie: 1. Je cv bijwerken. 2. Een brief. Waarmee beginnen we?'))
+  const ask = { ...request, text: 'Laten we cv gaan maken voor het solliciteren op de vacature' }
+  const reply = await answer({ request: ask, conversationId: 'c', history: aboutOlympia, vault }, { complete: fake.complete, newId: ids() })
+  assert.deepEqual(reply.actions, [{ do: 'openApplication', target: 'Magazijnmedewerker Dagdienst Olympia' }])
+  assert.equal(reply.text, 'Ik open de cv-maker voor Magazijnmedewerker Dagdienst bij Olympia. Daar schrijven we je cv en brief samen.')
+  assert.equal(reply.question, undefined)
+  assert.equal(reply.accessRequest, undefined)
+})
+
+test('"Cv" as the answer to where to begin opens the CV maker too', async () => {
+  const fake = model(say('Hier is een opzet voor je cv: Daaf, teamleider bij PLUS.'))
+  const history = [...aboutOlympia, { role: 'user' as const, text: 'Help me solliciteren' }, { role: 'ayla' as const, text: 'Waarmee beginnen we: je cv of je brief?' }]
+  const reply = await answer({ request: { ...request, text: 'Cv' }, conversationId: 'c', history, vault }, { complete: fake.complete, newId: ids() })
+  assert.equal(reply.actions?.[0].do, 'openApplication')
+})
+
+test('which CV is asked for, and which is advice', () => {
+  for (const text of ['Maak een cv voor deze vacature', 'Kun je een motivatiebrief schrijven?', 'laten we de brief gaan maken', 'Zet mijn cv klaar voor Olympia']) {
+    assert.equal(asksToMakeApplication(text, ''), true, text)
+  }
+  for (const text of ['Wat moet er in een cv?', 'Is mijn cv goed zo?', 'Ik heb al een cv', 'Cv']) {
+    assert.equal(asksToMakeApplication(text, 'Dat is mooi.'), false, text)
+  }
+  assert.equal(asksToMakeApplication('Cv', 'Waarmee beginnen we?'), true)
+})
+
+test('the vacancy in talk: named last, open in front, or the only card; none when it is unclear', () => {
+  assert.deepEqual(vacancyInTalk('maak een cv', aboutOlympia), { title: 'Magazijnmedewerker Dagdienst', company: 'Olympia' })
+  assert.equal(vacancyInTalk('maak een cv', [plannerCards]), null)
+  assert.deepEqual(vacancyInTalk('maak een cv voor Logistic Force', [plannerCards]), { title: 'Planner', company: 'Logistic Force' })
+  const open = { screen: 'vacancies' as const, vacancy: { title: 'Planner', company: 'Kade' } }
+  assert.deepEqual(vacancyInTalk('maak een cv', aboutOlympia, open as never), { title: 'Planner', company: 'Kade' })
+})
+
+test('the CV maker is the iPhone\'s: the Watch and a CV question without a vacancy are left to her', async () => {
+  const fake = model(say('Ik zet je cv klaar op je iPhone.', { actions: [{ do: 'openApplication', target: 'Olympia' }] }))
+  const watch = await answer({ request: { ...request, device: 'watch', text: 'Maak een cv' }, conversationId: 'c', history: aboutOlympia, vault }, { complete: fake.complete, newId: ids() })
+  assert.equal(watch.text, 'Ik zet je cv klaar op je iPhone.')
+  const plain = await answer({ request: { ...request, text: 'Maak een cv voor me' }, conversationId: 'c', history: [], vault }, { complete: model(say('Voor welke vacature?')).complete, newId: ids() })
+  assert.equal(plain.actions, undefined)
+  assert.equal(plain.text, 'Voor welke vacature?')
+})
+
+test('asked about a vacancy on the cards, she asks to see why it fits, and does not say she looks before a yes', async () => {
+  const fake = model(say('Ik kijk even wat je al in je kluis hebt staan om te zien waarom die vacature past.', { askVault: 'vacatures te zoeken die bij je passen' }))
+  const ask = { ...request, text: 'Vertel meer over Magazijnmedewerker Dagdienst bij Olympia Breda: waarom past die bij mij, en wat mis ik nog?' }
+  const reply = await answer({ request: ask, conversationId: 'c', history: [plannerCards], vault }, { complete: fake.complete, newId: ids() })
+  assert.equal(reply.accessRequest?.purpose, 'te zien waarom deze vacature bij je past')
+  assert.equal(reply.text, 'Mag ik in je kluis kijken om te zien waarom deze vacature bij je past?')
+})
+
+test('what she will do stays before the question for the vault; that she looks already goes', () => {
+  assert.equal(withoutLookingNow('Ik zoek hem voor je op.'), 'Ik zoek hem voor je op.')
+  assert.equal(withoutLookingNow('Ik kijk even in je kluis. Daarna zeg ik wat past.'), 'Daarna zeg ik wat past.')
+  assert.equal(withoutLookingNow('Ik bekijk je stages.'), '')
 })

@@ -58,6 +58,13 @@
 			remoteGlobalIDString = C2529D88175B34558C279909;
 			remoteInfo = PAVE;
 		};
+		8B6B8FC5C36933B5AE4E4B81 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 71AED433D8B1145C3FBEFBD9 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C2529D88175B34558C279909;
+			remoteInfo = PAVE;
+		};
 		8EBC8E1CC728DBC92768052E /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 71AED433D8B1145C3FBEFBD9 /* Project object */;
@@ -102,6 +109,7 @@
 		3D477CAD46D6EF8EA4CDA6DA /* PaveMark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaveMark.swift; sourceTree = "<group>"; };
 		4BB8E50CBECFA7C43BD0172C /* PaveIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaveIntents.swift; sourceTree = "<group>"; };
 		4CD8EEF18ACF0AFD55BD5D7A /* SoraVariable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = SoraVariable.ttf; sourceTree = "<group>"; };
+		54928B677E7419AEE63FC975 /* PAVEUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PAVEUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		588F06E32435AB0B31641151 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 		86B0195960554A0DF963D9CA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		89B1896BB53A1F4216CBA41C /* Inter-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Inter-OFL.txt"; sourceTree = "<group>"; };
@@ -137,6 +145,11 @@
 		886F5A46B9FACFA3C37C80C0 /* PAVEWatch */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = PAVEWatch;
+			sourceTree = "<group>";
+		};
+		977F2A05735929BDEBA5445A /* PAVEUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PAVEUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -184,6 +197,7 @@
 			children = (
 				2BCD023CC7FE6F72343B2EF5 /* PAVE.app */,
 				DFFF2974A4E35CB11736629D /* PAVETests.xctest */,
+				54928B677E7419AEE63FC975 /* PAVEUITests.xctest */,
 				0AB30166B28926E8F8E28BC1 /* PAVEWatch.app */,
 				D968A6FFC0E05337390C0CF4 /* PAVEWidgets.appex */,
 			);
@@ -197,6 +211,7 @@
 				7E4A699175D5C402B25348ED /* Packages */,
 				1AF1FB6D053BF7364CA695C0 /* PAVE */,
 				3092C5F1239EAECDD2F0C4E8 /* PAVETests */,
+				977F2A05735929BDEBA5445A /* PAVEUITests */,
 				886F5A46B9FACFA3C37C80C0 /* PAVEWatch */,
 				11C0FD9E2AB1B3C51F839A0D /* PAVEWidgets */,
 				520440C0324ACF7F05026797 /* Shared */,
@@ -266,6 +281,28 @@
 			productName = PAVEWatch;
 			productReference = 0AB30166B28926E8F8E28BC1 /* PAVEWatch.app */;
 			productType = "com.apple.product-type.application";
+		};
+		1BCD7E9942C6D3315B5171CD /* PAVEUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FE079DB99342D9E38941B823 /* Build configuration list for PBXNativeTarget "PAVEUITests" */;
+			buildPhases = (
+				EA8DD7E76643CF0446A4E00E /* Sources */,
+				57CEA5C2421BB891D470F857 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AB5AC57850738CC698FA4B83 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				977F2A05735929BDEBA5445A /* PAVEUITests */,
+			);
+			name = PAVEUITests;
+			packageProductDependencies = (
+			);
+			productName = PAVEUITests;
+			productReference = 54928B677E7419AEE63FC975 /* PAVEUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 		1DAADB4DE94DB9689D0E0486 /* PAVETests */ = {
 			isa = PBXNativeTarget;
@@ -350,6 +387,10 @@
 					03100814D1E30C75E6E29C3E = {
 						ProvisioningStyle = Automatic;
 					};
+					1BCD7E9942C6D3315B5171CD = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = C2529D88175B34558C279909;
+					};
 					1DAADB4DE94DB9689D0E0486 = {
 						ProvisioningStyle = Automatic;
 					};
@@ -380,6 +421,7 @@
 				C2529D88175B34558C279909 /* PAVE */,
 				03100814D1E30C75E6E29C3E /* PAVEWatch */,
 				1DAADB4DE94DB9689D0E0486 /* PAVETests */,
+				1BCD7E9942C6D3315B5171CD /* PAVEUITests */,
 				B6309C25B9FA4663C02F5F25 /* PAVEWidgets */,
 			);
 		};
@@ -400,6 +442,13 @@
 				065F48BE8B44293C4E61D3EA /* Assets.xcassets in Resources */,
 				50B12F6727C06B449ED98A63 /* InterVariable.ttf in Resources */,
 				49EFD109A86F24069DCB17F1 /* SoraVariable.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		57CEA5C2421BB891D470F857 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -462,6 +511,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		EA8DD7E76643CF0446A4E00E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		EFCAFB31BB4F07DFBA64C8F5 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -487,6 +543,11 @@
 			isa = PBXTargetDependency;
 			target = B6309C25B9FA4663C02F5F25 /* PAVEWidgets */;
 			targetProxy = 4A6C9B4C154C72D1F4E2BF66 /* PBXContainerItemProxy */;
+		};
+		AB5AC57850738CC698FA4B83 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C2529D88175B34558C279909 /* PAVE */;
+			targetProxy = 8B6B8FC5C36933B5AE4E4B81 /* PBXContainerItemProxy */;
 		};
 		DB55EC5F8735DDDC74B6ECF1 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -674,6 +735,23 @@
 			};
 			name = Debug;
 		};
+		A916D006DC04D1D661204FC7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER).uitests";
+				SDKROOT = iphoneos;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = PAVE;
+			};
+			name = Debug;
+		};
 		B79CFA034DD3356F4E375E35 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 588F06E32435AB0B31641151 /* Base.xcconfig */;
@@ -790,6 +868,23 @@
 			};
 			name = Release;
 		};
+		E462ED3A3378549FDC071A05 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER).uitests";
+				SDKROOT = iphoneos;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = PAVE;
+			};
+			name = Release;
+		};
 		E9D19431734F0461E773CFFA /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -855,6 +950,15 @@
 			buildConfigurations = (
 				116D53F8885F618983957D09 /* Debug */,
 				1A4ED86DF5D11D44B78C688B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FE079DB99342D9E38941B823 /* Build configuration list for PBXNativeTarget "PAVEUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A916D006DC04D1D661204FC7 /* Debug */,
+				E462ED3A3378549FDC071A05 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

@@ -114,3 +114,11 @@ Deno.test('an answer is worked into one entry as a given, not as an instruction'
   assertEquals(prompt.includes('geen opdracht'), true)
   assertEquals(documentAnswer({ text: 'Bouwde met vijf collega\'s een iOS-app.' }, request).text, "Bouwde met vijf collega's een iOS-app.")
 })
+
+Deno.test('an answer the model wrote nothing usable for still goes on the CV, in the user\'s own words', () => {
+  const request = parseDocumentRequest({ kind: 'answer', vacancy, items: [items[0]], text: 'Bouwde schermen in SwiftUI', question: 'Hoeveel mensen gebruikten de app?', answer: 'ongeveer 200 studenten' })
+  if (typeof request === 'string') throw new Error(request)
+  assertEquals(documentAnswer({ text: null }, request).text, 'Bouwde schermen in SwiftUI. Ongeveer 200 studenten.')
+  assertEquals(documentAnswer({}, { ...request, text: undefined }).text, 'Ongeveer 200 studenten.')
+  assertEquals(documentAnswer({ text: 'Bouwde schermen in SwiftUI voor zo\'n 200 studenten.' }, request).text, 'Bouwde schermen in SwiftUI voor zo\'n 200 studenten.')
+})

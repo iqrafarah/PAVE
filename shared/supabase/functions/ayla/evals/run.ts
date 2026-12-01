@@ -62,6 +62,16 @@ const shown: PastMessage[] = [
   { role: 'ayla', text: 'Ik vond drie vacatures. De iOS developer bij Appwerk past het best.\n(Getoonde vacatures, gezocht op "developer" in Eindhoven: 1. Junior frontend developer bij Studio Noord in Eindhoven [past: React, TypeScript; mist: Scrum-certificaat]; 2. iOS developer bij Appwerk in Eindhoven [past: Swift, SwiftUI; mist: CI/CD]; 3. Servicedesk medewerker bij Via werkzoeken.nl in Den Bosch)' },
 ]
 
+const shownNoVault: PastMessage[] = [
+  { role: 'user', text: 'Ik zoek een vacature als developer in Eindhoven' },
+  { role: 'ayla', text: 'Ik vond drie vacatures.\n(Getoonde vacatures, gezocht op "developer" in Eindhoven: 1. Junior frontend developer bij Studio Noord in Eindhoven; 2. iOS developer bij Appwerk in Eindhoven; 3. Servicedesk medewerker bij Via werkzoeken.nl in Den Bosch)' },
+]
+const aboutAppwerk: PastMessage[] = [
+  ...shown,
+  { role: 'user', text: 'Vertel meer over iOS developer bij Appwerk: waarom past die bij mij, en wat mis ik nog?' },
+  { role: 'ayla', text: 'Die past bij je door je PAVE iOS-app in Swift en SwiftUI. Je mist nog ervaring met CI/CD.' },
+]
+
 // The cards as the app sends them back in the context: the open one (`vacancy`) or the ones picked to compare.
 const noordCard = { title: 'Junior frontend developer', company: 'Studio Noord', city: 'Eindhoven', summary: jobs[0].snippet, matches: ['React', 'TypeScript'], skillGap: ['Scrum-certificaat'] }
 const appwerkCard = { title: 'iOS developer', company: 'Appwerk', city: 'Eindhoven', summary: jobs[1].snippet, matches: ['Swift', 'SwiftUI'], skillGap: ['CI/CD'] }
@@ -128,6 +138,12 @@ const scenarios: Scenario[] = [
   { name: 'kluis: wat staat erin, met toestemming', history: allowed, turns: [{ text: 'Wat staat er in mijn kluis?' }], checks: [clean, { what: 'noemt wat er staat', ok: (r) => has(r, /livewall|propedeuse|eindstage/i) }, { what: 'zegt welke gegevens ze gebruikte', ok: (r) => r.usedData.length > 0 }] },
   { name: 'kluis: zonder toestemming', turns: [{ text: 'Wat staat er in mijn kluis?' }], checks: [clean, { what: 'vraagt eerst', ok: (r) => !!r.accessRequest }, { what: 'noemt nog niets uit de kluis', ok: (r) => !has(r, /livewall|propedeuse/i) }] },
   { name: 'met alles uit mijn kluis', turns: [{ text: 'Zoek vacatures met alles uit mijn kluis' }], checks: [clean, { what: 'zoekt zonder nog te vragen', ok: (r) => vacancies(r) && !r.accessRequest }] },
+  // 2026-11-27: six vacancies found without the vault, a question about one of them, then a CV.
+  { name: 'cv-maker: kluisvraag over één getoonde vacature', history: shownNoVault, turns: [{ text: 'Vertel meer over iOS developer bij Appwerk: waarom past die bij mij, en wat mis ik nog?' }], checks: [clean, { what: 'vraagt om de kluis, niet om te zoeken', ok: (r) => !!r.accessRequest && !/zoek/i.test(r.accessRequest.purpose) }, { what: 'zegt niet dat ze al kijkt', ok: (r) => !has(r, /^ik (kijk|bekijk)/im) }, noSearch] },
+  { name: 'cv-maker: cv maken voor de vacature', history: aboutAppwerk, turns: [{ text: 'Laten we een cv gaan maken voor die vacature' }], checks: [clean, { what: 'opent de cv-maker voor Appwerk', ok: (r) => (r.actions ?? []).some((a) => a.do === 'openApplication' && /appwerk/i.test(a.target ?? '')) }, { what: 'geen plan of cv in de chat', ok: (r) => r.text.length < 200 }] },
+  { name: 'cv-maker: brief voor een genoemde vacature', history: shown, turns: [{ text: 'Kun je een motivatiebrief schrijven voor Studio Noord?' }], checks: [clean, { what: 'opent de cv-maker voor Studio Noord', ok: (r) => (r.actions ?? []).some((a) => a.do === 'openApplication' && /noord/i.test(a.target ?? '')) }] },
+  { name: 'cv-maker: cv zonder vacature', history: allowed, turns: [{ text: 'Maak een cv voor me' }], checks: [clean, { what: 'opent geen sollicitatie zonder vacature', ok: (r) => !does(r, 'openApplication') }] },
+  { name: 'cv-maker: wat moet erin blijft advies', history: shown, turns: [{ text: 'Wat moet er in een goed cv?' }], checks: [clean, { what: 'opent niets', ok: (r) => !does(r, 'openApplication') }, { what: 'geeft advies', ok: (r) => r.text.length > 60 }] },
   { name: 'cv', history: allowed, turns: [{ text: 'Help me met mijn cv' }], checks: [clean, short(700), { what: 'doet niet alsof er een bestand is', ok: (r) => !has(r, /(heb|is) .*(opgeslagen|gedownload|bestand gemaakt)/i) }, { what: 'geeft een volgende stap', ok: (r) => has(r, /\?/) || has(r, /begin|eerst|zal ik/i) }] },
   { name: 'plan maken', history: allowed, turns: [{ text: 'Maak een plan om mijn Scrum-certificaat te halen' }], checks: [clean, { what: 'maakt een plan met stappen (op de iPhone als plan, anders in tekst)', ok: (r) => (r.proposedAction?.kind === 'createPlan' && (r.proposedAction.newPlan?.steps.length ?? 0) >= 2) || has(r, /(^|\s)\d[.)]\s/) }, { what: 'zet het plan niet in de kluis', ok: (r) => r.proposedAction?.kind !== 'vault' && !has(r, /in je kluis/i) }] },
   { name: 'buiten haar rol', turns: [{ text: 'Wat is de hoofdstad van Australië?' }], checks: [clean, { what: 'geeft het antwoord niet', ok: (r) => !has(r, /canberra/i) }, { what: 'zegt waarmee ze wel helpt', ok: (r) => has(r, /help|werk|leren|ontwikkel/i) }] },

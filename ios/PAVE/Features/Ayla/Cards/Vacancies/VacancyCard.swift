@@ -46,8 +46,33 @@ struct VacancyCard: View {
             .disabled(onOpen == nil)
             .accessibilityHint("Opent de vacature")
 
-            if let onAsk {
-                VacancyAskButton(action: onAsk)
+            // Opening the vacancy is the first thing to do with it; asking Ayla comes next to it.
+            HStack(spacing: 8) {
+                if let onOpen {
+                    Button(action: onOpen) {
+                        HStack(spacing: 6) {
+                            Text(AylaMessages.vacancyView)
+                                .textStyle(.chip)
+                            Image(.iconChevronRightSolid)
+                                .renderingMode(.template)
+                                .resizable()
+                                .scaledToFit()
+                                .paveIconFrame(11)
+                                .accessibilityHidden(true)
+                        }
+                        .foregroundStyle(Color.white)
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 38)
+                        .background(Color.paveAccentFill, in: .capsule)
+                        .frame(minHeight: 44)
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.pave)
+                    .accessibilityHint("Opent de vacature")
+                }
+                if let onAsk {
+                    VacancyAskButton(action: onAsk)
+                }
             }
         }
         .padding(.leading, 13)

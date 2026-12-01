@@ -387,6 +387,9 @@ struct NotificationsScreen: View {
             }
             .background(Color.canvas.ignoresSafeArea())
             .mainScreenToolbar("Meldingen", onShowMenu: onShowMenu)
+            // Knopmodus: the filter changes as you swipe; swipe through the meldingen and press to open one; a press
+            // without a choice marks everything read.
+            .cameraControlMenus("notifications", menus: cameraMenus, press: { markAllRead() }, pressTitle: "alles gelezen")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { moreMenu }
             }
@@ -779,6 +782,26 @@ struct NotificationsScreen: View {
         let all = ids(of: notification)
         readIDs.formUnion(all)
         Task { for id in all { await onMarkRead?(id) } }
+    }
+
+    private var cameraMenus: [CameraMenu] {
+        let shown = Array(visibleNotifications.prefix(25))
+        var menus = [CameraMenu(
+            id: "notifications-filter", title: "Filter", symbol: "line.3.horizontal.decrease.circle",
+            items: NotificationTab.allCases.map(\.title), selected: NotificationTab.allCases.firstIndex(of: tab) ?? 0,
+            onSwipe: { index in
+                guard NotificationTab.allCases.indices.contains(index) else { return }
+                withAnimation(.snappy(duration: 0.2)) { tab = NotificationTab.allCases[index] }
+            }
+        )]
+        if !shown.isEmpty {
+            menus.append(CameraMenu(
+                id: "notifications-list", title: "Meldingen", symbol: "bell", items: shown.map(\.title), keys: shown.map(\.id),
+                onPress: { index in if shown.indices.contains(index) { open(shown[index]) } },
+                pressTitle: "openen"
+            ))
+        }
+        return menus
     }
 
     private func markAllRead() {

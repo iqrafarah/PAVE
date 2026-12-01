@@ -62,7 +62,7 @@ enum VaultMessages {
         case .validationAlreadyPending: "Voor dit bewijs staat al een verificatieaanvraag open."
         case .validationItemUnavailable: "Dit bewijs kan niet meer worden aangevraagd. Vernieuw de kluis en probeer opnieuw."
         case .validationInvalidChoice: "Deze organisatie- of contactkeuze is niet meer geldig. Kies opnieuw."
-        case .validationNotAuthorized: "Deze persoon mag dit soort bewijs niet bevestigen. Kies iemand anders."
+        case .validationNotAuthorized: "Deze persoon mag dit soort bewijs niet verifiëren. Kies iemand anders."
         case .fileRejected: "Dit bestand kan niet in je kluis. Kies een PDF, Word-bestand, tekst of foto tot 20 MB."
         case .unavailable, .missingColumn: "Er ging iets mis. Probeer het zo nog een keer."
         }

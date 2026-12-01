@@ -21,6 +21,7 @@ struct AylaShelfComposer: View {
                 .lineLimit(1...4)
                 .textStyle(.input)
                 .foregroundStyle(Color.ink)
+                .accessibilityLabel("Bericht aan Ayla")
                 .focused($isFocused)
                 .submitLabel(.send)
                 .onSubmit(send)

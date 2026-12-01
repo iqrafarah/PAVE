@@ -72,6 +72,8 @@ struct AylaChatScreen: View {
     @State private var vacancyTab = VacancyList.Tab.found
     @State private var bottomBarHeight: CGFloat = 0
     @State private var scrollPosition = ScrollPosition(edge: .bottom)
+    /// How far the conversation can scroll, for the Camera Control slider.
+    @State private var scrollRoom: CGFloat = 0
     @State private var isAttachMenuOpen = false
     @State private var isChoosingFile = false
     @State private var isChoosingPhotos = false
@@ -102,6 +104,9 @@ struct AylaChatScreen: View {
     @State private var isAwayFromBottom = false
     /// The offline line above the text field; the conversation makes room for it, so it never covers a message.
     @State private var offlineNoticeHeight: CGFloat = 0
+    /// Ayla's steps above the text field; the conversation makes room for them too, so they never cover a card. The
+    /// room stays when they go, until you send again: the card you are about to tap does not move under your finger.
+    @State private var activityPillHeight: CGFloat = 0
     @AppStorage(AylaVoiceTextSetting.key) private var showsVoiceText = true
     private let connection = PaveConnection.shared
 
@@ -252,7 +257,7 @@ struct AylaChatScreen: View {
 
                 content(
                     height: proxy.size.height,
-                    bottomMargin: isOverVacancies ? sheetHeight - proxy.safeAreaInsets.bottom : bottomBarHeight + bottomGap + offlineNoticeHeight
+                    bottomMargin: isOverVacancies ? sheetHeight - proxy.safeAreaInsets.bottom : bottomBarHeight + bottomGap + offlineNoticeHeight + activityPillHeight
                 )
                 // The plan of this chat, just under the header; it stays while talking, so you go through the steps
                 // hands-free with Ayla and still see where you are.
@@ -307,7 +312,7 @@ struct AylaChatScreen: View {
         .animation(reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.4), value: shelf)
         .animation(reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.35, bounce: 0.18), value: isAttachMenuOpen)
         .toolbar { toolbar }
-        .cameraControlMenus("chat", menus: cameraMenus, press: isTalking ? { stopVoice() } : nil)
+        .cameraControlMenus("chat", menus: cameraMenus, press: isTalking ? { stopVoice() } : nil, pressTitle: isTalking ? "stoppen met praten" : nil)
         .photosPicker(isPresented: $isChoosingPhotos, selection: $photoItems, maxSelectionCount: max(1, AylaAttachment.maxCount - model.attachments.count), matching: .images, preferredItemEncoding: .compatible)
         .onChange(of: photoItems) { _, items in
             guard !items.isEmpty else { return }
@@ -528,17 +533,9 @@ struct AylaChatScreen: View {
         .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
-        .onChange(of: model.entries.last?.id) {
-            // A new answer from Ayla replaces what she said about something she did in the app.
-            localReply = nil
-            guard !isVoiceActive, let last = model.entries.last, last.role == .ayla, !Self.vacancies(in: last).isEmpty else { return }
-            // First the answer and its card in the chat, then the panel comes up over it.
-            Task {
-                try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 700))
-                guard model.entries.last?.id == last.id, !isVoiceActive else { return }
-                openVacancies(from: last.id)
-            }
-        }
+        // A new answer from Ayla replaces what she said about something she did in the app. Vacancies she found stay
+        // on their card in the chat until you tap it: the panel coming up by itself was too much.
+        .onChange(of: model.entries.last?.id) { localReply = nil }
         .onChange(of: model.conversationID) { old, _ in
             // A new conversation getting its id while Ayla answers is still the same chat: the page stays open.
             if !model.isAnswering { shelf = nil }
@@ -680,6 +677,7 @@ struct AylaChatScreen: View {
             if !actionSteps.isEmpty, shelf == nil, !isVoiceStageUp {
                 AylaActivityPill(steps: actionSteps)
                     .padding(.horizontal, 21)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height + 10 } action: { activityPillHeight = $0 }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
             if !isTalking, headAnswer != nil || (asksYesNoByHead && headGestures.isReceiving) {
@@ -932,6 +930,10 @@ struct AylaChatScreen: View {
         } action: { _, isAway in
             isAwayFromBottom = isAway
         }
+        .onScrollGeometryChange(for: CGFloat.self) { max(0, $0.contentSize.height - $0.containerSize.height) } action: { _, room in
+            // In steps of a screen, so the slider is not rebuilt while the conversation grows a line at a time.
+            if abs(room - scrollRoom) > 200 || (room == 0) != (scrollRoom == 0) { scrollRoom = room }
+        }
         .onChange(of: model.entries.count) { scrollToBottom() }
         .onChange(of: openVacanciesID) { scrollToBottom() }
         .onChange(of: bottomBarHeight) { scrollToBottom() }
@@ -940,6 +942,7 @@ struct AylaChatScreen: View {
         // leave the last message under the "Ayla denkt na" blocks: once more when that has settled.
         .onChange(of: model.phase) { _, phase in
             guard phase == .thinking else { return }
+            if actionSteps.isEmpty { activityPillHeight = 0 }
             scrollToBottom()
             Task {
                 try? await Task.sleep(for: .milliseconds(500))
@@ -947,6 +950,7 @@ struct AylaChatScreen: View {
             }
         }
         .onChange(of: offlineNoticeHeight) { if !isAwayFromBottom { scrollToBottom() } }
+        .onChange(of: activityPillHeight) { if !isAwayFromBottom { scrollToBottom() } }
     }
 
     @ViewBuilder
@@ -1875,6 +1879,12 @@ struct AylaChatScreen: View {
             menus.append(CameraMenu(id: "concept", title: "Bewijs", symbol: "doc.badge.plus", items: [AylaMessages.conceptAdd], onPress: { _ in
                 openProposedEvidence(from: reply)
             }))
+        }
+        // Sliding through the conversation: at the right the newest, at the left the start.
+        if !isTalking, scrollRoom > 0, !model.entries.isEmpty {
+            menus.append(.slider(id: "chat-scroll", title: "Scrollen", symbol: "arrow.up.and.down", value: 1) { value in
+                withAnimation(.easeOut(duration: 0.15)) { scrollPosition.scrollTo(y: CGFloat(value) * scrollRoom) }
+            })
         }
         let chats = Array(model.conversationList.visible.sorted { $0.updatedAt > $1.updatedAt }.prefix(8))
         if !chats.isEmpty, !isTalking {
@@ -3109,6 +3119,7 @@ struct AylaChatScreen: View {
         case "openApplications":
             guard let openDestination else { return .failed(AylaMessages.actionUnavailable) }
             closeShelf()
+            model.opensApplications = true
             openDestination(.vacancies)
         case "openApplication":
             // An application you already have by its job or company; else the vacancy that is open or the one counted.
@@ -3117,7 +3128,10 @@ struct AylaChatScreen: View {
             let known = AylaAppAction.best(action.target, in: named).flatMap { found in drafts.first { $0.id == found.id }?.vacancy }
             let shown = shownVacancies
             let counted = action.place.flatMap { place in shown.indices.contains(place == -1 ? shown.count - 1 : place) ? shown[place == -1 ? shown.count - 1 : place] : nil }
-            guard let vacancy = known ?? counted ?? pageDriver.vacancy ?? (drafts.count == 1 ? drafts[0].vacancy : nil) else {
+            // A vacancy on the cards by its job or company ("Magazijnmedewerker Olympia"): a new application for it.
+            let onCards = AylaAppAction.best(action.target, in: shown.map { AylaAppCommand.Named(id: $0.id, name: "\($0.title) \($0.company)") })
+                .flatMap { found in shown.first { $0.id == found.id } }
+            guard let vacancy = known ?? counted ?? onCards ?? pageDriver.vacancy ?? (drafts.count == 1 ? drafts[0].vacancy : nil) else {
                 return .failed(AylaMessages.actionNoApplication(action.target ?? "die vacature"))
             }
             closeShelf()
