@@ -133,13 +133,18 @@ const isMakingPlan = computed(
     asksForNewPlan(lastQuestion.value) &&
     (conversation.state.value.isWriting || (Boolean(activeId.value) && plans.state.value.makingPlanFor === activeId.value)),
 );
-const showsSteps = computed(() => (Boolean(chatPlan.value) || isMakingPlan.value) && !showsChats.value);
+const hasPlan = computed(() => Boolean(chatPlan.value) || isMakingPlan.value);
+const showsSteps = computed(() => hasPlan.value && !showsChats.value);
+// The plan Ayla just made in this chat: its steps come in one after another.
+const freshPlanId = ref<string | null>(null);
 // Another chat or a plan that was just made: its steps show first, and a folded panel opens for a new plan.
 watch([activeId, () => chatPlan.value?.id], ([id, planId], [previousId, previousPlanId]) => {
   showsChats.value = false;
   const isNewPlan = Boolean(planId) && !previousPlanId && id === previousId;
+  freshPlanId.value = isNewPlan ? (planId ?? null) : null;
   if (isNewPlan && isCollapsed.value) setCollapsed(false);
 });
+watch(showsChats, () => (freshPlanId.value = null));
 const status = computed(() => chats.state.value.status);
 const hasNoChats = computed(() => status.value === 'ready' && chats.visibleConversations.value.length === 0);
 
@@ -247,10 +252,11 @@ async function lockSelected() {
   else if (activeId.value === item.id) await navigateTo(newChatPath(route));
 }
 
+// The drawer becomes visible at once (so it can take the focus) and hidden only after it has slid out.
 const asideClass = computed(() => {
-  if (isDrawerOpen.value) return 'visible translate-x-0 shadow-xl';
-  if (isCollapsed.value) return 'invisible -translate-x-full';
-  return 'invisible -translate-x-full md:visible md:static md:translate-x-0';
+  if (isDrawerOpen.value) return 'visible translate-x-0 shadow-xl transition-[translate]';
+  if (isCollapsed.value) return 'invisible -translate-x-full transition-[translate,visibility]';
+  return 'invisible -translate-x-full transition-[translate,visibility] md:visible md:static md:translate-x-0';
 });
 
 function getFocusable() {
@@ -307,7 +313,9 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="contents">
-    <div v-if="isDrawerOpen" class="fixed inset-0 z-30 bg-ink/40" aria-hidden="true" @click="closeDrawer" />
+    <Transition name="motion-fade">
+      <div v-if="isDrawerOpen" class="fixed inset-0 z-30 bg-ink/40" aria-hidden="true" @click="closeDrawer" />
+    </Transition>
     <aside
       ref="aside"
       aria-label="Chatgeschiedenis"
@@ -315,7 +323,7 @@ onBeforeUnmount(() => {
       :aria-modal="isDrawerOpen ? 'true' : undefined"
       :class="[asideClass, { 'md:hidden': isCollapsed && !isDrawerOpen }]"
       :style="{ '--ayla-sidebar-w': `${width}px` }"
-      class="quiet-scroll fixed inset-y-0 left-0 z-40 flex w-66.5 flex-col border-r md:w-(--ayla-sidebar-w) border-rail-line bg-sidebar transition-transform motion-reduce:transition-none"
+      class="quiet-scroll fixed inset-y-0 left-0 z-40 flex w-66.5 flex-col border-r md:w-(--ayla-sidebar-w) border-rail-line bg-sidebar duration-(--duration-spring) ease-(--ease-out-ui) motion-reduce:transition-none"
       @keydown.esc="selection.isSelecting.value ? selection.stop() : closeDrawerAndReturnFocus()"
       @keydown="trapFocus"
     >
@@ -323,9 +331,9 @@ onBeforeUnmount(() => {
       <div
         :class="[
           transcript.length ? 'border-b border-rail-line' : '',
-          !transcript.length ? 'min-h-0 flex-1' : showsSteps ? 'h-92 shrink-0' : 'h-76.75 shrink-0',
+          !transcript.length ? 'min-h-0 flex-1' : hasPlan ? 'h-92 shrink-0' : 'h-76.75 shrink-0',
         ]"
-        class="flex flex-col"
+        class="flex flex-col transition-[height] duration-(--duration-base) ease-(--ease-out-ui)"
       >
         <div class="flex items-center pl-5.5 pr-5.25 pt-4.75">
           <NuxtLink
@@ -358,7 +366,10 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- In a plan's chat the steps take the place of the chats, under a pill to the chats (Figma FEDDIES 1363:2656). -->
-        <div v-if="showsSteps" class="flex min-h-0 flex-1 flex-col">
+        <!-- The steps and the chats take each other's place sideways: the chats come from the left, where the pill points. -->
+        <div class="flex min-h-0 flex-1 flex-col" :style="{ '--slide-from': showsSteps ? 1 : -1 }">
+        <Transition name="motion-slide" mode="out-in">
+        <div v-if="showsSteps" key="steps" class="flex min-h-0 flex-1 flex-col">
           <button
             type="button"
             :aria-label="PLAN_TO_CHATS_LABEL"
@@ -369,15 +380,14 @@ onBeforeUnmount(() => {
             {{ PLAN_TO_CHATS }}
           </button>
           <div class="flex min-h-0 flex-1 flex-col pb-4 pl-5 pr-5.25 pt-3.5">
-            <PlanChatPanel v-if="chatPlan" :plan="chatPlan" />
-            <p v-else role="status" class="flex items-center gap-3.5 font-step text-sm font-semibold text-subtle">
-              <span class="size-5 animate-spin rounded-full border-2 border-step-ring border-t-brand motion-reduce:animate-none" aria-hidden="true" />
-              {{ PLAN_MAKING }}
-            </p>
+            <Transition name="motion-fade" mode="out-in">
+              <PlanChatPanel v-if="chatPlan" :key="chatPlan.id" :plan="chatPlan" :is-fresh="chatPlan.id === freshPlanId" />
+              <PlanMakingSteps v-else />
+            </Transition>
           </div>
         </div>
 
-        <div v-else class="min-h-0 flex-1 space-y-5.25 overflow-y-auto px-5.5 pb-4" :class="chatPlan ? 'pt-3.5' : 'pt-9.5'">
+        <div v-else key="chats" class="min-h-0 flex-1 space-y-5.25 overflow-y-auto px-5.5 pb-4" :class="chatPlan ? 'pt-3.5' : 'pt-9.5'">
           <!-- Back to the steps of this chat's plan, in the same place as the pill to the chats. -->
           <button
             v-if="chatPlan"
@@ -459,6 +469,8 @@ onBeforeUnmount(() => {
             @remove="removeChat"
             @lock="askToLock"
           />
+        </div>
+        </Transition>
         </div>
 
         <!-- Selecting: what to do with the chosen chats. A solid strip, so the chats never shine through the buttons. -->
