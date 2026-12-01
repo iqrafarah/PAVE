@@ -39,6 +39,7 @@ async function sendInvite() {
 }
 
 onMounted(() => {
+  if (!secret) return;
   load();
   timer = setInterval(load, 10_000);
 });
@@ -47,9 +48,10 @@ onBeforeUnmount(() => clearInterval(timer));
 
 <template>
   <div class="flex flex-col gap-5">
-    <LayoutEmptyState v-if="problem === 'wrong_key'" icon="IconBriefcase" title="Geen toegang" message="Deze werkgeverssleutel klopt niet." />
+    <LayoutEmptyState v-if="!secret || problem === 'wrong_key'" icon="IconBriefcase" title="Geen toegang" message="Deze werkgeverssleutel klopt niet." />
     <LayoutEmptyState v-else-if="problem === 'failed' && !inbox" icon="IconBriefcase" title="Niet geladen" message="De inbox kon niet worden geladen. Probeer het opnieuw." />
-    <template v-else-if="inbox">
+    <p v-else-if="!inbox" role="status" class="py-10 text-center text-sm text-subtle">Even laden…</p>
+    <template v-else>
       <section>
         <p class="text-xs font-semibold uppercase tracking-wide text-brand">Werkgever-modus</p>
         <h1 class="font-heading text-2xl font-semibold text-heading">{{ inbox.employer?.name }}</h1>
