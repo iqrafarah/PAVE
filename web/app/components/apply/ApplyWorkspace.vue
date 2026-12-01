@@ -185,7 +185,7 @@ onBeforeUnmount(() => studio.settle());
               <PaveAssetIcon name="IconDatabase" class="size-4 text-brand" />
               {{ APPLY_AYLA_MAY_USE }}
             </span>
-            <span class="text-xs text-subtle">{{ applyAylaMayUseCount(studio.itemsForAyla.value.length, studio.shownSources.value) }}</span>
+            <span class="text-xs text-subtle">{{ applyAylaMayUseCount(studio.shownForAyla.value, studio.shownSources.value) }}</span>
           </button>
         </div>
       </ApplyCanvas>

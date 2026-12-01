@@ -501,6 +501,7 @@ export const APPLY_PANEL_CLOSE = 'Paneel sluiten';
 export const APPLY_MISSING = 'Wat je nog mist';
 export const APPLY_AYLA_MAY_USE = 'Wat Ayla mag gebruiken';
 export function applyAylaMayUseCount(count: number, total: number) {
+  if (total === 0) return 'Nog geen bewijs op je cv';
   return `${count} van de ${total} bewijsstukken op je cv`;
 }
 export const APPLY_SAID_GALLERY = 'Kies een ontwerp voor je cv en brief. Ze zijn al ingevuld met wat in je kluis staat; wisselen kan later altijd.';
