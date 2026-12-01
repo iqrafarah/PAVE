@@ -259,7 +259,7 @@ final class SharingModel {
             profiles?.removeAll { $0.id == profile.id }
             return true
         } catch {
-            problem = SharingMessages.loadFailed
+            problem = SharingMessages.actionFailed
             return false
         }
     }

@@ -3119,6 +3119,7 @@ struct AylaChatScreen: View {
         case "openApplications":
             guard let openDestination else { return .failed(AylaMessages.actionUnavailable) }
             closeShelf()
+            model.opensApplications = true
             openDestination(.vacancies)
         case "openApplication":
             // An application you already have by its job or company; else the vacancy that is open or the one counted.
