@@ -592,6 +592,22 @@ Delen is tijdelijk, per onderdeel te kiezen, te pauzeren en in te trekken (kick-
 | Ontvanger | {n} geverifieerd / {n} bewijsstukken / {n} bestanden om te openen / Gedeeld met {ontvanger} · nog {tijd} · alleen bekijken / Bestand / Bestanden / Open / Geverifieerd door {organisatie} / Hier gaat geen bestand mee. Vraag het aan degene die dit deelde als je meer wilt zien. |
 | Sollicitatie openen | Terug naar Sollicitaties (pijl terug in plaats van een kruisje, binnen de app naast het menu) |
 
+### Profiel en delen (web)
+
+De pagina Profiel op web gebruikt dezelfde woorden als iOS hierboven. Alleen wat op web anders of nieuw is, staat hier.
+
+| Waar | Tekst |
+|---|---|
+| Vorm | Links de lijst (profielkaart, Nu gedeeld, Selecties, Meer, Eerder gedeeld), rechts wat je opent. Zonder keuze staat rechts Wie keek er. / Terug naar Profiel (klein scherm) |
+| Deelscherm | Maak QR-code leidt eerst naar Controleer en deel; pas na Deel bestaat de link (web heeft geen Face ID). / Over jou: Naam, regel onder je naam, e-mail en profielfoto / Kies minstens één bewijsstuk. / Annuleer / Klaar |
+| Meer opties | Organisatie / Naam van wat je deelt / Waarvoor / Mag downloaden: Zet je dit aan, dan kan de ontvanger de bestanden bewaren. Bewaren kun je daarna niet meer terugdraaien. Staat het uit, dan kan de ontvanger alleen kijken; helemaal tegenhouden dat iemand een schermafbeelding maakt, kan geen enkele app. |
+| Link | Kopieer link / Gekopieerd / Stuur link (alleen als de browser dat kan) / QR-code voor {ontvanger} |
+| Selectie | Hoeveel laat je zien: Uitgebreid, Kort / Kort: alleen titel, organisatie, periode en status. Uitgebreid: ook de beschrijving en vaardigheden. Een bestand gaat alleen mee als je dat aanzet. / De selectie kon niet worden verwijderd. Probeer het opnieuw. / Klik op een rij (in plaats van Tik) |
+| Eén gedeeld profiel | Je hebt dit ingetrokken. De link werkt niet meer en wat erbij bewaard was, is gewist. / Dit is verlopen. De link werkt niet meer. / Niet meer gevonden: Dit staat niet meer in je lijst. |
+| Voorbeeld | Voorbeeld: zo ziet de ontvanger je gegevens op de webpagina. / Geverifieerd, Niet geverifieerd / Dit bewijs staat niet meer in je kluis, dus de ontvanger ziet het niet. |
+| Wie keek er | Wat nog te zien is, stop je hier in één klik. |
+| Mijn beursdag | Waar je solliciteerde op de beurs en wie je uitnodigde / Uitnodigingen / Hier liet je je kaartje achter / {werkgever} · Achtergelaten op {datum} / Je profiel ging mee. Stoppen kan hier bij Profiel, onder Nu gedeeld. / Nog niets van de beurs: Scan op de beurs een stand of een poster met PAVE op je iPhone en laat je kaartje achter. Alles van je beursdag komt hier. / Bekijk de banenbeurs |
+
 ## Terug en sluiten (iOS)
 
 Een flow met stappen heeft linksboven een pijl terug naar de vorige stap, en op de eerste stap Annuleer. Een blad dat je in één keer invult, heeft rechtsboven een kruisje. Met iets ingevuld vraagt PAVE eerst of je wilt stoppen, ook als je het blad naar beneden veegt.

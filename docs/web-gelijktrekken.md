@@ -32,10 +32,18 @@ Meldingen (inbox, groepen, Recent verwijderd, beoordelen, beurs, seintje van de 
   - "Laat Ayla nakijken" op de pagina van een plan (iOS `PlanMessages.reviewPlan`).
   - De keuze bij een voorstel naar het account (`account_state`, `planEdit/decisions`) zodra die tabel er is; nu blijft die in de browser.
 
-### 2. Profiel en delen
-- `pages/profiel.vue` is nog een lege staat. iOS heeft Snel delen, selecties, beheren (pauzeren, verlengen, intrekken), "Wie keek er" en Mijn beursdag.
-- Web heeft de kant van de ontvanger al, de kant van de eigenaar nog niet. Volgens [`gap-analyse.md`](gap-analyse.md) is dit het grootste gat.
-- iOS: `ios/PAVE/Features/Profile/Sharing/`.
+### 2. Profiel en delen (branch `feat/web/parity-profile`)
+- **Gebouwd** (`pages/profiel.vue`, `components/share/`, `composables/share/useSharing.ts`):
+  - de profielkaart met Snel delen, en het ene deelscherm: je profiel, een selectie of een soort ontvanger, "Pas aan" per bewijsstuk en bestand, met wie, hoe lang, "Meer opties" en "Bekijk wat zij zien";
+  - eerst "Controleer en deel", dan pas bestaat de link, met QR-code, het moment dat iemand kijkt en "Stop met delen";
+  - Selecties (`share_profiles`): maken, aanpassen, verwijderen en delen;
+  - beheren (`profile_shares`): pauzeren, hervatten, verlengen, intrekken, en het voorbeeld voor de ontvanger;
+  - "Wie keek er" (`profile_share_views`), "Zo gaan we met je gegevens om" en Mijn beursdag (`fair_applications`) met antwoorden op een uitnodiging.
+- **Nog te doen:**
+  - een sollicitatie delen met cv en brief (wacht op de cv-maker van punt 4, die de pdf's maakt);
+  - de voorstellen bij een afgeronde sollicitatie ("Toegang intrekken?"); nu alleen "Verloopt binnen een dag";
+  - "Alles pauzeren" en "Alles intrekken" in één keer.
+- Alleen op iOS: een QR-code scannen, snel solliciteren op de beurs en de stands die je vandaag scande.
 
 ### 3. Vacatures
 - Web toont alleen een raster kaarten (`AylaCanvas.vue`). Op web ontbreekt nog:
