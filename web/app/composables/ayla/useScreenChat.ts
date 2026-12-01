@@ -20,6 +20,7 @@ export function useScreenChat() {
   }
 
   watch(chatId, showChat);
+  useOpenChatPresence(() => conversation.state.value.conversationId);
 
   onMounted(() => {
     if (chatId.value) showChat(chatId.value);
