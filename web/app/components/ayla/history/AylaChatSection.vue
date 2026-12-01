@@ -46,7 +46,8 @@ const isCollapsed = useCollapsed(props.collapseKey);
     <div v-show="!isCollapsed" :id="listId" class="mt-2 space-y-0.5">
       <!-- Extra rows above the chats, such as the pinned projects in Vastgezet. -->
       <slot />
-      <ul class="space-y-0.5">
+      <!-- A new chat comes in at the top and the others make room; a deleted one goes and the rest close up. -->
+      <TransitionGroup tag="ul" name="motion-list" class="relative space-y-0.5">
       <AylaChatRow
         v-for="conversation in conversations"
         :key="conversation.id"
@@ -61,7 +62,7 @@ const isCollapsed = useCollapsed(props.collapseKey);
         @remove="emit('remove', conversation)"
         @lock="emit('lock', conversation)"
       />
-      </ul>
+      </TransitionGroup>
     </div>
   </section>
 </template>
