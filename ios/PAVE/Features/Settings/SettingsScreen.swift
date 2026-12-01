@@ -18,6 +18,7 @@ struct SettingsScreen: View {
     enum SettingsDestination: String, CaseIterable, Hashable {
         case appearance
         case language
+        case cameraControl
         case devices
         case ayla
         case notifications
@@ -29,6 +30,7 @@ struct SettingsScreen: View {
             switch self {
             case .appearance: SettingsMessages.appearance
             case .language: SettingsMessages.language
+            case .cameraControl: "Cameraknop"
             case .devices: DevicesMessages.title
             case .ayla: "Ayla"
             case .notifications: "Meldingen"
@@ -37,6 +39,14 @@ struct SettingsScreen: View {
             case .archive: RetentionMessages.archiveTitle
             }
         }
+    }
+
+    @Environment(PaveCameraControl.self) private var cameraControl: PaveCameraControl?
+
+    private var cameraControlSummary: String? {
+        guard let cameraControl else { return nil }
+        _ = cameraControl.enabledChanged
+        return cameraControl.isEnabled ? "Aan" : "Uit"
     }
 
     var body: some View {
@@ -51,6 +61,7 @@ struct SettingsScreen: View {
                         SettingsRow(icon: .iconGlobeEuropeAfricaSolid, title: SettingsMessages.language, value: PaveLanguageStore.shared.language.nativeName, opens: .language)
                         SettingsRow(icon: .iconBellSolid, title: "Meldingen", opens: .notifications)
                         SettingsRow(icon: .iconDevicePhoneMobileSolid, title: DevicesMessages.title, opens: .devices)
+                        SettingsRow(icon: .iconDevicePhoneSolid, title: "Cameraknop", value: cameraControlSummary, opens: .cameraControl)
                     }
 
                     SettingsSectionTitle(title: SettingsMessages.aylaAndPrivacy)
@@ -81,6 +92,7 @@ struct SettingsScreen: View {
                 switch destination {
                 case .appearance: SettingsAppearanceScreen()
                 case .language: SettingsLanguageScreen()
+                case .cameraControl: SettingsCameraControlScreen()
                 case .devices: SignedInDevicesScreen()
                 case .ayla: SettingsAylaScreen()
                 case .notifications: SettingsNotificationsScreen()

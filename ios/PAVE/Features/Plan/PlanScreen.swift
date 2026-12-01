@@ -49,6 +49,8 @@ struct PlanScreen: View {
                 }
             }
             .background(Color.canvas.ignoresSafeArea())
+            // Knopmodus: swipe through your plans and press to open one; a press without a choice makes a new one.
+            .cameraControlMenus("plans", menus: cameraMenus, press: model.isAvailable ? { createsPlan = true } : nil, pressTitle: PlanMessages.newPlan.lowercased())
             .mainScreenToolbar(PlanMessages.title, onShowMenu: onShowMenu)
             .toolbar {
                 if !model.plans.isEmpty, model.isAvailable {
@@ -126,6 +128,16 @@ struct PlanScreen: View {
     }
 
     /// A native list, for the swipe actions; the rows keep PAVE's own cards.
+    private var cameraMenus: [CameraMenu] {
+        let plans = model.activePlans + model.finishedPlans
+        guard !plans.isEmpty else { return [] }
+        return [CameraMenu(
+            id: "plans", title: PlanMessages.title, symbol: "map", items: plans.map(\.name), keys: plans.map(\.id),
+            onPress: { index in if plans.indices.contains(index) { model.openPlanID = plans[index].id } },
+            pressTitle: "openen"
+        )]
+    }
+
     private var list: some View {
         List {
             if !model.activePlans.isEmpty {

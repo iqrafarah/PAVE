@@ -37,6 +37,7 @@
         }
       }
     },
+    "!": {},
     "%@": {},
     "%@ %@": {
       "localizations": {
@@ -1982,6 +1983,23 @@
         }
       }
     },
+    "%@: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %@"
+          }
+        }
+      }
+    },
     "(geen onderwerp)": {
       "extractionState": "manual",
       "localizations": {
@@ -2494,6 +2512,7 @@
       }
     },
     "9:41": {},
+    "Aa": {},
     "Aan": {
       "extractionState": "manual",
       "localizations": {
@@ -6013,6 +6032,23 @@
         }
       }
     },
+    "Ayla-menu": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayla menu"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menú di Ayla"
+          }
+        }
+      }
+    },
     "Ayla: %@": {
       "extractionState": "manual",
       "localizations": {
@@ -6162,6 +6198,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pensa riba dos pregunta pa nan"
+          }
+        }
+      }
+    },
+    "Bedien PAVE met de cameraknop. De camera staat daarvoor aan zolang PAVE open is (het groene bolletje van iOS), maar neemt niets op en bewaart niets.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control PAVE with the camera button. The camera is on for that while PAVE is open (the green dot of iOS), but it records and keeps nothing."
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maneha PAVE ku e boton di kamera. E kamera ta prendí p'esei miéntras PAVE ta habrí (e puntu bèrdè di iOS), pero e no ta graba ni warda nada."
           }
         }
       }
@@ -8988,6 +9041,23 @@
         }
       }
     },
+    "Cameraknop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera button"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boton di kamera"
+          }
+        }
+      }
+    },
     "Categorie": {
       "extractionState": "manual",
       "localizations": {
@@ -10803,6 +10873,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "No por a karga e organisashonnan. Purba atrobe."
+          }
+        }
+      }
+    },
+    "De pagina's die je met de knop opent.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The pages you open with the button."
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E páginanan ku bo ta habri ku e boton."
           }
         }
       }
@@ -12898,6 +12985,23 @@
         }
       }
     },
+    "Doet wat je koos. Koos je niets, dan doet het scherm zijn eigen ding, of: %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Does what you chose. If you chose nothing, the screen does its own thing, or: %@."
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta hasi loke bo a skohe. Si bo no a skohe nada, e pantaya ta hasi su mes kos, of: %@."
+          }
+        }
+      }
+    },
     "Donker": {
       "extractionState": "manual",
       "localizations": {
@@ -13149,6 +13253,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bira bo kabes pa e siguiente, hasi si ku bo kabes pa tende mas tokante dje"
+          }
+        }
+      }
+    },
+    "Druk in: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press: %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primi: %@"
           }
         }
       }
@@ -14428,6 +14549,23 @@
         }
       }
     },
+    "Extra": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extra"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekstra"
+          }
+        }
+      }
+    },
     "Eén bewijs": {
       "extractionState": "manual",
       "localizations": {
@@ -14985,6 +15123,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ta sigui"
+          }
+        }
+      }
+    },
+    "Gebaren": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestures"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestonan"
           }
         }
       }
@@ -16264,6 +16419,23 @@
         }
       }
     },
+    "Geschoven: %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slid: %@ %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slidá: %@ %@"
+          }
+        }
+      }
+    },
     "Gesprek": {
       "extractionState": "manual",
       "localizations": {
@@ -16583,6 +16755,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Validá"
+          }
+        }
+      }
+    },
+    "Geveegd: %@ › %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swiped: %@ › %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasá dede: %@ › %@"
           }
         }
       }
@@ -17059,6 +17248,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mustra henter e mensahe"
+          }
+        }
+      }
+    },
+    "Helemaal indrukken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press all the way"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primi kompletamente"
           }
         }
       }
@@ -17675,6 +17881,7 @@
         }
       }
     },
+    "Hier staat het scherm waar je net bewijs toevoegde.": {},
     "Hier staat het scherm waar je op dat moment bent.": {
       "extractionState": "manual",
       "localizations": {
@@ -17824,6 +18031,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pa esaki, e teksto di e kombersashon aki ta bai na Ayla, ku e nòmbernan i adrèsnan aden. E ta us'é solamente pa esaki; e no ta bira un chat den bo chats. Ayla por kometé fayo, p'esei lesa kiko e ta skirbi."
+          }
+        }
+      }
+    },
+    "Hint bovenin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hint at the top"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pista ariba"
           }
         }
       }
@@ -19222,6 +19446,23 @@
         }
       }
     },
+    "Indrukken zonder keuze": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pressing without a choice"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primi sin skohe"
+          }
+        }
+      }
+    },
     "Info": {
       "extractionState": "manual",
       "localizations": {
@@ -19235,6 +19476,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Info"
+          }
+        }
+      }
+    },
+    "Ingedrukt: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pressed: %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primí: %@"
+          }
+        }
+      }
+    },
+    "Ingedrukt: %@ › %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pressed: %@ › %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primí: %@ › %@"
           }
         }
       }
@@ -23676,6 +23951,40 @@
         }
       }
     },
+    "Kiest in het menu. Bovenin zie je waar je staat en wat indrukken doet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chooses in the menu. At the top you see where you are and what pressing does."
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta skohe den e menú. Ariba bo ta mira kaminda bo ta i kiko primi ta hasi."
+          }
+        }
+      }
+    },
+    "Kiest in het menu. In Ga naar opent de pagina meteen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chooses in the menu. In Go to the page opens at once."
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta skohe den e menú. Den Bai na e página ta habri mesora."
+          }
+        }
+      }
+    },
     "Kiezen": {
       "extractionState": "manual",
       "localizations": {
@@ -24050,6 +24359,7 @@
         }
       }
     },
+    "Knik voor ja, schud voor nee": {},
     "Knopmodus": {
       "extractionState": "manual",
       "localizations": {
@@ -25440,6 +25750,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pone kla"
+          }
+        }
+      }
+    },
+    "Licht drukken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press lightly"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primi suavemente"
           }
         }
       }
@@ -30255,6 +30582,23 @@
         }
       }
     },
+    "Op een scherm zonder eigen actie, als je niets koos in een menu.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On a screen without an action of its own, when you chose nothing in a menu."
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riba un pantaya sin akshon propio, ora bo no a skohe nada den un menú."
+          }
+        }
+      }
+    },
     "Op iPhone": {
       "extractionState": "manual",
       "localizations": {
@@ -30850,6 +31194,23 @@
         }
       }
     },
+    "Openen tijdens het vegen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open while swiping"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habri miéntras bo ta pasa dede"
+          }
+        }
+      }
+    },
     "Openen wat Ayla onthoudt": {
       "extractionState": "manual",
       "localizations": {
@@ -30914,6 +31275,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ta habri e fòlder"
+          }
+        }
+      }
+    },
+    "Opent de menu's naast de knop van het scherm waar je bent.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the menus of the screen you are on beside the button."
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta habri e menúnan di e pantaya kaminda bo ta banda di e boton."
+          }
+        }
+      }
+    },
+    "Opent de menu's naast de knop: eerst die van het scherm waar je bent, dan Ayla.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the menus beside the button: first those of the screen you are on, then Ayla."
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta habri e menúnan banda di e boton: promé esnan di e pantaya kaminda bo ta, despues Ayla."
+          }
+        }
+      }
+    },
+    "Opent de menu's naast de knop: eerst die van het scherm waar je bent, dan Ga naar en Ayla.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the menus beside the button: first those of the screen you are on, then Go to and Ayla."
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta habri e menúnan banda di e boton: promé esnan di e pantaya kaminda bo ta, despues Bai na i Ayla."
+          }
+        }
+      }
+    },
+    "Opent de menu's naast de knop: eerst die van het scherm waar je bent, dan Ga naar.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the menus beside the button: first those of the screen you are on, then Go to."
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta habri e menúnan banda di e boton: promé esnan di e pantaya kaminda bo ta, despues Bai na."
           }
         }
       }
@@ -31815,6 +32244,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kambia pa trabou ku ta kuadra mihó ku mi."
+          }
+        }
+      }
+    },
+    "Overzicht": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overview"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumen"
           }
         }
       }
@@ -32924,6 +33370,23 @@
         }
       }
     },
+    "Praten, een nieuw gesprek of je chats, vanaf elk scherm.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Talking, a new conversation or your chats, from any screen."
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Papia, un kòmbersashon nobo of bo chats, for di kualke pantaya."
+          }
+        }
+      }
+    },
     "Presenteren": {
       "extractionState": "manual",
       "localizations": {
@@ -33005,6 +33468,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Purba un otro palabra di buska."
+          }
+        }
+      }
+    },
+    "Probeer het nu: druk licht op de knop.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try it now: press the button lightly."
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purba awor: primi e boton suavemente."
           }
         }
       }
@@ -34063,6 +34543,40 @@
         }
       }
     },
+    "Schuif met de knop, zoals door je gesprek met Ayla.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide with the button, such as through your conversation with Ayla."
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide ku e boton, manera dor di bo kòmbersashon ku Ayla."
+          }
+        }
+      }
+    },
+    "Schuifregelaars": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sliders"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slider"
+          }
+        }
+      }
+    },
     "Schuin": {
       "extractionState": "manual",
       "localizations": {
@@ -34076,6 +34590,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inkliná"
+          }
+        }
+      }
+    },
+    "Scrollen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scroll"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skrol"
           }
         }
       }
@@ -34913,6 +35444,23 @@
         }
       }
     },
+    "Standaard herstellen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore defaults"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restorá standard"
+          }
+        }
+      }
+    },
     "Stap": {
       "extractionState": "manual",
       "localizations": {
@@ -35657,6 +36205,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Idioma"
+          }
+        }
+      }
+    },
+    "Tabblad": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab"
           }
         }
       }
@@ -37395,6 +37960,23 @@
         }
       }
     },
+    "Twee keer licht drukken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press lightly twice"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primi suavemente dos biaha"
+          }
+        }
+      }
+    },
     "Twee of drie zinnen die ze als eerste lezen": {
       "extractionState": "manual",
       "localizations": {
@@ -37918,6 +38500,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pagá: Ayla no ta kòrda nada"
+          }
+        }
+      }
+    },
+    "Uit: je veegt naar een pagina en drukt in om te openen. Aan: elke pagina opent al terwijl je veegt.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off: you swipe to a page and press to open it. On: every page opens while you swipe."
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagá: bo ta pasa dede na un página i primi pa habri. Prendí: kada página ta habri kaba miéntras bo ta pasa dede."
           }
         }
       }
@@ -38887,6 +39486,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Resumí"
+          }
+        }
+      }
+    },
+    "Vegen over de knop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe along the button"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasa dede riba e boton"
           }
         }
       }
@@ -41577,6 +42193,23 @@
         }
       }
     },
+    "Waar je staat en wat indrukken nu doet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where you are and what pressing does now."
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaminda bo ta i kiko primi ta hasi awor."
+          }
+        }
+      }
+    },
     "Waar moet je nieuwe plan over gaan?": {
       "extractionState": "manual",
       "localizations": {
@@ -43396,6 +44029,23 @@
         }
       }
     },
+    "Wisselt naar het volgende menu.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switches to the next menu."
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta kambia pa e siguiente menú."
+          }
+        }
+      }
+    },
     "Wissen lukte niet. Controleer je internetverbinding en probeer het opnieuw.": {
       "extractionState": "manual",
       "localizations": {
@@ -43447,6 +44097,7 @@
         }
       }
     },
+    "Zal ik de stage bij Pixelwerk in je kluis zetten?": {},
     "Zal ik dit bijwerken?": {
       "extractionState": "manual",
       "localizations": {
@@ -45011,6 +45662,23 @@
         }
       }
     },
+    "afvinken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tick off"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "marka"
+          }
+        }
+      }
+    },
     "alleen bekijken": {
       "extractionState": "manual",
       "localizations": {
@@ -45024,6 +45692,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "wak so"
+          }
+        }
+      }
+    },
+    "alles gelezen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mark all read"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tur lesá"
           }
         }
       }
@@ -45113,6 +45798,23 @@
         }
       }
     },
+    "delen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "share"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kompartí"
+          }
+        }
+      }
+    },
     "di": {
       "extractionState": "manual",
       "localizations": {
@@ -45160,6 +45862,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "we"
+          }
+        }
+      }
+    },
+    "doen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "do it"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hasi"
           }
         }
       }
@@ -45419,6 +46138,23 @@
         }
       }
     },
+    "kiezen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "choose"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "skohe"
+          }
+        }
+      }
+    },
     "ma": {
       "extractionState": "manual",
       "localizations": {
@@ -45606,6 +46342,23 @@
         }
       }
     },
+    "nieuw plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "new plan"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "plan nobo"
+          }
+        }
+      }
+    },
     "nog niet bekend": {
       "extractionState": "manual",
       "localizations": {
@@ -45708,6 +46461,23 @@
         }
       }
     },
+    "openen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "open"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "habri"
+          }
+        }
+      }
+    },
     "over %@ dagen": {
       "extractionState": "manual",
       "localizations": {
@@ -45721,6 +46491,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "den %@ dia"
+          }
+        }
+      }
+    },
+    "profiel delen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "share profile"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kompartí perfil"
+          }
+        }
+      }
+    },
+    "stoppen met praten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "stop talking"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "stop di papia"
           }
         }
       }
@@ -45772,6 +46576,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "awe"
+          }
+        }
+      }
+    },
+    "verder met ayla": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "go on with Ayla"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sigui ku Ayla"
           }
         }
       }
@@ -45840,6 +46661,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "du"
+          }
+        }
+      }
+    },
+    "zoeken met Ayla": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "search with Ayla"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "buska ku Ayla"
           }
         }
       }
