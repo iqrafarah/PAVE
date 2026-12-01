@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
-import { wishIn, wishText, WISH_QUESTION, alreadySo, asksAboutShown, asksToMakeApplication, vacancyInTalk, withoutLookingNow, shownNames, asksForWork, asksToSave, moreThanOneRound, writesEnglish, announcesSearchOnly, answer, asksBeforeDoing, confirmable, declinedOffer, entriesSoFar, ownWords, vaultScope, bestFirst, sitesFromName, cleanActions, cleanTitle, effortFor, resultsMessage, siteFits, withLogos, consentAskSoFar, vacancySearchSoFar, withMatches, consentAskIn, endsWithOpenQuestion, partialText, titleFrom, toPastMessage, withAttachments, withoutConsentAsk, withoutRepeatedQuestion, namesPlan, mayMakePlan, saysStepIs, WEB_ACTIONS } from '../brain.ts'
+import { wishIn, wishText, WISH_QUESTION, planForWish, wishPlanText, wishPlanChosen, wishLead, wishLookPurpose, alreadySo, asksAboutShown, asksToMakeApplication, vacancyInTalk, withoutLookingNow, shownNames, asksForWork, asksToSave, moreThanOneRound, writesEnglish, announcesSearchOnly, answer, asksBeforeDoing, confirmable, declinedOffer, entriesSoFar, ownWords, vaultScope, bestFirst, sitesFromName, cleanActions, cleanTitle, effortFor, resultsMessage, siteFits, withLogos, consentAskSoFar, vacancySearchSoFar, withMatches, consentAskIn, endsWithOpenQuestion, partialText, titleFrom, toPastMessage, withAttachments, withoutConsentAsk, withoutRepeatedQuestion, namesPlan, mayMakePlan, saysStepIs, WEB_ACTIONS } from '../brain.ts'
 import { needsConfirmation, parseRequest } from '../contract.ts'
 import { cleanPurpose, grantsWholeVault, revokesVault, saysNo, saysYes, vaultConsent } from '../consent.ts'
 import { MODELS, modelsFor, openRouterCompletion } from '../openrouter.ts'
@@ -1957,6 +1957,64 @@ test('"ik wil piloot worden" is a wish: she responds and asks the way on, and se
   assert.deepEqual(own.question?.choices.map((c) => c.label), ['Opleidingen zoeken', 'Plan maken'])
   assert.match(asking.calls[0][0].content, /Een wens of doel \("ik wil piloot worden"/)
   assert.equal(WISH_QUESTION.choices.length, 3)
+})
+
+test('a wish she already has a plan for: she names the plan and the step of now and offers to go on with it', async () => {
+  const plans = ['Piloot worden (2 van 7 stappen, nu: Medische keuring aanvragen (deadline 12 dec))', 'Scrum-certificaat (0 van 3 stappen)']
+  assert.deepEqual(planForWish('piloot', plans), { name: 'Piloot worden', step: 'Medische keuring aanvragen' })
+  assert.deepEqual(planForWish('verpleegkundige', ['Verpleegkunde studeren (1 van 4 stappen, nu: Open dag bezoeken)']), { name: 'Verpleegkunde studeren', step: 'Open dag bezoeken' })
+  assert.deepEqual(planForWish('leraar informatica', ['Leraar informatica worden (0 van 5 stappen)']), { name: 'Leraar informatica worden', step: null })
+  assert.equal(planForWish('docent', plans), null)
+  assert.equal(planForWish('piloot', undefined), null)
+  const fake = model(say('Wat mooi! Zal ik een plan maken?', { intent: 'askUser', question: { text: '', choices: [{ id: 'a', label: 'Plan maken' }] }, newPlan: { name: 'Piloot', steps: [] } }))
+  const reply = await answer({ request: { ...request, device: 'web', text: 'ik wil piloot worden', app: { plans } }, conversationId: 'c', history: [], vault }, { complete: fake.complete, newId: ids() })
+  assert.equal(reply.text, wishPlanText({ name: 'Piloot worden', step: 'Medische keuring aanvragen' }))
+  assert.match(reply.text, /De stap van nu is "Medische keuring aanvragen"/)
+  assert.deepEqual(reply.question?.choices.map((c) => c.label), ['Verder met mijn plan', 'Opleidingen zoeken', 'Vacatures zoeken'])
+  assert.equal(reply.proposedAction, undefined)
+  assert.equal(reply.accessRequest, undefined)
+  // Choosing to go on: that plan joins the conversation, also when the model only opened it.
+  assert.equal(wishPlanChosen('Verder met mijn plan', reply.text), 'Piloot worden')
+  assert.equal(wishPlanChosen('Plan maken', reply.text), null)
+  const opens = model(say('Ik open je plan. De stap van nu is de medische keuring.', { actions: [{ do: 'openPlan', target: 'Piloot worden' }] }))
+  const goOn = await answer({ request: { ...request, device: 'web', text: 'Verder met mijn plan', app: { plans } }, conversationId: 'c', history: [{ role: 'user', text: 'ik wil piloot worden' }, { role: 'ayla', text: reply.text }], vault }, { complete: opens.complete, newId: ids() })
+  assert.deepEqual(goOn.actions?.map((a) => [a.do, a.target]), [['workOnPlan', 'Piloot worden']])
+})
+
+test('a wish with evidence she may not see yet: she first asks to look at what helps, then offers the ways on', async () => {
+  const searching = model(say('Ik zoek opleidingen tot piloot.', { intent: 'search', educationSearch: { what: 'pilotenopleiding', where: '' } }))
+  const first = await answer({ request: { ...request, text: 'ik wil piloot worden' }, conversationId: 'c', history: [], vault }, { complete: searching.complete, newId: ids(), searchEducations: async () => { throw new Error('no search') } })
+  assert.equal(first.text, wishLead('piloot'))
+  assert.equal(first.accessRequest?.purpose, wishLookPurpose('piloot'))
+  assert.equal(first.question?.text, 'Mag ik in je kluis kijken om te zien wat je al hebt om piloot te worden?')
+  assert.deepEqual(first.question?.choices.map((c) => c.label), ['Ja', 'Kies zelf', 'Nee'])
+  // With nothing Ayla may use in the vault, there is nothing to ask for: the ways on come at once.
+  const empty = await answer({ request: { ...request, text: 'ik wil piloot worden' }, conversationId: 'c', history: [], vault: { status: 'on', items: [] } }, { complete: searching.complete, newId: ids() })
+  assert.equal(empty.accessRequest, undefined)
+  assert.deepEqual(empty.question?.choices.map((c) => c.label), ['Plan maken', 'Opleidingen zoeken', 'Vacatures zoeken'])
+  // Allowed already: no question, she may name what helps in her own words.
+  const warm = model(say('Wat mooi! Je havo-diploma helpt al. Waar wil je beginnen?', { intent: 'askUser', question: { text: '', choices: [{ id: 'a', label: 'Plan maken' }, { id: 'b', label: 'Opleidingen zoeken' }] } }))
+  const seen = await answer({ request: { ...request, text: 'ik wil piloot worden' }, conversationId: 'c', history: allowedChat, vault }, { complete: warm.complete, newId: ids() })
+  assert.equal(seen.accessRequest, undefined)
+  assert.match(seen.text, /havo-diploma helpt al/)
+  assert.match(warm.calls[0][0].content, /noem er dan kort één of twee in je warme reactie/)
+
+  // Stored as the app keeps it: her words, then the question.
+  const asked = [{ role: 'user' as const, text: 'ik wil piloot worden' }, { role: 'ayla' as const, text: `${first.text}\n${first.question?.text}`, askedVault: true }]
+  const helps = model(say('Je havo-diploma en je stage bij LiveWall helpen al. Wat er nog bij moet, is een medische keuring.', { intent: 'answer' }))
+  const yes = await answer({ request: { ...request, text: 'Ja' }, conversationId: 'c', history: asked, vault }, { complete: helps.complete, newId: ids() })
+  assert.match(yes.text, /helpen al/)
+  assert.deepEqual(yes.question?.choices.map((c) => c.label), ['Plan maken', 'Opleidingen zoeken', 'Vacatures zoeken'])
+  assert.equal(yes.accessRequest, undefined)
+  // A search in answer to it becomes the question of the ways on.
+  let searched = false
+  const no = await answer(
+    { request: { ...request, text: 'Nee' }, conversationId: 'c', history: asked, vault },
+    { complete: model(say('Ik zoek vacatures.', { intent: 'search', vacancySearch: { what: 'piloot', where: '', also: null } })).complete, newId: ids(), searchVacancies: async () => { searched = true; return [] } },
+  )
+  assert.equal(searched, false)
+  assert.equal(no.text, wishText('piloot'))
+  assert.deepEqual(no.question?.choices.map((c) => c.label), ['Plan maken', 'Opleidingen zoeken', 'Vacatures zoeken'])
 })
 
 test('a study put in a plan with its card button gets a round of her own: the plan is ready, the step of now, help offered', async () => {

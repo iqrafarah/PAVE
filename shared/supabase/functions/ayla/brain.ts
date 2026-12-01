@@ -314,12 +314,35 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
   }
   // Asked for a plan, she never searches in that turn, also when telling her so did not help.
   if (asksForPlan) output.vacancySearch = null
-  // "Ik wil piloot worden" is a wish, not a request to search: she responds and asks what the user wants first.
+  // "Ik wil piloot worden" is a wish, not a request to search: she responds and asks what the user wants first. With a
+  // plan for it already, she offers to go on with that plan. With evidence she may not see yet, she first asks to look
+  // at what the user already has for it; the ways on come after that answer.
   const wish = !request.results?.length && !task && request.device !== 'watch' ? wishIn(request.text) : null
+  const hasEvidence = input.vault?.status === 'on' && input.vault.items.length > 0
   if (wish) {
     const searched = !!(output.vacancySearch || output.educationSearch || output.webLookup)
-    output = { ...output, vacancySearch: null, educationSearch: null, webLookup: null }
-    if (searched || !output.question?.choices?.length) output = { ...output, intent: 'askUser', text: wishText(wish), question: WISH_QUESTION, actions: [] }
+    output = { ...output, vacancySearch: null, educationSearch: null, webLookup: null, askVault: null }
+    const plan = planForWish(wish, request.app?.plans)
+    if (plan) output = { ...output, intent: 'askUser', text: wishPlanText(plan), question: WISH_PLAN_QUESTION, actions: [], newPlan: null }
+    else if (mayAsk && !mayLook && hasEvidence) output = { ...output, intent: 'askVault', text: wishLead(wish), question: null, askVault: wishLookPurpose(wish), actions: [], newPlan: null }
+    else if (searched || !output.question?.choices?.length) output = { ...output, intent: 'askUser', text: wishText(wish), question: WISH_QUESTION, actions: [] }
+  }
+  // "Verder met mijn plan" in answer to her offer: that plan joins this conversation, whatever the model chose.
+  const goOnWith = !wish ? wishPlanChosen(request.text, lastAyla) : null
+  if (goOnWith) {
+    const others = Array.isArray(output.actions) ? (output.actions as Record<string, unknown>[]).filter((action) => !['openPlan', 'workOnPlan'].includes(String(action?.do))) : []
+    output = { ...output, vacancySearch: null, educationSearch: null, webLookup: null, newPlan: null, actions: [...others, { do: 'workOnPlan', target: goOnWith }] }
+  }
+  // The answer to that question, yes, no or items picked: she offers the ways on and does not search yet.
+  const answersLook = !wish && (saysYes(request.text) || saysNo(request.text) || !!request.context?.itemIds?.length)
+  const lookedFor = answersLook ? wishLookAnswered(lastAyla) : null
+  if (lookedFor) {
+    const searched = !!(output.vacancySearch || output.educationSearch || output.webLookup)
+    output = { ...output, vacancySearch: null, educationSearch: null, webLookup: null, askVault: null }
+    if (searched || !output.question?.choices?.length) {
+      const text = !searched && output.text?.trim() ? output.text : wishText(lookedFor)
+      output = { ...output, intent: 'askUser', text, question: WISH_QUESTION, actions: [] }
+    }
   }
   // The cards of a search open by themselves: an action that opens or saves one of them comes too soon.
   if (output.vacancySearch && Array.isArray(output.actions)) {
@@ -1551,6 +1574,54 @@ export function wishIn(text: string): string | null {
 /** Her warm first answer to a wish, with the one question that lets the user choose the way on. */
 export function wishText(goal: string): string {
   return `Wat mooi dat je ${goal} wilt worden. Zal ik een plan maken met de stappen daarheen, of eerst opleidingen of vacatures zoeken?`
+}
+
+/** Her warm first words before she asks to look in the vault for a wish. */
+export function wishLead(goal: string): string {
+  return `Wat mooi dat je ${goal} wilt worden.`
+}
+
+export const WISH_GO_ON = 'Verder met mijn plan'
+export const WISH_PLAN_QUESTION = { text: '', choices: [{ id: 'plan', label: WISH_GO_ON }, { id: 'educations', label: 'Opleidingen zoeken' }, { id: 'vacancies', label: 'Vacatures zoeken' }] }
+
+/**
+ * The plan the user already has for a wish, from the plans as the app lists them ("Piloot worden (1 van 7 stappen, nu:
+ * Medische keuring)"): every word of the goal is in its name, a long word by its stem ("verpleegkundige" finds
+ * "Verpleegkunde studeren").
+ */
+export function planForWish(goal: string, plans: string[] | undefined): { name: string; step: string | null } | null {
+  const key = (text: string) => text.toLocaleLowerCase('nl').normalize('NFD').replace(/[̀-ͯ]/g, '')
+  const stems = key(goal).split(/[\s-]+/).filter((word) => word.length >= 4).map((word) => word.slice(0, Math.max(4, word.length - 3)))
+  if (!stems.length) return null
+  for (const line of plans ?? []) {
+    const name = line.replace(/\s*\(.*$/s, '').trim()
+    if (!name || !stems.every((stem) => key(name).includes(stem))) continue
+    const step = line.match(/,\s*nu:\s*(.+?)(?:\s*\(deadline [^)]*\))?\)?\s*$/)?.[1]?.trim() || null
+    return { name, step }
+  }
+  return null
+}
+
+/** Her answer to a wish she already has a plan for: the plan, the step of now, and whether to go on with it. */
+export function wishPlanText(plan: { name: string; step: string | null }): string {
+  return plan.step
+    ? `Wat mooi. Je hebt daar al een plan voor: ${plan.name}. De stap van nu is "${plan.step}". Zullen we daarmee verder, of eerst opleidingen of vacatures zoeken?`
+    : `Wat mooi. Je hebt daar al een plan voor: ${plan.name}. Zullen we daarmee verder, of eerst opleidingen of vacatures zoeken?`
+}
+
+/** The plan she offered to go on with, when the user chose "Verder met mijn plan" right after that offer. */
+export function wishPlanChosen(text: string, lastAyla: string): string | null {
+  if (!sameWords(text, WISH_GO_ON)) return null
+  return lastAyla.match(/Je hebt daar al een plan voor: (.+?)\. (?:De stap van nu|Zullen we)/)?.[1] ?? null
+}
+
+export function wishLookPurpose(goal: string): string {
+  return `te zien wat je al hebt om ${goal} te worden`
+}
+
+/** The goal she asked to look in the vault for, when her last turn ended with that question. */
+export function wishLookAnswered(lastAyla: string): string | null {
+  return lastAyla.match(/Mag ik in je kluis kijken om te zien wat je al hebt om (.+?) te worden\?\s*$/)?.[1] ?? null
 }
 
 /** The labels of what PAVE tells the model about the user and the app; never words for the user. */
