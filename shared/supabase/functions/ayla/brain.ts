@@ -467,8 +467,11 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
   const requested = (purpose || pointsAtNothing ? [] : cleanActions(decided.actions, request.device))
     // Answering an employer that did not invite you would send a yes to nobody: someone who is not on the list of
     // invitations wrote a mail, and the answer goes there, in the user's own words.
-    .map((action) => action.do === 'answerInvitation' && request.device === 'phone' && !invitationListed(action.target, request.app?.invitations)
-      ? { do: 'replyMail' as const, ...(action.target ? { target: action.target } : {}), value: request.text.slice(0, 120) }
+    // The web cannot answer a mail for you: it opens that mail, and you answer it yourself.
+    .map((action) => action.do === 'answerInvitation' && request.device !== 'watch' && !invitationListed(action.target, request.app?.invitations)
+      ? request.device === 'phone'
+        ? { do: 'replyMail' as const, ...(action.target ? { target: action.target } : {}), value: request.text.slice(0, 120) }
+        : { do: 'openMail' as const, ...(action.target ? { target: action.target } : {}) }
       : action)
     // Files she was let into earlier in this conversation: no second Ja for the same evidence.
     .map((action) => action.do === 'readEvidence' && (request.app?.readFiles ?? []).some((title) => sameWords(title, action.target ?? ''))
@@ -1051,14 +1054,19 @@ const CALENDAR_DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(T([01]\d|2[0
 
 export const WATCH_ACTIONS: readonly ActionKind[] = ['addPlanStep', 'markPlanStep', 'answerInvitation', 'openApplication', 'makeVacancyPlan', 'openPlan', 'addToCalendar']
 
-/** What the website carries out itself (web/app/composables/ayla/useAylaActions.ts). Everything else stays with the iPhone. */
+/**
+ * What the website carries out itself (web/app/composables/ayla/useAylaActions.ts). Everything else stays with the
+ * iPhone: chats in iPhone search (Spotlight), and summarizing or answering a mail (the web has no Ayla inside a mail).
+ */
 export const WEB_ACTIONS: readonly ActionKind[] = [
-  'openSettingsPage', 'openMemory', 'openSavedVacancies', 'openFolder', 'newChat', 'openChat', 'renameChat', 'pinChat', 'archiveChat', 'setChatExpiry',
+  'openSettingsPage', 'openMemory', 'openSavedVacancies', 'openFolder', 'back', 'close', 'newChat', 'openChat', 'renameChat', 'pinChat', 'archiveChat', 'setChatExpiry',
   'setTheme', 'setTextSize', 'setDisplayMode', 'setVaultLayout', 'setVoiceText', 'setAnimations', 'setMemory', 'setFontStyle', 'setLanguage',
-  'createFolder', 'moveToFolder', 'archiveEvidence', 'restoreEvidence', 'allowAyla', 'requestVerification', 'addSkill',
-  'openNotifications', 'openApplications', 'openApplication', 'openProject', 'showShares',
+  'createFolder', 'moveToFolder', 'archiveEvidence', 'restoreEvidence', 'allowAyla', 'requestVerification', 'addSkill', 'editEvidence',
+  'openVacancy', 'saveVacancy', 'makeVacancyPlan', 'startPractice', 'setApplicationStatus',
+  'openNotifications', 'openApplications', 'openApplication', 'openProject', 'showShares', 'shareWith', 'stopSharing', 'makeSelection',
   'openPlan', 'workOnPlan', 'addPlanStep', 'markPlanStep', 'renamePlanStep', 'describePlanStep', 'linkPlanToProject', 'addToCalendar',
-  'deleteChat', 'deleteEvidence', 'signOut', 'forgetAll', 'removePlanStep', 'deletePlan',
+  'linkEvidenceToStep', 'setStepDue', 'moveStep', 'addTalkToCalendar', 'openMail', 'writeMail',
+  'deleteChat', 'deleteEvidence', 'signOut', 'forgetAll', 'removePlanStep', 'deletePlan', 'answerInvitation', 'addProjectSource', 'attachToEvidence', 'readEvidence',
 ]
 
 export function cleanActions(raw: unknown, device: AylaRequest['device']): AppAction[] {
