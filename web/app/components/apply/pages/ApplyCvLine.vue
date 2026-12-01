@@ -11,8 +11,8 @@ const { cv, name } = useApplyPage();
         <div class="flex items-center gap-[18px]">
           <ApplyCvPhoto :size="74" ring="var(--ap-tint)" :ring-width="4" />
           <div class="flex min-w-0 flex-1 flex-col gap-[5px]">
-            <span class="ap-f-display ap-c-ink break-words text-[30px] font-bold">{{ name }}</span>
-            <span v-if="cv.headline" class="ap-f-mono ap-c-accent text-[10px] font-medium">{{ cv.headline }}</span>
+            <span translate="no" class="ap-f-display ap-c-ink break-words text-[30px] font-bold">{{ name }}</span>
+            <span translate="no" v-if="cv.headline" class="ap-f-mono ap-c-accent text-[10px] font-medium">{{ cv.headline }}</span>
             <ApplyCvContact is-row class="pt-[4px]" />
           </div>
         </div>

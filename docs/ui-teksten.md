@@ -259,6 +259,10 @@ Zoals iOS (Instellingen › Taal, Instellingen › Weergave › Lettertype). Web
 (`web/scripts/translations-from-ios.mjs` → `web/public/i18n/en.json`, `pap.json`), aangevuld met de web-eigen teksten in
 `web/public/i18n/web-en.json` en `web-pap.json` (`node web/scripts/untranslated-texts.mjs` toont wat nog ontbreekt).
 Wat mensen zelf maakten staat in de code met `translate="no"` en blijft zoals het is.
+Een tekst met een waarde erin staat in de code als hele zin per geval (zoals op iOS), zodat elke zin in de tabel staat.
+Datums volgen de taal (Engels: en-NL; Papiamentu: de Nederlandse vorm van Curaçao, zoals iOS). Wat op je cv en in je
+brief staat (titels, omschrijvingen, perioden, de brief zelf) is van jou en blijft in de taal waarin het staat; de koppen
+van het cv vertalen wel mee.
 
 | Onderdeel | Tekst |
 | --- | --- |

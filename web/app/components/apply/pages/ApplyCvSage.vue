@@ -18,8 +18,8 @@ const { cv, name } = useApplyPage();
     <div data-page-region class="flex min-w-0 flex-1 flex-col gap-[24px] px-[34px] pb-[44px] pt-[54px]">
       <ApplyCvPersonal>
         <div class="flex flex-col gap-[8px]">
-          <span class="ap-f-display ap-c-ink break-words text-[31px] font-normal">{{ name }}</span>
-          <span v-if="cv.headline" class="ap-c-accent text-[9.5px] font-semibold uppercase tracking-[2.2px]">{{ cv.headline }}</span>
+          <span translate="no" class="ap-f-display ap-c-ink break-words text-[31px] font-normal">{{ name }}</span>
+          <span translate="no" v-if="cv.headline" class="ap-c-accent text-[9.5px] font-semibold uppercase tracking-[2.2px]">{{ cv.headline }}</span>
         </div>
       </ApplyCvPersonal>
       <ApplyCvProfile title-look="serif" />

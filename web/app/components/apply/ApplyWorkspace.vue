@@ -159,7 +159,7 @@ onBeforeUnmount(() => studio.settle());
             <PaveAssetIcon name="IconPlus" class="size-3" />
             {{ APPLY_PARAGRAPH }}
           </button>
-          <button type="button" :class="APPLY_ROUND_BUTTON" :title="`${isCv ? APPLY_DOWNLOAD_CV : APPLY_DOWNLOAD_LETTER}. ${APPLY_DOWNLOAD_HINT}`" :aria-label="isCv ? APPLY_DOWNLOAD_CV : APPLY_DOWNLOAD_LETTER" @click="print?.print(state.document)">
+          <button type="button" :class="APPLY_ROUND_BUTTON" :title="`${paveTranslate(isCv ? APPLY_DOWNLOAD_CV : APPLY_DOWNLOAD_LETTER)}. ${paveTranslate(APPLY_DOWNLOAD_HINT)}`" :aria-label="isCv ? APPLY_DOWNLOAD_CV : APPLY_DOWNLOAD_LETTER" @click="print?.print(state.document)">
             <PaveAssetIcon name="IconArrowUpTraySolid" class="size-4" />
           </button>
           <button type="button" :class="applyChip(false)" @click="share">{{ APPLY_SHARE }}</button>

@@ -8,8 +8,8 @@ const { cv, name } = useApplyPage();
     <ApplyCvPersonal>
       <div class="flex flex-col items-center gap-[8px] text-center">
         <ApplyCvPhoto :size="70" />
-        <span class="ap-f-display ap-c-ink break-words text-[34px] font-normal tracking-[0.6px]">{{ name }}</span>
-        <span v-if="cv.headline" class="ap-c-muted text-[8.5px] font-medium uppercase tracking-[3px]">{{ cv.headline }}</span>
+        <span translate="no" class="ap-f-display ap-c-ink break-words text-[34px] font-normal tracking-[0.6px]">{{ name }}</span>
+        <span translate="no" v-if="cv.headline" class="ap-c-muted text-[8.5px] font-medium uppercase tracking-[3px]">{{ cv.headline }}</span>
         <ApplyCvContact is-row icon-color="var(--ap-muted)" class="justify-center pt-[6px]" />
       </div>
     </ApplyCvPersonal>

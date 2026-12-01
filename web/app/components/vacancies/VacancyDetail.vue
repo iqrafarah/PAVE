@@ -23,10 +23,10 @@ const emit = defineEmits<{
 
 const ids = { fits: useId(), missing: useId(), text: useId() };
 const hasFit = computed(() => props.vacancy.matches.length > 0 || props.vacancy.skillGap.length > 0);
-const note = computed(() =>
-  [vacancySource(props.vacancy.source), hasFit.value ? VACANCY_MATCH_NOTE : vacancyTextNote(props.vacancy.source)]
-    .filter(Boolean)
-    .join('. '),
+const notes = computed(() =>
+  [vacancySource(props.vacancy.source), hasFit.value ? VACANCY_MATCH_NOTE : vacancyTextNote(props.vacancy.source)].filter(
+    (part): part is string => Boolean(part),
+  ),
 );
 </script>
 
@@ -91,7 +91,9 @@ const note = computed(() =>
         <PaveAssetIcon name="IconArrowRight" class="size-3.75" />
         <span class="sr-only">{{ VACANCY_OPENS_OUTSIDE }}</span>
       </a>
-      <p class="text-center text-xs text-subtle">{{ note }}</p>
+      <p class="text-center text-xs text-subtle">
+        <template v-for="(part, index) in notes" :key="part">{{ index ? ' ' : '' }}<span>{{ part }}</span>{{ index < notes.length - 1 ? '.' : '' }}</template>
+      </p>
     </footer>
   </article>
 </template>

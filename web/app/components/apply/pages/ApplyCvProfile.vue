@@ -11,7 +11,7 @@ const { cv, isEditing } = useApplyPage();
   <ApplyPageBlock v-if="cv.profile || isEditing" :block="{ kind: 'profile' }" :label="APPLY_PROFILE_HEADING">
     <div class="flex flex-col gap-[9px]">
       <ApplyCvSectionTitle :title="APPLY_PROFILE_HEADING" :look="titleLook" icon="user" />
-      <p class="whitespace-pre-line break-words text-[9.5px] leading-[1.5]" :class="cv.profile ? 'ap-c-ink' : 'ap-c-muted italic'">{{ cv.profile || APPLY_PROFILE_HINT }}</p>
+      <p class="whitespace-pre-line break-words text-[9.5px] leading-[1.5]" :class="cv.profile ? 'ap-c-ink' : 'ap-c-muted italic'" :translate="cv.profile ? 'no' : undefined">{{ cv.profile || APPLY_PROFILE_HINT }}</p>
     </div>
   </ApplyPageBlock>
 </template>

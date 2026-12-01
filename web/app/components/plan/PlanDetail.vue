@@ -264,7 +264,7 @@ const panel = 'rounded-2xl border border-card-line bg-white';
             <p class="flex items-center gap-1.5 text-xs text-subtle">
               <PaveAssetIcon :name="planStepIcon(step.kind)" :class="step.status === 'active' ? 'text-brand' : 'text-subtle'" class="size-3.5" />
               {{ planKindTitle(step.kind) }}
-              <template v-if="step.status === 'active' || step.status === 'skipped'"> · {{ PLAN_STATUS[step.status] }}</template>
+              <template v-if="step.status === 'active' || step.status === 'skipped'"> · <span>{{ PLAN_STATUS[step.status] }}</span></template>
             </p>
           </div>
           <VaultMenu

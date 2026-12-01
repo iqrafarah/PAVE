@@ -17,7 +17,7 @@ const id = computed(() => String(route.params.id ?? ''));
 const editing = computed(() => applyEditDocument(route.query[APPLY_EDIT_QUERY]));
 const vacancy = computed(() => studio.draft.value?.vacancy ?? null);
 
-useHead({ title: () => `${vacancy.value ? `${vacancy.value.title} · ` : ''}${APPLY_HUB_TITLE} - PAVE` });
+useHead({ title: () => `${vacancy.value ? `${vacancy.value.title} · ` : ''}${paveTranslate(APPLY_HUB_TITLE)} - PAVE` });
 
 async function load() {
   const open = studio.state.value.isKept && studio.draft.value?.vacancy.id === id.value ? studio.draft.value : null;

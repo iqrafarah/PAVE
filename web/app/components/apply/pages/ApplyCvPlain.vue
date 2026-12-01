@@ -9,8 +9,8 @@ const { cv, name } = useApplyPage();
     <ApplyCvPersonal>
       <div class="flex items-start gap-[18px]">
         <div class="flex min-w-0 flex-1 flex-col gap-[5px]">
-          <span class="ap-f-display break-words text-[26px] font-bold" :class="cv.name ? 'ap-c-ink' : 'ap-c-muted'">{{ name }}</span>
-          <span v-if="cv.headline" class="ap-c-accent text-[11px] font-medium">{{ cv.headline }}</span>
+          <span translate="no" class="ap-f-display break-words text-[26px] font-bold" :class="cv.name ? 'ap-c-ink' : 'ap-c-muted'">{{ name }}</span>
+          <span translate="no" v-if="cv.headline" class="ap-c-accent text-[11px] font-medium">{{ cv.headline }}</span>
           <ApplyCvContact is-row icon-color="var(--ap-muted)" class="pt-[6px]" />
         </div>
         <ApplyCvPhoto :size="64" :radius="8" />

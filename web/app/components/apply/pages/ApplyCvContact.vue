@@ -30,7 +30,7 @@ function textStyle(isHint: boolean) {
   <div class="flex min-w-0" :class="isRow ? 'flex-wrap items-center gap-x-[14px] gap-y-[4px]' : 'flex-col items-start gap-[7px]'">
     <span v-for="line in lines" :key="line.icon" class="flex min-w-0 max-w-full items-center gap-[6px]">
       <ApplyPageIcon :name="line.icon" :size="10" :style="iconStyle" />
-      <span class="min-w-0 break-words text-[8.5px]" :class="{ italic: line.isHint }" :style="textStyle(line.isHint)">{{ line.text }}</span>
+      <span class="min-w-0 break-words text-[8.5px]" :class="{ italic: line.isHint }" :style="textStyle(line.isHint)" :translate="line.isHint ? undefined : 'no'">{{ line.text }}</span>
     </span>
   </div>
 </template>
