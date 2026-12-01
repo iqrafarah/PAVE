@@ -1,4 +1,5 @@
 import type { PaveLanguage, PaveTranslationTable } from '~/utils/settings/language';
+import { showLanguage } from '~/utils/settings/language';
 
 // Shows PAVE in the language of Instellingen › Taal. The texts in the code are Dutch; like iOS (PaveLocalizedViews),
 // the translation happens where a text is shown: every text on the page, and the attributes people hear or read
@@ -8,6 +9,8 @@ import type { PaveLanguage, PaveTranslationTable } from '~/utils/settings/langua
 
 const ATTRIBUTES = ['placeholder', 'title', 'aria-label', 'alt', 'aria-placeholder', 'aria-roledescription'];
 const SKIPPED = 'script, style, textarea, code, pre, [translate="no"], [contenteditable="true"]';
+/** Nothing in here is translated, not even the attributes; a textarea keeps what you typed but its placeholder translates. */
+const KEPT = 'script, style, [translate="no"], [contenteditable="true"]';
 
 interface Shown {
   source: string;
@@ -49,7 +52,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   function translateAttribute(element: Element, name: string) {
     const current = element.getAttribute(name);
-    if (current === null || isSkipped(element)) return;
+    if (current === null || element.closest(KEPT)) return;
     const known = attributes.get(element) ?? new Map<string, Shown>();
     known.set(name, update(current, known.get(name), (value) => element.setAttribute(name, value)));
     attributes.set(element, known);
@@ -66,11 +69,12 @@ export default defineNuxtPlugin((nuxtApp) => {
     }
     if (root.nodeType !== Node.ELEMENT_NODE) return;
     const element = root as Element;
-    if (element.matches(SKIPPED)) return;
+    if (element.matches(KEPT)) return;
     translateElement(element);
+    if (element.matches(SKIPPED)) return;
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
       acceptNode: (node) =>
-        node.nodeType === Node.ELEMENT_NODE && (node as Element).matches(SKIPPED) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+        node.nodeType === Node.ELEMENT_NODE && (node as Element).matches(KEPT) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
     });
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       if (node.nodeType === Node.TEXT_NODE) translateText(node as Text);
@@ -101,6 +105,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     // Another language was picked while this one was loading.
     if (language.state.value.language !== next) return;
     table = nextTable;
+    showLanguage(next, nextTable);
     translateTree(document.documentElement);
     watchPage();
   }

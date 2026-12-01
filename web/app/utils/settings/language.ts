@@ -1,6 +1,7 @@
 // The languages of PAVE (iOS PaveLanguage and PaveTranslator; keep them the same). Dutch is the source: every text in
 // the code is Dutch, and the other languages translate it with the table of the iOS app (public/i18n, made by
 // scripts/translations-from-ios.mjs) plus the texts only the web has (public/i18n/web-*.json).
+import { shallowRef } from 'vue';
 
 export type PaveLanguage = 'nl' | 'en' | 'pap';
 
@@ -82,6 +83,11 @@ export class PaveTranslationTable {
       .sort((a, b) => b.regex.source.length - a.regex.source.length);
   }
 
+  /** The translation of exactly this key, or null. */
+  entry(key: string) {
+    return this.exact.get(key) ?? null;
+  }
+
   translate(text: string): string {
     if (!text) return text;
     const hit = this.exact.get(text) ?? this.cache.get(text);
@@ -104,4 +110,29 @@ export class PaveTranslationTable {
     this.cache.set(text, result);
     return result;
   }
+}
+
+/** The language the page is shown in, once its table has loaded (set by plugins/language.client.ts). */
+const shown = shallowRef<{ locale: string; table: PaveTranslationTable | null }>({ locale: 'nl-NL', table: null });
+
+export function showLanguage(language: PaveLanguage, table: PaveTranslationTable | null) {
+  shown.value = { locale: languageInfo(language).locale, table };
+}
+
+/** Dates and numbers in the language PAVE is shown in (iOS PaveLanguage.locale). Read it while drawing, so a date changes with the language. */
+export function paveLocale() {
+  return shown.value.locale;
+}
+
+/**
+ * A short Dutch text with values, such as "%@ - nu", in the language PAVE is shown in (iOS PaveTranslator.format).
+ * For keys with fewer than 3 letters of their own, which the page translation does not fill in.
+ */
+export function paveFormat(key: string, ...values: string[]) {
+  return fillTranslation(shown.value.table?.entry(key) ?? key, values);
+}
+
+/** A Dutch text in the language PAVE is shown in, for texts that are put together before the page shows them. */
+export function paveTranslate(text: string) {
+  return shown.value.table?.translate(text) ?? text;
 }
