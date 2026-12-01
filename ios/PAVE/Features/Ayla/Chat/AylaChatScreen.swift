@@ -102,6 +102,9 @@ struct AylaChatScreen: View {
     @State private var isAwayFromBottom = false
     /// The offline line above the text field; the conversation makes room for it, so it never covers a message.
     @State private var offlineNoticeHeight: CGFloat = 0
+    /// Ayla's steps above the text field; the conversation makes room for them too, so they never cover a card. The
+    /// room stays when they go, until you send again: the card you are about to tap does not move under your finger.
+    @State private var activityPillHeight: CGFloat = 0
     @AppStorage(AylaVoiceTextSetting.key) private var showsVoiceText = true
     private let connection = PaveConnection.shared
 
@@ -252,7 +255,7 @@ struct AylaChatScreen: View {
 
                 content(
                     height: proxy.size.height,
-                    bottomMargin: isOverVacancies ? sheetHeight - proxy.safeAreaInsets.bottom : bottomBarHeight + bottomGap + offlineNoticeHeight
+                    bottomMargin: isOverVacancies ? sheetHeight - proxy.safeAreaInsets.bottom : bottomBarHeight + bottomGap + offlineNoticeHeight + activityPillHeight
                 )
                 // The plan of this chat, just under the header; it stays while talking, so you go through the steps
                 // hands-free with Ayla and still see where you are.
@@ -672,6 +675,7 @@ struct AylaChatScreen: View {
             if !actionSteps.isEmpty, shelf == nil, !isVoiceStageUp {
                 AylaActivityPill(steps: actionSteps)
                     .padding(.horizontal, 21)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height + 10 } action: { activityPillHeight = $0 }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
             if !isTalking, headAnswer != nil || (asksYesNoByHead && headGestures.isReceiving) {
@@ -932,6 +936,7 @@ struct AylaChatScreen: View {
         // leave the last message under the "Ayla denkt na" blocks: once more when that has settled.
         .onChange(of: model.phase) { _, phase in
             guard phase == .thinking else { return }
+            if actionSteps.isEmpty { activityPillHeight = 0 }
             scrollToBottom()
             Task {
                 try? await Task.sleep(for: .milliseconds(500))
@@ -939,6 +944,7 @@ struct AylaChatScreen: View {
             }
         }
         .onChange(of: offlineNoticeHeight) { if !isAwayFromBottom { scrollToBottom() } }
+        .onChange(of: activityPillHeight) { if !isAwayFromBottom { scrollToBottom() } }
     }
 
     @ViewBuilder

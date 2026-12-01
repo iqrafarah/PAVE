@@ -83,7 +83,7 @@ enum PlanMessages {
     static let openApplication = "Open cv en brief"
     static let practiseTalk = "Oefen het gesprek met Ayla"
     static let project = "Project"
-    static let compassTitle = "Skill-kompas"
+    static let compassTitle = "Wat werkgevers vragen"
     static func compassIntro(_ count: Int) -> String { "Over \(count == 1 ? "de vacature" : "de \(count) vacatures") die je vond, bewaarde of waarop je solliciteert: wat ze vragen, wat je al kunt laten zien en wat je nog mist." }
     static let compassNext = "Hier haal je het meest uit"
     static func compassAskedIn(_ count: Int, of total: Int) -> String { "Gevraagd in \(count) van de \(total) vacatures, en nog niet in je kluis." }

@@ -34,6 +34,7 @@ struct AylaVoiceBar: View {
                     .foregroundStyle(Color.ink)
                     .tint(.paveAccent)
                     .lineLimit(1...4)
+                    .accessibilityLabel("Bericht aan Ayla")
                     .submitLabel(.send)
                     .focused(isFocused)
                     .onSubmit(send)

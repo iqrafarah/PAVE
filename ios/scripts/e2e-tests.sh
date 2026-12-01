@@ -36,7 +36,8 @@ trap cleanup EXIT INT TERM
 
 cd "$ROOT/shared"
 ${=CLI} stop >/dev/null 2>&1 || true
-${=CLI} start >/dev/null
+# On a busy Mac a container can miss its health check on the first start; a second start then works.
+${=CLI} start >/dev/null || { ${=CLI} stop >/dev/null 2>&1; ${=CLI} start >/dev/null; }
 echo "Local Supabase and the fake OpenRouter run."
 
 # Own simulators, so other projects on this Mac never use the same one during a run.
