@@ -265,15 +265,17 @@ onBeforeUnmount(() => {
             </div>
           </div>
 
-          <AylaUndoToast v-if="undoIds.length" :message="undoIds.every(isEmailEntryId) ? EMAIL_DELETED : NOTIFICATIONS_DELETED" @undo="undo" />
-          <div
-            v-else-if="resolved"
-            role="status"
-            class="fixed inset-x-4 bottom-4 z-50 mx-auto flex min-h-13 max-w-md items-center gap-2.5 rounded-2xl border border-card-line bg-white px-4 py-3 shadow-lg"
-          >
-            <PaveAssetIcon name="IconCheckCircleSolid" class="size-4.5 shrink-0 text-brand" />
-            <span class="text-sm font-medium text-heading">{{ resolved }}</span>
-          </div>
+          <Transition name="motion-toast" mode="out-in">
+            <AylaUndoToast v-if="undoIds.length" :message="undoIds.every(isEmailEntryId) ? EMAIL_DELETED : NOTIFICATIONS_DELETED" @undo="undo" />
+            <div
+              v-else-if="resolved"
+              role="status"
+              class="fixed inset-x-4 bottom-4 z-50 mx-auto flex min-h-13 max-w-md items-center gap-2.5 rounded-2xl border border-card-line bg-white px-4 py-3 shadow-lg"
+            >
+              <PaveAssetIcon name="IconCheckCircleSolid" class="size-4.5 shrink-0 text-brand" />
+              <span class="text-sm font-medium text-heading">{{ resolved }}</span>
+            </div>
+          </Transition>
           <NotificationTrashDialog v-model:open="isTrashOpen" :notifications="trash" @restore="restore([$event])" />
           <VaultItemDialog :item-id="openedItemId" @close="openedItemId = null" @edit="editFromDetails" @request-confirmation="requestFromDetails" />
           <EmailAccountDialog v-model:open="isEmailOpen" />

@@ -3,7 +3,8 @@ import type { PlanStepStatus } from '~/types/plan';
 
 // The round mark before a step in the plan of a chat (Figma FEDDIES 1363:2683, 1363:2839, 1363:2842; iOS PlanStepMark):
 // done is a full circle with a check, the step you are on a grey ring with its first quarter filled in, and a step
-// still to do (or skipped) a grey ring.
+// still to do (or skipped) a grey ring. As on iOS the full circle springs out of the ring when a step is done, and the
+// quarter fades in on the step that is next.
 defineProps<{
   status: PlanStepStatus;
 }>();
@@ -14,11 +15,21 @@ const QUARTER =
 </script>
 
 <template>
-  <span v-if="status === 'done'" class="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand text-white" aria-hidden="true">
-    <PaveAssetIcon name="IconCheck" class="size-3.5" />
+  <span class="grid size-5 shrink-0 *:col-start-1 *:row-start-1" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+      <path :d="RING" class="stroke-step-ring" stroke-width="2" />
+      <path :d="QUARTER" class="stroke-step-ring" stroke-width="2" />
+      <path
+        :d="QUARTER"
+        :class="status === 'active' ? 'opacity-100' : 'opacity-0'"
+        class="motion-keeps-fade stroke-brand transition-opacity duration-(--duration-base)"
+        stroke-width="2"
+      />
+    </svg>
+    <Transition name="motion-pop">
+      <span v-if="status === 'done'" class="flex size-5 items-center justify-center rounded-full bg-brand text-white">
+        <PaveAssetIcon name="IconCheck" class="size-3.5" />
+      </span>
+    </Transition>
   </span>
-  <svg v-else width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" class="shrink-0">
-    <path :d="RING" class="stroke-step-ring" stroke-width="2" />
-    <path :d="QUARTER" :class="status === 'active' ? 'stroke-brand' : 'stroke-step-ring'" stroke-width="2" />
-  </svg>
 </template>

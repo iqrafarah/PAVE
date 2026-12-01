@@ -22,7 +22,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="group w-full max-w-135 animate-rise motion-reduce:animate-none">
+  <div class="motion-keeps-fade group w-full max-w-135 animate-rise">
     <AylaMessageActions
       v-if="!message.isWriting"
       :text="message.text"

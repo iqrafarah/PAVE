@@ -3,9 +3,11 @@ import type { Plan, PlanStep } from '~/types/plan';
 
 // The steps of the open chat's plan, in the chat panel where the chats are (Figma FEDDIES 1363:2656; on iOS the Dynamic
 // Bar): a timeline with a mark per step, the moment it was done, its title and a line about it. A tap on a mark finishes
-// that step or puts it back, as on the Plan page.
+// that step or puts it back, as on the Plan page. A step that is done lands in steps, as on iOS: the mark springs, the
+// line to the next step fills, its date opens. A plan Ayla just made comes in step after step (`isFresh`).
 const props = defineProps<{
   plan: Plan;
+  isFresh?: boolean;
 }>();
 
 const plans = usePlans();
@@ -13,6 +15,7 @@ const finished = ref<PlanStep | null>(null);
 const titleId = useId();
 const FINISHED_ANNOUNCED_MS = 1800;
 let finishedTimer: ReturnType<typeof setTimeout> | undefined;
+const stagger = useStagger(60);
 
 const done = computed(() => doneCount(props.plan));
 
@@ -55,15 +58,25 @@ onBeforeUnmount(() => clearTimeout(finishedTimer));
     </p>
 
     <p v-if="!plan.steps.length" class="font-step text-xs text-subtle">{{ PLAN_NO_STEPS }}</p>
-    <ol v-else class="quiet-scroll flex min-h-0 flex-1 flex-col overflow-y-auto" :aria-label="PLAN_STEPS">
-      <li v-for="(step, index) in plan.steps" :key="step.id" class="relative flex gap-3.5 pb-5.5 last:pb-1">
-        <!-- The line to the next step: green after a step that is done. -->
-        <span
-          v-if="index < plan.steps.length - 1"
-          :class="step.status === 'done' ? 'bg-brand' : 'bg-rail-line'"
-          class="absolute bottom-1 left-2.5 top-6.5 w-px"
-          aria-hidden="true"
-        />
+    <TransitionGroup
+      v-else
+      tag="ol"
+      name="motion-list"
+      :appear="isFresh"
+      class="quiet-scroll relative flex min-h-0 flex-1 flex-col overflow-y-auto"
+      :aria-label="PLAN_STEPS"
+      @before-enter="stagger.onBeforeEnter"
+      @after-enter="stagger.onAfterEnter"
+    >
+      <li
+        v-for="(step, index) in plan.steps"
+        :key="step.id"
+        class="relative flex gap-3.5 pb-5.5 last:pb-1"
+      >
+        <!-- The line to the next step: green after a step that is done, filling from the top once the mark has landed. -->
+        <span v-if="index < plan.steps.length - 1" class="absolute bottom-1 left-2.5 top-6.5 w-px bg-rail-line" aria-hidden="true">
+          <span :data-done="step.status === 'done'" class="rail-fill motion-keeps-fade absolute inset-0 bg-brand" />
+        </span>
         <button
           type="button"
           :aria-label="`${step.title}: ${PLAN_STATUS[step.status]}`"
@@ -75,7 +88,12 @@ onBeforeUnmount(() => clearTimeout(finishedTimer));
           <PlanStepMark :status="step.status" />
         </button>
         <span class="flex min-w-0 flex-col font-step">
-          <span v-if="doneAt(step)" class="text-step-date font-semibold text-subtle">{{ doneAt(step) }}</span>
+          <!-- The date opens its own line, so the title moves down instead of jumping. -->
+          <Transition name="motion-fold">
+            <span v-if="doneAt(step)" class="grid grid-rows-[1fr]">
+              <span class="min-h-0 overflow-hidden text-step-date font-semibold text-subtle">{{ doneAt(step) }}</span>
+            </span>
+          </Transition>
           <span
             translate="no"
             :class="step.status === 'skipped' ? 'text-subtle line-through' : 'text-heading'"
@@ -87,6 +105,22 @@ onBeforeUnmount(() => clearTimeout(finishedTimer));
           <span v-else class="text-xs text-subtle">{{ planKindTitle(step.kind) }}</span>
         </span>
       </li>
-    </ol>
+    </TransitionGroup>
   </section>
 </template>
+
+<style scoped>
+.rail-fill {
+  transform-origin: top;
+  transform: scaleY(calc(1 - var(--motion-shift)));
+  opacity: 0;
+  transition:
+    transform var(--duration-spring) var(--ease-out-ui),
+    opacity var(--duration-fast) var(--ease-out-ui);
+}
+.rail-fill[data-done='true'] {
+  transform: none;
+  opacity: 1;
+  transition-delay: 90ms;
+}
+</style>

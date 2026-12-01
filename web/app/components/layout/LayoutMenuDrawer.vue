@@ -70,6 +70,7 @@ watch(() => route.fullPath, closeMenu);
 </script>
 
 <template>
+  <Transition name="motion-drawer" :duration="{ enter: 300, leave: 160 }">
   <div v-if="isMenuOpen" class="md:hidden">
     <button
       type="button"
@@ -157,4 +158,5 @@ watch(() => route.fullPath, closeMenu);
       </div>
     </nav>
   </div>
+  </Transition>
 </template>
