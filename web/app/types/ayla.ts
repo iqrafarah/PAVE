@@ -55,6 +55,41 @@ export interface AylaRequest {
   input: AylaInput;
   context?: { screen: AylaScreen; itemId?: string; itemIds?: string[] };
   attachments?: AylaAttachment[];
+  // How the app is set right now, so Ayla can say how something stands and skips what is already so.
+  app?: AylaAppState;
+  // What came of the actions of her previous answer; such a turn is hers and stores no message of the user.
+  results?: AylaActionResult[];
+}
+
+/** Something Ayla does in the app with her answer (`ACTIONS` in the Ayla function). With `confirm`, only after Ja. */
+export interface AylaAppAction {
+  do: string;
+  value?: string;
+  target?: string;
+  confirm?: true;
+}
+
+export interface AylaActionResult {
+  do: string;
+  ok: boolean;
+  said?: string;
+}
+
+/** Settings and the open chat as the app has them; no vault content (AppState in the Ayla function). */
+export interface AylaAppState {
+  theme?: string;
+  textSize?: string;
+  displayMode?: string;
+  vaultLayout?: string;
+  voiceText?: boolean;
+  animations?: boolean;
+  memory?: boolean;
+  chatTitle?: string;
+  chatPinned?: boolean;
+  seeing?: string;
+  font?: string;
+  plans?: string[];
+  projects?: string[];
 }
 
 export interface AylaChoice {
@@ -112,7 +147,31 @@ export interface CvBlock {
   skills: string[];
 }
 
-export type AylaBlock = VaultSelectionBlock | VacanciesBlock | SkillSuggestionsBlock | CvBlock;
+/** A study or course Ayla found on the web, with its own page. */
+export interface AylaEducation {
+  id: string;
+  name: string;
+  school: string;
+  level?: 'mbo' | 'hbo' | 'wo' | 'cursus' | 'overig';
+  city?: string;
+  duration?: string;
+  url: string;
+  summary?: string;
+}
+
+export interface EducationsBlock {
+  type: 'educations';
+  items: AylaEducation[];
+  search?: { what: string; where: string };
+}
+
+/** The pages a looked-up answer comes from. */
+export interface SourcesBlock {
+  type: 'sources';
+  items: { title: string; url: string }[];
+}
+
+export type AylaBlock = VaultSelectionBlock | VacanciesBlock | SkillSuggestionsBlock | CvBlock | EducationsBlock | SourcesBlock;
 
 export interface MemorySuggestion {
   text: string;
@@ -187,6 +246,10 @@ export interface AylaReply {
   planEdit?: AylaPlanEdit;
   blocks: AylaBlock[];
   navigation?: { screen: AylaScreen; itemId?: string };
+  // What Ayla does in the app with this answer, in order.
+  actions?: AylaAppAction[];
+  // She is not done yet: the app tells her what came of these actions and she goes on.
+  continues?: true;
   memories?: MemorySuggestion[];
   usedMemories?: UsedMemory[];
   usedData: VaultCategory[];
@@ -203,6 +266,8 @@ export interface ChatMessage {
   createdAt: string;
   isWriting: boolean;
   attachmentNames: string[];
+  // Said by the app in this browser (a Ja to Ayla's question, what she then did): not stored with the chat.
+  isLocal?: boolean;
 }
 
 export interface Conversation {

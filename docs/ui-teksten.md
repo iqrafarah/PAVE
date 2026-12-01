@@ -489,6 +489,23 @@ Ayla zegt in haar eigen woorden wat ze doet. Deze vaste teksten komen van de app
 | Kleine bol op een pagina | Ayla luistert… / Ayla denkt na… / Ayla praat / Je microfoon staat uit |
 | Stappen bij vacatures zoeken | Vacatures zoeken / {n} vacatures gevonden / Vergelijken met je kluis / Vacatures bekijken / Lijst openen |
 
+## Wat Ayla zelf doet op de website (web)
+
+Dezelfde woorden als op iOS ("Wat Ayla zelf doet in de app"); alleen wat hieronder staat is van web zelf. De server geeft web alleen de acties die web echt uitvoert (`WEB_ACTIONS` in `ayla/brain.ts`).
+
+| Onderdeel | Tekst |
+| --- | --- |
+| Stappen boven Ayla's antwoord (dicht; een klik opent ze) | {stap} · {n} van {m} / {n} dingen gedaan / {n} dingen gedaan, {stap} lukte niet |
+| Voor schermlezers | Ayla doet dit voor je / Ayla deed dit voor je / Stappen tonen / Stappen verbergen |
+| Stappen die iOS niet apart benoemt | Meldingen openen / Sollicitaties openen / Sollicitatie {naam} openen / Laten zien wat je deelt / Project {naam} openen / Lettertype veranderen / Taal veranderen / {titel} terugzetten / {vaardigheid} bij {titel} zetten / Plan {naam} openen / Verder met plan {naam} / Stap {titel} toevoegen / Stap {titel} afronden / Stap {titel} bijwerken / Stap {titel} hernoemen / Omschrijving van stap {titel} aanpassen / Stap {titel} weghalen / Agendabestand klaarzetten voor {titel} |
+| Formulier om te laten verifiëren | Formulier openen om {titel} te laten verifiëren / Het formulier staat open. Kies zelf wie het verifieert en verstuur het zelf. |
+| Kan niet op web | Dat kan ik op de website niet zelf doen. In de app op je iPhone kan het wel. / Die pagina is er op de website nog niet. |
+| Na Ja op een stap weghalen | Ik heb de stap {titel} uit je plan gehaald. |
+| Vraag om de kluis (web) | Ja / Kies zelf / Nee, daarna de kiezer "Kies uit je kluis" |
+| Afspraak voor je agenda (kaart onder het antwoord) | Voor je agenda / {titel} / {dag} om {tijd} · Elke dag, Elke week, Elke maand / Zet in je agenda / Je krijgt een agendabestand (.ics). Open het om de afspraak met een herinnering in je eigen agenda te bewaren. PAVE zet zelf niets in je agenda. |
+| Opleidingen en bronnen (kaarten onder het antwoord) | Zoals op iOS: {n} opleidingen gevonden / Bekijk de site / Zet in plan / In je plan / Maak er een plan van / Staat als stap in {plan}. / Plan {plan} gemaakt. / Toelating, kosten en open dagen staan op de site van de school. / Bronnen |
+| Conceptkaart bewijs (web) | Bewijs in opbouw / Bewijs / Toegevoegd aan je kluis / Soort, Titel, Organisatie, Periode, Beschrijving, Vaardigheden / nog niet bekend / Bestanden hierbij / Vertel verder en Ayla vult het aan. / Ayla vult het in / Zelf invullen |
+
 ## Profiel en delen (iOS)
 
 Delen is tijdelijk, per onderdeel te kiezen, te pauzeren en in te trekken (kick-off p. 10, 36; schetsboek p. 4–5). De ontvanger opent een link of QR-code op de website, zonder account. Toestemming voor Ayla en delen met anderen blijven twee aparte dingen.

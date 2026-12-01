@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import type { AylaAttachment, AylaErrorCode, AylaScreen, AylaVaultItemProposal } from '~/types/ayla';
+import type { VaultItem } from '~/types/vault';
+import type { AylaActionRequest } from '~/composables/ayla/useAylaConversation';
 
 const props = defineProps<{
   // The screen this chat sits on, such as the vault: the chatbox then says so and Ayla hears it with the question.
@@ -25,6 +27,8 @@ const ERROR_ACTIONS: Partial<Record<AylaErrorCode, ErrorAction>> = {
 };
 
 const conversation = useAylaConversation();
+// What Ayla does in the app herself: carried out here, one step after the other, with a line per step.
+const aylaActions = useAylaActions();
 const voice = useAylaVoice();
 const memory = useAylaMemory();
 const vaultAdd = useVaultAdd();
@@ -125,8 +129,18 @@ const isFollowUp = computed(
     Boolean(lastAdded.value) &&
     (isAppVaultMessage(askedText.value) || /bevestig/i.test(lastQuestionSentence(latestAnswer.value?.text ?? '') ?? '')),
 );
+// What Ayla's newest answer does once the user says Ja (deleting, signing out, giving herself the use of evidence).
+const waitingActions = computed(() => (state.value.isWriting ? [] : actionsWaitingForYes(latestAnswer.value?.reply)));
+const actionSteps = computed(() => aylaActions.stepsFor(conversationId.value));
+// "Kies zelf" on her question about the vault: the picker opens, and what is chosen is all she uses in this chat.
+const picksForAyla = ref(false);
+const canChooseItems = computed(
+  () => Boolean(latestAnswer.value?.reply?.accessRequest) && Boolean(latestAnswer.value?.reply?.question?.choices.some((choice) => choice.id === AYLA_CHOOSE_CHOICE_ID)),
+);
 // Never an offer to add again right after something was added: Ja would save it twice.
-const isVaultOffer = computed(() => !isAppVaultMessage(askedText.value) && offersToAddEvidence(latestAnswer.value?.reply, askedText.value));
+const isVaultOffer = computed(
+  () => !waitingActions.value.length && !isAppVaultMessage(askedText.value) && offersToAddEvidence(latestAnswer.value?.reply, askedText.value),
+);
 const openQuestion = computed(() => {
   if (isSavingToVault.value) return null;
   if (state.value.isWriting) {
@@ -199,6 +213,14 @@ function restoreFailed(failedText: string | null, failedAttachments: AylaAttachm
 
 /** What you type and send: a short yes to "Wil je dit aan je kluis toevoegen?" saves it, as Ja does (iOS isConfirmation). */
 function sendTyped(questionText: string, input: 'text' | 'voice' = 'text') {
+  if (!attachments.value.length && waitingActions.value.length && isConfirmation(questionText)) {
+    text.value = '';
+    return confirmWaitingActions(questionText.trim());
+  }
+  if (!attachments.value.length && canChooseItems.value && wantsToChooseItems(questionText)) {
+    text.value = '';
+    return chooseItemsForAyla();
+  }
   const isYesToVault =
     !attachments.value.length && isVaultOffer.value && asksToPutInVault(latestAnswer.value?.reply) && isConfirmation(questionText);
   if (!isYesToVault) return send(questionText, input);
@@ -213,6 +235,7 @@ async function send(questionText: string, input: 'text' | 'voice' = 'text') {
   // Decided when sending, so nothing that happens while Ayla answers can drop it.
   const shouldLock = isNewChatLocked.value;
   conversation.redoError.value = null;
+  aylaActions.clearSteps();
   text.value = '';
   attachments.value = [];
   // Without new files, the ones sent earlier in this chat go along again, so Ayla keeps seeing the photo.
@@ -223,6 +246,7 @@ async function send(questionText: string, input: 'text' | 'voice' = 'text') {
     attachments: sentAttachments,
     ...(sentAttachments.length ? { carriedAttachments: [] } : { getCarriedAttachments: () => chatAttachmentsOf(chatId) }),
     input,
+    app: aylaActions.appState(chatId),
     ...(props.screen ? { context: { screen: props.screen } } : {}),
     ...(chatProjectId.value ? { projectId: chatProjectId.value } : {}),
     ...(newChatPlan.value
@@ -282,6 +306,14 @@ function choose(label: string) {
     return;
   }
   const reply = latestAnswer.value?.reply;
+  if (waitingActions.value.length && isYesChoice(label)) {
+    confirmWaitingActions(label);
+    return;
+  }
+  if (canChooseItems.value && label === reply?.question?.choices.find((choice) => choice.id === AYLA_CHOOSE_CHOICE_ID)?.label) {
+    chooseItemsForAyla();
+    return;
+  }
   if (missingLook.value && lastAdded.value) {
     if (label === AYLA_LOOK_LOGO) pickLook('logo');
     else if (label === AYLA_LOOK_COVER) pickLook('cover');
@@ -298,6 +330,59 @@ function choose(label: string) {
     return;
   }
   send(label);
+}
+
+/** Ja to what waits for it: the answer and what she then did show in the chat, and she does it once. */
+async function confirmWaitingActions(yes: string) {
+  const waiting = waitingActions.value;
+  const replyId = latestAnswer.value?.reply?.id ?? '';
+  const chatId = conversationId.value;
+  if (!waiting.length) return;
+  // She only says it is done when it can be done: evidence that is not there, or a chat not in the list yet.
+  const missing = await aylaActions.missingFor(waiting, chatId);
+  conversation.confirmActions(yes, missing ?? aylaActionsDone(waiting));
+  if (!missing) await runActions({ id: replyId, actions: waiting, continues: false, screen: null }, true);
+}
+
+function chooseItemsForAyla() {
+  picksForAyla.value = true;
+  pickerRef.value?.open();
+}
+
+/** Items from the picker: for the conversation from here on, and after "Kies zelf" Ayla hears it and goes on. */
+function pickItems(items: VaultItem[]) {
+  const answersAyla = picksForAyla.value;
+  picksForAyla.value = false;
+  conversation.attachItems(items, answersAyla);
+  if (answersAyla && items.length) send(AYLA_USE_CHOSEN(items.length));
+  else composerRef.value?.focus();
+}
+
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Carries out Ayla's actions (iOS run): each shows as a step; what failed, or a job too big for one answer, goes back
+ * to her for a round of her own; and the page her actions open comes last, so the steps are seen first.
+ */
+async function runActions(request: AylaActionRequest, isConfirmed = false) {
+  const chatId = conversationId.value;
+  const run = await aylaActions.run(request.actions, chatId);
+  if (!run) return;
+  const hasFailed = run.results.some((result) => !result.ok);
+  const hasMore = request.continues && request.actions.length >= AYLA_STEPS_PER_ROUND;
+  const words = run.said.join(' ');
+  if ((hasMore || hasFailed) && !isConfirmed) {
+    await pause(500);
+    await conversation.continueAfter(run.results, words || null, aylaActions.appState(chatId));
+  } else if (words) {
+    conversation.say(words);
+  }
+  const screenRoute = request.screen ? getScreenRoute(request.screen) : null;
+  const opens = run.opens ?? (screenRoute && hasPageAt(router.getRoutes(), screenRoute.path) ? screenRoute.path : null);
+  // Another chat or page was opened by the user meanwhile: her page no longer follows.
+  if (!opens || conversationId.value !== chatId) return;
+  await pause(hasFailed || words ? 2500 : 900);
+  if (conversationId.value === chatId) await navigateTo(opens);
 }
 
 /**
@@ -426,6 +511,27 @@ function openFilePicker() {
   composerRef.value?.openFilePicker();
 }
 
+// The actions of an answer that just came in are carried out once, on whichever screen the chat is open.
+watch(
+  conversation.actionRequest,
+  (request) => {
+    if (!request) return;
+    const taken = conversation.takeActionRequest();
+    if (taken) runActions(taken);
+  },
+  { immediate: true },
+);
+// "Laten verifiëren" for evidence, asked of Ayla: the form opens here; the user chooses who and sends it.
+watch(
+  aylaActions.verifyItemId,
+  (itemId) => {
+    if (!itemId) return;
+    confirmItemId.value = itemId;
+    aylaActions.verifyItemId.value = null;
+  },
+  { immediate: true },
+);
+
 watch(conversationId, (id, previousId) => {
   // What was added is kept with the chat it was said in (by its id); another chat shows nothing of it.
   if (previousId !== null || id === null) missingLook.value = null;
@@ -483,6 +589,9 @@ defineExpose({ openFilePicker });
       :is-writing="state.isWriting"
       :is-reading-files="isReadingFiles"
       :conversation-id="conversationId"
+      :evidence="{ isAdded: Boolean(lastAdded && missingLook), isSaving: isSavingToVault, hidesChoices: isVaultOffer && Boolean(trayQuestion) }"
+      @add-evidence="addToVault(AYLA_FILL_BY_AYLA, getSuggestedSkills(latestAnswer?.reply), latestAnswer?.reply?.proposedAction?.vaultItem)"
+      @fill-evidence="fillMyself(latestAnswer?.reply?.proposedAction?.vaultItem)"
     />
     <slot v-else name="empty" />
 
@@ -506,6 +615,7 @@ defineExpose({ openFilePicker });
       <AylaVoiceDock v-if="voice.isActive.value" class="relative mb-3" />
       <!-- While Ayla saves, above her message, where the chat goes on. -->
       <AylaPixelLoader v-if="isSavingToVault" class="relative mb-4" mode="thinking" :label="AYLA_VAULT_SAVING" />
+      <AylaActivityPill v-if="actionSteps.length" class="relative mb-2.5" :steps="actionSteps" />
       <AylaLatestBubble
         v-if="latestAnswer?.text && !(missingLook && lastAdded)"
         :key="latestAnswer.id"
@@ -601,7 +711,7 @@ defineExpose({ openFilePicker });
         @mute="voice.toggleMute"
         @stop-talking="voice.stop"
         @reading-files="isComposerReading = $event"
-        @pick-item="pickerRef?.open()"
+        @pick-item="picksForAyla = false; pickerRef?.open()"
         @pick-plan="isPickingPlan = true"
       />
       </Transition>
@@ -628,7 +738,7 @@ defineExpose({ openFilePicker });
       @change="addLook"
     />
     <VaultRequestDialog :item-id="confirmItemId" @close="confirmItemId = null" />
-    <AylaVaultPicker ref="picker" @pick="conversation.attachItems($event); composerRef?.focus()" />
+    <AylaVaultPicker ref="picker" @pick="pickItems" />
     <PlanPickerDialog v-model:open="isPickingPlan" :conversation-id="conversationId" @new-plan="isCreatingPlan = true" />
     <PlanEditorDialog v-model:open="isCreatingPlan" :plan="null" @created="joinNewPlan" />
     <PlanProposalDialog

@@ -53,9 +53,13 @@ Meldingen (inbox, groepen, Recent verwijderd, beoordelen, beurs, seintje van de 
 - Voorstel: begin met de lijst en Mijn sollicitatie (status, deadline, notitie), de editor later.
 - iOS: `ios/PAVE/Features/Apply/`.
 
-### 5. Ayla doet dingen in de app
-- De server geeft web geen acties (`brain.ts` `cleanActions`, `prompt.ts` `NO_ACTIONS_PROMPT`) en geen "Kies zelf" (`consent.ts` `consentChoices`).
-- De kiezer staat op web al klaar (`AylaVaultPicker`). Zet het op de server open als web de acties kan uitvoeren.
+### 5. Ayla doet dingen in de app (branch `feat/web/ios-parity`)
+- **Gebouwd:**
+  - Web voert Ayla's acties uit (`useAylaActions`): pagina's, mappen, chats en plannen openen, instellingen zetten, mappen en bewijs in de kluis, stappen van een plan, en na Ja verwijderen, uitloggen en alles vergeten. De stappen staan boven haar antwoord ("2 dingen gedaan", `AylaActivityPill`).
+  - Wat niet lukt gaat terug naar Ayla (`results`), die dan zelf verder gaat, hooguit drie rondes.
+  - "Kies zelf" opent de kiezer; wat je kiest is alles wat ze in dat gesprek gebruikt.
+  - De server geeft web alleen wat web uitvoert (`WEB_ACTIONS` in `brain.ts`, `WEB_ACTIONS_PROMPT` in `prompt.ts`) en stuurt "Kies zelf" ook naar web.
+- **Alleen op de iPhone:** vacature bewaren of openen, delen en selecties, mail, uitnodigingen van de beurs, bewijs aanpassen en bestanden van bewijs lezen, een plan voor een vacature, oefengesprek, deadline en volgorde van stappen.
 - iOS: `AylaAppAction.swift`, `AylaActivityPill`, `AylaPageDriver`.
 
 ### 6. Kluis
@@ -68,15 +72,12 @@ Meldingen (inbox, groepen, Recent verwijderd, beoordelen, beurs, seintje van de 
 - **Opleidingen en bronnen worden weggegooid:**
   - De server zoekt op web wel opleidingen (`educationSearch`) en feiten (`webLookup`).
   - Maar `aylaReply.ts` kent de kaarten `educations` en `sources` niet en laat ze weg. Ayla zegt dan dat ze iets vond, terwijl er niets te zien is.
-- **Ook nog niet op web:**
-  - het verslag van een oefengesprek;
-  - een afspraak in je agenda zetten;
-  - de conceptkaart "Bewijs in opbouw".
+- **Gebouwd op web:** de kaarten voor opleidingen (met "Zet in plan" en "Maak er een plan van") en bronnen, de conceptkaart "Bewijs in opbouw" met de keuzes van web, en een afspraak als agendabestand (.ics): web kan niet in een agenda schrijven.
+- **Nog niet op web:** het verslag van een oefengesprek (web heeft nog geen oefengesprek).
 
 ### 8. Kleinere punten
 - **Chatlijst:** meerdere chats selecteren en in één keer verwijderen (iOS `AylaChatList.swift`).
 - **Bijlagen:** plakken (foto of pdf) en slepen in het tekstveld van de chat.
-- **Schermroutes:** in `aylaScreens.ts` ontbreken Meldingen en Vacatures, en `settings` stuurt naar het geheugen.
 - **Sessie elders beëindigd:** iOS heeft een eigen scherm (`SessionEndedView`), web niet.
 - **E-mail:** vastzetten, dempen, vergrendelen, doorsturen en hulp van Ayla (zie "E-mail in Meldingen (web)" in `ui-teksten.md`).
 - **Filter en weergave:** "Datum" wordt "Volgorde"; Weergave in dezelfde volgorde als iOS.
