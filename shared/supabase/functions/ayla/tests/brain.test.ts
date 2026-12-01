@@ -1976,3 +1976,12 @@ test('a study put in a plan with its card button gets a round of her own: the pl
   assert.match(reply.text, /eerste stap/)
   assert.deepEqual(reply.question?.choices.map((c) => c.label), ['Ja, help me', 'Later'])
 })
+
+test('an appointment for a fair talk you said yes to becomes that talk in the calendar', async () => {
+  const { acceptedInvitationFor } = await import('../brain.ts')
+  const invitations = ['Jumbo: Medewerker Planning & Support, zaterdag 28 november om 12:35, je komt', 'Coolblue: Stage, wacht op je antwoord']
+  assert.equal(acceptedInvitationFor('Gesprek Jumbo: Medewerker Planning & Support', invitations), 'Jumbo')
+  assert.equal(acceptedInvitationFor('Gesprek bij Coolblue', invitations), null)
+  assert.equal(acceptedInvitationFor('Open dag Fontys', invitations), null)
+  assert.equal(acceptedInvitationFor('Gesprek Jumbo', undefined), null)
+})

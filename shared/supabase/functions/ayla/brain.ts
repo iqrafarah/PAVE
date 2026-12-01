@@ -481,6 +481,11 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
         ? { do: 'replyMail' as const, ...(action.target ? { target: action.target } : {}), value: request.text.slice(0, 120) }
         : { do: 'openMail' as const, ...(action.target ? { target: action.target } : {}) }
       : action)
+    // A talk of a fair invitation you said yes to goes in the calendar as that talk (addTalkToCalendar), with the
+    // employer, its date and its place from the invitation, never as a loose appointment she made up herself.
+    .map((action) => action.do === 'addToCalendar' && request.device !== 'watch' && acceptedInvitationFor(action.target, request.app?.invitations)
+      ? { do: 'addTalkToCalendar' as const, target: acceptedInvitationFor(action.target, request.app?.invitations)! }
+      : action)
     // Files she was let into earlier in this conversation: no second Ja for the same evidence.
     .map((action) => action.do === 'readEvidence' && (request.app?.readFiles ?? []).some((title) => sameWords(title, action.target ?? ''))
       ? { do: 'readEvidence' as const, target: action.target }
@@ -900,6 +905,14 @@ const SEES_PLAN = /\b(open\w*|bekijk\w*|toon\w*|zien|laat .{0,30}zien|ga naar|na
 
 export function asksToSeePlan(text: string): boolean {
   return SEES_PLAN.test(text)
+}
+
+/** The employer of an invitation the user said yes to ("je komt") that this appointment is about; null otherwise. */
+export function acceptedInvitationFor(target: string | undefined, invitations: string[] | undefined): string | null {
+  if (!target || !invitations?.length) return null
+  const words = target.toLocaleLowerCase('nl').split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2)
+  const line = invitations.find((entry) => /je komt/i.test(entry) && words.some((w) => entry.split(':')[0].toLocaleLowerCase('nl').includes(w)))
+  return line ? line.split(':')[0].trim() : null
 }
 
 export function invitationListed(target: string | undefined, invitations: string[] | undefined): boolean {
