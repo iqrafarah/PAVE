@@ -13,6 +13,6 @@ defineProps<{ isOn: boolean; small?: boolean; round?: boolean }>();
     class="flex shrink-0 items-center justify-center border-[1.5px]"
     aria-hidden="true"
   >
-    <LayoutPaveIcon name="check" :class="small ? 'size-2.5' : 'size-3'" />
+    <PaveAssetIcon name="IconCheck" :class="small ? 'size-2.5' : 'size-3'" />
   </span>
 </template>

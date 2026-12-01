@@ -2,6 +2,7 @@ import type {
   ProfileShare, ShareDays, ShareDraft, ShareSelection, ShareState, ShareTemplate, ShareTimelineDay, ShareTimelineEntry,
 } from '~/types/share';
 import type { VaultFile, VaultItem, VaultItemCategory } from '~/types/vault';
+import type { PaveAssetIconName } from '~/utils/icons/paveAssetIcons';
 
 // The rules of sharing, the same as on iOS (PAVECore/Sharing: ProfileShare, SavedProfile, ShareTimeline, ShareAdvice).
 
@@ -13,12 +14,11 @@ export const SHARE_SUMMARY_LIMIT = 400;
 export const SHARE_REPORT_DAYS = 30;
 const DAY_MS = 86_400_000;
 
-const ICONS = '/images/vault/icons';
-export const SHARE_TEMPLATE_ICONS: Record<ShareTemplate, string> = {
-  employer: `${ICONS}/BriefcaseSolid.svg`,
-  education: `${ICONS}/AcademicCapSolid.svg`,
-  municipality: `${ICONS}/BuildingOfficeSolid.svg`,
-  fair: `${ICONS}/UserGroupSolid.svg`,
+export const SHARE_TEMPLATE_ICONS: Record<ShareTemplate, PaveAssetIconName> = {
+  employer: 'IconBriefcaseSolid',
+  education: 'IconAcademicCapSolid',
+  municipality: 'IconBuildingOfficeSolid',
+  fair: 'IconUserGroupSolid',
 };
 
 /** The kinds of evidence each recipient needs; the rest is off at the start and marked as "niet nodig". */

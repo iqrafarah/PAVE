@@ -73,7 +73,7 @@ const primaryButton =
       <SharePanel v-if="invitations.length" :title="SHARE_FAIR_INVITATIONS">
         <div v-for="application in invitations" :key="application.id" class="flex flex-col gap-2.5 p-3">
           <div class="flex items-start gap-3">
-            <ShareTileIcon src="/images/share/calendar-days.svg" />
+            <ShareTileIcon name="IconCalendarDaysSolid" />
             <div class="flex min-w-0 flex-col gap-0.5">
               <p class="text-sm font-semibold text-heading">{{ FAIR_INVITED_FOR(application.vacancyTitle) }}</p>
               <p class="text-xs text-subtle">{{ application.employerName }}</p>
@@ -93,7 +93,7 @@ const primaryButton =
               :download="`${FAIR_CALENDAR_TITLE(application.employerName)}.ics`"
               :class="secondaryButton"
             >
-              <VaultIcon src="/images/share/calendar-days.svg" class="size-4" />
+              <PaveAssetIcon name="IconCalendarDaysSolid" class="size-4" />
               {{ FAIR_TO_CALENDAR }}
             </a>
           </template>
@@ -109,7 +109,7 @@ const primaryButton =
           :aria-label="`${application.vacancyTitle}, ${SHARE_FAIR_OPEN_EMPLOYER(application.employerName)}`"
           class="flex items-center gap-3 px-3 py-3 hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
         >
-          <ShareTileIcon src="/images/vault/icons/BriefcaseSolid.svg" />
+          <ShareTileIcon name="IconBriefcaseSolid" />
           <span class="flex min-w-0 flex-1 flex-col gap-0.5">
             <span class="line-clamp-2 text-sm font-semibold text-heading">{{ application.vacancyTitle }}</span>
             <span class="text-xs text-subtle">{{ application.employerName }} · {{ SHARE_FAIR_LEFT_ON(application.createdAt) }}</span>
@@ -118,12 +118,12 @@ const primaryButton =
             </span>
             <span v-if="application.card.profileCode" class="text-xs text-subtle">{{ SHARE_FAIR_WITH_PROFILE }}</span>
           </span>
-          <LayoutPaveIcon name="chevronRight" class="size-3 shrink-0 text-subtle" />
+          <PaveAssetIcon name="IconChevronRightSolid" class="size-4.5 shrink-0 text-subtle" />
         </NuxtLink>
       </SharePanel>
 
       <div v-if="!applications.length" class="flex flex-col items-center gap-4 py-8">
-        <ShareEmptyState src="/images/share/qrcode.svg" :title="SHARE_FAIR_EMPTY" :message="SHARE_FAIR_EMPTY_HINT" />
+        <ShareEmptyState name="IconQrcode" :title="SHARE_FAIR_EMPTY" :message="SHARE_FAIR_EMPTY_HINT" />
         <NuxtLink
           to="/beurs"
           class="flex min-h-10 items-center rounded-field bg-field-line px-4 text-sm font-medium text-heading hover:bg-tile focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"

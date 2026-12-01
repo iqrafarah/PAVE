@@ -110,7 +110,7 @@ const label = 'text-sm font-semibold text-heading';
             class="flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-sm font-medium has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand"
           >
             <input type="radio" name="share-template" class="sr-only" :checked="template === option" @change="chooseTemplate(option)" />
-            <VaultIcon :src="SHARE_TEMPLATE_ICONS[option]" class="size-3.5" />
+            <PaveAssetIcon :name="SHARE_TEMPLATE_ICONS[option]" class="size-3.5" />
             {{ SHARE_TEMPLATE_TITLES[option] }}
           </label>
         </div>
@@ -162,7 +162,7 @@ const label = 'text-sm font-semibold text-heading';
         class="flex min-h-10 items-center gap-2 self-start rounded-field px-2 text-sm font-medium text-danger hover:bg-status-rejected-surface focus-visible:outline-2 focus-visible:outline-brand"
         @click="confirmSheet?.open()"
       >
-        <VaultIcon src="/images/share/trash.svg" class="size-4" />
+        <PaveAssetIcon name="IconTrashSolid" class="size-4" />
         {{ SHARE_SELECTION_DELETE }}
       </button>
     </form>

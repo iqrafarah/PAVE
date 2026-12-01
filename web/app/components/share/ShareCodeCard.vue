@@ -59,7 +59,7 @@ const button =
     </p>
     <div class="flex w-full flex-wrap gap-2">
       <button type="button" :class="button" @click="copy">
-        <LayoutIcon :name="isCopied ? 'check' : 'copy'" class="size-4" />
+        <PaveAssetIcon :name="isCopied ? 'IconCheckBadgeSolid' : 'IconDocumentDuplicate'" class="size-4" />
         <span aria-live="polite">{{ isCopied ? SHARE_COPIED : SHARE_COPY }}</span>
       </button>
       <button v-if="canSend" type="button" :class="button" @click="send">{{ SHARE_SEND_LINK }}</button>

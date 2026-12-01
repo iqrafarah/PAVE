@@ -63,9 +63,9 @@ onMounted(() => {
 });
 
 const moreRows = computed(() => [
-  { pane: 'beursdag' as const, icon: '/images/share/qrcode.svg', title: SHARE_FAIR_DAY, detail: SHARE_FAIR_DAY_HINT },
-  { pane: 'wie-keek' as const, icon: '/images/vault/icons/ClockSolid.svg', title: SHARE_REPORT, detail: SHARE_REPORT_HINT },
-  { pane: 'uitleg' as const, icon: '/images/share/shield-check.svg', title: SHARE_PRIVACY, detail: null },
+  { pane: 'beursdag' as const, icon: 'IconQrcode' as const, title: SHARE_FAIR_DAY, detail: SHARE_FAIR_DAY_HINT },
+  { pane: 'wie-keek' as const, icon: 'IconClockSolid' as const, title: SHARE_REPORT, detail: SHARE_REPORT_HINT },
+  { pane: 'uitleg' as const, icon: 'IconShieldCheckSolid' as const, title: SHARE_PRIVACY, detail: null },
 ]);
 
 const listRow =
@@ -103,7 +103,7 @@ const listRow =
               class="flex items-start gap-3 rounded-2xl bg-tint p-3.5 text-left hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               @click="show({ deel: share.id })"
             >
-              <ShareTileIcon :src="SHARE_TEMPLATE_ICONS[share.template]" />
+              <ShareTileIcon :name="SHARE_TEMPLATE_ICONS[share.template]" />
               <span class="flex min-w-0 flex-col gap-0.5">
                 <span class="text-sm font-semibold text-heading">{{ shareRecipient(share) }}</span>
                 <span class="text-xs text-heading">{{ SHARE_ENDS_SOON }}</span>
@@ -128,7 +128,7 @@ const listRow =
               <SharePanel :title="SHARE_SELECTIONS">
                 <div v-for="selection in selections" :key="selection.id" class="flex items-center gap-2 pr-3">
                   <button type="button" :class="listRow" class="min-w-0 flex-1 hover:bg-surface" :title="SHARE_SELECTION_EDIT" @click="editSelection(selection)">
-                    <ShareTileIcon :src="SHARE_TEMPLATE_ICONS[selection.template]" />
+                    <ShareTileIcon :name="SHARE_TEMPLATE_ICONS[selection.template]" />
                     <span class="flex min-w-0 flex-col gap-0.5">
                       <span class="line-clamp-2 text-sm font-semibold text-heading">{{ selection.name }}</span>
                       <span class="text-xs text-subtle">{{ shareSelectionSummary(selection) }}</span>
@@ -153,7 +153,7 @@ const listRow =
                     :title="SHARE_SELECTION_NEW"
                     @click="makeSelection(template)"
                   >
-                    <ShareTileIcon :src="SHARE_TEMPLATE_ICONS[template]" />
+                    <ShareTileIcon :name="SHARE_TEMPLATE_ICONS[template]" />
                     <span class="flex min-w-0 flex-col gap-0.5">
                       <span class="text-sm font-semibold text-heading">{{ SHARE_TEMPLATE_TITLES[template] }}</span>
                       <span class="text-xs text-subtle">{{ SHARE_TEMPLATE_HINTS[template] }}</span>
@@ -183,12 +183,12 @@ const listRow =
               :class="[listRow, pane === row.pane ? 'bg-surface shadow-[inset_3px_0_0_var(--color-brand)]' : 'hover:bg-surface']"
               @click="show({ toon: row.pane })"
             >
-              <ShareTileIcon :src="row.icon" />
+              <ShareTileIcon :name="row.icon" />
               <span class="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span class="text-sm font-semibold text-heading">{{ row.title }}</span>
                 <span v-if="row.detail" class="text-xs text-subtle">{{ row.detail }}</span>
               </span>
-              <LayoutPaveIcon name="chevronRight" class="size-3 shrink-0 text-subtle" />
+              <PaveAssetIcon name="IconChevronRightSolid" class="size-4.5 shrink-0 text-subtle" />
             </button>
           </SharePanel>
 
@@ -201,7 +201,7 @@ const listRow =
               @click="showsEarlier = !showsEarlier"
             >
               {{ SHARE_EARLIER }} · {{ sharing.ended.value.length }}
-              <LayoutPaveIcon name="chevronDown" :class="showsEarlier ? 'rotate-180' : ''" class="size-3" />
+              <PaveAssetIcon name="IconChevronDown" :class="showsEarlier ? 'rotate-180' : ''" class="size-3" />
             </button>
             <SharePanel v-if="showsEarlier" :id="earlierId">
               <ShareRow

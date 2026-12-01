@@ -12,7 +12,7 @@ defineEmits<{ back: [] }>();
       class="-ml-2 flex h-8 items-center gap-2 self-start rounded-lg px-2 text-sm font-medium text-subtle hover:bg-surface hover:text-heading focus-visible:outline-2 focus-visible:outline-brand lg:hidden"
       @click="$emit('back')"
     >
-      <VaultIcon src="/images/vault/icons/ArrowLeft.svg" class="size-4" />
+      <PaveAssetIcon name="IconChevronRightSolid" class="size-4 rotate-180" />
       {{ SHARE_BACK_TO_PROFILE }}
     </button>
     <div class="flex items-start gap-3">

@@ -237,7 +237,7 @@ const option =
         <div class="flex flex-col divide-y divide-card-line overflow-hidden rounded-xl border border-card-line bg-white">
           <label :class="option">
             <input type="radio" name="share-what" class="sr-only" :checked="choice === WHOLE" @change="choose(WHOLE)" />
-            <ShareTileIcon src="/images/share/user.svg" :is-muted="choice !== WHOLE" />
+            <ShareTileIcon name="IconUserSolid" :is-muted="choice !== WHOLE" />
             <span class="flex min-w-0 flex-1 flex-col gap-0.5">
               <span class="text-sm font-semibold text-heading">{{ SHARE_WHOLE }}</span>
               <span class="text-xs text-subtle">{{ SHARE_WHOLE_DETAIL(shareable.length) }}</span>
@@ -246,7 +246,7 @@ const option =
           </label>
           <label v-for="kept in selections" :key="kept.id" :class="option">
             <input type="radio" name="share-what" class="sr-only" :checked="choice === `sel:${kept.id}`" @change="choose(`sel:${kept.id}`)" />
-            <ShareTileIcon :src="SHARE_TEMPLATE_ICONS[kept.template]" :is-muted="choice !== `sel:${kept.id}`" />
+            <ShareTileIcon :name="SHARE_TEMPLATE_ICONS[kept.template]" :is-muted="choice !== `sel:${kept.id}`" />
             <span class="flex min-w-0 flex-1 flex-col gap-0.5">
               <span class="text-sm font-semibold text-heading">{{ kept.name }}</span>
               <span class="text-xs text-subtle">{{ shareSelectionSummary(kept) }}</span>
@@ -261,7 +261,7 @@ const option =
               :checked="choice === `kind:${startTemplate}`"
               @change="choose(`kind:${startTemplate}`)"
             />
-            <ShareTileIcon :src="SHARE_TEMPLATE_ICONS[startTemplate]" :is-muted="choice !== `kind:${startTemplate}`" />
+            <ShareTileIcon :name="SHARE_TEMPLATE_ICONS[startTemplate]" :is-muted="choice !== `kind:${startTemplate}`" />
             <span class="flex min-w-0 flex-1 flex-col gap-0.5">
               <span class="text-sm font-semibold text-heading">{{ SHARE_TEMPLATE_TITLES[startTemplate] }}</span>
               <span class="text-xs text-subtle">{{ SHARE_TEMPLATE_HINTS[startTemplate] }}</span>
@@ -378,7 +378,7 @@ const option =
 
     <div v-else-if="step === 'stopped'" class="mx-auto flex max-w-90 flex-col items-center gap-3 py-6 text-center">
       <span class="flex size-18 items-center justify-center rounded-empty-icon bg-tint text-brand" aria-hidden="true">
-        <VaultIcon src="/images/vault/icons/CheckBadgeSolid.svg" class="size-7.5" />
+        <PaveAssetIcon name="IconCheckBadgeSolid" class="size-7.5" />
       </span>
       <p class="text-sm font-medium text-subtle">{{ SHARE_STOPPED }}</p>
     </div>
