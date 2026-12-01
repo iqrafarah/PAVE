@@ -6,14 +6,12 @@ export interface MainPlace {
   path: string;
   // The pixel A for Ayla; an iOS asset for the rest (iOS MainDestination.icon).
   icon: PaveAssetIconName | 'ayla';
-  // Shown instead of `icon` while the place is open (Kluis: the open folder).
-  activeIcon?: PaveAssetIconName;
 }
 
 /** The places at the top of the menu, in the iPhone's order (iOS MainDestination.main). */
 export const MAIN_PLACES: MainPlace[] = [
   { label: 'Ayla', path: '/', icon: 'ayla' },
-  { label: 'Kluis', path: '/kluis', icon: 'IconFolderClosedSolid', activeIcon: 'IconFolder' },
+  { label: 'Kluis', path: '/kluis', icon: 'IconFolder' },
   { label: 'Vacatures', path: '/vacatures', icon: 'IconBriefcaseSolid' },
   { label: 'Plan', path: '/plan', icon: 'IconMap' },
   { label: 'Profiel', path: '/profiel', icon: 'IconPerson' },
@@ -25,6 +23,3 @@ export function isPlaceActive(place: MainPlace, path: string) {
   return path.startsWith(place.path);
 }
 
-export function placeIcon(place: MainPlace, path: string) {
-  return place.activeIcon && isPlaceActive(place, path) ? place.activeIcon : place.icon;
-}
