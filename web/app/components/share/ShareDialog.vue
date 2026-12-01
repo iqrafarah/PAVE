@@ -196,6 +196,10 @@ function begin() {
     applicationOrder.value = [start.id];
     recipient.value = applications.find(start.id)?.vacancy.company ?? '';
     days.value = APPLICATION_DAYS;
+    if (start.documents) {
+      includesCv.value = start.documents.includes('cv');
+      includesLetter.value = start.documents.includes('letter');
+    }
   } else if (start.kind === 'template') {
     choice.value = `kind:${start.template}`;
     days.value = shareTemplateDays(start.template);

@@ -132,6 +132,7 @@ export const APPLY_WHAT_CAN_I_DO = 'Wat kan ik doen?';
 export const APPLY_PRACTICE = 'Oefen het gesprek';
 export const applyShareTitle = (company: string) => `Delen met ${company}`;
 export const applyShareHint = (company: string) => `Je kiest zelf wat ${company} ziet en hoe lang. Je kunt het altijd pauzeren of intrekken.`;
+export const APPLY_SHARE = 'Delen';
 export const APPLY_SHARE_APPLICATION = 'Deel je sollicitatie';
 export const APPLY_SHARE_AGAIN = 'Nog een keer delen';
 export const APPLY_MARK_SENT_QUESTION = 'Zet je sollicitatie op Verstuurd?';

@@ -109,7 +109,7 @@ export type ShareStart =
   | { kind: 'selection'; id: string }
   | { kind: 'template'; template: ShareTemplate }
   /** An application with its CV and letter (iOS QuickShareSheet.Start.application), by the id of its vacancy. */
-  | { kind: 'application'; id: string };
+  | { kind: 'application'; id: string; documents?: ShareDocumentKind[] };
 
 /** What you left with a vacancy at the fair (fair_applications.card). */
 export interface FairCard {

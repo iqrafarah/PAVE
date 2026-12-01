@@ -38,7 +38,9 @@ const canShare = computed(() => sharing.state.value.status === 'ready');
 function share() {
   if (!vacancy.value) return;
   studio.settle();
-  shareStart.value = { kind: 'application', id: vacancy.value.id };
+  // The letter goes along only when it says something (iOS: from Mijn sollicitatie).
+  const hasLetter = draft.value?.letter.paragraphs.some((paragraph) => paragraph.text.trim()) ?? false;
+  shareStart.value = { kind: 'application', id: vacancy.value.id, documents: hasLetter ? ['cv', 'letter'] : ['cv'] };
   isSharing.value = true;
 }
 
