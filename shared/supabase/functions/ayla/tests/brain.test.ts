@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
-import { alreadySo, asksAboutShown, asksToMakeApplication, vacancyInTalk, withoutLookingNow, shownNames, asksForWork, asksToSave, moreThanOneRound, writesEnglish, announcesSearchOnly, answer, asksBeforeDoing, confirmable, declinedOffer, entriesSoFar, ownWords, vaultScope, bestFirst, sitesFromName, cleanActions, cleanTitle, effortFor, resultsMessage, siteFits, withLogos, consentAskSoFar, vacancySearchSoFar, withMatches, consentAskIn, endsWithOpenQuestion, partialText, titleFrom, toPastMessage, withAttachments, withoutConsentAsk, withoutRepeatedQuestion, namesPlan, mayMakePlan, saysStepIs, WEB_ACTIONS } from '../brain.ts'
+import { wishIn, wishText, WISH_QUESTION, alreadySo, asksAboutShown, asksToMakeApplication, vacancyInTalk, withoutLookingNow, shownNames, asksForWork, asksToSave, moreThanOneRound, writesEnglish, announcesSearchOnly, answer, asksBeforeDoing, confirmable, declinedOffer, entriesSoFar, ownWords, vaultScope, bestFirst, sitesFromName, cleanActions, cleanTitle, effortFor, resultsMessage, siteFits, withLogos, consentAskSoFar, vacancySearchSoFar, withMatches, consentAskIn, endsWithOpenQuestion, partialText, titleFrom, toPastMessage, withAttachments, withoutConsentAsk, withoutRepeatedQuestion, namesPlan, mayMakePlan, saysStepIs, WEB_ACTIONS } from '../brain.ts'
 import { needsConfirmation, parseRequest } from '../contract.ts'
 import { cleanPurpose, grantsWholeVault, revokesVault, saysNo, saysYes, vaultConsent } from '../consent.ts'
 import { MODELS, modelsFor, openRouterCompletion } from '../openrouter.ts'
@@ -1931,4 +1931,30 @@ test('what she will do stays before the question for the vault; that she looks a
   assert.equal(withoutLookingNow('Ik zoek hem voor je op.'), 'Ik zoek hem voor je op.')
   assert.equal(withoutLookingNow('Ik kijk even in je kluis. Daarna zeg ik wat past.'), 'Daarna zeg ik wat past.')
   assert.equal(withoutLookingNow('Ik bekijk je stages.'), '')
+})
+
+test('"ik wil piloot worden" is a wish: she responds and asks the way on, and searches nothing yet', async () => {
+  assert.equal(wishIn('ik wil een piloot worden'), 'piloot')
+  assert.equal(wishIn('Later wil ik verpleegkundige worden!'), 'verpleegkundige')
+  assert.equal(wishIn('ik wil graag leraar informatica worden'), 'leraar informatica')
+  for (const asks of ['welke opleidingen zijn er om piloot te worden?', 'zoek vacatures om planner te worden', 'maak een plan om piloot te worden', 'hoe word ik piloot']) assert.equal(wishIn(asks), null, asks)
+  for (const device of ['phone', 'web'] as const) {
+    const searching = model(say('Ik zoek opleidingen tot piloot.', { intent: 'search', educationSearch: { what: 'pilotenopleiding', where: '' } }))
+    let searched = false
+    const reply = await answer(
+      { request: { ...request, device, text: 'ik wil een piloot worden' }, conversationId: 'c', history: [] },
+      { complete: searching.complete, newId: ids(), searchEducations: async () => { searched = true; return [] } },
+    )
+    assert.equal(searched, false, device)
+    assert.deepEqual(reply.blocks, [])
+    assert.equal(reply.text, wishText('piloot'))
+    assert.deepEqual(reply.question?.choices.map((c) => c.label), ['Plan maken', 'Opleidingen zoeken', 'Vacatures zoeken'])
+  }
+  // Her own warm question stays as she wrote it.
+  const asking = model(say('Wat een mooi doel! Wil je eerst weten welke opleidingen er zijn, of zal ik een plan maken?', { intent: 'askUser', question: { text: '', choices: [{ id: 'a', label: 'Opleidingen zoeken' }, { id: 'b', label: 'Plan maken' }] } }))
+  const own = await answer({ request: { ...request, device: 'web', text: 'ik wil later piloot worden' }, conversationId: 'c', history: [] }, { complete: asking.complete, newId: ids() })
+  assert.match(own.text, /Wat een mooi doel/)
+  assert.deepEqual(own.question?.choices.map((c) => c.label), ['Opleidingen zoeken', 'Plan maken'])
+  assert.match(asking.calls[0][0].content, /Een wens of doel \("ik wil piloot worden"/)
+  assert.equal(WISH_QUESTION.choices.length, 3)
 })

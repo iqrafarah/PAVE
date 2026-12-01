@@ -314,6 +314,13 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
   }
   // Asked for a plan, she never searches in that turn, also when telling her so did not help.
   if (asksForPlan) output.vacancySearch = null
+  // "Ik wil piloot worden" is a wish, not a request to search: she responds and asks what the user wants first.
+  const wish = !request.results?.length && !task && request.device !== 'watch' ? wishIn(request.text) : null
+  if (wish) {
+    const searched = !!(output.vacancySearch || output.educationSearch || output.webLookup)
+    output = { ...output, vacancySearch: null, educationSearch: null, webLookup: null }
+    if (searched || !output.question?.choices?.length) output = { ...output, intent: 'askUser', text: wishText(wish), question: WISH_QUESTION, actions: [] }
+  }
   // The cards of a search open by themselves: an action that opens or saves one of them comes too soon.
   if (output.vacancySearch && Array.isArray(output.actions)) {
     output.actions = (output.actions as Record<string, unknown>[]).filter((action) => !['openVacancy', 'saveVacancy', 'openSavedVacancies'].includes(String(action?.do)))
@@ -389,6 +396,7 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
       const second = parseOutput((await deps.complete(messages, { ...options, schema: withPlanEdit(EDUCATION_OUTPUT_SCHEMA, editsPlan), maxTokens: editsPlan ? 900 : 500 })).content)
       if (second.text.trim()) output = { ...output, text: second.text.trim() }
       if (second.planEdit) output = { ...output, planEdit: second.planEdit }
+      if (second.question) output = { ...output, question: second.question }
     } catch (error) {
       if (input.signal?.aborted) throw error
     }
@@ -1480,6 +1488,9 @@ function toReply(output: ModelOutput, blocks: Block[], conversationId: string, i
     .slice(0, 3)
     .map((c, i) => ({ id: typeof c.id === 'string' && c.id.trim() ? c.id.trim() : `choice_${i + 1}`, label: c.label.trim() }))
   if (output.question && choices.length >= 2) reply.question = { text: output.question.text ?? '', choices }
+  // "Kies uit: Plan maken, Meer weten, Niets nu." written as text: the choices become buttons, unless she already asks.
+  const written = choicesInText(output.text)
+  if (!reply.question && written.length >= 2) reply.question = { text: '', choices: written.map((label, i) => ({ id: `choice_${i + 1}`, label })) }
   if (reply.question) reply.text = withoutRepeatedQuestion(reply.text, reply.question.text)
   // "Wil je dit plan in je kluis zetten?" never goes out: a plan is made at Plan, not kept as evidence.
   if (reply.question && offersPlanForVault(reply.question.text)) delete reply.question
@@ -1501,11 +1512,58 @@ function toReply(output: ModelOutput, blocks: Block[], conversationId: string, i
 
 /** Her words as the user reads them: no markdown, and never a note PAVE itself adds to the history. */
 function cleanText(text: string): string {
-  return text
+  return withoutNotes(text)
     .replace(/\*\*|__/g, '')
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/\s*\((Getoonde vacatures|Je acties bij dit antwoord|PAVE vroeg hiervoor|Bericht van PAVE)[^)]*\)?/g, '')
     .trim()
+}
+
+const WISH = /^\s*(?:ik wil|ik zou|later wil ik|mijn droom is (?:om )?|ik hoop)\s+(?:later |graag |ooit |heel graag |eigenlijk )*(?:een |de )?([\p{L}][\p{L} -]{1,40}?)\s+(?:worden|te worden)\s*[.!]*\s*$/iu
+const NOT_A_WISH = /\b(zoek\w*|vacature\w*|opleiding\w*|cursus\w*|plan\w*|baan|banen|stage\w*|hoe|wat|welke)\b/i
+export const WISH_QUESTION = { text: '', choices: [{ id: 'plan', label: 'Plan maken' }, { id: 'educations', label: 'Opleidingen zoeken' }, { id: 'vacancies', label: 'Vacatures zoeken' }] }
+
+/** What someone wants to become ("ik wil later piloot worden" gives "piloot"); null for a question or a request. */
+export function wishIn(text: string): string | null {
+  if (NOT_A_WISH.test(text)) return null
+  return WISH.exec(text)?.[1]?.trim() ?? null
+}
+
+/** Her warm first answer to a wish, with the one question that lets the user choose the way on. */
+export function wishText(goal: string): string {
+  return `Wat mooi dat je ${goal} wilt worden. Zal ik een plan maken met de stappen daarheen, of eerst opleidingen of vacatures zoeken?`
+}
+
+/** The labels of what PAVE tells the model about the user and the app; never words for the user. */
+const NOTE_LABELS = 'De kluis|Kluis|Je onthoudt|Wat je onthoudt|Geheugen|Plan|Plannen|Projecten|Project|Vacatures|Instellingen|Uitnodigingen|Sollicitaties'
+const NOTE_SENTENCES = 'De gebruiker heet|Vandaag is het|Getoonde vacatures|Je acties bij dit antwoord|PAVE vroeg hiervoor|Bericht van PAVE|Zo staat de app nu'
+const NOTE_INLINE = new RegExp(`[ \\t]*\\((?:(?:${NOTE_LABELS})\\s*:|(?:${NOTE_SENTENCES})\\b)[^()\\n]*\\)\\.?`, 'g')
+/** A line that is only a note in brackets with a label: "(Plan: )", "(Thema: groen.)". */
+const NOTE_LINE = /^\s*\(\s*[\p{L} ]{2,40}:[^()\n]*\)\s*\.?\s*$/u
+const NOTE_OPEN = new RegExp(`[ \\t]*\\((?:(?:${NOTE_LABELS})\\s*:|(?:${NOTE_SENTENCES})\\b)[^()\\n]*$`)
+const CHOICES_LINE = /^\s*kies uit\s*:\s*(.+?)\s*\.?\s*$/i
+
+/**
+ * Her text without what the model copied from the notes PAVE gives it ("(Je onthoudt: …)", "(De gebruiker heet …)",
+ * "(Vandaag is het …)") and without a "Kies uit: …" line, which becomes buttons instead (toReply).
+ */
+export function withoutNotes(text: string): string {
+  return text
+    .replace(NOTE_INLINE, '')
+    // While it streams, a note that is not closed yet does not flash by either.
+    .replace(NOTE_OPEN, '')
+    .split('\n')
+    .filter((line) => !NOTE_LINE.test(line) && !CHOICES_LINE.test(line))
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
+
+/** The choices of a "Kies uit: A, B, C." line she wrote as text, as labels; empty without one. */
+export function choicesInText(text: string): string[] {
+  const line = text.split('\n').map((entry) => CHOICES_LINE.exec(entry)).filter(Boolean).at(-1)
+  if (!line) return []
+  return line[1].split(/\s*(?:,|\bof\b|\/)\s*/).map((label) => label.replace(/[.!?]+$/, '').trim()).filter((label) => label && label.length <= 40).slice(0, 3)
 }
 
 /** The schema of a round after a search, with room for changes to the plan when there is one. */
