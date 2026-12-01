@@ -29,7 +29,9 @@ const navigation = computed(() => (offersToAddEvidence(reply.value) ? null : (re
 const educations = computed(() => getEducations(reply.value));
 const sources = computed(() => getSources(reply.value));
 // What her answer puts ready for the calendar: a file to open, since the web writes to no calendar.
-const calendarEvents = computed(() => getCalendarEvents(reply.value));
+// A talk of the fair she said yes to for you comes with it (iOS opens the calendar for it).
+const aylaActions = useAylaActions();
+const calendarEvents = computed(() => [...getCalendarEvents(reply.value), ...aylaActions.calendarFor(props.conversationId)]);
 const evidenceConcept = computed(() => (reply.value?.proposedAction?.kind === 'addVaultItem' ? (reply.value.proposedAction.vaultItem ?? null) : null));
 const hasExtras = computed(
   () =>

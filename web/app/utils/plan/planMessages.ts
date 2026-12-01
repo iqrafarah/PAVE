@@ -1,4 +1,4 @@
-import type { PlanStepKind, PlanStepStatus } from '~/types/plan';
+import type { PlanStep, PlanStepKind, PlanStepStatus } from '~/types/plan';
 
 // The words of the plans, the same as on iOS (PlanMessages, PlanStepKind+Look; docs/ui-teksten.md).
 
@@ -103,6 +103,18 @@ export const PLAN_STEP_ACTIONS = (title: string) => `Wat wil je doen met ${title
 export const PLAN_PROGRESS = (done: number, total: number) => `${done} van ${total}`;
 export const PLAN_PROGRESS_DONE = (done: number, total: number) => `${done} van ${total} afgerond`;
 export const PLAN_STEP_NUMBER = (current: number, total: number) => `Stap ${current} van ${total}`;
+/** Under a step: its deadline and the evidence that shows it, such as "Voor 15 dec. · 1 bewijsstuk" (iOS stepExtras). */
+export function planStepExtras(step: PlanStep, locale = 'nl-NL'): string | null {
+  const parts: string[] = [];
+  const due = /^(\d{4})-(\d{2})-(\d{2})$/.exec(step.metadata.due ?? '');
+  if (due) {
+    const date = new Date(Number(due[1]), Number(due[2]) - 1, Number(due[3]));
+    parts.push(`Voor ${new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(date)}`);
+  }
+  const count = step.metadata.evidenceIDs?.split(',').filter(Boolean).length ?? 0;
+  if (count) parts.push(count === 1 ? '1 bewijsstuk' : `${count} bewijsstukken`);
+  return parts.length ? parts.join(' · ') : null;
+}
 export const PLAN_STEP_COUNT = (count: number) => (count === 1 ? '1 stap' : `${count} stappen`);
 export const PLAN_CONVERSATION_COUNT = (count: number) => (count === 1 ? '1 gesprek' : `${count} gesprekken`);
 export const PLAN_STEP_PROMPT = (title: string) => `Help me met de stap "${title}".`;

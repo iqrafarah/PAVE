@@ -107,7 +107,8 @@ export interface ShareSelection {
 export type ShareStart =
   | { kind: 'profile' }
   | { kind: 'selection'; id: string }
-  | { kind: 'template'; template: ShareTemplate }
+  /** With who and how long already filled in when Ayla set it up (shareWith). */
+  | { kind: 'template'; template: ShareTemplate; recipient?: string; days?: ShareDays }
   /** An application with its CV and letter (iOS QuickShareSheet.Start.application), by the id of its vacancy. */
   | { kind: 'application'; id: string; documents?: ShareDocumentKind[] };
 

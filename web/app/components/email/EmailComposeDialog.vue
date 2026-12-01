@@ -3,6 +3,11 @@
 // "Aan". After sending, the conversation opens in Meldingen like any other.
 const isOpen = defineModel<boolean>('open', { required: true });
 
+const props = defineProps<{
+  // A mail Ayla wrote (writeMail): it opens filled in, and you read, change and send it yourself.
+  prefill?: { to: string; subject: string; text: string } | null;
+}>();
+
 const emit = defineEmits<{
   sent: [threadId: string | null];
 }>();
@@ -33,9 +38,9 @@ const isShown = computed({
 
 watch(isOpen, (open) => {
   if (!open) return;
-  to.value = '';
-  subject.value = '';
-  text.value = '';
+  to.value = props.prefill?.to ?? '';
+  subject.value = props.prefill?.subject ?? '';
+  text.value = props.prefill?.text ?? '';
   files.value = [];
   problem.value = null;
 });

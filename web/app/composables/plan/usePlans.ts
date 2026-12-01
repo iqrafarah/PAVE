@@ -257,6 +257,9 @@ export function usePlans() {
   const editStep = (planId: string, step: Pick<PlanStep, 'id' | 'title' | 'summary' | 'kind'>) => change(planId, (plan) => updateStep(plan, step));
   const deleteStep = (planId: string, stepId: string) => change(planId, (plan) => removeStep(plan, stepId));
   const reorderStep = (planId: string, stepId: string, offset: -1 | 1) => change(planId, (plan) => moveStep(plan, stepId, offset));
+  const moveStepTo = (planId: string, stepId: string, beforeId: string | null) => change(planId, (plan) => moveStepBefore(plan, stepId, beforeId));
+  const setDue = (planId: string, stepId: string, due: string | null) => change(planId, (plan) => setStepDue(plan, stepId, due));
+  const linkEvidence = (planId: string, stepId: string, itemId: string) => change(planId, (plan) => linkStepEvidence(plan, stepId, itemId));
   const detach = (planId: string, conversationId: string) => change(planId, (plan) => detachConversation(plan, conversationId));
   const setProject = (planId: string, projectId: string | null) => change(planId, (plan) => withProject(plan, projectId));
 
@@ -472,6 +475,9 @@ export function usePlans() {
     editStep,
     deleteStep,
     reorderStep,
+    moveStepTo,
+    setDue,
+    linkEvidence,
     detach,
     setProject,
     proposalRequest,

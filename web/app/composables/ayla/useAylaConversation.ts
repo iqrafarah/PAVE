@@ -302,7 +302,7 @@ export function useAylaConversation() {
    * something failed, or the rest of a job that did not fit in one answer. `otherwise` is what the app says itself
    * when she cannot be reached, so a step that failed is never left unsaid.
    */
-  async function continueAfter(results: AylaActionResult[], otherwise: string | null, app?: AylaAppState) {
+  async function continueAfter(results: AylaActionResult[], otherwise: string | null, app?: AylaAppState, attachments: AylaAttachment[] = []) {
     const conversationId = state.value.conversationId;
     const canContinue = conversationId && results.length && !state.value.isWriting && state.value.followUpRounds < AYLA_MAX_FOLLOW_UP_ROUNDS;
     if (!canContinue) {
@@ -314,7 +314,10 @@ export function useAylaConversation() {
     const answer = state.value.messages[state.value.messages.length - 1] as ChatMessage;
     const context = getRequestContext({ text: '' });
     const result = await streamAnswer(
-      { text: AYLA_FOLLOW_UP_TEXT, device: 'web', input: 'text', conversationId, results, ...(context ? { context } : {}), ...(app ? { app } : {}) },
+      {
+        text: AYLA_FOLLOW_UP_TEXT, device: 'web', input: 'text', conversationId, results,
+        ...(attachments.length ? { attachments } : {}), ...(context ? { context } : {}), ...(app ? { app } : {}),
+      },
       answer,
       '',
     );

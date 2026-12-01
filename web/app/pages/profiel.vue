@@ -57,6 +57,25 @@ function makeSelection(template: ShareTemplate) {
   editSelection(starterSelection(template, vault.state.value.items, SHARE_SELECTION_NAMES[template]));
 }
 
+// What Ayla set up here (iOS shareFromAyla): sharing with someone, taking a share back, or a new selection. She never
+// shares, stops or keeps anything herself; the screen opens and you confirm.
+const aylaActions = useAylaActions();
+const stopShareId = ref<string | null>(null);
+watch(
+  aylaActions.profileRequest,
+  (request) => {
+    if (!request) return;
+    aylaActions.profileRequest.value = null;
+    if (request.kind === 'share') openShare({ kind: 'template', template: 'employer', recipient: request.who, ...(request.days ? { days: request.days } : {}) });
+    else if (request.kind === 'stop') stopShareId.value = request.shareId;
+    else editSelection(request.selection);
+  },
+  { immediate: true },
+);
+watch(shareId, (id) => {
+  if (id !== stopShareId.value) stopShareId.value = null;
+});
+
 onMounted(() => {
   // Sharing chooses from the vault, which may not have been opened yet.
   vault.load();
@@ -221,7 +240,7 @@ const listRow =
         </div>
 
         <div :class="hasDetail ? '' : 'max-lg:hidden'" class="min-w-0 flex-1 overflow-y-auto">
-          <ShareDetail v-if="opened" :key="opened.id" :share="opened" @back="show({})" />
+          <ShareDetail v-if="opened" :key="opened.id" :share="opened" :asks-to-stop="stopShareId === opened.id" @back="show({})" />
           <div v-else-if="shareId" class="flex h-full flex-col">
             <SharePaneHeader :title="state.status === 'loading' ? SHARE_LOADING : SHARE_GONE_TITLE" :subtitle="state.status === 'loading' ? undefined : SHARE_GONE" @back="show({})" />
           </div>
