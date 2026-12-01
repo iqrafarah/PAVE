@@ -521,5 +521,13 @@
 "die vacature": "that vacancy",
 "Bedrijf:": "Company:",
 "Uren:": "Hours:",
-"Berichten": "Messages"
+"Berichten": "Messages",
+"Dank je. Ik gebruik de %@ bewijsstukken op je cv.": "Thank you. I'll use the %@ pieces of evidence on your CV.",
+"Dank je. Ik gebruik het bewijsstuk op je cv.": "Thank you. I'll use the piece of evidence on your CV.",
+"Dat lukte nu niet. Probeer het zo opnieuw, of kies Nee.": "That didn't work just now. Try again in a moment, or choose No.",
+"Dit bestandstype kan ik nog niet lezen. Probeer een pdf, Word-bestand, foto, .txt-, .md- of .csv-bestand.": "I can't read this type of file yet. Try a PDF, Word file, photo, or a .txt, .md or .csv file.",
+"Kies zelf": "Choose myself",
+"Mag ik in je kluis kijken om je cv en brief te schrijven?": "May I look in your vault to write your CV and letter?",
+"Nog geen bewijs op je cv": "No evidence on your CV yet",
+"Prima, dan kijk ik niet in je kluis en schrijf ik algemeen.": "Fine, then I won't look in your vault and I'll write in general terms."
 }
