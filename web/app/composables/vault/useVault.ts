@@ -286,8 +286,10 @@ export function useVault() {
    * folders once, and its items go into the folder of their kind, as they showed before (iOS does the same).
    */
   async function makeExampleFoldersIfNeeded() {
-    if (state.value.folders.length || readFlag(EXAMPLE_FOLDERS_KEY)) return;
-    writeFlag(EXAMPLE_FOLDERS_KEY);
+    // Per account, as on iOS (PaveAccount.key): another account in this browser still gets its own.
+    const madeKey = `${EXAMPLE_FOLDERS_KEY}:${signedIn.value?.sub ?? ''}`;
+    if (state.value.folders.length || readFlag(madeKey) || readFlag(EXAMPLE_FOLDERS_KEY)) return;
+    writeFlag(madeKey);
     const made: VaultFolder[] = [];
     for (const example of EXAMPLE_FOLDERS) {
       const { data } = await supabase
@@ -447,6 +449,7 @@ export function useVault() {
       file_name: file.name.slice(0, 255),
       mime_type: mimeType,
       file_size_bytes: file.size,
+      checksum_sha256: await checksum(file),
     };
     let record = await supabase.from('vault_item_files').insert({ ...row, role });
     if (isNotThereYet(record.error)) record = await supabase.from('vault_item_files').insert(row);
@@ -466,7 +469,7 @@ export function useVault() {
 
   /** Skills you add yourself are accepted straight away; names already on the item are skipped. */
   async function addSkills(itemId: string, names: string[]) {
-    const rows = names.map((name) => ({ item_id: itemId, name: name.trim() })).filter((row) => row.name);
+    const rows = cleanedSkills(names).map((name) => ({ item_id: itemId, name }));
     if (!rows.length) return;
     const { error } = await supabase.from('vault_item_skills').upsert(rows, { ignoreDuplicates: true });
     if (error && error.code !== '23505') fail(error);
@@ -758,6 +761,29 @@ export function useVault() {
     downloadFile,
     readFile,
   };
+}
+
+/** Skills as iOS adds them (VaultSkills.cleaned): spaces tidied, at most 120 characters, each name once regardless of capitals. */
+function cleanedSkills(names: string[]) {
+  const seen = new Set<string>();
+  return names
+    .map((name) => name.split(/\s+/).filter(Boolean).join(' '))
+    .filter((name) => {
+      const key = name.toLowerCase();
+      if (!name || name.length > 120 || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
+
+/** The SHA-256 of the file in hex, as iOS records it (VaultUpload.checksum); null where the browser cannot make one. */
+async function checksum(file: File) {
+  try {
+    const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+    return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  } catch {
+    return null;
+  }
 }
 
 function readFlag(key: string) {
