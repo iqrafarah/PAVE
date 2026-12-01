@@ -22,7 +22,8 @@ function setPages(count: number) {
 <template>
   <!-- A click next to the pages lets go of the chosen block. -->
   <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
-  <div ref="box" class="flex min-h-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-tile px-4 py-6" @click="studio.select(null)">
+  <div ref="box" class="flex min-h-0 flex-1 flex-col items-center gap-4 overflow-y-auto px-4 pb-6 pt-2" @click="studio.select(null)">
+    <slot />
     <ApplyPages
       v-if="width && state.shown"
       :key="state.document"

@@ -6,11 +6,12 @@ import type { ApplyTemplate, ApplyTemplateStyle } from '~/types/apply';
 type Filter = 'all' | 'photo' | ApplyTemplateStyle;
 
 const emit = defineEmits<{ choose: [template: ApplyTemplate] }>();
+// The design that is picked but not yet used; the tray under the page has the button to go on with it.
+const chosen = defineModel<ApplyTemplate | null>('chosen', { required: true });
 
 const studio = useApplicationStudio();
 const account = useAccount();
 const filter = ref<Filter>('all');
-const chosen = ref<ApplyTemplate | null>(null);
 const filterId = useId();
 
 const filters: { id: Filter; title: string }[] = [
@@ -37,7 +38,7 @@ function setFilter(next: Filter) {
 </script>
 
 <template>
-  <div v-if="studio.draft.value" class="mx-auto flex w-full max-w-275 flex-col gap-4.5">
+  <div v-if="studio.draft.value" class="flex w-full flex-col gap-4.5">
     <div class="flex flex-col gap-1.5">
       <h2 class="font-heading text-xl font-semibold text-heading">{{ APPLY_CHOOSE_DESIGN }}</h2>
       <p class="text-sm font-medium text-subtle">{{ applyChooseDesignHint(studio.draft.value.vacancy) }}</p>
@@ -50,7 +51,7 @@ function setFilter(next: Filter) {
       </button>
     </div>
 
-    <ul class="grid grid-cols-2 gap-3.5 pb-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+    <ul class="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3.5">
       <li v-for="design in shown" :key="design.template">
         <button
           type="button"
@@ -73,8 +74,5 @@ function setFilter(next: Filter) {
       </li>
     </ul>
 
-    <div v-if="chosen" class="pointer-events-none sticky bottom-0 z-20 flex justify-center pb-5 pt-2">
-      <button type="button" :class="APPLY_PRIMARY_BUTTON" class="pointer-events-auto w-full max-w-105 shadow-modal" @click="emit('choose', chosen)">{{ applyUseDesign(chosen) }}</button>
-    </div>
   </div>
 </template>

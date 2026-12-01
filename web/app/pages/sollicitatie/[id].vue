@@ -33,6 +33,7 @@ async function load() {
     return;
   }
   await studio.open(kept);
+  if (!studio.state.value.messages.length) studio.say(applySaidOpened(kept.vacancy.company));
   // Opening starts on the CV; a link straight to the letter shows the letter.
   if (editing.value) studio.showDocument(editing.value);
   mode.value = 'ready';
@@ -51,7 +52,7 @@ onMounted(load);
 </script>
 
 <template>
-  <ApplyEditor v-if="mode === 'ready' && editing" @back="navigateTo(applyRoute(id))" />
+  <ApplyWorkspace v-if="mode === 'ready' && editing" />
 
   <div v-else class="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface">
     <header class="flex shrink-0 items-center gap-3 px-4 pb-2 pt-5 sm:px-6">

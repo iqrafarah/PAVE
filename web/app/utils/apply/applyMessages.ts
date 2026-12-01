@@ -456,3 +456,62 @@ export function applyPdfName(document: ApplyDocument, name: string, company: str
 export function applyLetterDate(date: Date) {
   return format({ day: 'numeric', month: 'long', year: 'numeric' }).format(date);
 }
+
+// The Ayla field and the panel on the left (web)
+export const APPLY_TASK_CV = 'Cv maken';
+export const APPLY_TASK_LETTER = 'Brief schrijven';
+export const APPLY_ASK_PLACEHOLDER = 'Vraag het aan Ayla';
+export const APPLY_ASK_LABEL = 'Vraag Ayla iets over je cv of brief';
+export const APPLY_ASK_SEND = 'Verstuur';
+export const APPLY_ASK_HINT = 'Bijvoorbeeld: maak mijn profiel korter, schrijf de brief, of leg de nadruk op samenwerken.';
+export const APPLY_STEPS_LABEL = 'Stappen van je sollicitatie';
+export const APPLY_CONVERSATION_LABEL = 'Wat er in dit gesprek gebeurde';
+export const APPLY_OPEN_SIDE = 'Stappen en gesprek openen';
+export const APPLY_CLOSE_SIDE = 'Stappen en gesprek sluiten';
+export const APPLY_TO_APPLICATION = 'Mijn sollicitatie';
+export const APPLY_STEP_DESIGN_TODO = 'Kies een ontwerp';
+export const APPLY_STEP_CONTENT_TODO = 'Kies wat erop komt';
+export function applyStepContent(count: number) {
+  return count === 1 ? '1 onderdeel op je cv' : `${count} onderdelen op je cv`;
+}
+export const APPLY_STEP_WRITING_TODO = 'Cv en brief schrijven en nalezen';
+export const APPLY_STEP_WRITING = 'Klik op een onderdeel of vraag het Ayla';
+export const APPLY_PANEL_CLOSE = 'Paneel sluiten';
+export const APPLY_MISSING = 'Wat je nog mist';
+export const APPLY_AYLA_MAY_USE = 'Wat Ayla mag gebruiken';
+export function applyAylaMayUseCount(count: number, total: number) {
+  return `${count} van de ${total} bewijsstukken op je cv`;
+}
+export const APPLY_SAID_GALLERY = 'Kies een ontwerp voor je cv en brief. Ze zijn al ingevuld met wat in je kluis staat; wisselen kan later altijd.';
+export const APPLY_SAID_PROPOSAL = 'Dit is mijn voorstel voor wat erop komt, zodat je cv op één pagina past. Zet aan of uit wat je wilt laten zien.';
+export function applySaidOpened(company: string) {
+  return `Hier is je sollicitatie bij ${company}. Klik op een onderdeel om het aan te passen, of vraag het mij.`;
+}
+export const APPLY_SAID_SELF = 'Je cv staat klaar met wat in je kluis staat. De teksten schrijf je zelf: klik op een onderdeel, of vraag het mij.';
+export const APPLY_SAID_FILLING = 'Ik schrijf je profiel, wat je deed bij je werk en projecten, en je brief. Dit kan even duren.';
+export const APPLY_SAID_FILLED = 'Je cv en brief staan klaar. Lees ze na en pas aan wat niet klopt.';
+export const APPLY_SAID_PROFILE = 'Ik heb je profiel geschreven. Lees het na; met Ongedaan maken komt je eigen tekst terug.';
+export function applySaidProfile(focus: string) {
+  return `Ik heb je profiel geschreven met de nadruk op "${focus}", voor zover je bewijs dat laat zien.`;
+}
+export const APPLY_SAID_LETTER = 'Ik heb je brief geschreven. Lees hem na en pas aan wat niet klopt.';
+export function applySaidLetter(focus: string) {
+  return `Ik heb je brief geschreven met de nadruk op "${focus}", voor zover je bewijs dat laat zien.`;
+}
+export function applySaidRewritten(how: ApplyRewrite) {
+  return `Ik heb de tekst herschreven: ${APPLY_REWRITE_NAMES[how].toLowerCase()}. Met Ongedaan maken komt de vorige terug.`;
+}
+export const APPLY_SAID_FITTED = 'Ik heb weggelaten wat het minst bij de vacature past. Je cv past nu op 1 pagina.';
+export const APPLY_SAID_FITS_ALREADY = 'Je cv past al op 1 pagina.';
+/** The words in a question that ask for one of the ways to rewrite. */
+export const APPLY_REWRITE_WORDS: [RegExp, ApplyRewrite][] = [
+  [/\bkorter\b|\binkorten\b/, 'shorter'],
+  [/\bsterker\b|\bkrachtiger\b/, 'stronger'],
+  [/\bengels\b|\benglish\b/, 'english'],
+  [/\bformeler\b|\bzakelijker\b/, 'formal'],
+  [/\bpersoonlijker\b|\bwarmer\b/, 'personal'],
+];
+export const APPLY_ASK_PROFILE = 'Schrijf mijn profiel';
+export const APPLY_ASK_LETTER = 'Schrijf de brief';
+export const APPLY_ASK_QUESTIONS = 'Stel me vragen over mijn cv';
+export const APPLY_SAID_UNDONE = 'De vorige tekst staat er weer.';

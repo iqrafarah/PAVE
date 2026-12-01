@@ -225,3 +225,6 @@ export type ApplyTitleStyle = 'caps' | 'serif' | 'pill' | 'icon' | 'quiet' | 'ce
 
 /** The dates at the right of the title, in a column on the left, on a timeline, or under the title. */
 export type ApplyEntryStyle = 'dateRight' | 'dateLeft' | 'timeline' | 'stacked';
+
+/** The steps of making an application, as iOS names them: Ontwerp, Inhoud, Schrijven. */
+export type ApplyStepId = 'design' | 'content' | 'writing';

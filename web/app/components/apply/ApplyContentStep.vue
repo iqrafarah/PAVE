@@ -1,16 +1,13 @@
 <script setup lang="ts">
 // The second step: what goes on the CV. Ayla's proposal for this vacancy is already ticked, with the reason per piece
-// of evidence and how long the CV gets; then how to begin, with Ayla or yourself (iOS ApplicationContentView).
-const emit = defineEmits<{ begin: [withAyla: boolean] }>();
-defineProps<{ isBeginning: boolean }>();
-
+// of evidence and how long the CV gets; the tray under it asks how to begin, with Ayla or yourself (iOS ApplicationContentView).
 const studio = useApplicationStudio();
 const account = useAccount();
 const pages = ref(1);
 </script>
 
 <template>
-  <div v-if="studio.state.value.shown && studio.draft.value" class="mx-auto flex w-full max-w-170 flex-col gap-6">
+  <div v-if="studio.state.value.shown && studio.draft.value" class="flex w-full flex-col gap-6">
     <div class="flex items-start gap-4">
       <div class="w-26 shrink-0">
         <ApplyPagePreview :draft="studio.state.value.shown" document="cv" :photo="account.state.value.avatarUrl" :verified="studio.verified.value" @pages="pages = $event" />
@@ -30,17 +27,5 @@ const pages = ref(1);
     <ApplyContentList />
     <ApplyFocusField />
 
-    <div class="sticky bottom-0 z-20 -mx-4 border-t border-card-line bg-surface px-4 py-3">
-      <div class="flex w-full flex-col gap-2">
-        <div class="flex flex-col-reverse gap-2.5 sm:flex-row">
-          <button type="button" :class="APPLY_SECONDARY_BUTTON" class="flex-1" :disabled="isBeginning || studio.state.value.isProposing" @click="emit('begin', false)">{{ APPLY_FILL_YOURSELF }}</button>
-          <button type="button" :class="APPLY_PRIMARY_BUTTON" class="flex-1" :disabled="isBeginning || studio.state.value.isProposing" @click="emit('begin', true)">
-            <LayoutAylaGlyph class="h-3.5 w-3" />
-            {{ APPLY_AYLA_FILLS }}
-          </button>
-        </div>
-        <p class="text-center text-xs text-subtle">{{ applyAylaUses(studio.itemsForAyla.value.length) }}</p>
-      </div>
-    </div>
   </div>
 </template>

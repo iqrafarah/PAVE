@@ -51,6 +51,8 @@ interface StudioState {
   questionsProblem: string | null;
   /** How long the CV in the editor is now. */
   pages: number;
+  /** What was said and done in this sitting, for the panel on the left; not kept. */
+  messages: { id: string; fromUser: boolean; text: string }[];
 }
 
 const SHOW_DELAY_MS = 140;
@@ -70,7 +72,7 @@ function emptyState(): StudioState {
   return {
     draft: null, shown: null, choices: {}, isProposal: false, isProposing: false, stage: 'gallery', isKept: false, save: 'idle',
     document: 'cv', selection: null, writing: null, isWritingLetter: false, writingEntries: [], problem: null, before: null,
-    questions: [], isAsking: false, questionsProblem: null, pages: 1,
+    questions: [], isAsking: false, questionsProblem: null, pages: 1, messages: [],
   };
 }
 
@@ -102,6 +104,13 @@ export function useApplicationStudio() {
       current.cv.sections.flatMap((section) => section.entries.filter((entry) => !entry.isVisible || !section.isVisible).map((entry) => entry.sourceItemID)),
     );
     return items.value.filter((item) => item.aylaAllowedAt !== null && item.archivedAt === null && !hidden.has(item.id));
+  });
+
+  /** How many pieces of evidence are on the CV now. */
+  const shownSources = computed(() => {
+    const current = state.value.draft;
+    if (!current) return 0;
+    return new Set(current.cv.sections.filter((section) => section.isVisible).flatMap((section) => section.entries.filter((entry) => entry.isVisible && entry.sourceItemID).map((entry) => entry.sourceItemID))).size;
   });
 
   function item(id: string | undefined) {
@@ -380,8 +389,10 @@ export function useApplicationStudio() {
 
   /** The profile, what you did at each job and project, and the letter at once; then what only you can add. */
   async function fillWithAyla() {
+    say(APPLY_SAID_FILLING);
     const results = await Promise.all([writeProfile(true, true), writeEntries(), writeLetter(true)]);
     if (results[0] === false || results[2] === false) state.value.problem = APPLY_AYLA_FILL_FAILED;
+    else say(APPLY_SAID_FILLED);
     // Her texts are longer or shorter than what was measured: a proposal that was for one page stays one page.
     if (state.value.isProposal) await fitOnOnePage();
     if (results[0] !== false) await askQuestions();
@@ -608,7 +619,7 @@ export function useApplicationStudio() {
 
   async function rewrite(block: ApplyBlock, how: ApplyRewrite) {
     const original = textOf(block);
-    if (!original || state.value.writing) return;
+    if (!original || state.value.writing) return false;
     // The field may still hold what was just typed.
     settle();
     state.value.writing = block;
@@ -616,10 +627,11 @@ export function useApplicationStudio() {
     state.value.writing = null;
     if (!answer?.text) {
       state.value.problem = APPLY_AYLA_FAILED;
-      return;
+      return false;
     }
     state.value.before = { block, text: original };
     setText(answer.text, block);
+    return true;
   }
 
   function undoAyla() {
@@ -627,6 +639,59 @@ export function useApplicationStudio() {
     if (!before) return;
     setText(before.text, before.block);
     state.value.before = null;
+  }
+
+  // MARK: The Ayla field
+
+  function say(text: string, fromUser = false) {
+    state.value.messages.push({ id: applyNewId(), fromUser, text });
+  }
+
+  /**
+   * What is typed in the Ayla field while a draft is open is about that draft. `ayla-document` knows a fixed set of
+   * things to write, so the words are matched to those: one of the five ways to rewrite the chosen text, the profile,
+   * the letter, her questions, or one page. Anything else is taken as what to stress ("focus"), which she then uses to
+   * write the profile or the letter again. Returns what the screen should show next, if anything.
+   */
+  async function ask(text: string): Promise<'questions' | null> {
+    const asked = text.trim();
+    const current = state.value.draft;
+    if (!asked || !current || !state.value.isKept) return null;
+    say(asked, true);
+    const words = asked.toLowerCase();
+    const selected = state.value.selection;
+    const rewriteHow = APPLY_REWRITE_WORDS.find(([pattern]) => pattern.test(words))?.[1];
+    const block = selected && textOf(selected)?.trim() ? selected : state.value.document === 'cv' && current.cv.profile.trim() ? ({ kind: 'profile' } as const) : null;
+    if (/\bongedaan\b|\bterugzetten\b/.test(words) && state.value.before) {
+      undoAyla();
+      say(APPLY_SAID_UNDONE);
+      return null;
+    }
+    if (rewriteHow && block) {
+      if (await rewrite(block, rewriteHow)) say(applySaidRewritten(rewriteHow));
+      return null;
+    }
+    if (/\b(vraag|vragen|doorvragen)\b/.test(words)) {
+      await askQuestions();
+      const count = openQuestions.value;
+      say(state.value.questionsProblem ?? (count ? applyAylaAsks(count) : APPLY_NO_QUESTIONS));
+      return count ? 'questions' : null;
+    }
+    if (/\b(1|een|één) pagina\b|passend/.test(words)) {
+      say((await fitOnOnePage()) ? APPLY_SAID_FITTED : APPLY_SAID_FITS_ALREADY);
+      return null;
+    }
+    const wantsLetter = /\b(brief|motivatie)/.test(words) || (state.value.document === 'letter' && !/\bprofiel\b/.test(words));
+    // More than "schrijf de brief": her own words are what to stress.
+    if (!/^(schrijf|maak|laat ayla)\b.{0,40}$/.test(words)) update((kept) => (kept.focus = asked.slice(0, 200)));
+    if (wantsLetter) {
+      showDocument('letter');
+      if (await writeLetter()) say(current.focus ? applySaidLetter(current.focus) : APPLY_SAID_LETTER);
+    } else {
+      showDocument('cv');
+      if (await writeProfile()) say(current.focus ? applySaidProfile(current.focus) : APPLY_SAID_PROFILE);
+    }
+    return null;
   }
 
   // MARK: Ayla asks on
@@ -735,10 +800,10 @@ export function useApplicationStudio() {
   }
 
   return {
-    state, draft, tracking, items, verified, requirements, openRequirements, openQuestions, hasLetter, itemsForAyla,
+    state, draft, tracking, items, verified, requirements, openRequirements, openQuestions, hasLetter, itemsForAyla, shownSources,
     item, entry, start, open, reset, setMeasure, settle, update, updateEntry, preview, choose, propose, fitOnOnePage,
     setVisible, setFocus, begin, fillWithAyla, setStatus, setDeadline, setNote, readInvitation, chooseSlot, setPrep,
     select, showDocument, addParagraph, removeParagraph, moveSection, textOf, writeProfile, writeLetter, rewrite, undoAyla,
-    askQuestions, setAnswer, answer, skip, undoAnswer, keepInVault,
+    askQuestions, setAnswer, answer, skip, undoAnswer, keepInVault, say, ask,
   };
 }
