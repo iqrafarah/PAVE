@@ -1958,3 +1958,21 @@ test('"ik wil piloot worden" is a wish: she responds and asks the way on, and se
   assert.match(asking.calls[0][0].content, /Een wens of doel \("ik wil piloot worden"/)
   assert.equal(WISH_QUESTION.choices.length, 3)
 })
+
+test('a study put in a plan with its card button gets a round of her own: the plan is ready, the step of now, help offered', async () => {
+  const results = [{ do: 'workOnPlan' as const, ok: true, said: 'Gekozen op een kaart: van de opleiding Pilotenopleiding bij Vliegschool Noord is het plan Pilotenopleiding gemaakt.' }]
+  const message = resultsMessage(results)
+  assert.match(message, /gebruikte net een knop op een kaart/)
+  assert.match(message, /van de opleiding Pilotenopleiding bij Vliegschool Noord is het plan Pilotenopleiding gemaakt/)
+  assert.match(message, /stap van nu/)
+  assert.doesNotMatch(message, /Dit kwam er van je acties/)
+  // Her own actions that went well still get the usual words.
+  assert.match(resultsMessage([{ do: 'addPlanStep', ok: true }]), /Dit kwam er van je acties/)
+  const fake = model(say('Je plan Pilotenopleiding staat klaar. De eerste stap is: de toelatingseisen nakijken. Zal ik je daarmee helpen?', {
+    intent: 'askUser', question: { text: '', choices: [{ id: 'yes', label: 'Ja, help me' }, { id: 'later', label: 'Later' }] },
+  }))
+  const reply = await answer({ request: { ...request, device: 'web', text: '(vervolg)', results }, conversationId: 'c', history: [] }, { complete: fake.complete, newId: ids() })
+  assert.match(fake.calls[0].at(-1)!.content, /knop op een kaart/)
+  assert.match(reply.text, /eerste stap/)
+  assert.deepEqual(reply.question?.choices.map((c) => c.label), ['Ja, help me', 'Later'])
+})

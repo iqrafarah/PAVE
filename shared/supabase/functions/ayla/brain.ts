@@ -1,4 +1,4 @@
-import { ACTIONS, type ActionKind, type ActionResult, type AppAction, type AppState, needsConfirmation, type AylaReply, type AylaRequest, type Block, type Status, CATEGORIES, type Category, type Context, type Device, type RequirementLink, type Screen, SCREENS, type Vacancy, type VacancyContext } from './contract.ts'
+import { ACTIONS, CARD_RESULT, type ActionKind, type ActionResult, type AppAction, type AppState, needsConfirmation, type AylaReply, type AylaRequest, type Block, type Status, CATEGORIES, type Category, type Context, type Device, type RequirementLink, type Screen, SCREENS, type Vacancy, type VacancyContext } from './contract.ts'
 import type { AllowedVault } from './vault.ts'
 import { describeLookup, type LookUp, LOOKUP_OUTPUT_SCHEMA, type LookupResult } from './lookups.ts'
 import { describeEducations, type Education, EDUCATION_OUTPUT_SCHEMA, type SearchEducations } from './educations.ts'
@@ -1002,6 +1002,12 @@ function pastMessages(history: PastMessage[]): ChatMessage[] {
 
 /** What the app tells Ayla after it carried out her actions. */
 export function resultsMessage(results: ActionResult[], withFiles = false): string {
+  // The user put a study in a plan with the button on its card: she goes on with that plan.
+  if (results.length && results.every((result) => result.ok && result.said?.startsWith(CARD_RESULT))) {
+    return `(Bericht van PAVE, niet van de gebruiker.) De gebruiker gebruikte net een knop op een kaart:
+${results.map((result) => `- ${result.said!.slice(CARD_RESULT.length).trim()}`).join('\n')}
+Zeg in één zin dat het plan klaarstaat (of dat de stap erbij staat) en wat de stap van nu is, zoals die onder "Het plan van dit gesprek" staat; verzin geen stappen. Bied dan aan te helpen met die stap: stel één vraag met twee of drie korte keuzes in question, zoals "Zal ik je helpen met deze stap?" met "Ja, help me" en "Later". actions is leeg, newPlan en planEdit zijn null, en je zoekt niets.`
+  }
   const lines = results.map((result, index) => `${index + 1}. ${result.do}: ${result.ok ? 'gelukt' : 'niet gelukt'}${result.said ? `. ${result.said}` : ''}`)
   return `(Bericht van PAVE, niet van de gebruiker.) Dit kwam er van je acties:
 ${lines.join('\n')}
