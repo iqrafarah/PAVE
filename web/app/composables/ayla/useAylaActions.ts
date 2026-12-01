@@ -104,9 +104,14 @@ export function useAylaActions() {
     return bestNamed(name, vault.state.value.folders.map((folder) => ({ id: folder.id, name: folder.name }))) ?? null;
   }
 
+  /** A page Ayla's chat sits on, with this chat still beside it, so the conversation goes on there. */
+  function withChat(path: string, query: Record<string, string>, conversationId: string | null): RouteLocationRaw {
+    return { path, query: { ...query, ...(conversationId ? { chat: conversationId } : {}) } };
+  }
+
   /** The vault with this folder open; the chat stays beside it. */
   function folderPage(folderId: string, conversationId: string | null): RouteLocationRaw {
-    return { path: '/kluis', query: { map: folderId, ...(conversationId ? { chat: conversationId } : {}) } };
+    return withChat('/kluis', { map: folderId }, conversationId);
   }
 
   async function findApplication(name: string | undefined) {
@@ -136,9 +141,9 @@ export function useAylaActions() {
       }
       case 'openMemory': return open(MEMORY_PAGE_PATH);
       case 'openNotifications': return open(AYLA_NOTIFICATIONS_PATH);
-      case 'openSavedVacancies': return open(AYLA_VACANCIES_PATH, { path: AYLA_VACANCIES_PATH, query: { tab: 'bewaard' } });
-      case 'openApplications': return open(AYLA_VACANCIES_PATH, { path: AYLA_VACANCIES_PATH, query: { tab: 'sollicitaties' } });
-      case 'showShares': return open(AYLA_PROFILE_PATH);
+      case 'openSavedVacancies': return open(AYLA_VACANCIES_PATH, withChat(AYLA_VACANCIES_PATH, { tab: 'bewaard' }, conversationId));
+      case 'openApplications': return open(AYLA_VACANCIES_PATH, withChat(AYLA_VACANCIES_PATH, { tab: 'sollicitaties' }, conversationId));
+      case 'showShares': return open(AYLA_PROFILE_PATH, withChat(AYLA_PROFILE_PATH, {}, conversationId));
       case 'openApplication': {
         const found = await findApplication(target);
         return found ? open(AYLA_APPLICATION_PATH(found.id)) : { outcome: failed(AYLA_ACTION_NO_APPLICATION(target ?? 'die vacature')) };
@@ -284,7 +289,7 @@ export function useAylaActions() {
       }
       case 'openPlan': {
         const plan = planNamed(target, conversationId);
-        return plan ? open('/plan', { path: '/plan', query: { plan: plan.id } }) : { outcome: failed(AYLA_ACTION_NO_PLAN(target)) };
+        return plan ? open('/plan', withChat('/plan', { plan: plan.id }, conversationId)) : { outcome: failed(AYLA_ACTION_NO_PLAN(target)) };
       }
       case 'workOnPlan': {
         const plan = planNamed(target, conversationId);
