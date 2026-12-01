@@ -47,12 +47,14 @@ watch(isOpen, async (open) => {
 
 <template>
   <div class="contents">
-    <div v-if="isOpen" class="fixed inset-0 z-30 bg-ink/40 md:hidden" aria-hidden="true" @click="isOpen = false" />
+    <Transition name="motion-fade">
+      <div v-if="isOpen" class="fixed inset-0 z-30 bg-ink/40 md:hidden" aria-hidden="true" @click="isOpen = false" />
+    </Transition>
     <aside
       ref="asideRef"
       :aria-label="APPLY_STEPS_LABEL"
       :class="isOpen ? 'max-md:translate-x-0' : 'max-md:-translate-x-full'"
-      class="quiet-scroll z-40 flex w-66.5 shrink-0 flex-col border-r border-rail-line bg-sidebar transition-transform motion-reduce:transition-none max-md:fixed max-md:inset-y-0 max-md:left-0"
+      class="quiet-scroll z-40 flex w-66.5 shrink-0 flex-col border-r border-rail-line bg-sidebar transition-transform duration-(--duration-spring) ease-(--ease-out-ui) motion-reduce:transition-none max-md:fixed max-md:inset-y-0 max-md:left-0"
       @keydown.esc="isOpen = false"
     >
       <div class="shrink-0 border-b border-rail-line pb-4 pl-5 pr-5.25 pt-4.75">

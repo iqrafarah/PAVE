@@ -72,6 +72,38 @@ export function createDraft(): VaultItemDraft {
 }
 
 /** Whether the draft has a period (start and end) or one date: what you chose, or else what fits its kind. */
+const AYLA_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Ayla's changes to evidence, as "veld: waarde" separated by semicolons (iOS VaultItemDraft.apply(aylaChanges:)):
+ * titel, omschrijving, organisatie, plaats, start, eind and uitgegeven, days as 2026-06-30. What she cannot name stays.
+ */
+export function withAylaChanges(draft: VaultItemDraft, changes: string): VaultItemDraft {
+  const next: VaultItemDraft = { ...draft, days: { start: null, end: null, issued: null, ...draft.days } };
+  for (const part of changes.split(';')) {
+    const [field = '', ...rest] = part.split(':');
+    const value = rest.join(':').trim();
+    if (!value) continue;
+    const isDay = AYLA_DAY.test(value);
+    switch (field.trim().toLowerCase()) {
+      case 'titel': case 'title': next.title = value; break;
+      case 'omschrijving': case 'beschrijving': case 'description': next.description = value; break;
+      case 'organisatie': case 'organisation': case 'organization': next.organisationName = value; break;
+      case 'plaats': case 'locatie': case 'location': next.organisationLocation = value; break;
+      case 'start': case 'begin':
+        if (isDay) Object.assign(next, { startMonth: value.slice(0, 7), usesPeriod: true, days: { ...next.days, start: value } });
+        break;
+      case 'eind': case 'einde': case 'end':
+        if (isDay) Object.assign(next, { endMonth: value.slice(0, 7), usesPeriod: true, days: { ...next.days, end: value } });
+        break;
+      case 'uitgegeven': case 'issued':
+        if (isDay) Object.assign(next, { issuedMonth: value.slice(0, 7), days: { ...next.days, issued: value } });
+        break;
+    }
+  }
+  return next;
+}
+
 export function draftHasPeriod(draft: VaultItemDraft) {
   return draft.usesPeriod ?? hasPeriod(draft.category);
 }

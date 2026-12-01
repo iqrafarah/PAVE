@@ -1,4 +1,4 @@
-import { ACTIONS, type ActionKind, type ActionResult, type AppAction, type AppState, needsConfirmation, type AylaReply, type AylaRequest, type Block, type Status, CATEGORIES, type Category, type Context, type Device, type RequirementLink, type Screen, SCREENS, type Vacancy, type VacancyContext } from './contract.ts'
+import { ACTIONS, CARD_RESULT, type ActionKind, type ActionResult, type AppAction, type AppState, needsConfirmation, type AylaReply, type AylaRequest, type Block, type Status, CATEGORIES, type Category, type Context, type Device, type RequirementLink, type Screen, SCREENS, type Vacancy, type VacancyContext } from './contract.ts'
 import type { AllowedVault } from './vault.ts'
 import { describeLookup, type LookUp, LOOKUP_OUTPUT_SCHEMA, type LookupResult } from './lookups.ts'
 import { describeEducations, type Education, EDUCATION_OUTPUT_SCHEMA, type SearchEducations } from './educations.ts'
@@ -314,6 +314,13 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
   }
   // Asked for a plan, she never searches in that turn, also when telling her so did not help.
   if (asksForPlan) output.vacancySearch = null
+  // "Ik wil piloot worden" is a wish, not a request to search: she responds and asks what the user wants first.
+  const wish = !request.results?.length && !task && request.device !== 'watch' ? wishIn(request.text) : null
+  if (wish) {
+    const searched = !!(output.vacancySearch || output.educationSearch || output.webLookup)
+    output = { ...output, vacancySearch: null, educationSearch: null, webLookup: null }
+    if (searched || !output.question?.choices?.length) output = { ...output, intent: 'askUser', text: wishText(wish), question: WISH_QUESTION, actions: [] }
+  }
   // The cards of a search open by themselves: an action that opens or saves one of them comes too soon.
   if (output.vacancySearch && Array.isArray(output.actions)) {
     output.actions = (output.actions as Record<string, unknown>[]).filter((action) => !['openVacancy', 'saveVacancy', 'openSavedVacancies'].includes(String(action?.do)))
@@ -389,6 +396,7 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
       const second = parseOutput((await deps.complete(messages, { ...options, schema: withPlanEdit(EDUCATION_OUTPUT_SCHEMA, editsPlan), maxTokens: editsPlan ? 900 : 500 })).content)
       if (second.text.trim()) output = { ...output, text: second.text.trim() }
       if (second.planEdit) output = { ...output, planEdit: second.planEdit }
+      if (second.question) output = { ...output, question: second.question }
     } catch (error) {
       if (input.signal?.aborted) throw error
     }
@@ -467,8 +475,16 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
   const requested = (purpose || pointsAtNothing ? [] : cleanActions(decided.actions, request.device))
     // Answering an employer that did not invite you would send a yes to nobody: someone who is not on the list of
     // invitations wrote a mail, and the answer goes there, in the user's own words.
-    .map((action) => action.do === 'answerInvitation' && request.device === 'phone' && !invitationListed(action.target, request.app?.invitations)
-      ? { do: 'replyMail' as const, ...(action.target ? { target: action.target } : {}), value: request.text.slice(0, 120) }
+    // The web cannot answer a mail for you: it opens that mail, and you answer it yourself.
+    .map((action) => action.do === 'answerInvitation' && request.device !== 'watch' && !invitationListed(action.target, request.app?.invitations)
+      ? request.device === 'phone'
+        ? { do: 'replyMail' as const, ...(action.target ? { target: action.target } : {}), value: request.text.slice(0, 120) }
+        : { do: 'openMail' as const, ...(action.target ? { target: action.target } : {}) }
+      : action)
+    // A talk of a fair invitation you said yes to goes in the calendar as that talk (addTalkToCalendar), with the
+    // employer, its date and its place from the invitation, never as a loose appointment she made up herself.
+    .map((action) => action.do === 'addToCalendar' && request.device !== 'watch' && acceptedInvitationFor(action.target, request.app?.invitations)
+      ? { do: 'addTalkToCalendar' as const, target: acceptedInvitationFor(action.target, request.app?.invitations)! }
       : action)
     // Files she was let into earlier in this conversation: no second Ja for the same evidence.
     .map((action) => action.do === 'readEvidence' && (request.app?.readFiles ?? []).some((title) => sameWords(title, action.target ?? ''))
@@ -891,6 +907,14 @@ export function asksToSeePlan(text: string): boolean {
   return SEES_PLAN.test(text)
 }
 
+/** The employer of an invitation the user said yes to ("je komt") that this appointment is about; null otherwise. */
+export function acceptedInvitationFor(target: string | undefined, invitations: string[] | undefined): string | null {
+  if (!target || !invitations?.length) return null
+  const words = target.toLocaleLowerCase('nl').split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2)
+  const line = invitations.find((entry) => /je komt/i.test(entry) && words.some((w) => entry.split(':')[0].toLocaleLowerCase('nl').includes(w)))
+  return line ? line.split(':')[0].trim() : null
+}
+
 export function invitationListed(target: string | undefined, invitations: string[] | undefined): boolean {
   if (!target || !invitations?.length) return false
   const words = target.toLocaleLowerCase('nl').split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2)
@@ -991,6 +1015,12 @@ function pastMessages(history: PastMessage[]): ChatMessage[] {
 
 /** What the app tells Ayla after it carried out her actions. */
 export function resultsMessage(results: ActionResult[], withFiles = false): string {
+  // The user put a study in a plan with the button on its card: she goes on with that plan.
+  if (results.length && results.every((result) => result.ok && result.said?.startsWith(CARD_RESULT))) {
+    return `(Bericht van PAVE, niet van de gebruiker.) De gebruiker gebruikte net een knop op een kaart:
+${results.map((result) => `- ${result.said!.slice(CARD_RESULT.length).trim()}`).join('\n')}
+Zeg in één zin dat het plan klaarstaat (of dat de stap erbij staat) en wat de stap van nu is, zoals die onder "Het plan van dit gesprek" staat; verzin geen stappen. Bied dan aan te helpen met die stap: stel één vraag met twee of drie korte keuzes in question, zoals "Zal ik je helpen met deze stap?" met "Ja, help me" en "Later". actions is leeg, newPlan en planEdit zijn null, en je zoekt niets.`
+  }
   const lines = results.map((result, index) => `${index + 1}. ${result.do}: ${result.ok ? 'gelukt' : 'niet gelukt'}${result.said ? `. ${result.said}` : ''}`)
   return `(Bericht van PAVE, niet van de gebruiker.) Dit kwam er van je acties:
 ${lines.join('\n')}
@@ -1051,14 +1081,19 @@ const CALENDAR_DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(T([01]\d|2[0
 
 export const WATCH_ACTIONS: readonly ActionKind[] = ['addPlanStep', 'markPlanStep', 'answerInvitation', 'openApplication', 'makeVacancyPlan', 'openPlan', 'addToCalendar']
 
-/** What the website carries out itself (web/app/composables/ayla/useAylaActions.ts). Everything else stays with the iPhone. */
+/**
+ * What the website carries out itself (web/app/composables/ayla/useAylaActions.ts). Everything else stays with the
+ * iPhone: chats in iPhone search (Spotlight), and summarizing or answering a mail (the web has no Ayla inside a mail).
+ */
 export const WEB_ACTIONS: readonly ActionKind[] = [
-  'openSettingsPage', 'openMemory', 'openSavedVacancies', 'openFolder', 'newChat', 'openChat', 'renameChat', 'pinChat', 'archiveChat', 'setChatExpiry',
+  'openSettingsPage', 'openMemory', 'openSavedVacancies', 'openFolder', 'back', 'close', 'newChat', 'openChat', 'renameChat', 'pinChat', 'archiveChat', 'setChatExpiry',
   'setTheme', 'setTextSize', 'setDisplayMode', 'setVaultLayout', 'setVoiceText', 'setAnimations', 'setMemory', 'setFontStyle', 'setLanguage',
-  'createFolder', 'moveToFolder', 'archiveEvidence', 'restoreEvidence', 'allowAyla', 'requestVerification', 'addSkill',
-  'openNotifications', 'openApplications', 'openApplication', 'openProject', 'showShares',
+  'createFolder', 'moveToFolder', 'archiveEvidence', 'restoreEvidence', 'allowAyla', 'requestVerification', 'addSkill', 'editEvidence',
+  'openVacancy', 'saveVacancy', 'makeVacancyPlan', 'startPractice', 'setApplicationStatus',
+  'openNotifications', 'openApplications', 'openApplication', 'openProject', 'showShares', 'shareWith', 'stopSharing', 'makeSelection',
   'openPlan', 'workOnPlan', 'addPlanStep', 'markPlanStep', 'renamePlanStep', 'describePlanStep', 'linkPlanToProject', 'addToCalendar',
-  'deleteChat', 'deleteEvidence', 'signOut', 'forgetAll', 'removePlanStep', 'deletePlan',
+  'linkEvidenceToStep', 'setStepDue', 'moveStep', 'addTalkToCalendar', 'openMail', 'writeMail',
+  'deleteChat', 'deleteEvidence', 'signOut', 'forgetAll', 'removePlanStep', 'deletePlan', 'answerInvitation', 'addProjectSource', 'attachToEvidence', 'readEvidence',
 ]
 
 export function cleanActions(raw: unknown, device: AylaRequest['device']): AppAction[] {
@@ -1472,6 +1507,9 @@ function toReply(output: ModelOutput, blocks: Block[], conversationId: string, i
     .slice(0, 3)
     .map((c, i) => ({ id: typeof c.id === 'string' && c.id.trim() ? c.id.trim() : `choice_${i + 1}`, label: c.label.trim() }))
   if (output.question && choices.length >= 2) reply.question = { text: output.question.text ?? '', choices }
+  // "Kies uit: Plan maken, Meer weten, Niets nu." written as text: the choices become buttons, unless she already asks.
+  const written = choicesInText(output.text)
+  if (!reply.question && written.length >= 2) reply.question = { text: '', choices: written.map((label, i) => ({ id: `choice_${i + 1}`, label })) }
   if (reply.question) reply.text = withoutRepeatedQuestion(reply.text, reply.question.text)
   // "Wil je dit plan in je kluis zetten?" never goes out: a plan is made at Plan, not kept as evidence.
   if (reply.question && offersPlanForVault(reply.question.text)) delete reply.question
@@ -1493,11 +1531,58 @@ function toReply(output: ModelOutput, blocks: Block[], conversationId: string, i
 
 /** Her words as the user reads them: no markdown, and never a note PAVE itself adds to the history. */
 function cleanText(text: string): string {
-  return text
+  return withoutNotes(text)
     .replace(/\*\*|__/g, '')
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/\s*\((Getoonde vacatures|Je acties bij dit antwoord|PAVE vroeg hiervoor|Bericht van PAVE)[^)]*\)?/g, '')
     .trim()
+}
+
+const WISH = /^\s*(?:ik wil|ik zou|later wil ik|mijn droom is (?:om )?|ik hoop)\s+(?:later |graag |ooit |heel graag |eigenlijk )*(?:een |de )?([\p{L}][\p{L} -]{1,40}?)\s+(?:worden|te worden)\s*[.!]*\s*$/iu
+const NOT_A_WISH = /\b(zoek\w*|vacature\w*|opleiding\w*|cursus\w*|plan\w*|baan|banen|stage\w*|hoe|wat|welke)\b/i
+export const WISH_QUESTION = { text: '', choices: [{ id: 'plan', label: 'Plan maken' }, { id: 'educations', label: 'Opleidingen zoeken' }, { id: 'vacancies', label: 'Vacatures zoeken' }] }
+
+/** What someone wants to become ("ik wil later piloot worden" gives "piloot"); null for a question or a request. */
+export function wishIn(text: string): string | null {
+  if (NOT_A_WISH.test(text)) return null
+  return WISH.exec(text)?.[1]?.trim() ?? null
+}
+
+/** Her warm first answer to a wish, with the one question that lets the user choose the way on. */
+export function wishText(goal: string): string {
+  return `Wat mooi dat je ${goal} wilt worden. Zal ik een plan maken met de stappen daarheen, of eerst opleidingen of vacatures zoeken?`
+}
+
+/** The labels of what PAVE tells the model about the user and the app; never words for the user. */
+const NOTE_LABELS = 'De kluis|Kluis|Je onthoudt|Wat je onthoudt|Geheugen|Plan|Plannen|Projecten|Project|Vacatures|Instellingen|Uitnodigingen|Sollicitaties'
+const NOTE_SENTENCES = 'De gebruiker heet|Vandaag is het|Getoonde vacatures|Je acties bij dit antwoord|PAVE vroeg hiervoor|Bericht van PAVE|Zo staat de app nu'
+const NOTE_INLINE = new RegExp(`[ \\t]*\\((?:(?:${NOTE_LABELS})\\s*:|(?:${NOTE_SENTENCES})\\b)[^()\\n]*\\)\\.?`, 'g')
+/** A line that is only a note in brackets with a label: "(Plan: )", "(Thema: groen.)". */
+const NOTE_LINE = /^\s*\(\s*[\p{L} ]{2,40}:[^()\n]*\)\s*\.?\s*$/u
+const NOTE_OPEN = new RegExp(`[ \\t]*\\((?:(?:${NOTE_LABELS})\\s*:|(?:${NOTE_SENTENCES})\\b)[^()\\n]*$`)
+const CHOICES_LINE = /^\s*kies uit\s*:\s*(.+?)\s*\.?\s*$/i
+
+/**
+ * Her text without what the model copied from the notes PAVE gives it ("(Je onthoudt: …)", "(De gebruiker heet …)",
+ * "(Vandaag is het …)") and without a "Kies uit: …" line, which becomes buttons instead (toReply).
+ */
+export function withoutNotes(text: string): string {
+  return text
+    .replace(NOTE_INLINE, '')
+    // While it streams, a note that is not closed yet does not flash by either.
+    .replace(NOTE_OPEN, '')
+    .split('\n')
+    .filter((line) => !NOTE_LINE.test(line) && !CHOICES_LINE.test(line))
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
+
+/** The choices of a "Kies uit: A, B, C." line she wrote as text, as labels; empty without one. */
+export function choicesInText(text: string): string[] {
+  const line = text.split('\n').map((entry) => CHOICES_LINE.exec(entry)).filter(Boolean).at(-1)
+  if (!line) return []
+  return line[1].split(/\s*(?:,|\bof\b|\/)\s*/).map((label) => label.replace(/[.!?]+$/, '').trim()).filter((label) => label && label.length <= 40).slice(0, 3)
 }
 
 /** The schema of a round after a search, with room for changes to the plan when there is one. */

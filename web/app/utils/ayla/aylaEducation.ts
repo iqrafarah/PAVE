@@ -12,6 +12,14 @@ export const EDUCATION_IN_PLAN = 'In je plan';
 export const EDUCATION_MAKE_PLAN = 'Maak er een plan van';
 export const EDUCATION_ADDED_TO = (plan: string) => `Staat als stap in ${plan}.`;
 export const EDUCATION_PLAN_MADE = (plan: string) => `Plan ${plan} gemaakt.`;
+
+// What the app tells Ayla after the card's button (CARD_RESULT in the Ayla function): her round goes on from here.
+// Never shown to the user; the words start the way the server recognises.
+const CARD_RESULT = 'Gekozen op een kaart:';
+export const EDUCATION_CARD_PLAN_RESULT = (education: AylaEducation, plan: string) =>
+  `${CARD_RESULT} van de opleiding ${education.name} bij ${education.school} is het plan ${plan} gemaakt.`;
+export const EDUCATION_CARD_STEP_RESULT = (education: AylaEducation, plan: string) =>
+  `${CARD_RESULT} de opleiding ${education.name} bij ${education.school} staat nu als stap in het plan ${plan}.`;
 export const EDUCATION_CHECK_ON_SITE = 'Toelating, kosten en open dagen staan op de site van de school.';
 export const AYLA_SOURCES_TITLE = 'Bronnen';
 

@@ -47,12 +47,71 @@ const panelTitles: Record<Panel, string> = { design: APPLY_DESIGN, content: APPL
 const side = computed<'block' | Panel | null>(() => (state.value.selection && step.value === 'writing' ? 'block' : panel.value));
 
 const line = computed(() => {
+  if (asksVault.value && !isAllowing.value) return APPLY_VAULT_QUESTION;
   if (state.value.isProposing) return APPLY_PROPOSING;
   if (state.value.isAsking) return APPLY_ASKING;
   if (state.value.writing || state.value.isWritingLetter || state.value.writingEntries.length) return APPLY_AYLA_WRITING;
   return state.value.messages.findLast((message) => !message.fromUser)?.text ?? null;
 });
+// Ayla may use none of the evidence on the CV: she first asks, as in the chat (Ja, Kies zelf, Nee). Asked once.
+const vault = useVault();
+const vaultPicker = useTemplateRef<{ open: () => void }>('vaultPickerRef');
+const hasAnswered = ref(false);
+const isAllowing = ref(false);
+const asksVault = computed(() => step.value === 'content' && !hasAnswered.value && studio.itemsForAyla.value.length === 0 && studio.shownSources.value > 0);
+/** The evidence on the CV, as the CV shows it. */
+const cvItemIds = computed(() => {
+  const current = draft.value;
+  if (!current) return [];
+  return [...new Set(current.cv.sections.filter((section) => section.isVisible).flatMap((section) => section.entries.filter((entry) => entry.isVisible && entry.sourceItemID).map((entry) => entry.sourceItemID!)))];
+});
+
+async function answerVault(id: 'yes' | 'choose' | 'no') {
+  studio.say(id === 'yes' ? APPLY_VAULT_YES : id === 'choose' ? APPLY_VAULT_CHOOSE : APPLY_VAULT_NO, true);
+  if (id === 'choose') {
+    vaultPicker.value?.open();
+    return;
+  }
+  if (id === 'no') {
+    hasAnswered.value = true;
+    studio.say(APPLY_VAULT_DECLINED);
+    return;
+  }
+  await allow(cvItemIds.value);
+}
+
+/** Ayla may look at these from now on (ayla_allowed_at), the way the vault sets it. */
+async function allow(ids: string[]) {
+  isAllowing.value = true;
+  try {
+    for (const id of ids) {
+      const item = vault.state.value.items.find((entry) => entry.id === id);
+      if (item && !item.aylaAllowedAt) await vault.setAylaAllowed(id, true);
+    }
+    await vault.load();
+    hasAnswered.value = true;
+    studio.say(APPLY_VAULT_ALLOWED(studio.itemsForAyla.value.length));
+  } catch {
+    studio.say(APPLY_VAULT_FAILED);
+  } finally {
+    isAllowing.value = false;
+  }
+}
+
+/** Chosen in the picker: the picker already asked to let Ayla use them; only what is on the CV counts here. */
+async function pickForAyla(items: { id: string }[]) {
+  if (!items.length) return;
+  await allow(items.map((item) => item.id));
+}
+
 const choices = computed(() => {
+  if (asksVault.value) {
+    return [
+      { id: 'vault-yes', label: APPLY_VAULT_YES, isMain: true, isDisabled: isAllowing.value },
+      { id: 'vault-choose', label: APPLY_VAULT_CHOOSE, isDisabled: isAllowing.value },
+      { id: 'vault-no', label: APPLY_VAULT_NO, isDisabled: isAllowing.value },
+    ];
+  }
   if (step.value === 'design') return [{ id: 'use', label: chosen.value ? applyUseDesign(chosen.value) : APPLY_CHOOSE_DESIGN, isMain: true, isDisabled: !chosen.value }];
   if (step.value === 'content') {
     const isDisabled = state.value.isProposing;
@@ -70,7 +129,7 @@ const suggestions = computed(() => {
   if (selected && studio.textOf(selected)?.trim()) return [...Object.values(APPLY_REWRITE_NAMES), ...undo];
   return [...undo, isCv.value ? APPLY_ASK_PROFILE : APPLY_ASK_LETTER, ...(isCv.value ? [APPLY_ASK_QUESTIONS] : []), ...(isCv.value && state.value.pages > 1 ? [APPLY_MAKE_IT_FIT] : [])];
 });
-const note = computed(() => (step.value === 'content' ? applyAylaUses(studio.itemsForAyla.value.length) : undefined));
+const note = computed(() => (step.value === 'content' && !asksVault.value ? applyAylaUses(studio.itemsForAyla.value.length) : undefined));
 
 function openPanel(next: Panel) {
   studio.select(null);
@@ -94,6 +153,10 @@ function goToStep(id: ApplyStepId) {
 }
 
 async function choose(id: string) {
+  if (id.startsWith('vault-')) {
+    await answerVault(id === 'vault-yes' ? 'yes' : id === 'vault-choose' ? 'choose' : 'no');
+    return;
+  }
   if (id === 'use' && chosen.value) {
     studio.say(APPLY_TEMPLATE_NAMES[chosen.value], true);
     await studio.choose(chosen.value);
@@ -185,7 +248,7 @@ onBeforeUnmount(() => studio.settle());
               <PaveAssetIcon name="IconDatabase" class="size-4 text-brand" />
               {{ APPLY_AYLA_MAY_USE }}
             </span>
-            <span class="text-xs text-subtle">{{ applyAylaMayUseCount(studio.itemsForAyla.value.length, studio.shownSources.value) }}</span>
+            <span class="text-xs text-subtle">{{ applyAylaMayUseCount(studio.shownForAyla.value, studio.shownSources.value) }}</span>
           </button>
         </div>
       </ApplyCanvas>
@@ -248,6 +311,7 @@ onBeforeUnmount(() => studio.settle());
 
     <ApplyMeasurer />
     <ApplyPrint ref="printRef" />
+    <AylaVaultPicker ref="vaultPickerRef" @pick="pickForAyla" />
     <ShareDialog v-if="draft && state.isKept" v-model:open="isSharing" :start="shareStart" @shared="shared" />
     <LayoutConfirmSheet
       v-if="draft"

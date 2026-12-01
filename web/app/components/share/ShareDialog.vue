@@ -208,7 +208,8 @@ function begin() {
     }
   } else if (start.kind === 'template') {
     choice.value = `kind:${start.template}`;
-    days.value = shareTemplateDays(start.template);
+    days.value = start.days ?? shareTemplateDays(start.template);
+    recipient.value = start.recipient ?? '';
   } else {
     choice.value = WHOLE;
   }

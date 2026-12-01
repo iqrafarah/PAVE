@@ -155,6 +155,41 @@ export function updateStep(plan: Plan, changed: Pick<PlanStep, 'id' | 'title' | 
   };
 }
 
+/** When a step should be done ("2026-12-15"), kept in its metadata as iOS does (PavePlanStep.due); null without one. */
+export const PLAN_STEP_DUE_KEY = 'due';
+/** The vault items that show a step is done, by id, comma-separated (PavePlanStep.evidenceIDs). */
+export const PLAN_STEP_EVIDENCE_KEY = 'evidenceIDs';
+
+export function planStepEvidenceIds(step: PlanStep) {
+  return step.metadata[PLAN_STEP_EVIDENCE_KEY]?.split(',').filter(Boolean) ?? [];
+}
+
+/** A deadline for the step, or none; the rest of the step stays as it is. */
+export function setStepDue(plan: Plan, stepId: string, due: string | null): Plan {
+  return changeStepMetadata(plan, stepId, PLAN_STEP_DUE_KEY, due);
+}
+
+/** Evidence that shows the step is done, once. */
+export function linkStepEvidence(plan: Plan, stepId: string, itemId: string): Plan {
+  const step = plan.steps.find((entry) => entry.id === stepId);
+  if (!step || planStepEvidenceIds(step).includes(itemId)) return plan;
+  return changeStepMetadata(plan, stepId, PLAN_STEP_EVIDENCE_KEY, [...planStepEvidenceIds(step), itemId].join(','));
+}
+
+function changeStepMetadata(plan: Plan, stepId: string, key: string, value: string | null): Plan {
+  return {
+    ...plan,
+    steps: plan.steps.map((step) => {
+      if (step.id !== stepId) return step;
+      const metadata = { ...step.metadata };
+      if (value) metadata[key] = value;
+      else delete metadata[key];
+      return { ...step, metadata };
+    }),
+    updatedAt: now(),
+  };
+}
+
 /** One place up (-1) or down (1). */
 export function moveStep(plan: Plan, stepId: string, offset: -1 | 1): Plan {
   const index = plan.steps.findIndex((step) => step.id === stepId);
@@ -194,7 +229,7 @@ export function completeCurrentStep(plan: Plan): Plan {
 }
 
 /** The step goes just before another one, or at the end without one (iOS PavePlan.moveStep(id:before:)). */
-function moveStepBefore(plan: Plan, stepId: string, beforeId: string | null): Plan {
+export function moveStepBefore(plan: Plan, stepId: string, beforeId: string | null): Plan {
   const step = plan.steps.find((entry) => entry.id === stepId);
   if (!step || stepId === beforeId) return plan;
   const others = plan.steps.filter((entry) => entry.id !== stepId);

@@ -68,7 +68,8 @@ Meldingen (inbox, groepen, Recent verwijderd, beoordelen, beurs, seintje van de 
   - Wat niet lukt gaat terug naar Ayla (`results`), die dan zelf verder gaat, hooguit drie rondes.
   - "Kies zelf" opent de kiezer; wat je kiest is alles wat ze in dat gesprek gebruikt.
   - De server geeft web alleen wat web uitvoert (`WEB_ACTIONS` in `brain.ts`, `WEB_ACTIONS_PROMPT` in `prompt.ts`) en stuurt "Kies zelf" ook naar web.
-- **Alleen op de iPhone:** vacature bewaren of openen, delen en selecties, mail, uitnodigingen van de beurs, bewijs aanpassen en bestanden van bewijs lezen, een plan voor een vacature, oefengesprek, deadline en volgorde van stappen.
+- **Sinds 2026-12-01 ook op web** (`feat/web/finetuning`): vacature openen en bewaren, plan voor een vacature, oefengesprek starten, status van een sollicitatie, cv-maker voor een getoonde vacature, delen met iemand (deelscherm ingevuld), stoppen met delen (je trekt het zelf in), selectie klaarzetten, uitnodiging van de beurs beantwoorden (na Ja) en het gesprek als agendabestand, bewijs aanpassen (formulier met de wijziging), bestand uit de chat bij bewijs, in de bestanden van bewijs kijken en bron van een project (na Ja), deadline, volgorde en bewijs bij een stap, mail openen en een nieuwe mail klaarzetten, een stap terug en sluiten.
+- **Alleen op de iPhone:** chats in iPhone-zoeken (Spotlight bestaat niet op web) en een mail laten samenvatten of beantwoorden door Ayla (web heeft nog geen Ayla in een mail; op web opent ze de mail).
 - iOS: `AylaAppAction.swift`, `AylaActivityPill`, `AylaPageDriver`.
 
 ### 6. Kluis

@@ -242,7 +242,7 @@ defineExpose({ openFilePicker, focus });
             :maxlength="MAX_TEXT_LENGTH"
             :placeholder="placeholder ?? AYLA_PLACEHOLDER"
             aria-describedby="ayla-composer-notice"
-            class="h-10 flex-1 resize-none overflow-y-auto bg-transparent text-xs font-semibold text-heading placeholder:text-subtle/40 focus:outline-none"
+            class="h-10 flex-1 resize-none overflow-y-auto bg-transparent text-xs font-semibold text-heading placeholder:text-subtle focus:outline-none"
             @keydown="handleKeydown"
           @paste="handlePaste"
           />
@@ -303,7 +303,7 @@ defineExpose({ openFilePicker, focus });
           :maxlength="MAX_TEXT_LENGTH"
           :placeholder="placeholder ?? AYLA_PLACEHOLDER"
           aria-describedby="ayla-composer-notice"
-          class="h-7 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-1 text-sm font-medium text-heading placeholder:text-subtle/40 focus:outline-none"
+          class="h-7 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-1 text-sm font-medium text-heading placeholder:text-subtle focus:outline-none"
           @keydown="handleKeydown"
           @paste="handlePaste"
         />

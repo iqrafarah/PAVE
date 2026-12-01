@@ -458,6 +458,14 @@ export const APPLY_ASK_ON = 'Laat Ayla doorvragen';
 export const APPLY_ASKING = 'Ayla leest je cv…';
 export const APPLY_AYLA_FAILED = 'Ayla kon nu niet schrijven. Probeer het zo opnieuw.';
 export const APPLY_AYLA_FILL_FAILED = 'Ayla kon nu niet schrijven. Wat uit je kluis komt, staat er al; de teksten kun je zelf invullen of je vraagt het Ayla zo opnieuw.';
+// Ayla may see none of the evidence on the CV: she asks, as in the chat, instead of writing generally right away.
+export const APPLY_VAULT_QUESTION = 'Mag ik in je kluis kijken om je cv en brief te schrijven?';
+export const APPLY_VAULT_YES = 'Ja';
+export const APPLY_VAULT_CHOOSE = 'Kies zelf';
+export const APPLY_VAULT_NO = 'Nee';
+export const APPLY_VAULT_ALLOWED = (count: number) => (count === 1 ? 'Dank je. Ik gebruik het bewijsstuk op je cv.' : `Dank je. Ik gebruik de ${count} bewijsstukken op je cv.`);
+export const APPLY_VAULT_DECLINED = 'Prima, dan kijk ik niet in je kluis en schrijf ik algemeen.';
+export const APPLY_VAULT_FAILED = 'Dat lukte nu niet. Probeer het zo opnieuw, of kies Nee.';
 export function applyAylaUses(count: number) {
   if (count === 0) return 'Ayla mag nog geen bewijs uit je kluis bekijken, dus ze schrijft algemeen. Zet bij een bewijsstuk "Ayla mag dit bekijken en gebruiken" aan.';
   return count === 1 ? 'Ayla gebruikt alleen het bewijsstuk dat ze mag bekijken.' : `Ayla gebruikt alleen de ${count} bewijsstukken die ze mag bekijken.`;
@@ -501,6 +509,7 @@ export const APPLY_PANEL_CLOSE = 'Paneel sluiten';
 export const APPLY_MISSING = 'Wat je nog mist';
 export const APPLY_AYLA_MAY_USE = 'Wat Ayla mag gebruiken';
 export function applyAylaMayUseCount(count: number, total: number) {
+  if (total === 0) return 'Nog geen bewijs op je cv';
   return `${count} van de ${total} bewijsstukken op je cv`;
 }
 export const APPLY_SAID_GALLERY = 'Kies een ontwerp voor je cv en brief. Ze zijn al ingevuld met wat in je kluis staat; wisselen kan later altijd.';

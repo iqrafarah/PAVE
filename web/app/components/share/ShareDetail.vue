@@ -3,7 +3,11 @@ import type { ProfileShare } from '~/types/share';
 
 // iOS ShareDetailView: one share with its code and link, how long still, who looked, and pausing, extending or
 // taking it back. A share that ended only shows what it was and who looked.
-const props = defineProps<{ share: ProfileShare }>();
+const props = defineProps<{
+  share: ProfileShare;
+  // Ayla opened it to stop sharing: the question whether to take it back comes up at once; you answer it yourself.
+  asksToStop?: boolean;
+}>();
 
 defineEmits<{ back: [] }>();
 
@@ -18,6 +22,10 @@ const isLive = computed(() => state.value === 'active' || state.value === 'pause
 const isBusy = computed(() => sharing.state.value.busyShareId === props.share.id);
 const hasNamedLook = computed(() => props.share.looks.some((look) => look.viewerName || look.viewerOrganisation));
 const endsSoon = computed(() => sharesEndingSoon([props.share]).length > 0);
+
+onMounted(() => {
+  if (props.asksToStop && isLive.value) confirmSheet.value?.open();
+});
 
 async function extend(days: (typeof SHARE_EXTEND_DAYS)[number]) {
   isExtending.value = false;

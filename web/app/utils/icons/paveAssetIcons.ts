@@ -137,6 +137,7 @@ export const PAVE_ASSET_ICONS = [
   'IconSettings',
   'IconShieldCheck',
   'IconShieldCheckSolid',
+  'IconSidebar',
   'IconSignOut',
   'IconSignalSlash',
   'IconSpeakerWave',
