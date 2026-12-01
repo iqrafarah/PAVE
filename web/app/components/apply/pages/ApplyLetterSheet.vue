@@ -31,7 +31,7 @@ const usesSerifSignature = computed(() => template.value === 'sage' || template.
       <ApplyCvContact is-row icon-color="var(--ap-muted)" class="justify-center" />
       <span class="ap-bg-ink mt-[12px] h-[0.6px] w-full opacity-85" />
     </div>
-    <div v-else-if="template === 'coral'" class="relative isolate flex flex-col gap-[6px] overflow-hidden px-[52px] pt-[54px]">
+    <div v-else-if="template === 'coral'" class="relative isolate flex flex-col gap-[6px] px-[52px] pt-[54px]">
       <span class="ap-bg-tint absolute right-[-90px] top-[-110px] -z-10 size-[220px] rounded-full" />
       <span class="ap-bg-accent absolute right-[60px] top-[80px] -z-10 size-[80px] rounded-full opacity-85" />
       <span class="ap-f-display ap-c-dark break-words text-[28px] font-extrabold">{{ name }}</span>

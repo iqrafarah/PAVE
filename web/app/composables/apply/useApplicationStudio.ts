@@ -63,6 +63,8 @@ const ROOM_FOR_PROFILE = 'Ruimte voor je profiel. '.repeat(14);
 let measure: ApplyPageMeasure | null = null;
 let showing: ReturnType<typeof setTimeout> | null = null;
 let saving: ReturnType<typeof setTimeout> | null = null;
+let isWriting = false;
+let writesAgain = false;
 
 function emptyState(): StudioState {
   return {
@@ -171,11 +173,23 @@ export function useApplicationStudio() {
     saving = null;
   }
 
+  /** One write at a time, so an older copy never lands after a newer one; what changed meanwhile is written next. */
   async function persist() {
-    const current = state.value.draft;
-    if (!current || !state.value.isKept) return;
+    if (!state.value.draft || !state.value.isKept) return;
+    if (isWriting) {
+      writesAgain = true;
+      return;
+    }
+    isWriting = true;
     state.value.save = 'saving';
-    const ok = await applications.save(current);
+    let ok = true;
+    do {
+      writesAgain = false;
+      const current = state.value.draft;
+      if (!current) break;
+      ok = await applications.save(current);
+    } while (writesAgain);
+    isWriting = false;
     state.value.save = ok ? 'saved' : 'failed';
   }
 

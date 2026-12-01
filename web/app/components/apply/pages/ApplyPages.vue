@@ -98,22 +98,30 @@ function measure() {
   return next.pages;
 }
 
-/** The copies of the sheet on the following pages are for the eye and the mouse; the keyboard and a screen reader go through the first. */
-function quietCopies() {
-  for (const block of rootRef.value?.querySelectorAll('[data-page-copy] [data-page-tap]') ?? []) block.setAttribute('tabindex', '-1');
-}
-
-/** A block that has the focus may be drawn on a following page: its copy there shows the focus and scrolls into view. */
-function followFocus(event: FocusEvent) {
-  const key = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-page-tap]')?.dataset.pageTap;
-  for (const block of rootRef.value?.querySelectorAll<HTMLElement>('[data-page-tap]') ?? []) {
-    const hasFocus = event.type === 'focusin' && key !== undefined && block.dataset.pageTap === key && (event.target as HTMLElement).matches(':focus-visible');
-    block.classList.toggle('ap-block-focus', hasFocus);
-    const copy = hasFocus ? block.closest('[data-page-copy]') : null;
-    if (!copy) continue;
-    const [inner, outer] = [block.getBoundingClientRect(), copy.getBoundingClientRect()];
-    const middle = inner.top + inner.height / 2;
-    if (middle >= outer.top && middle <= outer.bottom) block.scrollIntoView({ block: 'nearest' });
+/**
+ * Every block is drawn once: on the first page's sheet when it stays there, otherwise on the copy of its column on a
+ * following page. What is not drawn is hidden outright and not only cut off, so the keyboard and a screen reader meet
+ * each block once, and a pdf holds the text once.
+ */
+function showBlocksOnce() {
+  const sheet = sheetRef.value;
+  const root = rootRef.value;
+  if (!sheet || !root) return;
+  const base = sheet.getBoundingClientRect();
+  if (!base.width) return;
+  const ratio = base.width / APPLY_PAGE.width;
+  const slices = layout.value.slices;
+  const homes = [...sheet.querySelectorAll<HTMLElement>('[data-page-block]')].map((block) => {
+    const rect = block.getBoundingClientRect();
+    const x = (rect.left + rect.width / 2 - base.left) / ratio;
+    const y = (rect.top + rect.height / 2 - base.top) / ratio;
+    const home = slices.findIndex((slice) => x >= slice.x && x <= slice.x + slice.width && y >= slice.from && y < slice.to);
+    block.toggleAttribute('data-page-off', home >= 0 && slices[home]!.page > 0);
+    return home;
+  });
+  for (const copy of root.querySelectorAll<HTMLElement>('[data-page-copy]')) {
+    const mine = Number(copy.dataset.pageCopy);
+    copy.querySelectorAll<HTMLElement>('[data-page-block]').forEach((block, index) => block.toggleAttribute('data-page-on', homes[index] === mine));
   }
 }
 
@@ -123,13 +131,16 @@ async function remeasure() {
   await nextTick();
   measure();
   await nextTick();
-  quietCopies();
+  showBlocksOnce();
 }
 
 /** The number of pages of what is drawn now, once the page has been laid out. */
 async function measured() {
   await nextTick();
-  return measure();
+  const pages = measure();
+  await nextTick();
+  showBlocksOnce();
+  return pages;
 }
 
 watch(() => [props.draft, props.document, props.photo, props.isEditing, props.verified], remeasure, { deep: true });
@@ -155,8 +166,6 @@ defineExpose({ measured });
       ref="root"
       class="ap-root absolute left-0 top-0 origin-top-left"
       :style="{ ...theme, width: `${APPLY_PAGE.width}px`, height: `${totalHeight}px`, transform: `scale(${scale})` }"
-      @focusin="followFocus"
-      @focusout="followFocus"
     >
       <section
         v-for="page in pageNumbers"
@@ -187,10 +196,9 @@ defineExpose({ measured });
           <div
             v-for="slice in slicesOn(page)"
             :key="`${slice.region}-${slice.from}`"
-            data-page-copy
+            :data-page-copy="layout.slices.indexOf(slice)"
             class="absolute overflow-hidden"
             :style="{ left: `${slice.x}px`, top: `${slice.top}px`, width: `${slice.width}px`, height: `${slice.to - slice.from}px` }"
-            aria-hidden="true"
           >
             <div class="ap-sheet absolute" :style="{ left: `${-slice.x}px`, top: `${-slice.from}px` }">
               <ApplyCvSheet v-if="document === 'cv'" />
@@ -273,17 +281,18 @@ defineExpose({ measured });
   border-color: var(--ap-accent);
   background: color-mix(in srgb, var(--ap-accent) 6%, transparent);
 }
-.ap-block:focus-visible::before,
-.ap-block-focus::before {
+.ap-block:focus-visible::before {
   border-color: var(--ap-accent);
   border-style: dashed;
 }
 .ap-block-dark:hover::before { background: rgb(255 255 255 / 0.06); }
 .ap-block-dark.ap-block-selected::before,
-.ap-block-dark:focus-visible::before,
-.ap-block-dark.ap-block-focus::before {
+.ap-block-dark:focus-visible::before {
   border-color: #fff;
   background: rgb(255 255 255 / 0.06);
 }
 .ap-block-writing { opacity: 0.35; }
+[data-page-off],
+[data-page-copy] .ap-sheet { visibility: hidden; }
+[data-page-copy] [data-page-on] { visibility: visible; }
 </style>

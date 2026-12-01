@@ -79,13 +79,13 @@ defineExpose({ print });
     height: auto !important;
     transform: none !important;
   }
-  /* A page is laid out at 595 points wide and drawn as large as A4 (210 mm), each on its own sheet. */
+  /* A page is laid out at 595 by 842 points and drawn as large as A4 allows (297 mm high), each on its own sheet. */
   html.apply-printing .apply-print .ap-page {
     position: relative !important;
     top: auto !important;
-    transform: scale(calc(210 / 25.4 * 96 / 595));
+    transform: scale(calc(296.9 / 25.4 * 96 / 842));
     transform-origin: top left;
-    margin-bottom: calc(297mm - 842px);
+    margin: 0 auto calc(297mm - 842px) 0;
     break-after: page;
   }
   html.apply-printing .apply-print .ap-page:last-child {

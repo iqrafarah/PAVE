@@ -33,6 +33,8 @@ async function load() {
     return;
   }
   await studio.open(kept);
+  // Opening starts on the CV; a link straight to the letter shows the letter.
+  if (editing.value) studio.showDocument(editing.value);
   mode.value = 'ready';
 }
 
