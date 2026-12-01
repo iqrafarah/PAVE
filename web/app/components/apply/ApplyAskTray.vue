@@ -58,7 +58,7 @@ function onKeydown(event: KeyboardEvent) {
     <AylaTray>
       <template #strip>
         <span class="flex items-center gap-1.75 font-heading text-xs font-semibold text-heading">
-          <LayoutAylaGlyph class="h-3.5 w-3 text-brand" />
+          <PaveAssetIcon name="IconDocumentTextSolid" class="size-5 text-brand" />
           {{ task }}
         </span>
       </template>
@@ -75,7 +75,7 @@ function onKeydown(event: KeyboardEvent) {
           {{ choice.label }}
         </button>
       </div>
-      <form v-else class="flex min-h-13.25 items-center gap-2 rounded-composer bg-white py-1.5 pl-4.5 pr-2" @submit.prevent="send">
+      <form v-else class="flex min-h-13.25 items-center gap-3 rounded-composer bg-white py-2 pl-4.5 pr-2.75" @submit.prevent="send">
         <AylaSlashIcon :blocks="4" class="h-4.25 w-2.75" />
         <label :for="fieldId" class="sr-only">{{ APPLY_ASK_LABEL }}</label>
         <textarea
@@ -85,7 +85,7 @@ function onKeydown(event: KeyboardEvent) {
           maxlength="400"
           :placeholder="APPLY_ASK_PLACEHOLDER"
           :title="APPLY_ASK_HINT"
-          class="max-h-24 min-h-6 flex-1 resize-none bg-transparent text-xs font-semibold text-heading placeholder:text-subtle/40 focus:outline-none"
+          class="max-h-24 min-h-7 min-w-0 flex-1 resize-none bg-transparent py-1 text-sm font-medium text-heading placeholder:text-subtle focus:outline-none"
           @keydown="onKeydown"
         />
         <button
@@ -93,9 +93,9 @@ function onKeydown(event: KeyboardEvent) {
           :disabled="!text.trim() || isBusy"
           :aria-label="APPLY_ASK_SEND"
           :title="APPLY_ASK_SEND"
-          class="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-40"
+          class="flex size-7.5 shrink-0 items-center justify-center rounded-full bg-brand text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-40"
         >
-          <PaveAssetIcon name="IconSend" class="size-3.5" />
+          <PaveAssetIcon name="IconSend" class="h-4 w-3.25" />
         </button>
       </form>
     </AylaTray>

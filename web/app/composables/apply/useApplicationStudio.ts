@@ -106,12 +106,15 @@ export function useApplicationStudio() {
     return items.value.filter((item) => item.aylaAllowedAt !== null && item.archivedAt === null && !hidden.has(item.id));
   });
 
-  /** How many pieces of evidence are on the CV now. */
-  const shownSources = computed(() => {
+  /** The pieces of evidence on the CV now. */
+  const shownSourceIds = computed(() => {
     const current = state.value.draft;
-    if (!current) return 0;
-    return new Set(current.cv.sections.filter((section) => section.isVisible).flatMap((section) => section.entries.filter((entry) => entry.isVisible && entry.sourceItemID).map((entry) => entry.sourceItemID))).size;
+    if (!current) return new Set<string>();
+    return new Set(current.cv.sections.filter((section) => section.isVisible).flatMap((section) => section.entries.filter((entry) => entry.isVisible && entry.sourceItemID).map((entry) => entry.sourceItemID as string)));
   });
+  const shownSources = computed(() => shownSourceIds.value.size);
+  /** Of the evidence on the CV, how much Ayla may look at. */
+  const shownForAyla = computed(() => itemsForAyla.value.filter((item) => shownSourceIds.value.has(item.id)).length);
 
   function item(id: string | undefined) {
     return id ? (items.value.find((candidate) => candidate.id === id) ?? null) : null;
@@ -800,7 +803,7 @@ export function useApplicationStudio() {
   }
 
   return {
-    state, draft, tracking, items, verified, requirements, openRequirements, openQuestions, hasLetter, itemsForAyla, shownSources,
+    state, draft, tracking, items, verified, requirements, openRequirements, openQuestions, hasLetter, itemsForAyla, shownSources, shownForAyla,
     item, entry, start, open, reset, setMeasure, settle, update, updateEntry, preview, choose, propose, fitOnOnePage,
     setVisible, setFocus, begin, fillWithAyla, setStatus, setDeadline, setNote, readInvitation, chooseSlot, setPrep,
     select, showDocument, addParagraph, removeParagraph, moveSection, textOf, writeProfile, writeLetter, rewrite, undoAyla,
