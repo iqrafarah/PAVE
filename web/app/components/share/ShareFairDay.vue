@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { Vacancy } from '~/types/ayla';
 import type { FairApplication } from '~/types/share';
 
 // iOS FairDayView, "Mijn beursdag": invitations to answer first, then where you left your card. Scanning a stand is
@@ -8,6 +9,7 @@ defineEmits<{ back: [] }>();
 const POLL_MS = 10_000;
 
 const sharing = useSharing();
+const vacancyChat = useVacancyChat();
 const problem = ref<string | null>(null);
 let poll: ReturnType<typeof setInterval> | undefined;
 
@@ -19,6 +21,12 @@ onMounted(() => {
   poll = setInterval(() => sharing.loadFairApplications(), POLL_MS);
 });
 onBeforeUnmount(() => clearInterval(poll));
+
+/** "Oefen met Ayla" after Ik kom: a practice interview for that vacancy, in a new chat (iOS FairDayView). */
+function practise(application: FairApplication) {
+  const vacancy: Vacancy = { id: application.vacancyId, title: application.vacancyTitle, company: application.employerName, source: 'web', matches: [], skillGap: [] };
+  void vacancyChat.runTask('interview', [vacancy]);
+}
 
 async function answer(application: FairApplication, accepted: boolean) {
   problem.value = null;
@@ -96,6 +104,10 @@ const primaryButton =
               <PaveAssetIcon name="IconCalendarDaysSolid" class="size-4" />
               {{ FAIR_TO_CALENDAR }}
             </a>
+            <button type="button" :class="secondaryButton" @click="practise(application)">
+              <PaveAssetIcon name="IconChatBubbleLeftEllipsisSolid" class="size-4" />
+              {{ FAIR_PRACTISE }}
+            </button>
           </template>
           <p v-else class="text-xs font-medium text-subtle">{{ FAIR_DECLINED }}</p>
         </div>

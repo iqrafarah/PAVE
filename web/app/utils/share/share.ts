@@ -61,10 +61,10 @@ export function isShareLive(share: ProfileShare, now = Date.now()) {
   return state === 'active' || state === 'paused';
 }
 
-/** "Sanne de Vries (Kade Consultancy)". */
+/** "Sanne de Vries (Kade Consultancy)"; a company shared with as itself once ("Kade Logistiek"). */
 export function shareRecipient(share: Pick<ProfileShare, 'recipientName' | 'recipientOrganisation'>) {
   const organisation = share.recipientOrganisation?.trim();
-  return organisation ? `${share.recipientName} (${organisation})` : share.recipientName;
+  return organisation && organisation !== share.recipientName.trim() ? `${share.recipientName} (${organisation})` : share.recipientName;
 }
 
 export function shareEnd(days: number, from = Date.now()) {

@@ -45,7 +45,7 @@ const share = (skill: CompassSkill) => (total.value ? skill.vacancies.length / t
     </button>
     <header class="-mt-2 flex flex-col gap-2">
       <h2 class="font-heading text-2xl font-semibold text-heading">{{ COMPASS_TITLE }}</h2>
-      <p class="text-sm font-medium text-subtle">{{ compassIntro(total) }}</p>
+      <p v-if="total" class="text-sm font-medium text-subtle">{{ compassIntro(total) }}</p>
     </header>
 
     <section v-if="next" class="flex flex-col gap-3 rounded-2xl border-[1.5px] border-brand/50 bg-white p-4">
