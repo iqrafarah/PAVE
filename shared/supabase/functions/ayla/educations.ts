@@ -1,7 +1,7 @@
 // Studies, courses and trainings Ayla looks up on the web, for a plan or a question about what to learn. As with
 // vacancies, only pages the search really returned count: an education whose link is not among the results is
 // dropped, so the model cannot invent a school, a level or a page.
-import { PROVIDER, SMALL } from './openrouter.ts'
+import { completionsURL, PROVIDER, SMALL } from './openrouter.ts'
 
 export const EDUCATION_LEVELS = ['mbo', 'hbo', 'wo', 'cursus', 'overig'] as const
 export type EducationLevel = (typeof EDUCATION_LEVELS)[number]
@@ -35,7 +35,7 @@ export const EDUCATION_OUTPUT_SCHEMA = {
 /** Through OpenRouter (Exa): pages of one study or course at one school, in the Netherlands. */
 export function educationSearch(apiKey: string, fetchImpl: typeof fetch = fetch, model = SMALL): SearchEducations {
   return async (what, where) => {
-    const response = await fetchImpl('https://openrouter.ai/api/v1/chat/completions', {
+    const response = await fetchImpl(completionsURL(), {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({

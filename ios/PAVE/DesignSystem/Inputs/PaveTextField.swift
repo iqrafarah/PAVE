@@ -90,8 +90,14 @@ struct PaveTextField<Field: Hashable>: View {
         }
     }
 
-    @ViewBuilder
+    /// The field with its label for VoiceOver: the label above it is a separate text, so without this VoiceOver only read
+    /// the placeholder ("Vul je wachtwoord in") and not what the field is.
     private var input: some View {
+        labelledInput.accessibilityLabel(label)
+    }
+
+    @ViewBuilder
+    private var labelledInput: some View {
         let prompt = Text(placeholder).foregroundStyle(Color.inkMuted)
         switch kind {
         case .email:

@@ -6,9 +6,9 @@ enum AylaServiceFactory {
     static func make(auth: any AuthService, bundle: Bundle = .main) -> (any AylaService)? {
         guard
             !(auth is MockAuthService),
-            let urlString = bundle.object(forInfoDictionaryKey: "SupabaseURL") as? String,
+            let urlString = bundle.paveSetting("SupabaseURL"),
             let url = URL(string: urlString), url.host() != nil,
-            let key = bundle.object(forInfoDictionaryKey: "SupabasePublishableKey") as? String,
+            let key = bundle.paveSetting("SupabasePublishableKey"),
             !key.isEmpty
         else {
             return nil
