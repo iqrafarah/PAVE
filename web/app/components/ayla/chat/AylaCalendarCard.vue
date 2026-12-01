@@ -41,7 +41,7 @@ function download() {
       class="flex min-h-11 items-center justify-center gap-2 rounded-pill bg-brand px-4 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       @click="download"
     >
-      <LayoutIcon name="arrowDown" class="!size-4" />
+      <PaveAssetIcon name="IconArrowDown" class="size-4" />
       {{ AYLA_CALENDAR_DOWNLOAD }}
     </button>
     <p class="text-xs text-subtle">{{ AYLA_CALENDAR_HINT }}</p>

@@ -20,7 +20,7 @@ const shown = computed(() => props.sources.map((source) => ({ ...source, site: s
           :title="source.title"
           class="inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-full bg-tint px-3.5 text-sm font-medium text-heading hover:bg-brand/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
-          <LayoutIcon name="external" class="!size-4 text-brand" />
+          <PaveAssetIcon name="IconGlobeEuropeAfricaSolid" class="size-4 text-brand" />
           <span translate="no" class="truncate">{{ source.site }}</span>
           <span class="sr-only">: {{ source.title }} ({{ EDUCATION_OPENS_NEW_TAB }})</span>
         </a>

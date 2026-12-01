@@ -54,7 +54,7 @@ onMounted(async () => {
   <VaultSheet v-else v-model:open="isOpen" :title="ACCOUNT_PIN_VERIFY_TITLE" width="narrow" hides-title @close="emit('close')">
     <div class="flex flex-col items-center gap-5 pb-4 text-center">
       <span class="flex size-18 items-center justify-center rounded-full bg-tint text-brand" aria-hidden="true">
-        <LayoutPaveIcon name="lock" class="size-8" />
+        <PaveAssetIcon name="IconLockClosedSolid" class="size-8" />
       </span>
       <div class="-mt-1 flex flex-col gap-2">
         <p class="font-heading text-2xl font-semibold text-heading" aria-hidden="true">{{ ACCOUNT_PIN_VERIFY_TITLE }}</p>

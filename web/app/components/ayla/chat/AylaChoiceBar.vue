@@ -24,14 +24,14 @@ const isStacked = computed(() => props.choices.some((choice) => choice.label.tri
     <template v-if="caption" #strip>
       <span class="flex items-start gap-1.75 py-1 text-xs font-semibold text-heading">
         <span class="mt-px flex size-4 shrink-0 items-center justify-center rounded-full bg-brand text-white" aria-hidden="true">
-          <LayoutPaveIcon name="check" class="size-2.5" />
+          <PaveAssetIcon name="IconCheck" class="size-2.5" />
         </span>
         {{ caption }}
       </span>
     </template>
     <template v-else-if="isAboutVault" #strip>
       <span class="flex items-center gap-1.75 font-heading text-xs font-semibold text-heading">
-        <VaultIcon src="/images/ayla/pill-vault.svg" :width="20.3122" :height="18" class="text-brand" />
+        <PaveAssetIcon name="IconFolderSolid" class="size-6 text-brand" />
         {{ AYLA_VAULT_LABEL }}
       </span>
     </template>

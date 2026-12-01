@@ -39,7 +39,7 @@ const isCollapsed = useCollapsed(props.collapseKey);
         @click="isCollapsed = !isCollapsed"
       >
         {{ title }}
-        <LayoutPaveIcon name="chevronRight" :class="isCollapsed ? '' : 'rotate-90'" class="size-2 transition-transform" />
+        <PaveAssetIcon name="IconChevronRight" :class="isCollapsed ? '' : 'rotate-90'" class="size-2 transition-transform" />
       </button>
       <template v-else>{{ title }}</template>
     </h2>

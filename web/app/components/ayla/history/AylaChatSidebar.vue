@@ -333,7 +333,7 @@ onBeforeUnmount(() => {
             class="flex flex-1 items-center gap-2 rounded-md text-sm font-medium text-heading focus-visible:outline-2 focus-visible:outline-brand"
             @click="startFreshChat"
           >
-            <LayoutPaveIcon name="compose" class="size-4 text-brand" />
+            <PaveAssetIcon name="IconCompose" class="size-4 text-brand" />
             {{ AYLA_NEW_CHAT }}
           </NuxtLink>
           <button
@@ -344,7 +344,7 @@ onBeforeUnmount(() => {
             class="flex size-6 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-brand"
             @click="search.open()"
           >
-            <LayoutPaveIcon name="search" class="size-4 text-brand" />
+            <PaveAssetIcon name="IconSearch" class="size-3.5 text-brand" />
             <span class="sr-only">{{ AYLA_SEARCH_CHATS }}</span>
           </button>
           <button
@@ -352,7 +352,7 @@ onBeforeUnmount(() => {
             class="ml-1.75 flex size-6 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-brand"
             @click="isDrawerOpen ? closeDrawerAndReturnFocus() : setCollapsed(true)"
           >
-            <AylaPanelIcon />
+            <PaveAssetIcon name="IconMenu" class="size-4.5 text-brand" />
             <span class="sr-only">{{ AYLA_CLOSE_PANEL }}</span>
           </button>
         </div>
@@ -365,7 +365,7 @@ onBeforeUnmount(() => {
             class="mx-auto mt-3.5 flex h-6.5 items-center gap-2.5 rounded-pill px-3 font-heading text-pill font-semibold text-heading hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
             @click="showsChats = true"
           >
-            <LayoutPaveIcon name="arrowLeft" class="size-3" />
+            <PaveAssetIcon name="IconArrowLeft" class="size-3" />
             {{ PLAN_TO_CHATS }}
           </button>
           <div class="flex min-h-0 flex-1 flex-col pb-4 pl-5 pr-5.25 pt-3.5">
@@ -387,7 +387,7 @@ onBeforeUnmount(() => {
             @click="showsChats = false"
           >
             {{ PLAN_TO_STEPS }}
-            <LayoutPaveIcon name="arrowLeft" class="size-3 rotate-180" />
+            <PaveAssetIcon name="IconArrowLeft" class="size-3 rotate-180" />
           </button>
           <p v-if="actionError" role="alert" class="text-sm text-danger">{{ actionError }}</p>
           <p v-if="status === 'loading' || status === 'idle'" class="text-sm text-subtle">{{ AYLA_CHATS_LOADING }}</p>
@@ -488,7 +488,7 @@ onBeforeUnmount(() => {
               class="flex min-h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg bg-tint px-2 text-sm font-medium text-brand hover:bg-drop focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50"
               @click="pinChosen"
             >
-              <LayoutPaveIcon :name="areAllChosenPinned ? 'pinFilled' : 'pin'" class="size-3.5 shrink-0" />
+              <PaveAssetIcon :name="areAllChosenPinned ? 'IconBookmarkSlashSolid' : 'IconBookmarkSolid'" class="size-3.5" />
               <span class="truncate">{{ areAllChosenPinned ? AYLA_UNPIN : AYLA_PIN }}</span>
             </button>
             <button
@@ -497,7 +497,7 @@ onBeforeUnmount(() => {
               class="flex min-h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg bg-danger px-2 text-sm font-medium text-white hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50"
               @click="askToDeleteChosen"
             >
-              <LayoutPaveIcon name="trash" class="size-3.5 shrink-0" />
+              <PaveAssetIcon name="IconTrash" class="size-3.5" />
               <span class="truncate">{{ AYLA_SELECT_DELETE(chosen.length) }}</span>
             </button>
           </div>

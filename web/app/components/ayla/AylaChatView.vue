@@ -692,8 +692,7 @@ defineExpose({ openFilePicker });
         class="relative mb-2.5"
         :title="newChatPlan.name"
         :label="PLAN_IN_PLAN(newChatPlan.name)"
-        icon="folder"
-        :look="{ iconSrc: planTemplateIcon(newChatPlan.templateId), hex: null }"
+        icon="plan"
         @clear="plans.state.value.newChat = null"
       />
       <AylaContextChip

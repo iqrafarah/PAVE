@@ -106,13 +106,13 @@ async function remove(item: VaultItem) {
         >
           <li role="none">
             <button type="button" role="menuitem" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-heading hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand" @click="upload">
-              <VaultIcon src="/images/vault/icons/CloudArrowUpSolid.svg" class="size-4 text-brand" />
+              <PaveAssetIcon name="IconCloudArrowUpSolid" class="size-4 text-brand" />
               {{ AYLA_SOURCES_UPLOAD }}
             </button>
           </li>
           <li role="none">
             <button type="button" role="menuitem" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-heading hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand" @click="fromVault">
-              <VaultIcon src="/images/vault/icons/FolderClosedSolid.svg" class="size-4 text-brand" />
+              <PaveAssetIcon name="IconFolderSolid" class="size-4 text-brand" />
               {{ AYLA_SOURCES_FROM_VAULT }}
             </button>
           </li>
@@ -134,7 +134,7 @@ async function remove(item: VaultItem) {
           class="flex size-7 shrink-0 items-center justify-center rounded-lg text-subtle hover:text-heading focus-visible:outline-2 focus-visible:outline-brand md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
           @click="remove(item)"
         >
-          <LayoutIcon name="close" class="size-4" />
+          <PaveAssetIcon name="IconXMark" class="size-4" />
           <span class="sr-only">{{ `${AYLA_SOURCES_REMOVE}: ${item.title}` }}</span>
         </button>
       </li>

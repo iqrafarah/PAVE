@@ -1,5 +1,5 @@
 import type { MemoryCategory } from '~/types/ayla';
-import type { PaveIconName } from '../layout/paveIcons';
+import type { PaveAssetIconName } from '../icons/paveAssetIcons';
 import { MEMORY_CATEGORIES } from './aylaMessages';
 
 export const MAX_MEMORY_LENGTH = 300;
@@ -49,13 +49,13 @@ export function formatNoteDate(isoDate: string) {
 }
 
 /** How a folder looks (iOS AylaMemoryCategoryStyle): a solid Heroicon on one of the pastel tints of the vault tiles. */
-export const MEMORY_CATEGORY_STYLES: Record<MemoryCategory, { icon: PaveIconName; tintClass: string }> = {
-  education: { icon: 'academicCap', tintClass: 'bg-card-tint-lavender' },
-  work: { icon: 'briefcase', tintClass: 'bg-card-tint-apricot' },
-  goals: { icon: 'flag', tintClass: 'bg-card-tint-green' },
-  skills: { icon: 'star', tintClass: 'bg-card-tint-lime' },
-  values: { icon: 'heart', tintClass: 'bg-card-tint-rose' },
-  workStyle: { icon: 'userGroup', tintClass: 'bg-card-tint-lavender' },
-  interests: { icon: 'paintBrush', tintClass: 'bg-card-tint-apricot' },
-  personal: { icon: 'userCircle', tintClass: 'bg-card-tint-green' },
+export const MEMORY_CATEGORY_STYLES: Record<MemoryCategory, { icon: PaveAssetIconName; tintClass: string }> = {
+  education: { icon: 'IconAcademicCap', tintClass: 'bg-card-tint-lavender' },
+  work: { icon: 'IconBriefcaseSolid', tintClass: 'bg-card-tint-apricot' },
+  goals: { icon: 'IconFlag', tintClass: 'bg-card-tint-green' },
+  skills: { icon: 'IconStar', tintClass: 'bg-card-tint-lime' },
+  values: { icon: 'IconHeart', tintClass: 'bg-card-tint-rose' },
+  workStyle: { icon: 'IconUserGroup', tintClass: 'bg-card-tint-lavender' },
+  interests: { icon: 'IconPaintBrush', tintClass: 'bg-card-tint-apricot' },
+  personal: { icon: 'IconUserCircle', tintClass: 'bg-card-tint-green' },
 };
