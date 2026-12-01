@@ -21,7 +21,7 @@ const emit = defineEmits<{
 const vault = useVault();
 const isOpen = ref(false);
 const rootRef = useTemplateRef<HTMLDivElement>('root');
-const toggleRef = useTemplateRef<HTMLButtonElement>('toggle');
+const toggleRef = useTemplateRef<HTMLButtonElement>('toggleButton');
 const listRef = useTemplateRef<HTMLDivElement>('list');
 const listId = useId();
 const floatingStyle = ref<Record<string, string>>({});
@@ -132,7 +132,7 @@ const box = (isOn: boolean) => (isOn ? 'border-brand bg-brand text-white' : 'bor
   <div ref="root" class="relative" @focusout="handleFocusOut" @keydown="handleKeydown">
     <button
       :id="props.id"
-      ref="toggle"
+      ref="toggleButton"
       type="button"
       aria-haspopup="listbox"
       :aria-expanded="isOpen"

@@ -55,11 +55,13 @@ export function applyProposal(proposal: VaultEvidenceProposal, draft: VaultItemD
     category: proposal.category,
     title: proposal.title.slice(0, MAXIMUM_TITLE),
     organisationName: proposal.organisationName ?? '',
+    organisationLocation: proposal.organisationLocation ?? '',
     description: (proposal.description ?? '').slice(0, MAXIMUM_DESCRIPTION),
     startMonth: '',
     endMonth: '',
     issuedMonth: '',
     usesPeriod: null,
+    days: { start: proposal.startDate, end: proposal.isCurrent ? null : proposal.endDate, issued: proposal.issuedOn },
   };
   if (proposal.startDate) {
     result.usesPeriod = true;

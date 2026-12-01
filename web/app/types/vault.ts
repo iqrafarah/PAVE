@@ -20,6 +20,12 @@ export interface VaultItemDraft {
   // A period (start and end) or one date. Null follows the kind: a period for experience, one date for a diploma,
   // certificate or badge. You can choose the other way for any kind (iOS VaultItemDraft.usesPeriod).
   usesPeriod: boolean | null;
+  // The city with the organisation ("Tilburg"), from the saved item or what Ayla found. The form has no field for it,
+  // as on iOS; it is kept so a save never drops it.
+  organisationLocation?: string;
+  // The whole days (YYYY-MM-DD) of the saved item or of Ayla's proposal. The form picks months; a month that did not
+  // change keeps its day, so an item made on the iPhone keeps "17 maart" when it is changed here.
+  days?: { start: string | null; end: string | null; issued: string | null };
 }
 
 export interface VaultSkillOption {

@@ -27,6 +27,7 @@ const searchText = ref('');
 const isTrashOpen = ref(false);
 const openedItemId = ref<string | null>(null);
 const editedItemId = ref<string | null>(null);
+const requestedItemId = ref<string | null>(null);
 // The notifications just deleted (a chat with several is one row), while "Ongedaan maken" is on screen.
 const undoIds = ref<string[]>([]);
 const resolved = ref<string | null>(null);
@@ -146,6 +147,11 @@ function handleResolved(outcome: ReviewOutcome) {
 function editFromDetails(itemId: string) {
   openedItemId.value = null;
   editedItemId.value = itemId;
+}
+
+function requestFromDetails(itemId: string) {
+  openedItemId.value = null;
+  requestedItemId.value = itemId;
 }
 
 // Opening a notification marks it as read, also when it is opened through a link or the banner.
@@ -269,10 +275,11 @@ onBeforeUnmount(() => {
             <span class="text-sm font-medium text-heading">{{ resolved }}</span>
           </div>
           <NotificationTrashDialog v-model:open="isTrashOpen" :notifications="trash" @restore="restore([$event])" />
-          <VaultItemDialog :item-id="openedItemId" @close="openedItemId = null" @edit="editFromDetails" />
+          <VaultItemDialog :item-id="openedItemId" @close="openedItemId = null" @edit="editFromDetails" @request-confirmation="requestFromDetails" />
           <EmailAccountDialog v-model:open="isEmailOpen" />
           <EmailComposeDialog v-model:open="isComposeOpen" @sent="(threadId) => threadId && select(`${EMAIL_ENTRY_PREFIX}${threadId}`)" />
           <VaultItemEditDialog :item-id="editedItemId" @close="editedItemId = null" />
+          <VaultRequestDialog :item-id="requestedItemId" @close="requestedItemId = null" />
         </main>
       </template>
     </AylaChatView>

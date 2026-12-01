@@ -20,7 +20,7 @@ const MAXIMUM_ZOOM = 5;
 const OUTPUT = { circle: { width: 600, height: 600 }, band: { width: 1600, height: 400 } };
 
 const dialogRef = useTemplateRef<HTMLDialogElement>('dialog');
-const frameRef = useTemplateRef<HTMLDivElement>('frame');
+const frameRef = useTemplateRef<HTMLDivElement>('frameBox');
 const titleId = useId();
 const zoomId = useId();
 
@@ -181,7 +181,7 @@ onBeforeUnmount(() => {
 
       <div class="flex items-center justify-center rounded-2xl bg-tint p-5">
         <div
-          ref="frame"
+          ref="frameBox"
           tabindex="0"
           role="img"
           :aria-label="VAULT_REFRAME_HINT"
