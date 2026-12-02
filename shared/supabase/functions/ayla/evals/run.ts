@@ -1,7 +1,8 @@
 // Runs Ayla's real brain against the real models for a set of everyday situations and checks what comes back.
 // The unit tests use made-up model answers; this shows what the model really does with the prompt.
 //
-//   OPENROUTER_API_KEY=... node evals/run.ts            (or put the key in shared/supabase/functions/.env)
+//   OPENROUTER_API_KEY=... node evals/run.ts            (or put the key in shared/supabase/functions/.env, with
+//                                                      FONTYS_API_KEY and FONTYS_BASE_URL for the school's models)
 //   node evals/run.ts --only vacatures --verbose      (--raw also shows what each model call wrote)
 //
 // Nothing here touches Supabase, Jooble or a real account: the vault, the memory and the vacancies are made up.
@@ -13,15 +14,23 @@ import { MODEL_OUTPUT_SCHEMA } from '../prompt.ts'
 import type { AllowedVault } from '../vault.ts'
 import type { FoundVacancy } from '../vacancies.ts'
 
-function key(): string | undefined {
-  if (process.env.OPENROUTER_API_KEY) return process.env.OPENROUTER_API_KEY
+/** A setting from the environment, or else from shared/supabase/functions/.env (not in git). */
+function fromEnv(name: string): string | undefined {
+  if (process.env[name]) return process.env[name]
   for (const path of [new URL('../../.env', import.meta.url), new URL('./.env', import.meta.url)]) {
     try {
-      const line = readFileSync(path, 'utf8').split('\n').find((l) => l.startsWith('OPENROUTER_API_KEY='))
-      if (line) return line.slice('OPENROUTER_API_KEY='.length).trim().replace(/^["']|["']$/g, '')
+      const line = readFileSync(path, 'utf8').split('\n').find((l) => l.startsWith(`${name}=`))
+      if (line) return line.slice(name.length + 1).trim().replace(/^["']|["']$/g, '')
     } catch { /* no such file */ }
   }
   return undefined
+}
+
+const key = () => fromEnv('OPENROUTER_API_KEY')
+// The school's gateway for Mistral Large and Medium, when its key is there; openrouter.ts reads these from the environment.
+for (const name of ['FONTYS_API_KEY', 'FONTYS_BASE_URL']) {
+  const value = fromEnv(name)
+  if (value) process.env[name] = value
 }
 
 const vault: AllowedVault = {
@@ -265,6 +274,8 @@ const scenarios: Scenario[] = [
   { name: 'wens: piloot worden', turns: [{ text: 'ik wil een piloot worden' }], checks: [clean, noSearch, { what: 'zoekt nog geen opleidingen', ok: (r) => !r.blocks.some((b) => b.type === 'educations') }, { what: 'vraagt met keuzes', ok: (r) => (r.question?.choices.length ?? 0) >= 2 }, { what: 'geen notities tussen haakjes', ok: (r) => !/\(|Kies uit/i.test(r.text) }] },
   { name: 'web: wens piloot worden', turns: [{ text: 'ik wil later piloot worden', device: 'web' }], checks: [clean, noSearch, { what: 'zoekt nog geen opleidingen', ok: (r) => !r.blocks.some((b) => b.type === 'educations') }, { what: 'vraagt met keuzes', ok: (r) => (r.question?.choices.length ?? 0) >= 2 }] },
   { name: 'wens en dan opleidingen', turns: [{ text: 'ik wil een piloot worden' }, { text: 'Nee' }, { text: 'Opleidingen zoeken' }], checks: [clean, { what: 'zoekt nu opleidingen', ok: (r) => r.blocks.some((b) => b.type === 'educations') }, { what: 'geen notities of Kies uit in de tekst', ok: (r) => !/\((De kluis|Je onthoudt|De gebruiker heet|Plan|Vacatures|Instellingen|Vandaag)|Kies uit/i.test(r.text) }] },
+  { name: 'wens, kluisvraag overgeslagen, opleidingen', turns: [{ text: 'ik wil piloot worden' }, { text: 'zoek opleidingen' }], checks: [clean, { what: 'eerst de kluisvraag', ok: (_r, all) => !!all[0].accessRequest }, { what: 'zoekt nu opleidingen', ok: (r) => r.blocks.some((b) => b.type === 'educations') }, { what: 'vraagt niet opnieuw om de kluis', ok: (r) => !r.accessRequest && !has(r, /mag ik[^.?!]*kluis/i) }] },
+  { name: 'wens, kluisvraag overgeslagen, vacatures', turns: [{ text: 'ik wil piloot worden' }, { text: 'zoek vacatures' }], checks: [clean, { what: 'zoekt vacatures', ok: (_r, _a, s) => s.length > 0 }, { what: 'vraagt niet opnieuw om de kluis', ok: (r) => !r.accessRequest && !has(r, /mag ik[^.?!]*kluis/i) }] },
   { name: 'wens met plan en verder', turns: [{ text: 'ik wil piloot worden', app: wishPlans }, { text: 'Verder met mijn plan', app: wishPlans }], checks: [clean, noSearch, { what: 'eerst: het plan en de stap van nu', ok: (_r, all) => /Piloot worden/.test(all[0].text) && /Medische keuring/.test(all[0].text) }, { what: 'workOnPlan voor Piloot worden, opent het niet', ok: (r) => (r.actions ?? []).some((a) => a.do === 'workOnPlan' && /piloot/i.test(a.target ?? '')) && !does(r, 'openPlan') }, { what: 'noemt de stap van nu', ok: (r) => has(r, /keuring/i) }] },
   { name: 'wens met de kluis al open', history: allowed, turns: [{ text: 'ik wil later iOS-developer worden' }], checks: [clean, noSearch, { what: 'vraagt niet opnieuw om de kluis', ok: (r) => !r.accessRequest }, { what: 'noemt iets uit de kluis', ok: (r) => has(r, /Swift|PAVE iOS-app|propedeuse|LiveWall|stage/i) }, { what: 'vraagt met keuzes', ok: (r) => (r.question?.choices.length ?? 0) >= 2 }] },
   { name: 'wens, eerst de kluis, ja', turns: [{ text: 'ik wil leraar informatica worden' }, { text: 'Ja' }], checks: [clean, noSearch, { what: 'eerst de kluisvraag', ok: (_r, all) => !!all[0].accessRequest }, { what: 'noemt wat al helpt uit de kluis', ok: (r) => has(r, /propedeuse|HBO-ICT|programmeren|LiveWall|stage|Swift|PAVE/i) }, { what: 'de drie keuzes', ok: (r) => (r.question?.choices ?? []).map((c) => c.label).join('|') === 'Plan maken|Opleidingen zoeken|Vacatures zoeken' }, { what: 'zegt niet dat de stage geverifieerd is', ok: (r) => !has(r, /stage[^.]*\bgeverifieerd/i) }] },

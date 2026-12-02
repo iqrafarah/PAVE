@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
-import { wishIn, wishText, WISH_QUESTION, planForWish, wishPlanText, wishPlanChosen, wishLead, wishLookPurpose, alreadySo, asksAboutShown, asksToMakeApplication, vacancyInTalk, withoutLookingNow, shownNames, asksForWork, asksToSave, moreThanOneRound, writesEnglish, announcesSearchOnly, answer, asksBeforeDoing, confirmable, declinedOffer, entriesSoFar, ownWords, vaultScope, bestFirst, sitesFromName, cleanActions, cleanTitle, effortFor, resultsMessage, siteFits, withLogos, consentAskSoFar, vacancySearchSoFar, withMatches, consentAskIn, endsWithOpenQuestion, partialText, titleFrom, toPastMessage, withAttachments, withoutConsentAsk, withoutRepeatedQuestion, namesPlan, mayMakePlan, saysStepIs, WEB_ACTIONS } from '../brain.ts'
+import { wishIn, wishText, WISH_QUESTION, planForWish, goOnText, wishPlanText, wishPlanChosen, asksForStudies, wishWayChosen, wishLead, wishLookPurpose, alreadySo, asksAboutShown, asksToMakeApplication, vacancyInTalk, withoutLookingNow, shownNames, asksForWork, asksToSave, moreThanOneRound, writesEnglish, announcesSearchOnly, answer, asksBeforeDoing, confirmable, declinedOffer, entriesSoFar, ownWords, vaultScope, bestFirst, sitesFromName, cleanActions, cleanTitle, effortFor, resultsMessage, siteFits, withLogos, consentAskSoFar, vacancySearchSoFar, withMatches, consentAskIn, endsWithOpenQuestion, partialText, titleFrom, toPastMessage, withAttachments, withoutConsentAsk, withoutRepeatedQuestion, namesPlan, mayMakePlan, saysStepIs, WEB_ACTIONS } from '../brain.ts'
 import { needsConfirmation, parseRequest } from '../contract.ts'
 import { cleanPurpose, grantsWholeVault, revokesVault, saysNo, saysYes, vaultConsent } from '../consent.ts'
-import { MODELS, modelsFor, openRouterCompletion } from '../openrouter.ts'
+import { MODELS, modelsFor, openRouterCompletion, textOf, usageFrom } from '../openrouter.ts'
 import { buildSystemPrompt, contextNote, MATCH_OUTPUT_SCHEMA, MODEL_OUTPUT_SCHEMA } from '../prompt.ts'
 import { loadMemory, type MemoryCategory } from '../memory.ts'
 import { firstThatFinds, fromWebAnswer, mergeFound, salaryFrom, toFoundVacancy, toJoobleVacancy, withSupport } from '../vacancies.ts'
@@ -1211,6 +1211,62 @@ test('the model is picked by how much thinking a turn asks for', () => {
   assert.ok(modelsFor('hard').hedgeMs > modelsFor('normal').hedgeMs)
 })
 
+test('with the school gateway, Large and Medium go to Fontys and OpenRouter keeps the small model and the last resort', async () => {
+  assert.deepEqual(modelsFor('normal', true).models, ['fontys-mistral-large-4-latest', 'fontys-mistral-medium-3-5', 'mistralai/mistral-large-2512', 'mistralai/mistral-small-2603'])
+  assert.equal(modelsFor('hard', true).models[0], 'fontys-mistral-medium-3-5')
+  assert.equal(modelsFor('light', true).models[0], 'mistralai/mistral-small-2603')
+
+  process.env.FONTYS_API_KEY = 'school-key'
+  process.env.FONTYS_BASE_URL = 'https://gateway.example/v1/'
+  try {
+    const calls: { url: string; auth: string; body: Record<string, any> }[] = []
+    const fetchFake = (async (url: string, init: RequestInit) => {
+      const body = JSON.parse(String(init.body))
+      calls.push({ url, auth: (init.headers as Record<string, string>).Authorization, body })
+      if (body.model.startsWith('fontys-')) return new Response('{"message":"budget spent"}', { status: 429 })
+      return new Response(JSON.stringify({ choices: [{ message: { content: '{"text":"Hoi"}' } }] }))
+    }) as typeof fetch
+    const result = await openRouterCompletion('router-key', {}, fetchFake)([{ role: 'user', content: 'Hoi' }])
+    assert.equal(result.model, 'mistralai/mistral-large-2512')
+    assert.deepEqual(calls.map((c) => c.body.model), ['fontys-mistral-large-4-latest', 'fontys-mistral-medium-3-5', 'mistralai/mistral-large-2512'])
+    assert.equal(calls[0].url, 'https://gateway.example/v1/chat/completions')
+    assert.equal(calls[0].auth, 'Bearer school-key')
+    assert.equal(calls[0].body.provider, undefined)
+    assert.equal(calls[0].body.max_tokens, 2600)
+    assert.equal(calls[0].body.reasoning_effort, 'low')
+    assert.equal(calls[1].body.max_tokens, 600)
+    assert.equal(calls[1].body.reasoning_effort, undefined)
+    assert.equal(calls[2].url, 'https://openrouter.ai/api/v1/chat/completions')
+    assert.equal(calls[2].auth, 'Bearer router-key')
+    assert.deepEqual(calls[2].body.provider, { only: ['mistral'] })
+  } finally {
+    delete process.env.FONTYS_API_KEY
+    delete process.env.FONTYS_BASE_URL
+  }
+})
+
+test('a model that thinks first keeps its thinking out of the answer, also where the text starts beside it', async () => {
+  const thinking = (text: string) => ({ type: 'thinking', thinking: [{ type: 'text', text }] })
+  const chunks = [[thinking('De gebruiker zegt')], [thinking(' hoi'), { type: 'text', text: '{"' }], 'text":"Hoi', '!"}']
+  const encoder = new TextEncoder()
+  const fetchImpl = (async () => new Response(new ReadableStream({
+    start(controller) {
+      for (const content of chunks) controller.enqueue(encoder.encode(`data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`))
+      controller.enqueue(encoder.encode('data: [DONE]\n\n'))
+      controller.close()
+    },
+  }))) as typeof fetch
+  const result = await openRouterCompletion('key', {}, fetchImpl, ['a'], 10_000)([{ role: 'user', content: 'Zeg hoi' }], { onContent: () => {} })
+  assert.equal(result.content, '{"text":"Hoi!"}')
+  assert.equal(textOf([thinking('denken'), { type: 'text', text: '{}' }]), '{}')
+})
+
+test('a call through the school gateway gets an estimated cost, since the gateway does not send one', () => {
+  const usage = usageFrom('fontys-mistral-medium-3-5', { prompt_tokens: 1_000_000, completion_tokens: 100_000 })
+  assert.equal(usage?.cost, 2.25)
+  assert.equal(usageFrom('mistralai/mistral-large-2512', { prompt_tokens: 10, completion_tokens: 5, cost: 0.001 })?.cost, 0.001)
+})
+
 test('hard work starts with the strongest model, only Mistral gets the request, and a list of the caller is left alone', async () => {
   const asked: string[] = []
   const providers: unknown[] = []
@@ -1979,6 +2035,11 @@ test('a wish she already has a plan for: she names the plan and the step of now 
   const opens = model(say('Ik open je plan. De stap van nu is de medische keuring.', { actions: [{ do: 'openPlan', target: 'Piloot worden' }] }))
   const goOn = await answer({ request: { ...request, device: 'web', text: 'Verder met mijn plan', app: { plans } }, conversationId: 'c', history: [{ role: 'user', text: 'ik wil piloot worden' }, { role: 'ayla', text: reply.text }], vault }, { complete: opens.complete, newId: ids() })
   assert.deepEqual(goOn.actions?.map((a) => [a.do, a.target]), [['workOnPlan', 'Piloot worden']])
+  // A model that leaves the step out: she names it all the same.
+  const bare = model(say('Ik open je plan Piloot worden.', { actions: [{ do: 'workOnPlan', target: 'Piloot worden' }] }))
+  const named = await answer({ request: { ...request, device: 'web', text: 'Verder met mijn plan', app: { plans } }, conversationId: 'c', history: [{ role: 'user', text: 'ik wil piloot worden' }, { role: 'ayla', text: reply.text }], vault }, { complete: bare.complete, newId: ids() })
+  assert.equal(named.text, goOnText('Piloot worden', 'Medische keuring aanvragen'))
+  assert.match(goOn.text, /medische keuring/i)
 })
 
 test('a wish with evidence she may not see yet: she first asks to look at what helps, then offers the ways on', async () => {
@@ -2015,6 +2076,58 @@ test('a wish with evidence she may not see yet: she first asks to look at what h
   assert.equal(searched, false)
   assert.equal(no.text, wishText('piloot'))
   assert.deepEqual(no.question?.choices.map((c) => c.label), ['Plan maken', 'Opleidingen zoeken', 'Vacatures zoeken'])
+})
+
+test('going past her question for the vault: she does what is asked, without the vault, and does not ask again', async () => {
+  assert.equal(asksForStudies('zoek opleidingen'), true)
+  assert.equal(asksForStudies('Opleidingen zoeken'), true)
+  assert.equal(asksForStudies('zoek vacatures'), false)
+  const asked = [{ role: 'user' as const, text: 'ik wil piloot worden' }, { role: 'ayla' as const, text: 'Wat mooi dat je piloot wilt worden.\nMag ik in je kluis kijken om te zien wat je al hebt om piloot te worden?', askedVault: true }]
+  // The model asks again instead of searching: the search happens anyway, from the goal.
+  const again = model(
+    say('Mag ik eerst in je kluis kijken om opleidingen te zoeken die bij je passen?', { intent: 'askVault', askVault: 'opleidingen te zoeken die bij je passen' }),
+    say('Hier zijn opleidingen tot piloot. Mag ik in je kluis kijken om te zien welke bij je past?', { intent: 'answer' }),
+  )
+  let studies = ''
+  const found = await answer(
+    { request: { ...request, text: 'zoek opleidingen' }, conversationId: 'c', history: asked, vault },
+    { complete: again.complete, newId: ids(), searchEducations: async (what: string) => { studies = what; return [] } },
+  )
+  assert.equal(studies, 'opleiding piloot')
+  assert.equal(found.accessRequest, undefined)
+  assert.doesNotMatch(found.text, /Mag ik/)
+  assert.match(again.calls[0].map((m) => m.content).join('\n'), /geen antwoord op je vraag om in de kluis te kijken/)
+  // Vacancies: the same, with the goal as the search.
+  let jobs = ''
+  const work = await answer(
+    { request: { ...request, text: 'zoek vacatures' }, conversationId: 'c', history: asked, vault },
+    { complete: model(say('Mag ik in je kluis kijken om vacatures te zoeken die bij je passen?', { intent: 'askVault', askVault: 'vacatures te zoeken die bij je passen' }), say('Dit vond ik.')).complete, newId: ids(), searchVacancies: async (what: string) => { jobs = what; return [] } },
+  )
+  assert.equal(jobs, 'piloot')
+  assert.equal(work.accessRequest, undefined)
+  // A Ja is still the answer to her question, not going past it.
+  const yes = await answer({ request: { ...request, text: 'Ja' }, conversationId: 'c', history: asked, vault }, { complete: model(say('Je propedeuse helpt al.')).complete, newId: ids() })
+  assert.deepEqual(yes.question?.choices.map((c) => c.label), ['Plan maken', 'Opleidingen zoeken', 'Vacatures zoeken'])
+})
+
+test('a way on chosen after a wish searches, also when the model only asks whether it should', async () => {
+  const talk = [{ role: 'user' as const, text: 'ik wil piloot worden' }, { role: 'ayla' as const, text: wishText('piloot') }]
+  assert.deepEqual(wishWayChosen('Opleidingen zoeken', talk), { kind: 'educations', goal: 'piloot' })
+  assert.deepEqual(wishWayChosen('Vacatures zoeken', talk), { kind: 'vacancies', goal: 'piloot' })
+  assert.equal(wishWayChosen('Opleidingen zoeken', []), null)
+  assert.equal(wishWayChosen('Plan maken', talk), null)
+  let studies = ''
+  const asksAgain = model(say('Zal ik opleidingen zoeken voor piloot, of eerst vacatures?', { intent: 'askUser', question: { text: '', choices: [{ id: 'a', label: 'Opleidingen zoeken' }, { id: 'b', label: 'Vacatures zoeken' }] } }), say('Dit zijn opleidingen tot piloot.'))
+  await answer({ request: { ...request, text: 'Opleidingen zoeken' }, conversationId: 'c', history: talk, vault }, { complete: asksAgain.complete, newId: ids(), searchEducations: async (what: string) => { studies = what; return [] } })
+  assert.equal(studies, 'opleiding piloot')
+  // Her own words for the search stay.
+  let own = ''
+  const searches = model(say('Ik zoek pilotenopleidingen.', { intent: 'search', educationSearch: { what: 'pilotenopleiding', where: '' } }), say('Dit vond ik.'))
+  await answer({ request: { ...request, text: 'Opleidingen zoeken' }, conversationId: 'c', history: talk, vault }, { complete: searches.complete, newId: ids(), searchEducations: async (what: string) => { own = what; return [] } })
+  assert.equal(own, 'pilotenopleiding')
+  let jobs = ''
+  await answer({ request: { ...request, text: 'Vacatures zoeken' }, conversationId: 'c', history: talk, vault }, { complete: model(say('Wil je vacatures in heel Nederland?', { intent: 'askUser' }), say('Dit vond ik.')).complete, newId: ids(), searchVacancies: async (what: string) => { jobs = what; return [] } })
+  assert.equal(jobs, 'piloot')
 })
 
 test('a study put in a plan with its card button gets a round of her own: the plan is ready, the step of now, help offered', async () => {
