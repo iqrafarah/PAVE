@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { NotificationEntry, NotificationSection } from '~/types/notifications';
 
-// The inbox list (iOS NotificationsScreen): "Actie nodig" with its count first, then Vandaag, Deze week and Eerder.
-// Arrow up and down move between notifications, Enter opens.
+// The inbox list (iOS NotificationsScreen, an inset grouped list): "Actie nodig" with its count first, then Vandaag,
+// Deze week and Eerder, each a small title above its own white panel. Arrow up and down move between notifications,
+// Enter opens.
 defineProps<{
   sections: NotificationSection[];
   selectedId: string | null;
@@ -31,14 +32,14 @@ function moveFocus(event: KeyboardEvent) {
 <template>
   <nav ref="root" :aria-label="NOTIFICATIONS_LIST" class="flex flex-col gap-4" @keydown="moveFocus">
     <section v-for="section in sections" :key="section.title" :aria-label="section.title">
-      <h3 :class="section.needsAction ? 'text-brand' : 'text-subtle'" class="mb-1 flex items-center gap-1.5 px-3 text-xs font-medium">
+      <h3 :class="section.needsAction ? 'text-brand' : 'text-subtle'" class="mb-1.5 flex items-center gap-1.5 px-4 text-[0.8125rem] font-medium">
         {{ section.title }}
         <span v-if="section.needsAction" class="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.75 text-xs text-white">
           {{ section.entries.length }}
         </span>
       </h3>
-      <ul class="flex flex-col gap-0.5">
-        <li v-for="entry in section.entries" :key="entry.notification.id">
+      <ul class="overflow-hidden rounded-2xl bg-white shadow-sm">
+        <li v-for="entry in section.entries" :key="entry.notification.id" class="group/li">
           <NotificationRow
             :entry="entry"
             :is-selected="entry.ids.includes(selectedId ?? '')"

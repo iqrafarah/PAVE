@@ -2,7 +2,7 @@ import { asEmailError, credentialsOf, emailError } from '../../utils/email/accou
 import { attachment } from '../../utils/email/mailbox';
 import { isRef } from '../../utils/email/request';
 
-// One file of a message, to open or save; never cached.
+// One file of a message, to open, save or show as a photo in the conversation.
 export default defineEventHandler(async (event) => {
   try {
     const query = getQuery(event);
@@ -13,7 +13,8 @@ export default defineEventHandler(async (event) => {
     setResponseHeaders(event, {
       'content-type': file.mimeType || 'application/octet-stream',
       'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(file.name)}`,
-      'cache-control': 'private, no-store',
+      // Kept a few minutes in this browser only, so photos in a conversation are not fetched from iCloud on every scroll.
+      'cache-control': 'private, max-age=600',
       'x-content-type-options': 'nosniff',
     });
     return file.content;

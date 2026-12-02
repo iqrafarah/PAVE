@@ -1,3 +1,4 @@
+import type { ApplyDraft } from '~/types/apply';
 import type {
   NotificationAudience,
   NotificationEntry,
@@ -13,6 +14,7 @@ import {
   NOTIFICATIONS_THIS_WEEK,
   NOTIFICATIONS_TODAY,
 } from './notificationMessages';
+import { fromSwiftDate } from '../apply/applyDraft';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** How long a deleted notification can be brought back; the server purges it after that. */
@@ -29,13 +31,14 @@ export interface NotificationFilter {
   searchText: string;
 }
 
-/** Which kinds a tab shows; Ayla's chats live in Ayla, so their meldingen stay under Alles (iOS NotificationTab.includes). */
+/**
+ * Which kinds a tab shows; Ayla's chats live in Ayla, so their meldingen stay under Alles, and e-mail lives in
+ * Berichten, never here (iOS NotificationTab.includes).
+ */
 export function tabIncludes(tab: NotificationTab, kind: NotificationKind) {
   switch (tab) {
     case 'all':
-      return true;
-    case 'conversations':
-      return kind === 'email';
+      return kind !== 'email';
     case 'applications':
       return false;
     case 'evidence':
@@ -176,4 +179,17 @@ export function notificationTime(isoDate: string, now = new Date()) {
   if (days === 1) return 'gisteren';
   if (days <= 6) return date.toLocaleDateString(paveLocale(), { weekday: 'short' });
   return date.toLocaleDateString(paveLocale(), { day: 'numeric', month: 'short' });
+}
+
+/**
+ * Invitations from employers that have arrived, newest first (iOS MainView.arrivedInvitations): the demo's invitation
+ * for a first talk, kept in the application. Shown in Meldingen under "Van werkgevers"; unread ones count on the bell.
+ */
+export function arrivedInvitations(drafts: ApplyDraft[], now = Date.now()) {
+  return drafts
+    .filter((draft) => {
+      const invitation = draft.tracking?.invitation;
+      return invitation !== undefined && fromSwiftDate(invitation.arrivesAt).getTime() <= now;
+    })
+    .sort((a, b) => b.tracking!.invitation!.arrivesAt - a.tracking!.invitation!.arrivesAt);
 }

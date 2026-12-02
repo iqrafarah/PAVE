@@ -1,11 +1,11 @@
 <script setup lang="ts">
+import type { PaveMenuItem } from '~/types/menu';
 import type { NotificationEntry, NotificationTab, ReviewOutcome } from '~/types/notifications';
 
 // The inbox as on a desktop mail app: the list on the left, the opened notification on the right (on a small screen one
 // at a time). Which one is open is in the address (?melding=), so the back button and a link from the banner work.
 // As on iOS: a chat opens straight away, deleting moves a notification to "Recent verwijderd" for 7 days, and after
-// judging a request the list comes back with what was done. The conversations of a connected mailbox (useEmail) are
-// rows of the same list; one opens as a chat in the pane beside it.
+// judging a request the list comes back with what was done. E-mail is not here: it has its own page, Berichten.
 useHead({ title: `${NOTIFICATIONS_TITLE} - PAVE` });
 definePageMeta({ showsChats: true });
 useScreenChat();
@@ -19,9 +19,6 @@ const router = useRouter();
 const notifications = useNotifications();
 const vault = useVault();
 const fair = useFairInvitations();
-const email = useEmail();
-const isEmailOpen = ref(false);
-const isComposeOpen = ref(false);
 const tab = ref<NotificationTab>('all');
 const searchText = ref('');
 const isTrashOpen = ref(false);
@@ -36,7 +33,7 @@ let undoTimer: ReturnType<typeof setTimeout> | undefined;
 let resolvedTimer: ReturnType<typeof setTimeout> | undefined;
 
 const state = computed(() => notifications.state.value);
-const inbox = computed(() => [...inboxOf(state.value.notifications), ...email.threads.value.map(threadAsNotification)]);
+const inbox = computed(() => inboxOf(state.value.notifications));
 const kinds = computed(() => availableKinds(state.value.audience, inbox.value));
 const shownInbox = computed(() => applyNotificationFilter(inbox.value, kinds.value, { tab: 'all', searchText: '' }));
 const visible = computed(() =>
@@ -48,14 +45,14 @@ const trash = computed(() => trashOf(state.value.notifications));
 const isFiltered = computed(() => Boolean(searchText.value.trim()));
 /** The fair's invitations above the list, under Alles and Werk, while not searching (iOS). */
 const showsFair = computed(() => !isFiltered.value && tabShowsApplications(tab.value) && fair.shown.value.length > 0);
+/** "Van werkgevers" under the fair, on the same tabs and also not while searching (iOS). */
+const applications = useApplications();
+const showsEmployers = computed(
+  () => !isFiltered.value && tabShowsApplications(tab.value) && arrivedInvitations(applications.state.value.drafts).length > 0,
+);
 /** "Je bent helemaal bij", or what the tab is for. */
 const emptyText = computed(() => {
   switch (tab.value) {
-    case 'conversations':
-      return {
-        title: NOTIFICATIONS_EMPTY_CONVERSATIONS_TITLE,
-        message: email.hasAccount.value ? NOTIFICATIONS_EMPTY_CONVERSATIONS_MESSAGE : NOTIFICATIONS_EMPTY_CONVERSATIONS_NO_ACCOUNT,
-      };
     case 'applications':
       return { title: NOTIFICATIONS_EMPTY_APPLICATIONS_TITLE, message: NOTIFICATIONS_EMPTY_APPLICATIONS_MESSAGE };
     case 'evidence':
@@ -69,16 +66,23 @@ const selected = computed(() => inbox.value.find((entry) => entry.id === selecte
 /** For Ayla's chat under the inbox: the page, and the notification that is open. */
 const seeing = computed(() => (selected.value ? `${NOTIFICATIONS_TITLE}, open: ${selected.value.title}` : NOTIFICATIONS_TITLE));
 
-/** E-mail rows are read in the mailbox, the rest in PAVE. */
 function markEntriesRead(ids: string[]) {
-  for (const id of ids.filter(isEmailEntryId)) email.markRead(threadIdOf(id));
-  const rest = ids.filter((id) => !isEmailEntryId(id));
-  if (rest.length) notifications.markRead(rest);
+  notifications.markRead(ids);
 }
 
 function markAllRead() {
   notifications.markAllRead();
-  for (const thread of email.threads.value) if (isThreadUnread(thread)) email.markRead(thread.id);
+}
+
+/** The … at the top, as on iOS: read them all, and "Recent verwijderd". */
+const moreItems = computed<PaveMenuItem[]>(() => [
+  { id: 'read', label: NOTIFICATIONS_MARK_ALL_READ_LABEL, icon: 'IconEnvelopeOpenSolid', isDisabled: !unreadCount.value },
+  { id: 'trash', label: trash.value.length ? NOTIFICATIONS_TRASH_COUNT(trash.value.length) : NOTIFICATIONS_TRASH, icon: 'IconTrash' },
+]);
+
+function chooseMore(id: string) {
+  if (id === 'read') markAllRead();
+  else isTrashOpen.value = true;
 }
 
 function select(id: string | null) {
@@ -106,11 +110,7 @@ async function remove(ids: string[]) {
   clearTimeout(undoTimer);
   undoIds.value = ids;
   undoTimer = setTimeout(() => (undoIds.value = []), UNDO_MS);
-  // An e-mail conversation goes to the bin of the mailbox once "Ongedaan maken" is gone.
-  for (const id of ids.filter(isEmailEntryId)) email.deleteThread(threadIdOf(id), () => (problem.value = EMAIL_DELETE_FAILED));
-  const rest = ids.filter((id) => !isEmailEntryId(id));
-  if (!rest.length) return;
-  const { isFailed } = await notifications.setDeleted(rest, true);
+  const { isFailed } = await notifications.setDeleted(ids, true);
   if (!isFailed) return;
   problem.value = NOTIFICATIONS_DELETE_FAILED;
   undoIds.value = undoIds.value.filter((id) => !ids.includes(id));
@@ -126,9 +126,7 @@ function undo() {
   const ids = undoIds.value;
   clearTimeout(undoTimer);
   undoIds.value = [];
-  for (const id of ids.filter(isEmailEntryId)) email.undoDelete(threadIdOf(id));
-  const rest = ids.filter((id) => !isEmailEntryId(id));
-  if (rest.length) restore(rest);
+  restore(ids);
 }
 
 function handleAction(entry: NotificationEntry, action: 'read' | 'delete') {
@@ -156,8 +154,7 @@ function requestFromDetails(itemId: string) {
 
 // Opening a notification marks it as read, also when it is opened through a link or the banner.
 watch(selected, (notification) => {
-  // An e-mail conversation is marked read by the conversation itself.
-  if (!notification?.isUnread || notification.kind === 'email') return;
+  if (!notification?.isUnread) return;
   notifications.markRead(idsOf(notification, inbox.value));
 });
 
@@ -173,7 +170,6 @@ watch(
 onMounted(() => {
   notifications.load();
   vault.load();
-  email.load();
 });
 
 onBeforeUnmount(() => {
@@ -186,73 +182,61 @@ onBeforeUnmount(() => {
   <div class="relative flex min-h-0 flex-1 flex-col">
     <AylaChatView :seeing="seeing" :pill="{ label: NOTIFICATIONS_TITLE, icon: 'IconBellSolid' }">
       <template #empty>
-        <main class="flex min-h-0 flex-1 flex-col bg-surface">
+        <main class="quiet-scroll flex min-h-0 flex-1 flex-col bg-surface">
+          <!-- As on iOS: the title with the … for reading them all and the bin. -->
           <header class="flex shrink-0 items-center gap-2 px-4 pt-7.5 sm:px-13.25">
             <LayoutMenuLogo />
             <AylaSlashIcon class="h-7.5 w-4.5" />
-            <h1 class="text-3xl font-semibold text-brand">{{ NOTIFICATIONS_TITLE }}</h1>
+            <h1 class="min-w-0 flex-1 truncate text-3xl font-semibold text-brand">{{ NOTIFICATIONS_TITLE }}</h1>
+            <PaveMenu :items="moreItems" :label="NOTIFICATIONS_MORE" @select="chooseMore">
+              <span class="flex size-10 items-center justify-center rounded-full bg-white text-heading shadow-sm hover:bg-tile">
+                <PaveAssetIcon name="IconEllipsis" class="size-4.5" />
+              </span>
+            </PaveMenu>
           </header>
 
-          <div class="mx-auto flex min-h-0 w-full max-w-300 flex-1 flex-col gap-4 px-4 pb-[max(9rem,var(--ayla-float-height,9rem))] pt-6 sm:px-13.25">
-            <NotificationAlertsCard />
-            <EmailCard v-if="email.state.value.isAvailable && email.state.value.status === 'ready' && !email.hasAccount.value" @connect="isEmailOpen = true" />
+          <div class="mx-auto flex min-h-0 w-full max-w-300 flex-1 gap-5 px-4 pb-[max(9rem,var(--ayla-float-height,9rem))] pt-5 sm:px-13.25">
+            <!-- The list: search, the tabs as a segmented control, then the sections in their panels. -->
+            <div :class="selected ? 'max-lg:hidden' : ''" class="flex w-full min-w-0 flex-col gap-3 lg:w-96 lg:shrink-0">
+              <NotificationToolbar v-model:tab="tab" v-model:search-text="searchText" />
 
-            <NotificationToolbar
-              v-model:tab="tab"
-              v-model:search-text="searchText"
-              :unread-count="unreadCount"
-              :trash-count="trash.length"
-              :has-email="email.hasAccount.value"
-              :shows-email="email.state.value.isAvailable"
-              @mark-all-read="markAllRead"
-              @open-trash="isTrashOpen = true"
-              @compose="isComposeOpen = true"
-              @open-email="isEmailOpen = true"
-            />
+              <p v-if="problem" role="alert" class="rounded-xl bg-status-rejected-surface p-3 text-sm text-status-rejected">{{ problem }}</p>
+              <p
+                v-else-if="state.loadError && state.status === 'ready'"
+                role="alert"
+                class="rounded-xl bg-status-rejected-surface p-3 text-sm text-status-rejected"
+              >
+                {{ state.loadError }}
+              </p>
 
-            <p v-if="!problem && email.state.value.problem && email.hasAccount.value" role="alert" class="rounded-xl bg-status-rejected-surface p-3 text-sm text-status-rejected">
-              {{ email.state.value.problem }}
-            </p>
-            <p v-if="problem" role="alert" class="rounded-xl bg-status-rejected-surface p-3 text-sm text-status-rejected">{{ problem }}</p>
-            <p
-              v-else-if="state.loadError && state.status === 'ready'"
-              role="alert"
-              class="rounded-xl bg-status-rejected-surface p-3 text-sm text-status-rejected"
-            >
-              {{ state.loadError }}
-            </p>
-
-            <div class="flex min-h-0 flex-1 overflow-hidden rounded-2xl border border-card-line bg-white">
-              <div :class="selected ? 'max-lg:hidden' : ''" class="flex w-full min-w-0 flex-col overflow-y-auto border-card-line p-2 lg:w-96 lg:shrink-0 lg:border-r">
+              <div class="-mx-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 pb-1">
+                <NotificationAlertsCard />
                 <p v-if="state.status === 'idle' || state.status === 'loading'" role="status" class="p-4 text-sm text-subtle">{{ NOTIFICATIONS_LOADING }}</p>
                 <div v-else-if="state.status === 'failed'" role="alert" class="p-4 text-sm text-danger">
                   {{ state.loadError }}
                   <button type="button" class="ml-1 font-semibold underline" @click="notifications.load()">{{ NOTIFICATIONS_RETRY }}</button>
                 </div>
                 <template v-else>
-                  <NotificationFairSection v-show="showsFair" class="px-1 pb-2 pt-2" />
+                  <NotificationFairSection v-show="showsFair" />
+                  <NotificationEmployerSection v-show="showsEmployers" />
                   <!-- The invitations above are what there is: no "nothing here" under them. -->
                   <LayoutEmptyState
-                    v-if="!visible.length && !(showsFair && tab === 'applications')"
+                    v-if="!visible.length && !((showsFair || showsEmployers) && tab === 'applications')"
                     :icon="isFiltered ? 'IconSearch' : 'IconEnvelopeOpenSolid'"
                     :title="isFiltered ? NOTIFICATIONS_NONE_FOUND_TITLE : emptyText.title"
                     :message="isFiltered ? NOTIFICATIONS_NONE_FOUND_MESSAGE : emptyText.message"
                     class="py-16"
                   />
-                  <NotificationList v-else-if="visible.length" :sections="sections" :selected-id="selectedId" class="py-2" @open="open" @action="handleAction" />
+                  <NotificationList v-else-if="visible.length" :sections="sections" :selected-id="selectedId" @open="open" @action="handleAction" />
                 </template>
               </div>
+            </div>
 
-              <div :class="selected ? '' : 'max-lg:hidden'" class="min-w-0 flex-1 overflow-y-auto">
-                <EmailThreadPane
-                  v-if="selected?.kind === 'email' && selected.emailThreadId"
-                  :key="selected.id"
-                  :thread-id="selected.emailThreadId"
-                  @back="select(null)"
-                  @delete="remove([selected.id])"
-                />
+            <!-- The opened melding on its own card. -->
+            <section :class="selected ? '' : 'max-lg:hidden'" class="flex min-w-0 flex-1 flex-col overflow-hidden rounded-3xl bg-white shadow-sm">
+              <div class="min-h-0 flex-1 overflow-y-auto">
                 <NotificationDetail
-                  v-else-if="selected"
+                  v-if="selected"
                   :key="selected.id"
                   :notification="selected"
                   :on-resolved="handleResolved"
@@ -260,17 +244,18 @@ onBeforeUnmount(() => {
                   @delete="remove(idsOf(selected, inbox))"
                   @open-item="openedItemId = $event"
                 />
-                <LayoutEmptyState v-else icon="IconEnvelopeOpenSolid" :title="NOTIFICATIONS_PICK_TITLE" :message="NOTIFICATIONS_PICK_MESSAGE" class="h-full justify-center" />
+                <LayoutEmptyState v-else icon="IconBellSolid" :title="NOTIFICATIONS_PICK_TITLE" :message="NOTIFICATIONS_PICK_MESSAGE" class="h-full justify-center" />
               </div>
-            </div>
+            </section>
           </div>
 
           <Transition name="motion-toast" mode="out-in">
-            <AylaUndoToast v-if="undoIds.length" :message="undoIds.every(isEmailEntryId) ? EMAIL_DELETED : NOTIFICATIONS_DELETED" @undo="undo" />
+            <AylaUndoToast v-if="undoIds.length" :message="NOTIFICATIONS_DELETED" in-corner @undo="undo" />
             <div
               v-else-if="resolved"
               role="status"
-              class="fixed inset-x-4 bottom-4 z-50 mx-auto flex min-h-13 max-w-md items-center gap-2.5 rounded-2xl border border-card-line bg-white px-4 py-3 shadow-lg"
+              :class="UNDO_TOAST_CORNER"
+              class="fixed z-50 flex min-h-13 w-[calc(100%-2rem)] max-w-md items-center gap-2.5 rounded-2xl border border-card-line bg-white px-4 py-3 shadow-lg"
             >
               <PaveAssetIcon name="IconCheckCircleSolid" class="size-4.5 shrink-0 text-brand" />
               <span class="text-sm font-medium text-heading">{{ resolved }}</span>
@@ -278,8 +263,6 @@ onBeforeUnmount(() => {
           </Transition>
           <NotificationTrashDialog v-model:open="isTrashOpen" :notifications="trash" @restore="restore([$event])" />
           <VaultItemDialog :item-id="openedItemId" @close="openedItemId = null" @edit="editFromDetails" @request-confirmation="requestFromDetails" />
-          <EmailAccountDialog v-model:open="isEmailOpen" />
-          <EmailComposeDialog v-model:open="isComposeOpen" @sent="(threadId) => threadId && select(`${EMAIL_ENTRY_PREFIX}${threadId}`)" />
           <VaultItemEditDialog :item-id="editedItemId" @close="editedItemId = null" />
           <VaultRequestDialog :item-id="requestedItemId" @close="requestedItemId = null" />
         </main>

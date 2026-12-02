@@ -19,17 +19,38 @@ const STATUS: Record<EmailErrorCode, number> = {
   too_large: 413,
   invalid: 400,
   not_found: 404,
+  gone_for_good: 410,
 };
 
 export function emailError(code: EmailErrorCode, detail?: string) {
   return createError({ statusCode: STATUS[code], statusMessage: code, data: { code, detail: detail ?? null } });
 }
 
-/** Any error of a route as the code the browser understands. */
+/**
+ * Any error of a route as the code the browser understands. The browser only shows a general text for "server", so
+ * what really went wrong goes to the server's log.
+ */
 export function asEmailError(error: unknown) {
-  if (error instanceof MailError) return emailError(error.code, error.detail);
-  if ((error as { statusCode?: number })?.statusCode) return error;
-  return emailError('server', (error as Error)?.message);
+  const result =
+    error instanceof MailError
+      ? emailError(error.code, error.detail)
+      : (error as { statusCode?: number })?.statusCode
+        ? (error as ReturnType<typeof emailError>)
+        : emailError('server', (error as Error)?.message);
+  const data = (result as { data?: { code?: string; detail?: string | null } }).data;
+  if (data?.code === 'server' || data?.code === 'not_configured') console.error(`[email] ${data.code}: ${data.detail ?? 'no detail'}`);
+  return result;
+}
+
+/**
+ * A failed query on email_accounts. Without the table (the migration 20261126140000_email_accounts.sql has not been
+ * run on this database) e-mail cannot work here at all, which is not the provider's fault.
+ */
+export function databaseError(error: { code?: string; message?: string }) {
+  if (error.code === 'PGRST205' || error.code === '42P01') {
+    return emailError('not_configured', `email_accounts is missing: run shared/supabase/migrations/20261126140000_email_accounts.sql (${error.message})`);
+  }
+  return emailError('server', `database: ${error.code ?? ''} ${error.message ?? ''}`.trim());
 }
 
 export function emailSecret(event: H3Event) {
@@ -57,7 +78,7 @@ interface AccountRow {
 export async function connectedAccount(event: H3Event) {
   const { userId, supabase } = await signedIn(event);
   const { data, error } = await supabase.from('email_accounts').select('address,login_name,secret').eq('user_id', userId).maybeSingle();
-  if (error) throw emailError('server', error.message);
+  if (error) throw databaseError(error);
   return (data as AccountRow | null) ?? null;
 }
 

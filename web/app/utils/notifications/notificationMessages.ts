@@ -131,14 +131,10 @@ export const NOTIFICATION_REJECTED_MESSAGE = (organisation: string) =>
 // The tabs above Meldingen (iOS NotificationTab).
 export const NOTIFICATION_TABS = {
   all: 'Alles',
-  conversations: 'Gesprekken',
   applications: 'Werk',
   evidence: 'Bewijs',
 } as const;
 export const NOTIFICATION_TABS_LABEL = 'Toon';
-export const NOTIFICATIONS_EMPTY_CONVERSATIONS_TITLE = 'Geen gesprekken';
-export const NOTIFICATIONS_EMPTY_CONVERSATIONS_MESSAGE = 'E-mails van mensen die je kent staan hier. Begin een gesprek via Nieuw bericht.';
-export const NOTIFICATIONS_EMPTY_CONVERSATIONS_NO_ACCOUNT = 'Koppel je e-mail via E-mail om je gesprekken hier te zien.';
 export const NOTIFICATIONS_EMPTY_APPLICATIONS_TITLE = 'Geen uitnodigingen';
 export const NOTIFICATIONS_EMPTY_APPLICATIONS_MESSAGE = 'Nodigt een werkgever je uit, dan staat dat hier.';
 export const NOTIFICATIONS_EMPTY_EVIDENCE_TITLE = 'Niets over je bewijs';
@@ -163,3 +159,5 @@ export const FAIR_ANSWER_FAILED = 'Je antwoord kon niet worden verstuurd. Probee
 export function fairSlot(isoDate: string) {
   return new Date(isoDate).toLocaleString(paveLocale(), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 }
+export const NOTIFICATIONS_MORE = 'Meer';
+export const NOTIFICATIONS_TRASH_COUNT = (count: number) => `Recent verwijderd (${count})`;

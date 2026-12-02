@@ -1,5 +1,5 @@
 import type { EmailAccount } from '#shared/types/email';
-import { asEmailError, emailError, emailSecret, signedIn } from '../../utils/email/account';
+import { asEmailError, databaseError, emailError, emailSecret, signedIn } from '../../utils/email/account';
 import { verifyLogin } from '../../utils/email/mailbox';
 import { encryptSecret } from '../../utils/email/secret';
 
@@ -27,7 +27,7 @@ export default defineEventHandler(async (event): Promise<EmailAccount> => {
       secret: encryptSecret(password, secret),
       updated_at: new Date().toISOString(),
     });
-    if (error) throw emailError('server', error.message);
+    if (error) throw databaseError(error);
     return { address };
   } catch (error) {
     throw asEmailError(error);

@@ -1,14 +1,26 @@
 <script setup lang="ts">
 import type { PaveAssetIconName } from '~/utils/icons/paveAssetIcons';
+import type { MainPlace } from '~/utils/layout/mainMenu';
 // The menu on small screens (iOS MainMenuDrawer with MainSidebar style .drawer): a panel against the left edge over
 // the dimmed screen. PAVE and the bell at the top, the places, and at the bottom "Nieuw gesprek" and your account.
 // Opened only with the PAVE logo at the top of a screen. Escape, a click next to it or a place closes it.
 const route = useRoute();
-const { unreadCount } = useNotifications();
+const unreadCount = useBellCount();
+const { unreadCount: unreadMessages } = useEmail();
 // "Meldingen, 3 ongelezen" for a screen reader; the badge itself is hidden from it.
 const notificationsLabel = computed(() =>
   unreadCount.value ? `${MENU_NOTIFICATIONS}, ${NOTIFICATIONS_UNREAD_COUNT(unreadCount.value)}` : MENU_NOTIFICATIONS,
 );
+
+/** Berichten has its own count of unread e-mail, as on iOS; the other places have none. */
+function unreadOf(place: MainPlace) {
+  return place.path === MESSAGES_PATH ? unreadMessages.value : 0;
+}
+
+function placeLabel(place: MainPlace) {
+  const unread = unreadOf(place);
+  return unread ? `${place.label}, ${NOTIFICATIONS_UNREAD_COUNT(unread)}` : place.label;
+}
 const router = useRouter();
 const conversation = useAylaConversation();
 const { isMenuOpen, closeMenu } = useMainMenu();
@@ -99,7 +111,7 @@ watch(() => route.fullPath, closeMenu);
         >
           <PaveAssetIcon name="IconBellSolid" class="size-5" />
           <span class="sr-only">{{ notificationsLabel }}</span>
-          <NotificationBellBadge />
+          <LayoutUnreadBadge :count="unreadCount" />
         </NuxtLink>
       </div>
 
@@ -116,7 +128,15 @@ watch(() => route.fullPath, closeMenu);
               <LayoutAylaGlyph v-if="place.icon === 'ayla'" class="h-4.25 w-3.75" />
               <PaveAssetIcon v-else :name="place.icon as PaveAssetIconName" class="size-5" />
             </span>
-            {{ place.label }}
+            <span class="flex-1">{{ place.label }}</span>
+            <span
+              v-if="unreadOf(place)"
+              class="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-xs font-bold text-white"
+              aria-hidden="true"
+            >
+              {{ unreadOf(place) > 9 ? '9+' : unreadOf(place) }}
+            </span>
+            <span v-if="unreadOf(place)" class="sr-only">{{ NOTIFICATIONS_UNREAD_COUNT(unreadOf(place)) }}</span>
           </NuxtLink>
           <button
             v-else

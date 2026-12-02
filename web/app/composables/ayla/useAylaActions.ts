@@ -498,7 +498,7 @@ export function useAylaActions() {
         if (!email.hasAccount.value) return { outcome: failed(AYLA_ACTION_NO_MAILBOX) };
         const thread = threadNamed(target);
         if (!thread) return { outcome: failed(AYLA_ACTION_NO_MAIL(target ?? '')) };
-        return open(AYLA_NOTIFICATIONS_PATH, withChat(AYLA_NOTIFICATIONS_PATH, { melding: `${EMAIL_ENTRY_PREFIX}${thread.id}` }, conversationId));
+        return open(AYLA_MESSAGES_PATH, withChat(AYLA_MESSAGES_PATH, { gesprek: thread.id }, conversationId));
       }
       case 'writeMail': {
         const to = target?.includes('@') ? target : '';

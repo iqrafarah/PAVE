@@ -9,6 +9,7 @@ interface ScreenRoute {
 }
 
 export const AYLA_NOTIFICATIONS_PATH = '/meldingen';
+export const AYLA_MESSAGES_PATH = '/berichten';
 export const AYLA_VACANCIES_PATH = '/vacatures';
 export const AYLA_PROFILE_PATH = '/profiel';
 export const AYLA_APPLICATION_PATH = (id: string) => `/sollicitatie/${encodeURIComponent(id)}`;
@@ -51,7 +52,10 @@ const ASKED_SCREENS: [RegExp, AylaScreen][] = [
   [/\bvacatures\b/i, 'vacancies'],
   [/\binstellingen\b/i, 'settings'],
 ];
-const ASKED_PATHS: [RegExp, string][] = [[/\bmeldingen\b/i, AYLA_NOTIFICATIONS_PATH]];
+const ASKED_PATHS: [RegExp, string][] = [
+  [/\bmeldingen\b/i, AYLA_NOTIFICATIONS_PATH],
+  [/\bberichten\b/i, AYLA_MESSAGES_PATH],
+];
 
 /** A short "open mijn kluis" names one page and nothing else: "open de map Stages in mijn kluis" is more than that. */
 function asksOnlyToOpen(asked: string) {
@@ -65,7 +69,7 @@ export function screenAskedFor(text: string): AylaScreen | null {
   return ASKED_SCREENS.find(([pattern]) => pattern.test(asked))?.[1] ?? null;
 }
 
-/** Meldingen is not a screen in Ayla's contract (on iOS it is an action): "open mijn meldingen" opens it all the same. */
+/** Meldingen and Berichten are no screens in Ayla's contract (on iOS they are actions): "open mijn meldingen" opens it all the same. */
 export function pathAskedFor(text: string): string | null {
   const asked = text.trim();
   if (!asksOnlyToOpen(asked)) return null;

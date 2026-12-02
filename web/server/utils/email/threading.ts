@@ -154,6 +154,25 @@ const ATTRIBUTION_PATTERNS = [
 ];
 
 /** Everything the sender wrote, without the history the mail program quotes below it. */
+/** "Op do 26 nov 2026 om 10:56 schreef Iqra <iqra@…>" without its colon, or wrapped over two or three lines (Gmail). */
+const LOOSE_ATTRIBUTION = /^(op|on|le|am|el)\s.+\s(schreef|wrote|a écrit|schrieb|escribió)\s/i;
+
+/** Drops a "… schreef …" line left at the end once the quote under it is gone, also when Gmail wrapped it. */
+function withoutTrailingAttribution(lines: string[]) {
+  const kept = [...lines];
+  while (kept.length && !kept.at(-1)!.trim()) kept.pop();
+  for (const size of [1, 2, 3]) {
+    if (kept.length < size) break;
+    const joined = kept.slice(-size).map((line) => line.trim()).join(' ');
+    if (LOOSE_ATTRIBUTION.test(`${joined} `) && /schreef|wrote|écrit|schrieb|escribió/i.test(joined)) {
+      kept.splice(kept.length - size, size);
+      while (kept.length && !kept.at(-1)!.trim()) kept.pop();
+      break;
+    }
+  }
+  return kept;
+}
+
 export function stripQuotedText(text: string) {
   const lines = text.replace(/\r\n/g, '\n').split('\n');
   let cut = lines.length;
@@ -187,6 +206,7 @@ export function stripQuotedText(text: string) {
       }
     }
   }
-  const kept = lines.slice(0, cut).join('\n').trim();
+  // Only when something was cut: then a "… schreef …" line just above it belongs to the quote.
+  const kept = (cut < lines.length ? withoutTrailingAttribution(lines.slice(0, cut)) : lines.slice(0, cut)).join('\n').trim();
   return kept || text.trim();
 }

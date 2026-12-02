@@ -1,11 +1,16 @@
 <script setup lang="ts">
+import type { EmailMessage } from '#shared/types/email';
+
 // "Nieuw bericht" (iOS EmailComposeSheet): the first e-mail to someone. The people you wrote to before are suggested in
-// "Aan". After sending, the conversation opens in Meldingen like any other.
+// "Aan". After sending, the conversation opens in Berichten like any other. "Doorsturen" opens it too, with the
+// forwarded message or conversation under your note and its files along, as Mail writes a forward.
 const isOpen = defineModel<boolean>('open', { required: true });
 
 const props = defineProps<{
   // A mail Ayla wrote (writeMail): it opens filled in, and you read, change and send it yourself.
   prefill?: { to: string; subject: string; text: string } | null;
+  /** Doorsturen: one message, or a whole conversation from the … menu. */
+  forwarding?: EmailMessage[] | null;
 }>();
 
 const emit = defineEmits<{
@@ -25,6 +30,12 @@ const discardRef = useTemplateRef<{ open: () => void }>('discard');
 
 const people = computed(() => email.state.value.people);
 const address = computed(() => email.state.value.account?.address ?? '');
+const isForward = computed(() => Boolean(props.forwarding?.length));
+const forwardedFiles = computed(() =>
+  (props.forwarding ?? []).flatMap((message) =>
+    (email.state.value.bodies[message.id]?.attachments ?? []).map((file) => ({ folder: message.ref.folder, uid: message.ref.uid, index: file.index })),
+  ),
+);
 const hasChanges = computed(() => Boolean(to.value.trim() || subject.value.trim() || text.value.trim() || files.value.length));
 
 /** Closing with something written asks first, as on iOS. */
@@ -39,7 +50,7 @@ const isShown = computed({
 watch(isOpen, (open) => {
   if (!open) return;
   to.value = props.prefill?.to ?? '';
-  subject.value = props.prefill?.subject ?? '';
+  subject.value = props.forwarding?.length ? forwardSubject(props.forwarding[0]!.subject) : props.prefill?.subject ?? '';
   text.value = props.prefill?.text ?? '';
   files.value = [];
   problem.value = null;
@@ -61,7 +72,7 @@ async function send() {
     problem.value = EMAIL_COMPOSE_MISSING_TO;
     return;
   }
-  if (!text.value.trim() && !files.value.length) {
+  if (!isForward.value && !text.value.trim() && !files.value.length) {
     problem.value = EMAIL_COMPOSE_MISSING_TEXT;
     return;
   }
@@ -71,7 +82,16 @@ async function send() {
   }
   isSending.value = true;
   problem.value = null;
-  const result = await email.send({ to: recipients, cc: [], subject: subject.value.trim(), text: text.value, files: files.value, replyTo: null });
+  const forwarding = props.forwarding ?? [];
+  const result = await email.send({
+    to: recipients,
+    cc: [],
+    subject: subject.value.trim(),
+    text: forwarding.length ? forwardBody(text.value, forwarding, email.state.value.bodies) : text.value,
+    files: files.value,
+    replyTo: null,
+    forward: forwardedFiles.value,
+  });
   isSending.value = false;
   if (result.error !== null) {
     problem.value = result.error || EMAIL_COMPOSE_FAILED;
@@ -86,7 +106,7 @@ const label = 'text-sm font-semibold text-heading';
 </script>
 
 <template>
-  <VaultSheet v-model:open="isShown" :title="EMAIL_COMPOSE_TITLE" width="narrow">
+  <VaultSheet v-model:open="isShown" :title="isForward ? EMAIL_FORWARD : EMAIL_COMPOSE_TITLE" width="narrow">
     <form id="email-compose" class="flex flex-col gap-4 pb-2" @submit.prevent="send">
       <div class="flex flex-col gap-1.5">
         <label :for="ids.to" :class="label">{{ EMAIL_COMPOSE_TO }}</label>
@@ -113,8 +133,21 @@ const label = 'text-sm font-semibold text-heading';
       </div>
 
       <div class="flex flex-col gap-1.5">
-        <label :for="ids.text" :class="label">{{ EMAIL_COMPOSE_BODY }}</label>
-        <textarea :id="ids.text" v-model="text" rows="7" :class="field" class="resize-y py-2.5" />
+        <label :for="ids.text" :class="label">{{ isForward ? EMAIL_NOTE_OPTIONAL : EMAIL_COMPOSE_BODY }}</label>
+        <textarea :id="ids.text" v-model="text" :rows="isForward ? 3 : 7" :class="field" class="resize-y py-2.5" />
+      </div>
+
+      <!-- What goes along, as iOS shows it under the note. -->
+      <div v-if="isForward" class="flex items-center gap-3 rounded-xl border border-card-line bg-surface p-3">
+        <PaveAssetIcon name="IconArrowUturnRightSolid" class="size-4 shrink-0 text-brand" />
+        <span class="flex min-w-0 flex-col">
+          <span class="text-sm font-medium text-heading">
+            {{ forwarding!.length === 1 ? EMAIL_FORWARDED_MESSAGE : EMAIL_FORWARDED_THREAD(forwarding!.length) }}
+          </span>
+          <span v-if="forwardedFiles.length" class="text-xs text-subtle">
+            {{ forwardedFiles.length === 1 ? EMAIL_ATTACHMENTS_ONE : EMAIL_ATTACHMENTS_MANY(forwardedFiles.length) }}
+          </span>
+        </span>
       </div>
 
       <div class="flex flex-col gap-2">

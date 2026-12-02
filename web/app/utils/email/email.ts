@@ -1,14 +1,11 @@
 import type { EmailAddress, EmailErrorCode, EmailMessage, EmailThread } from '#shared/types/email';
-import type { PaveNotification } from '~/types/notifications';
-import { EMAIL_ERRORS, EMAIL_NO_SUBJECT, EMAIL_TODAY, EMAIL_YESTERDAY, EMAIL_YOU } from './emailMessages';
+import { EMAIL_ERRORS, EMAIL_TODAY, EMAIL_YESTERDAY, EMAIL_YOU } from './emailMessages';
 
-// E-mail conversations in Meldingen (iOS EmailThread and EmailReplyRecipients; keep the two the same).
+// E-mail conversations in Berichten (iOS EmailThread and EmailReplyRecipients; keep the two the same).
 
 const SUBJECT_PREFIX = /^\s*((re|aw|antw|antwoord|fw|fwd|wg|doorst|tr|sv|vs)(\[\d+\])?\s*:\s*)+/i;
 const ICLOUD_DOMAINS = ['icloud.com', 'me.com', 'mac.com'];
 const MICROSOFT_DOMAINS = ['hotmail.com', 'hotmail.nl', 'outlook.com', 'outlook.nl', 'live.com', 'live.nl', 'msn.com'];
-/** The id of an e-mail row in Meldingen: "mail:" and the conversation. */
-export const EMAIL_ENTRY_PREFIX = 'mail:';
 
 /** The name if there is one, otherwise the part before the @. */
 export function displayName(person: EmailAddress) {
@@ -50,36 +47,6 @@ export function participantNames(thread: EmailThread) {
   const names = people.map(displayName);
   const labels = people.map((person, index) => (names.filter((name) => name === names[index]).length > 1 ? person.address : names[index]));
   return labels.length ? labels.join(', ') : EMAIL_YOU;
-}
-
-/** An e-mail conversation as a row of Meldingen, so the list, the filters and the search treat it like a notification. */
-export function threadAsNotification(thread: EmailThread): PaveNotification {
-  const latest = latestMessage(thread);
-  return {
-    id: `${EMAIL_ENTRY_PREFIX}${thread.id}`,
-    kind: 'email',
-    title: participantNames(thread),
-    personName: threadSubject(thread) || EMAIL_NO_SUBJECT,
-    date: latest?.date ?? new Date(0).toISOString(),
-    isUnread: isThreadUnread(thread),
-    deletedAt: null,
-    conversationId: null,
-    validationRequestId: null,
-    vaultItemId: null,
-    learnerName: null,
-    learnerOrganization: null,
-    documentName: null,
-    documentType: null,
-    emailThreadId: thread.id,
-  };
-}
-
-export function isEmailEntryId(id: string) {
-  return id.startsWith(EMAIL_ENTRY_PREFIX);
-}
-
-export function threadIdOf(entryId: string) {
-  return entryId.slice(EMAIL_ENTRY_PREFIX.length);
 }
 
 /** Who a reply goes to: everyone who was on the message, minus yourself, or only the person who wrote it. */

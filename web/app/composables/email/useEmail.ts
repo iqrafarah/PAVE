@@ -1,6 +1,7 @@
-import type { EmailAccount, EmailAddress, EmailMessage, EmailMessageBody, EmailOverview, EmailRef, EmailThread } from '#shared/types/email';
+import type { EmailAccount, EmailAddress, EmailAttachmentRef, EmailMessage, EmailMessageBody, EmailOverview, EmailRef, EmailThread } from '#shared/types/email';
+import type { EmailDeletedThread } from './useEmailMarks';
 
-// The connected mailbox and its conversations, for Meldingen (iOS EmailModel). The web server logs in at iCloud for
+// The connected mailbox and its conversations, for Berichten (iOS EmailModel). The web server logs in at iCloud for
 // the learner (server/api/email); the mail itself is only kept in this tab, nothing of it is stored.
 
 /** How often the list looks for new mail while PAVE is open and visible (iOS waits with IMAP IDLE). */
@@ -12,7 +13,7 @@ type EmailStatus = 'idle' | 'loading' | 'ready' | 'failed';
 
 interface EmailState {
   status: EmailStatus;
-  /** False when this server has no e-mail set up (no key): then Meldingen does not offer it. */
+  /** False when this server has no e-mail set up (no key): then Berichten does not offer it. */
   isAvailable: boolean;
   account: EmailAccount | null;
   threads: EmailThread[];
@@ -44,6 +45,7 @@ export function useEmail() {
     hiddenIds: [],
   }));
 
+  const marks = useEmailMarks();
   const threads = computed(() => state.value.threads.filter((thread) => !state.value.hiddenIds.includes(thread.id)));
   const unreadCount = computed(() => threads.value.filter(isThreadUnread).length);
   const hasAccount = computed(() => state.value.account !== null);
@@ -151,6 +153,7 @@ export function useEmail() {
         deleteTimers.delete(threadId);
         try {
           await $fetch('/api/email/trash', { method: 'POST', body: { refs: refsOf(thread.messages) } });
+          marks.remember(thread);
           state.value.threads = state.value.threads.filter((entry) => entry.id !== threadId);
         } catch {
           onFailed();
@@ -159,6 +162,39 @@ export function useEmail() {
         }
       }, EMAIL_UNDO_MS),
     );
+  }
+
+  /** One message to the bin, as "Verwijderen" on a bubble (iOS EmailModel.delete(_:in:)). */
+  async function deleteMessage(message: EmailMessage) {
+    try {
+      await $fetch('/api/email/trash', { method: 'POST', body: { refs: [message.ref] } });
+      state.value.threads = state.value.threads
+        .map((thread) => ({ ...thread, messages: thread.messages.filter((entry) => entry.id !== message.id) }))
+        .filter((thread) => thread.messages.length > 0);
+      return { error: null };
+    } catch (error) {
+      return { error: emailErrorMessage(error, EMAIL_DELETE_FAILED) };
+    }
+  }
+
+  /** "Recent verwijderd" › Zet terug: out of the bin, then the list again. */
+  async function restoreThread(entry: EmailDeletedThread) {
+    try {
+      await $fetch('/api/email/restore', { method: 'POST', body: { messages: entry.messages } });
+      marks.forget(entry.id);
+      await load();
+      return { error: null };
+    } catch (error) {
+      // Emptied from the bin: it cannot come back, so it leaves the list too.
+      if (emailErrorCode(error) === 'gone_for_good') marks.forget(entry.id);
+      return { error: emailErrorMessage(error, EMAIL_RESTORE_FAILED) };
+    }
+  }
+
+  /** Every conversation with this person, for their page (iOS EmailModel.threads(with:)). */
+  function threadsWith(address: string) {
+    const key = address.toLowerCase();
+    return threads.value.filter((thread) => participants(thread).some((person) => person.address.toLowerCase() === key));
   }
 
   function undoDelete(threadId: string) {
@@ -178,6 +214,8 @@ export function useEmail() {
     text: string;
     files: File[];
     replyTo: EmailMessage | null;
+    /** Files of messages already in the mailbox (forwarding): the server fetches and attaches them. */
+    forward?: EmailAttachmentRef[];
   }) {
     const form = new FormData();
     const replyTo = mail.replyTo;
@@ -190,6 +228,7 @@ export function useEmail() {
         text: mail.text,
         inReplyTo: replyTo?.messageId ?? null,
         references: replyTo ? [...replyTo.references, ...(replyTo.messageId ? [replyTo.messageId] : [])] : [],
+        forward: mail.forward ?? [],
       }),
     );
     for (const file of mail.files) form.append('file', file, file.name);
@@ -242,6 +281,9 @@ export function useEmail() {
     loadBodies,
     markRead,
     deleteThread,
+    deleteMessage,
+    restoreThread,
+    threadsWith,
     undoDelete,
     send,
     attachmentUrl,
