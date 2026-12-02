@@ -31,7 +31,7 @@ const isStacked = computed(() => props.choices.some((choice) => choice.label.tri
     </template>
     <template v-else-if="isAboutVault" #strip>
       <span class="flex items-center gap-1.75 font-heading text-xs font-semibold text-heading">
-        <PaveAssetIcon name="IconFolderSolid" class="size-6 text-brand" />
+        <PaveAssetIcon name="IconFolderSolid" class="size-5 text-brand" />
         {{ AYLA_VAULT_LABEL }}
       </span>
     </template>
