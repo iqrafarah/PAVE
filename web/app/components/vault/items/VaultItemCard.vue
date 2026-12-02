@@ -16,7 +16,7 @@ const emit = defineEmits<{
 }>();
 
 const place = computed(() => itemPlace(props.item));
-const period = computed(() => itemPeriod(props.item));
+const period = computed(() => shownItemPeriod(props.item));
 const monogramName = computed(() => props.item.organisationName ?? props.item.title);
 const firstDocument = computed(() => props.item.files.find((file) => file.role === 'document')?.name ?? null);
 const shownSkills = computed(() => props.item.skills.slice(0, props.isGrid ? 1 : 2));
@@ -59,11 +59,11 @@ watch(
           <span translate="no" class="line-clamp-2 break-words pr-7 text-[0.9375rem]/snug font-semibold text-heading">{{ item.title }}</span>
           <span class="flex flex-col gap-1 text-[0.8125rem] font-medium text-heading">
             <span v-if="place" class="flex items-start gap-2">
-              <VaultIcon src="/images/vault/building.svg" class="mt-px size-4.5 text-brand" />
+              <PaveAssetIcon name="IconVaultBuildingOutline" class="mt-px size-4.5 text-brand" />
               <span class="line-clamp-2">{{ place }}</span>
             </span>
             <span v-if="period" class="flex items-center gap-2">
-              <VaultIcon src="/images/vault/calendar.svg" class="size-4.5 text-brand" />
+              <PaveAssetIcon name="IconVaultCalendarOutline" class="size-4.5 text-brand" />
               {{ period }}
             </span>
           </span>
@@ -84,11 +84,11 @@ watch(
           </span>
           <span class="flex flex-wrap gap-x-5 gap-y-1 text-[0.8125rem] font-medium text-heading">
             <span v-if="place" class="flex min-w-0 items-center gap-2">
-              <VaultIcon src="/images/vault/building.svg" class="size-4.5 text-brand" />
+              <PaveAssetIcon name="IconVaultBuildingOutline" class="size-4.5 text-brand" />
               <span class="truncate">{{ place }}</span>
             </span>
             <span v-if="period" class="flex items-center gap-2">
-              <VaultIcon src="/images/vault/calendar.svg" class="size-4.5 text-brand" />
+              <PaveAssetIcon name="IconVaultCalendarOutline" class="size-4.5 text-brand" />
               {{ period }}
             </span>
           </span>

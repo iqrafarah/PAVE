@@ -168,7 +168,7 @@ struct QuickShareSheet: View {
                     Button(created == nil ? SharingMessages.cancel : ApplyMessages.done, action: onDone)
                 }
             }
-            .sheet(isPresented: $showsPreview) { ShareRecipientPreview(share: preview, items: vault.items) }
+            .navigationDestination(isPresented: $showsPreview) { ShareRecipientPreview(share: preview, items: vault.items) }
         }
         .onAppear { model.problem = nil }
         .onDisappear { model.problem = nil }
@@ -381,7 +381,7 @@ struct QuickShareSheet: View {
             choice = known ? lastChoice : ""
         case .selection(let id):
             choice = "sel:\(id)"
-            if let kept = profiles.first(where: { $0.id == id }), let days = kept.duration { duration = days }
+            if let kept = profiles.first(where: { $0.id == id }) { duration = kept.duration ?? kept.template.duration }
         case .kind(let kind):
             choice = "kind:\(kind.rawValue)"
             duration = kind.duration

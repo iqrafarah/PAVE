@@ -1,6 +1,8 @@
 // A place where the account is signed in (iOS PAVECore/Devices/SignedInDevice.swift): one session, described from the
 // browser or app that started it.
 
+import type { PaveAssetIconName } from '../icons/paveAssetIcons';
+
 export type DeviceKind = 'iPhone' | 'iPad' | 'mac' | 'windows' | 'android' | 'linux' | 'unknown';
 
 export interface SignedInDevice {
@@ -62,21 +64,21 @@ export function describeUserAgent(userAgent: string): Pick<SignedInDevice, 'kind
 export function deviceName(device: SignedInDevice) {
   const client = device.client === 'paveApp' ? 'PAVE-app' : device.client;
   if (!client) return device.kind === 'unknown' ? 'Onbekend apparaat' : KIND_NAMES[device.kind];
-  return device.kind === 'unknown' ? client : `${client} op ${KIND_NAMES[device.kind]}`;
+  return device.kind === 'unknown' ? client : paveFormat('%@ op %@', client, KIND_NAMES[device.kind]);
 }
 
-export function deviceIcon(device: SignedInDevice) {
-  if (device.kind === 'iPhone' || device.kind === 'android') return '/images/settings/phone.svg';
-  if (device.kind === 'iPad') return '/images/settings/tablet.svg';
-  if (device.kind === 'unknown') return device.client === 'paveApp' ? '/images/settings/phone.svg' : '/images/settings/unknown.svg';
-  return '/images/settings/computer.svg';
+export function deviceIcon(device: SignedInDevice): PaveAssetIconName {
+  if (device.kind === 'iPhone' || device.kind === 'android') return 'IconDevicePhoneMobileSolid';
+  if (device.kind === 'iPad') return 'IconDeviceTabletSolid';
+  if (device.kind === 'unknown') return device.client === 'paveApp' ? 'IconDevicePhoneMobileSolid' : 'IconQuestionMarkCircleSolid';
+  return 'IconComputerDesktopSolid';
 }
 
 /** "Nu actief" or "Actief 2 uur geleden". */
 export function deviceActivity(device: SignedInDevice, now = Date.now()) {
   const seconds = (now - new Date(device.lastActiveAt).getTime()) / 1000;
   if (device.isCurrent || !(seconds >= 5 * 60)) return DEVICES_NOW_ACTIVE;
-  const format = new Intl.RelativeTimeFormat('nl', { numeric: 'always' });
+  const format = new Intl.RelativeTimeFormat(paveLocale(), { numeric: 'always' });
   const [amount, unit] =
     seconds < 3600
       ? ([Math.round(seconds / 60), 'minute'] as const)
@@ -90,6 +92,6 @@ export function deviceActivity(device: SignedInDevice, now = Date.now()) {
 
 /** "Ingelogd op 10 nov". */
 export function deviceSignedIn(device: SignedInDevice) {
-  const day = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'short' }).format(new Date(device.signedInAt));
+  const day = new Intl.DateTimeFormat(paveLocale(), { day: 'numeric', month: 'short' }).format(new Date(device.signedInAt));
   return `Ingelogd op ${day.replace('.', '')}`;
 }

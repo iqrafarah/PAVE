@@ -2,32 +2,16 @@
 definePageMeta({ showsChats: true });
 useHead({ title: 'Ayla - PAVE' });
 
-// Kluis, Plan and Profiel (Figma Start: three pills under the intro); their screens are still empty, as on the iPhone.
+// Kluis, Plan and Profiel (Figma Start: three pills under the intro): each opens with Ayla's chatbox on it, as on the iPhone.
 const LATER_SHORTCUTS = [
-  {
-    label: 'Kluis',
-    path: '/kluis',
-    icon: '/images/ayla/pill-vault.svg',
-    width: 20.3,
-    height: 18,
-  },
-  {
-    label: 'Plan',
-    path: '/plan',
-    icon: '/images/ayla/pill-plan.svg',
-    width: 19.5,
-    height: 19.2,
-  },
-  {
-    label: 'Profiel',
-    path: '/profiel',
-    icon: '/images/ayla/pill-profile.svg',
-    width: 14,
-    height: 17,
-  },
-];
+  { label: 'Kluis', path: '/kluis', icon: 'IconFolder', iconClass: 'h-4.5 w-5' },
+  { label: 'Plan', path: '/plan', icon: 'IconMap', iconClass: 'size-4.75' },
+  { label: 'Profiel', path: '/profiel', icon: 'IconPerson', iconClass: 'h-4.25 w-3.5' },
+] as const;
 
 const conversation = useAylaConversation();
+// The first answer of a chat begun here arrives before the chat has its own page: it makes no notification.
+useOpenChatPresence(() => conversation.state.value.conversationId);
 const account = useAccount();
 
 // The name comes from the account the menu and the settings use too: it is kept in this browser, so the greeting is
@@ -62,16 +46,12 @@ onMounted(async () => {
                 :to="shortcut.path"
                 class="inline-flex h-10.75 items-center gap-1.5 rounded-pill bg-tint px-4.75 font-heading text-xs font-semibold text-heading hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               >
-                <VaultIcon
-                  :src="shortcut.icon"
-                  class="text-brand"
-                  :width="shortcut.width"
-                  :height="shortcut.height"
-                />
+                <PaveAssetIcon :name="shortcut.icon" :class="shortcut.iconClass" class="text-brand" />
                 {{ shortcut.label }}
               </NuxtLink>
             </li>
           </ul>
+          <AylaDeadlineCard class="mt-5.5" />
         </div>
       </template>
     </AylaChatView>

@@ -145,7 +145,9 @@ Rules:
 - **Names are yours.** A folder, a piece of evidence or a chat is named in your own words; the app looks it up (`AylaAppAction.best`). The model never gets a list of your folders, evidence or chats for this.
 - **What cannot be undone asks first.** `deleteChat`, `deleteEvidence`, `signOut` and `forgetAll` come with `confirm`: the server replaces her text with a question in fixed words and Ja and Nee, and the app only acts after Ja, once. A model that says "gedaan" too soon changes nothing.
 - **She never says it is done when it is not.** The prompt forbids it, and after a Ja the app checks that the thing exists before she says so.
-- **Only on the iPhone for now.** Web and Watch get no actions and the prompt tells the model so; they can adopt the list (`reply.schema.json`, `$defs.action`).
+- **Per device.** The Watch gets `WATCH_ACTIONS`, the web `WEB_ACTIONS` (2026-12-01: everything except `setChatsInSearch`, `summarizeMail` and `replyMail`; an answer to an employer who did not invite you becomes `openMail` on the web). The confirm rule is the same everywhere (`CONFIRMED_ACTIONS`).
+- **A button on a card goes on in the chat (2026-12-01).** After "Maak er een plan van" or "Zet in plan" on a study card the app sends a round like after her actions: `text: "(vervolg)"`, `results: [{ do: "workOnPlan" (new plan) or "addPlanStep" (step added), ok: true, said: "Gekozen op een kaart: van de opleiding {naam} bij {school} is het plan {plan} gemaakt." }]` (or "… staat nu als stap in het plan {plan}."), with `app`. Results that all start with `CARD_RESULT` ("Gekozen op een kaart:") get their own instruction: one sentence that the plan is ready and the step of now, then help offered as a question with choices. iOS `putInPlan` can send the same.
+- **Never PAVE's notes in her words (2026-12-01).** `withoutNotes` drops lines and brackets the model copied from what PAVE tells it ("(Je onthoudt: …)", "(De gebruiker heet …)", "(Vandaag is het …)"), on every device and while streaming; a written "Kies uit: A, B, C." becomes the choices of her question. "Ik wil piloot worden" is a wish (`wishIn`): she answers warmly and asks Plan maken / Opleidingen zoeken / Vacatures zoeken before she searches.
 
 - **You follow what she does.** One compact glass pill shows the step she is on, with her own pixel blocks as progress and how far she is (`AylaActivityPill`); a tap opens the steps. It floats just above where she lives (the text field or the small orb), in the chat and on an open page, and stays a few seconds after she is done. This follows what ChatGPT, Claude and Perplexity do (one status line, steps on request) rather than a permanent list. It is not shaped or placed like the Dynamic Island: Apple asks apps not to imitate it.
 - **While you talk, she stays with you as the small orb.** A page that opens during a spoken conversation has one floating glass capsule at its bottom: the orb, what she is doing, the microphone and stop (`AylaShelfVoiceBar`), next to the glow along the edge. Typed, that place is the text field. Glass is only used for this layer of controls over the page, tinted so text under it does not run through.
@@ -608,14 +610,23 @@ belong to projects.
   `active`). The server checks it and saves it with `rpc/set_plan_step_status`, which keeps one step active. The reply
   carries `proposedAction: { kind: "updatePlan", planStep: { planId, stepId, status } }` so the apps show it at once;
   the apps also load the plan again after every answer in a plan's chat.
-- **Ayla proposes changes to the plan** (2026-11-26, iPhone only). In a plan's chat the model may answer `planEdit:
+- **Ayla proposes changes to the plan** (2026-11-26 on the iPhone, 2026-11-27 also on the web). In a plan's chat the model may answer `planEdit:
   { changes: [{ op: add | remove | move, step, title, kind, after, why }] }`: when the user asks to check the plan,
   after a step is done, or after a search or lookup that adds or removes a step. The server keeps only real changes
   (`planEditProposal`: no done step removed, no step that is already there, at most four) and sends `planEdit: { id,
   planId, changes: [{ op, stepId?, title, kind?, afterStepId?, why }] }` (`afterStepId` null: at the start). Nothing is
   saved: the app shows a card, the user unticks what they do not want and taps "Pas plan aan". Not sent right after a
-  no, nor to the Watch or the web, which can ignore the field. "Laat Ayla nakijken" on the plan's page asks it in the
+  no, nor to the Watch, which can ignore the field. "Laat Ayla nakijken" on the plan's page asks it in the
   plan's latest chat.
+- **A plan made in the chat, on the web too** (2026-11-27). `newPlan` (`createPlan`) and `planEdit` go to `phone` and
+  `web` (`makesPlans` in `plan.ts`). The web has no actions, so in a plan's chat she proposes a single new step with
+  `planEdit` instead of `addPlanStep`. The part of the rule about plans listed under "Zo staat de app nu" and
+  `deletePlan` stays iPhone-only (`NEW_PLAN_LISTED_RULE`): the web sends no `app`, and joins a chat to a plan with the
+  same name instead of making a second one. On the web the steps of the chat's plan take the place of the chats in the
+  chat panel, with a pill to the chats above them (`PlanChatPanel`), not in a Dynamic Bar. Without `createPlan` from an
+  older function, the web makes the plan from the numbered steps of her answer. Asked for a plan ("maak een stappenplan om …") on the iPhone or the
+  web, she makes it and does not search vacancies in that turn (`asksForPlan` in `brain.ts`); a search she may offer
+  after it.
 - **Going on with a plan stays in the chat.** `openPlan` only opens the plan's page when the user asks to see it ("open",
   "laat zien", "bekijk"); otherwise the server turns it into `workOnPlan` (`asksToSeePlan`).
 - **Other flows** (such as finding work) make a plan from their own `PavePlanTemplate` with kinds of their own; ids of

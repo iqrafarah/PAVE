@@ -26,7 +26,7 @@ const rowClass =
       @click="emit('choose', choice)"
     >
       <span class="min-w-0 flex-1 truncate">{{ getChatExpiryTitle(choice) }}</span>
-      <LayoutPaveIcon v-if="choice === expiryDays" name="check" class="size-4 shrink-0 text-brand" />
+      <PaveAssetIcon v-if="choice === expiryDays" name="IconCheckCircleSolid" class="size-4 text-brand" />
     </button>
     <p v-if="expiresText" class="mt-1 border-t border-line px-3 pb-1 pt-2 text-xs text-subtle">{{ expiresText }}</p>
   </div>

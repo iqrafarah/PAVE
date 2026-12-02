@@ -12,7 +12,7 @@ const opened = computed(() => view.value !== null);
 
 const until = computed(() =>
   view.value?.expiresAt
-    ? new Date(view.value.expiresAt).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })
+    ? new Date(view.value.expiresAt).toLocaleDateString(paveLocale(), { day: 'numeric', month: 'long', year: 'numeric' })
     : '',
 );
 const groups = computed(() => {
@@ -46,7 +46,7 @@ function toggle(id: string) {
 }
 
 function verifiedOn(date: string) {
-  return new Date(date).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+  return new Date(date).toLocaleDateString(paveLocale(), { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 async function download(kind: 'cv' | 'letter') {
@@ -84,14 +84,14 @@ async function download(kind: 'cv' | 'letter') {
     </template>
 
     <template v-else-if="view && view.state !== 'active'">
-      <LayoutEmptyState icon="lock" :title="STATE_TEXT[view.state]?.title ?? ''" :message="STATE_TEXT[view.state]?.message ?? ''" />
+      <LayoutEmptyState icon="IconLockClosedSolid" :title="STATE_TEXT[view.state]?.title ?? ''" :message="STATE_TEXT[view.state]?.message ?? ''" />
     </template>
 
     <template v-else-if="view">
       <section class="rounded-2xl bg-tint p-4 text-sm text-ink">
-        Je kijkt tijdelijk mee tot en met <strong>{{ until }}</strong>.
-        {{ view.allowsDownload ? 'Je mag het cv en de brief downloaden.' : 'Je mag alleen kijken, niet downloaden.' }}
-        Bewaar niets wat je niet nodig hebt.
+        <span>Je kijkt tijdelijk mee tot en met</span> <strong>{{ until }}</strong>.
+        <span>{{ !view.allowsDownload ? 'Je mag alleen kijken, niet downloaden.' : view.documents?.length ? 'Je mag het cv en de brief downloaden.' : 'Je mag de bestanden downloaden.' }}</span>
+        <span>Bewaar niets wat je niet nodig hebt.</span>
       </section>
 
       <section class="relative overflow-hidden rounded-3xl border border-card-border bg-panel p-6">
@@ -106,7 +106,7 @@ async function download(kind: 'cv' | 'letter') {
             class="size-20 shrink-0 rounded-full object-cover ring-4 ring-tint"
           />
           <div v-else class="flex size-20 shrink-0 items-center justify-center rounded-full bg-tint text-brand" aria-hidden="true">
-            <LayoutPaveIcon name="person" class="size-9" />
+            <PaveAssetIcon name="IconUserSolid" class="size-11" />
           </div>
           <div class="min-w-0">
             <h1 class="font-heading text-2xl font-semibold text-heading break-words">{{ view.profile?.name }}</h1>
@@ -117,7 +117,7 @@ async function download(kind: 'cv' | 'letter') {
         <p v-if="view.profile?.summary" class="mt-5 rounded-2xl bg-canvas p-4 text-base text-ink">{{ view.profile.summary }}</p>
         <ul class="mt-5 flex flex-wrap gap-2 text-xs font-medium">
           <li v-if="verifiedCount" class="flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-white">
-            <LayoutPaveIcon name="check" class="size-3.5" /> {{ verifiedCount }} geverifieerd
+            <PaveAssetIcon name="IconCheckBadgeSolid" class="size-3.5" /> {{ verifiedCount }} geverifieerd
           </li>
           <li class="rounded-full bg-tint px-3 py-1 text-ink">{{ itemCount === 1 ? '1 bewijsstuk' : `${itemCount} bewijsstukken` }}</li>
           <li v-if="fileCount" class="rounded-full bg-tint px-3 py-1 text-ink">{{ fileCount === 1 ? '1 bestand' : `${fileCount} bestanden` }} om te openen</li>
@@ -133,7 +133,7 @@ async function download(kind: 'cv' | 'letter') {
               {{ doc.kind === 'cv' ? 'Bekijk het cv (pdf)' : 'Bekijk de brief (pdf)' }}
             </a>
             <button v-if="view.allowsDownload" class="flex items-center gap-1 text-sm font-medium text-brand" @click="download(doc.kind)">
-              <LayoutPaveIcon name="download" class="size-4" /> Download
+              <PaveAssetIcon name="IconDownload" class="size-4" /> Download
             </button>
           </li>
         </ul>
@@ -172,11 +172,11 @@ async function download(kind: 'cv' | 'letter') {
                   <span v-if="item.files?.length" class="text-xs font-medium text-brand">Met bestand</span>
                 </span>
               </span>
-              <LayoutPaveIcon name="chevronDown" class="mt-1 size-4 shrink-0 text-muted transition-transform" :class="expanded.has(item.id) ? 'rotate-180' : ''" />
+              <PaveAssetIcon name="IconChevronDown" class="mt-1 size-4 shrink-0 text-muted transition-transform" :class="expanded.has(item.id) ? 'rotate-180' : ''" />
             </button>
             <div v-if="expanded.has(item.id)" class="flex flex-col gap-3 px-3 pb-4">
               <p v-if="item.verification" class="flex items-center gap-1.5 rounded-xl bg-tint px-3 py-2 text-sm font-medium text-brand">
-                <LayoutPaveIcon name="check" class="size-4 shrink-0" />
+                <PaveAssetIcon name="IconCheckBadgeSolid" class="size-4 shrink-0" />
                 Geverifieerd door {{ item.verification.by }} op {{ verifiedOn(item.verification.on) }}
               </p>
               <p v-if="item.description" class="text-sm text-ink">{{ item.description }}</p>
@@ -187,7 +187,7 @@ async function download(kind: 'cv' | 'letter') {
                 <img v-if="file.mimeType.startsWith('image/')" :src="file.url" :alt="file.name" loading="lazy" class="max-h-[28rem] w-full bg-canvas object-contain" />
                 <iframe v-else-if="file.mimeType === 'application/pdf'" :src="file.url" :title="file.name" class="h-[28rem] w-full bg-canvas" />
                 <a :href="file.url" target="_blank" rel="noopener" class="flex items-center gap-2 px-3 py-2.5 text-sm font-medium text-brand break-all">
-                  <LayoutPaveIcon name="folder" class="size-4 shrink-0" /> Open {{ file.name }}
+                  <PaveAssetIcon :name="file.mimeType.startsWith('image/') ? 'IconPhotoSolid' : 'IconDocumentSolid'" class="size-4 shrink-0" /> Open {{ file.name }}
                 </a>
               </div>
               <p v-if="!item.files?.length && !item.description && !item.skills.length" class="text-sm text-subtle">

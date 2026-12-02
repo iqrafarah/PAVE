@@ -227,7 +227,7 @@ enum SharingMessages {
     static let detailBrief = "Kort"
     static let detailFullHint = "Met beschrijving en vaardigheden"
     static let detailBriefHint = "Alleen titel, organisatie, periode en status"
-    static let detailExplained = "Kort: alleen titel, organisatie, periode en status. Uitgebreid: ook de beschrijving en vaardigheden. Bestanden uit je kluis deel je niet."
+    static let detailExplained = "Kort: alleen titel, organisatie, periode en status. Uitgebreid: ook de beschrijving en vaardigheden. Een bestand gaat alleen mee als je dat aanzet."
     static let profiles = "Selecties"
     static let profilesHint = "Een selectie is wat je één keer kiest voor een soort ontvanger. Tik op een rij om hem samen te stellen of aan te passen, met Delen deel je hem."
     static let newProfile = "Nieuwe selectie"

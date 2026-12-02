@@ -80,7 +80,7 @@ const primaryButton =
       <li v-for="invitation in fair.shown.value" :key="invitation.id" class="flex flex-col gap-2.5 rounded-xl border border-card-line bg-white p-3">
         <div class="flex items-start gap-3">
           <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-tint text-brand" aria-hidden="true">
-            <VaultIcon src="/images/vault/calendar.svg" class="size-4.5" />
+            <PaveAssetIcon name="IconCalendarDaysSolid" class="size-4.5" />
           </span>
           <div class="flex min-w-0 flex-col gap-0.5">
             <p class="text-sm font-semibold text-heading">{{ FAIR_INVITED_FOR(invitation.vacancyTitle) }}</p>
@@ -101,7 +101,7 @@ const primaryButton =
             :download="`${FAIR_CALENDAR_TITLE(invitation.employerName)}.ics`"
             :class="secondaryButton"
           >
-            <VaultIcon src="/images/vault/calendar.svg" class="size-4" />
+            <PaveAssetIcon name="IconCalendarDaysSolid" class="size-4" />
             {{ FAIR_TO_CALENDAR }}
           </a>
         </template>

@@ -181,7 +181,7 @@ export function useVerification() {
     return photos;
   }
 
-  /** Sends the request and reads the vault again, so the item shows "In afwachting". */
+  /** Sends the request and reads the vault again, so the item shows "Wordt geverifieerd". */
   async function sendRequest(choice: ValidationChoice) {
     const { errorCode } = await call('create', { ...choice, message: '' });
     if (errorCode) return { error: functionErrorMessage(errorCode, REQUEST_SEND_FAILED) };

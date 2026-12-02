@@ -1,4 +1,5 @@
 <script setup lang="ts">
+definePageMeta({ showsChats: true });
 // Instellingen › Meldingen (iOS SettingsNotificationsScreen): whether PAVE gives a signal outside the page when a new
 // notification arrives. On web that is a notification of the browser, for this browser only.
 useHead({ title: `${ALERTS_SETTINGS_TITLE} - PAVE` });

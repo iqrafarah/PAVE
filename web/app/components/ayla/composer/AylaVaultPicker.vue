@@ -103,7 +103,7 @@ function handleBackdropClick(event: MouseEvent) {
           class="-mr-2 flex size-9 shrink-0 items-center justify-center rounded-field hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand"
           @click="close"
         >
-          <VaultIcon src="/images/vault/close.svg" :width="13.6909" :height="13.6909" class="text-brand" />
+          <PaveAssetIcon name="IconXMark" class="size-5 text-brand" />
         </button>
       </div>
 
@@ -123,7 +123,7 @@ function handleBackdropClick(event: MouseEvent) {
               :aria-pressed="isGroupOn(items)"
               @open="toggleGroup(items)"
             />
-            <span v-if="isGroupOn(items)" class="pointer-events-none absolute right-2 top-2 flex size-5 items-center justify-center rounded-full bg-brand text-white" aria-hidden="true"><LayoutPaveIcon name="check" class="size-3" /></span>
+            <span v-if="isGroupOn(items)" class="pointer-events-none absolute right-2 top-2 flex size-5 items-center justify-center rounded-full bg-brand text-white" aria-hidden="true"><PaveAssetIcon name="IconCheck" class="size-3" /></span>
           </li>
           <li v-for="entry in folders" :key="entry.folder.id" class="relative w-38 shrink-0">
             <VaultFolderTile
@@ -136,7 +136,7 @@ function handleBackdropClick(event: MouseEvent) {
               :class="isGroupOn(folderItems(entry.folder.id)) ? 'rounded-2xl ring-2 ring-brand' : ''"
               @open="toggleGroup(folderItems(entry.folder.id))"
             />
-            <span v-if="isGroupOn(folderItems(entry.folder.id))" class="pointer-events-none absolute right-2 top-2 flex size-5 items-center justify-center rounded-full bg-brand text-white" aria-hidden="true"><LayoutPaveIcon name="check" class="size-3" /></span>
+            <span v-if="isGroupOn(folderItems(entry.folder.id))" class="pointer-events-none absolute right-2 top-2 flex size-5 items-center justify-center rounded-full bg-brand text-white" aria-hidden="true"><PaveAssetIcon name="IconCheck" class="size-3" /></span>
           </li>
         </ul>
 
@@ -151,10 +151,11 @@ function handleBackdropClick(event: MouseEvent) {
               role="checkbox"
               :aria-checked="selected.has(item.id)"
               :aria-label="item.title"
+              translate="no"
               class="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               @click="toggle(item.id)"
             />
-            <span v-if="selected.has(item.id)" class="pointer-events-none absolute right-3 top-3 flex size-5 items-center justify-center rounded-full bg-brand text-white" aria-hidden="true"><LayoutPaveIcon name="check" class="size-3" /></span>
+            <span v-if="selected.has(item.id)" class="pointer-events-none absolute right-3 top-3 flex size-5 items-center justify-center rounded-full bg-brand text-white" aria-hidden="true"><PaveAssetIcon name="IconCheck" class="size-3" /></span>
           </li>
         </ul>
       </div>

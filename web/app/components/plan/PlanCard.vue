@@ -32,6 +32,6 @@ const line = computed(() => {
       <span class="truncate text-xs text-subtle">{{ line }}</span>
       <PlanProgressBar v-if="total" :progress="planProgress(plan)" :label="progressLabel" />
     </span>
-    <LayoutPaveIcon name="chevronRight" class="size-3.5 shrink-0 text-brand" />
+    <PaveAssetIcon name="IconChevronRight" class="size-3.5 text-brand" />
   </button>
 </template>

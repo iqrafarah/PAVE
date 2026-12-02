@@ -172,8 +172,8 @@ export function daysLeft(deletedAt: string, now = Date.now()) {
 export function notificationTime(isoDate: string, now = new Date()) {
   const date = new Date(isoDate);
   const days = daysAgo(isoDate, now);
-  if (days <= 0) return date.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+  if (days <= 0) return date.toLocaleTimeString(paveLocale(), { hour: '2-digit', minute: '2-digit' });
   if (days === 1) return 'gisteren';
-  if (days <= 6) return date.toLocaleDateString('nl-NL', { weekday: 'short' });
-  return date.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
+  if (days <= 6) return date.toLocaleDateString(paveLocale(), { weekday: 'short' });
+  return date.toLocaleDateString(paveLocale(), { day: 'numeric', month: 'short' });
 }

@@ -3,6 +3,11 @@
 // "Aan". After sending, the conversation opens in Meldingen like any other.
 const isOpen = defineModel<boolean>('open', { required: true });
 
+const props = defineProps<{
+  // A mail Ayla wrote (writeMail): it opens filled in, and you read, change and send it yourself.
+  prefill?: { to: string; subject: string; text: string } | null;
+}>();
+
 const emit = defineEmits<{
   sent: [threadId: string | null];
 }>();
@@ -33,9 +38,9 @@ const isShown = computed({
 
 watch(isOpen, (open) => {
   if (!open) return;
-  to.value = '';
-  subject.value = '';
-  text.value = '';
+  to.value = props.prefill?.to ?? '';
+  subject.value = props.prefill?.subject ?? '';
+  text.value = props.prefill?.text ?? '';
   files.value = [];
   problem.value = null;
 });
@@ -123,7 +128,7 @@ const label = 'text-sm font-semibold text-heading';
               class="flex size-5 items-center justify-center rounded-full text-subtle hover:bg-white hover:text-heading"
               @click="removeFile(index)"
             >
-              <LayoutPaveIcon name="xMark" class="size-2.5" />
+              <PaveAssetIcon name="IconXMark" class="size-2.5" />
             </button>
           </li>
         </ul>
@@ -133,7 +138,7 @@ const label = 'text-sm font-semibold text-heading';
           class="flex min-h-9 items-center gap-1.5 self-start rounded-field px-2 text-sm font-semibold text-brand hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
           @click="fileInputRef?.click()"
         >
-          <LayoutPaveIcon name="plus" class="size-4" />
+          <PaveAssetIcon name="IconPaperclipSolid" class="size-4" />
           {{ EMAIL_ADD_ATTACHMENT }}
         </button>
       </div>

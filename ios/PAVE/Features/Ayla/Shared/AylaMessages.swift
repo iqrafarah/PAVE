@@ -42,6 +42,7 @@ enum AylaMessages {
     // What the app says when something Ayla set out to do could not be done, or was done after your Ja.
     static func actionNoFolder(_ name: String) -> String { "Ik kon de map \(name) niet vinden." }
     static func actionNoItem(_ name: String) -> String { "Ik kon \(name) niet vinden in je kluis." }
+    static func actionNotSharing(_ name: String) -> String { "Je deelt nu niets met \(name)." }
     static func actionNoFiles(_ title: String) -> String { "Bij \(title) staan geen bestanden om in te kijken." }
     static func actionFilesUnreadable(_ title: String) -> String { "Ik kon de bestanden van \(title) nu niet lezen." }
     static func actionReadsFiles(_ title: String) -> String { "Ik kijk in de bestanden van \(title)." }
@@ -197,6 +198,7 @@ enum AylaMessages {
     static let selectChatsHint = "Tik op de chats die je wilt vastzetten of verwijderen."
     static let vacancyNoMatch = "Ayla heeft deze vacature nog niet met je kluis vergeleken. Vraag het haar hieronder."
     static let vacancyAskButton = "Vraag Ayla"
+    static let vacancyView = "Bekijken"
     static let vacancyActionGaps = "Wat mis ik?"
     static let vacancyActionPrepare = "Solliciteren"
     static let vacancyActionPractice = "Oefen gesprek"

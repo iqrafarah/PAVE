@@ -5,9 +5,9 @@ import UIKit
 enum AuthServiceFactory {
     static func make(bundle: Bundle = .main) -> any AuthService {
         guard
-            let urlString = bundle.object(forInfoDictionaryKey: "SupabaseURL") as? String,
+            let urlString = bundle.paveSetting("SupabaseURL"),
             let url = URL(string: urlString), url.host() != nil,
-            let key = bundle.object(forInfoDictionaryKey: "SupabasePublishableKey") as? String,
+            let key = bundle.paveSetting("SupabasePublishableKey"),
             !key.isEmpty
         else {
             return MockAuthService()

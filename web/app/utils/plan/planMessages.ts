@@ -1,4 +1,4 @@
-import type { PlanStepKind, PlanStepStatus } from '~/types/plan';
+import type { PlanStep, PlanStepKind, PlanStepStatus } from '~/types/plan';
 
 // The words of the plans, the same as on iOS (PlanMessages, PlanStepKind+Look; docs/ui-teksten.md).
 
@@ -21,7 +21,9 @@ export const PLAN_DELETE = 'Plan verwijderen';
 export const PLAN_DELETE_QUESTION = 'Plan verwijderen?';
 export const PLAN_DELETE_BODY = 'De stappen van dit plan verdwijnen. Bewijs in je kluis blijft altijd bewaard.';
 export const PLAN_DELETE_BODY_CHATS = (chats: number) =>
-  `De stappen van dit plan verdwijnen. ${chats === 1 ? 'Het gesprek' : `De ${chats} gesprekken`} met Ayla van dit plan ${chats === 1 ? 'komt' : 'komen'} in je gewone chats. Bewijs in je kluis blijft altijd bewaard.`;
+  `Wil je ${chats === 1 ? 'het gesprek' : `de ${chats} gesprekken`} met Ayla van dit plan bewaren? Ze komen dan in je gewone chats. Bewijs in je kluis blijft altijd bewaard.`;
+export const PLAN_DELETE_KEEP_CHATS = 'Verwijderen, gesprekken bewaren';
+export const PLAN_DELETE_WITH_CHATS = 'Verwijderen met gesprekken';
 export const PLAN_COMPLETE = 'Voltooien';
 export const PLAN_REOPEN = 'Weer openen';
 export const PLAN_ACTIVE_SECTION = 'Actief';
@@ -37,6 +39,9 @@ export const PLAN_STEPS = 'Stappen';
 export const PLAN_NO_STEPS = 'Dit plan heeft nog geen stappen.';
 export const PLAN_ADD_STEP = 'Stap toevoegen';
 export const PLAN_PROPOSE_STEPS = 'Laat Ayla stappen voorstellen';
+// "Laat Ayla nakijken" (iOS PlanMessages.reviewPlan and reviewPrompt): what Ayla is asked, in the plan's chat.
+export const PLAN_REVIEW = 'Laat Ayla nakijken';
+export const PLAN_REVIEW_PROMPT = 'Kijk mijn plan na: haal ik zo mijn doel? Stel voor wat erbij moet of weg kan.';
 export const PLAN_PROPOSAL_TITLE = 'Voorstel van Ayla';
 export const PLAN_PROPOSAL_THINKING = 'Ayla denkt na over je stappen…';
 export const PLAN_PROPOSAL_FAILED = 'Ayla kon nu geen stappen voorstellen. Probeer het opnieuw.';
@@ -49,14 +54,20 @@ export function planProposalReads(evidence: number, hasVacancy: boolean) {
   const seen =
     evidence === 0
       ? 'Ze ziet geen bewijs uit je kluis: daar gaf je geen toestemming voor.'
-      : `Van je kluis ziet ze alleen de titels van de ${evidence === 1 ? '1 bewijsstuk' : `${evidence} bewijsstukken`} die ze mag bekijken.`;
-  return `Ayla gebruikt de naam en het doel van je plan${hasVacancy ? ' en de vacature waar het om gaat' : ''}. ${seen} Er wordt niets toegevoegd tot jij kiest.`;
+      : evidence === 1
+        ? 'Van je kluis ziet ze alleen de titels van de 1 bewijsstuk die ze mag bekijken.'
+        : `Van je kluis ziet ze alleen de titels van de ${evidence} bewijsstukken die ze mag bekijken.`;
+  return hasVacancy
+    ? `Ayla gebruikt de naam en het doel van je plan en de vacature waar het om gaat. ${seen} Er wordt niets toegevoegd tot jij kiest.`
+    : `Ayla gebruikt de naam en het doel van je plan. ${seen} Er wordt niets toegevoegd tot jij kiest.`;
 }
 export const PLAN_VACANCY_MAKE = 'Maak een plan voor deze vacature';
 export const PLAN_VACANCY_OPEN = 'Open je plan voor deze vacature';
 export function planVacancyHint(missing: number) {
   if (missing === 0) return 'Stappen van de vacature lezen tot het gesprek oefenen.';
-  return `Met een stap voor ${missing === 1 ? 'wat je nog mist' : `elk van de ${Math.min(missing, 3)} dingen die je nog mist`}, je cv en brief, en het gesprek.`;
+  return missing === 1
+    ? 'Met een stap voor wat je nog mist, je cv en brief, en het gesprek.'
+    : `Met een stap voor elk van de ${Math.min(missing, 3)} dingen die je nog mist, je cv en brief, en het gesprek.`;
 }
 export const PLAN_PRACTISE_TALK = 'Oefen het gesprek met Ayla';
 export const PLAN_PROJECT = 'Project';
@@ -98,10 +109,45 @@ export const PLAN_STEP_ACTIONS = (title: string) => `Wat wil je doen met ${title
 export const PLAN_PROGRESS = (done: number, total: number) => `${done} van ${total}`;
 export const PLAN_PROGRESS_DONE = (done: number, total: number) => `${done} van ${total} afgerond`;
 export const PLAN_STEP_NUMBER = (current: number, total: number) => `Stap ${current} van ${total}`;
+/** Under a step: its deadline and the evidence that shows it, such as "Voor 15 dec. · 1 bewijsstuk" (iOS stepExtras). */
+export function planStepExtras(step: PlanStep, locale = 'nl-NL'): string | null {
+  const parts: string[] = [];
+  const due = /^(\d{4})-(\d{2})-(\d{2})$/.exec(step.metadata.due ?? '');
+  if (due) {
+    const date = new Date(Number(due[1]), Number(due[2]) - 1, Number(due[3]));
+    parts.push(`Voor ${new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(date)}`);
+  }
+  const count = step.metadata.evidenceIDs?.split(',').filter(Boolean).length ?? 0;
+  if (count) parts.push(count === 1 ? '1 bewijsstuk' : `${count} bewijsstukken`);
+  return parts.length ? parts.join(' · ') : null;
+}
 export const PLAN_STEP_COUNT = (count: number) => (count === 1 ? '1 stap' : `${count} stappen`);
 export const PLAN_CONVERSATION_COUNT = (count: number) => (count === 1 ? '1 gesprek' : `${count} gesprekken`);
 export const PLAN_STEP_PROMPT = (title: string) => `Help me met de stap "${title}".`;
 export const PLAN_UNTITLED_CONVERSATION = (index: number) => `Gesprek ${index}`;
+
+// The plan of the open chat, in the chat panel in the place of the chats (on iOS the Dynamic Bar).
+export const PLAN_STEP_FINISHED = 'Stap afgerond';
+
+// "Plan toevoegen" with the plus button (iOS PlanPickerSheet).
+export const PLAN_CHOOSE = 'Kies een plan';
+export const PLAN_CHOOSE_HINT = 'Ayla helpt je in deze chat met de stappen van het plan.';
+export const PLAN_CURRENT = 'Nu in deze chat';
+export const PLAN_MAKING = 'Ayla maakt je plan…';
+// The pill above the steps in the chat panel, to the chats and back.
+export const PLAN_TO_CHATS = 'Chats';
+export const PLAN_TO_CHATS_LABEL = 'Naar je chats';
+export const PLAN_TO_STEPS = 'Stappen';
+export const PLAN_TO_STEPS_LABEL = (name: string) => `Naar de stappen van ${name}`;
+
+// Ayla's proposal to change the plan, under her answer (iOS AylaPlanEditCard).
+export const PLAN_EDIT_TITLE = 'Zo haal je je doel beter';
+export const PLAN_EDIT_APPLY = 'Pas plan aan';
+export const PLAN_EDIT_DONE = 'Plan aangepast';
+export const PLAN_EDIT_NOT_YET = 'Nog niet';
+export const PLAN_EDIT_OPS = { add: 'Nieuwe stap', remove: 'Kan weg', move: 'Verplaatsen' } as const;
+export const PLAN_EDIT_AT_START = 'aan het begin';
+export const PLAN_EDIT_AFTER = (title: string) => `na ${title}`;
 
 export const PLAN_STATUS: Record<PlanStepStatus, string> = {
   upcoming: 'nog te doen',

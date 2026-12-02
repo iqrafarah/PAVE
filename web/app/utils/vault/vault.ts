@@ -1,4 +1,5 @@
 import { PERSONAL_THEMES } from '~/utils/settings/settingsMessages';
+import { paveFormat, paveLocale } from '~/utils/settings/language';
 import type {
   VaultFileRole,
   VaultFilter,
@@ -19,6 +20,8 @@ import type {
 // The rules of the vault, the same as on iOS (PAVECore/Vault and Features/Vault/VaultStyle.swift).
 
 const ICONS = '/images/vault/icons';
+// The iOS assets (public/images/icons), by their asset name.
+const ASSETS = '/images/icons';
 
 export const VAULT_CATEGORIES: VaultItemCategory[] = [
   'diplomas',
@@ -47,18 +50,18 @@ export const VAULT_CATEGORY_PLURALS: Record<VaultItemCategory, string> = {
   other: 'Overige',
 };
 
-/** The filled icon on the folder tiles, as in the design. */
+/** The icon of a kind of evidence (iOS VaultCategory.icon), where it stands without a folder around it. */
 export const CATEGORY_FOLDER_ICONS: Record<VaultItemCategory, string> = {
-  diplomas: `${ICONS}/AcademicCapSolid.svg`,
-  certificates: `${ICONS}/CheckBadgeSolid.svg`,
-  badges: `${ICONS}/StarSolid.svg`,
-  projects: `${ICONS}/WrenchScrewdriverSolid.svg`,
-  workExperience: `${ICONS}/BriefcaseSolid.svg`,
-  internships: `${ICONS}/BuildingOfficeSolid.svg`,
-  skills: `${ICONS}/PaintBrushSolid.svg`,
-  feedback: `${ICONS}/ChatBubbleLeftEllipsisSolid.svg`,
-  reflections: `${ICONS}/DocumentTextSolid.svg`,
-  other: `${ICONS}/FolderClosedSolid.svg`,
+  diplomas: `${ASSETS}/IconAcademicCapSolid.svg`,
+  certificates: `${ASSETS}/IconCheckBadgeSolid.svg`,
+  badges: `${ASSETS}/IconStar.svg`,
+  projects: `${ASSETS}/IconWrenchScrewdriverSolid.svg`,
+  workExperience: `${ASSETS}/IconBriefcaseSolid.svg`,
+  internships: `${ASSETS}/IconBuildingOfficeSolid.svg`,
+  skills: `${ASSETS}/IconPaintBrush.svg`,
+  feedback: `${ASSETS}/IconChatBubbleLeftEllipsisSolid.svg`,
+  reflections: `${ASSETS}/IconDocumentText.svg`,
+  other: `${ASSETS}/IconFolderSolid.svg`,
 };
 
 /** The coloured band on top of a card (iOS VaultCategory.tint). */
@@ -75,12 +78,16 @@ export const CATEGORY_TINTS: Record<VaultItemCategory, string> = {
   other: 'bg-card-tint-lavender',
 };
 
-export const VAULT_STATUSES: VaultStatus[] = ['verified', 'toVerify', 'rejected'];
+// In the order of iOS (VaultItem.Status.allCases).
+export const VAULT_STATUSES: VaultStatus[] = ['toVerify', 'verified', 'rejected'];
 
-export const VAULT_STATUS_STYLES: Record<VaultStatus, { icon: string; className: string }> = {
-  verified: { icon: '/images/vault/status-verified.svg', className: 'bg-status-verified-surface text-brand' },
-  toVerify: { icon: `${ICONS}/ClockSolid.svg`, className: 'bg-status-pending-surface text-status-pending' },
-  rejected: { icon: '/images/vault/status-rejected.svg', className: 'bg-status-rejected-surface text-status-rejected' },
+// Each status its own look, so they cannot be mixed up (iOS VaultStyle): "Niet geverifieerd" is quiet grey with an empty
+// seal, because nothing is happening yet; only "Wordt geverifieerd" has the orange clock of waiting.
+export const VAULT_STATUS_STYLES: Record<VaultStatus | 'awaiting', { icon: string; className: string }> = {
+  verified: { icon: `${ASSETS}/IconCheckBadgeSolid.svg`, className: 'bg-status-verified-surface text-brand' },
+  toVerify: { icon: `${ASSETS}/IconCheckBadgeOutline.svg`, className: 'bg-tile text-subtle' },
+  awaiting: { icon: `${ASSETS}/IconClockSolid.svg`, className: 'bg-status-pending-surface text-status-pending' },
+  rejected: { icon: `${ASSETS}/IconExclamationCircleSolid.svg`, className: 'bg-status-rejected-surface text-status-rejected' },
 };
 
 export const VAULT_ORIGINS: VaultOrigin[] = ['own', 'organisation', 'ayla'];
@@ -122,6 +129,26 @@ export const VAULT_FOLDER_ICONS: Record<VaultFolderIcon, string> = {
   'document-text': `${ICONS}/DocumentTextSolid.svg`,
   'user-group': `${ICONS}/UserGroupSolid.svg`,
   trophy: `${ICONS}/TrophySolid.svg`,
+};
+
+/** The outline icons of your folders (iOS VaultFolderIcon.image): on the tiles, the header of an open folder and in lists. */
+export const VAULT_FOLDER_OUTLINE_ICONS: Record<VaultFolderIcon, string> = {
+  folder: `${ASSETS}/IconFolderOutline.svg`,
+  briefcase: `${ASSETS}/IconBriefcaseOutline.svg`,
+  'academic-cap': `${ASSETS}/IconAcademicCapOutline.svg`,
+  'check-badge': `${ASSETS}/IconCheckBadgeOutline.svg`,
+  'wrench-screwdriver': `${ASSETS}/IconWrenchScrewdriverOutline.svg`,
+  'chat-bubble-left-ellipsis': `${ASSETS}/IconChatBubbleLeftEllipsisOutline.svg`,
+  star: `${ASSETS}/IconStarOutline.svg`,
+  heart: `${ASSETS}/IconHeartOutline.svg`,
+  'code-bracket': `${ASSETS}/IconCodeBracketOutline.svg`,
+  'light-bulb': `${ASSETS}/IconLightBulbOutline.svg`,
+  'rocket-launch': `${ASSETS}/IconRocketLaunchOutline.svg`,
+  'globe-europe-africa': `${ASSETS}/IconGlobeEuropeAfricaOutline.svg`,
+  'paint-brush': `${ASSETS}/IconPaintBrushOutline.svg`,
+  'document-text': `${ASSETS}/IconDocumentTextOutline.svg`,
+  'user-group': `${ASSETS}/IconUserGroupOutline.svg`,
+  trophy: `${ASSETS}/IconTrophyOutline.svg`,
 };
 
 export function isFolderHex(color: string): color is VaultFolderHex {
@@ -166,30 +193,43 @@ export function folderStyle(folder: VaultFolder, fallback: VaultFolderColorChoic
 
 const MONTHS = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
 
-/** "mrt 2025", the way dates are written on vault cards. */
-export function monthAndYear(day: string) {
-  const [year, month] = day.split('-').map(Number);
-  return `${MONTHS[(month ?? 1) - 1]} ${year}`;
+/** "mrt 2025", the way dates are written on vault cards; "Mar 2025" in another locale. */
+export function monthAndYear(day: string, locale = 'nl-NL') {
+  const [year = 2000, month = 1] = day.split('-').map(Number);
+  if (locale.startsWith('nl')) return `${MONTHS[month - 1]} ${year}`;
+  return new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(Date.UTC(year, month - 1, 1));
 }
 
-/** "3 mrt 2025". */
+/** "3 mrt 2025", in the language PAVE is shown in. */
 export function fullDay(day: string) {
-  return `${Number(day.slice(8, 10))} ${monthAndYear(day)}`;
+  return `${Number(day.slice(8, 10))} ${monthAndYear(day, paveLocale())}`;
 }
 
-/** "mrt 2025 - dec 2025", "nov 2025 - nu" or "jun 2025". */
-export function itemPeriod(item: Pick<VaultItem, 'startDate' | 'endDate' | 'issuedOn' | 'isCurrent'>) {
+type PeriodItem = Pick<VaultItem, 'startDate' | 'endDate' | 'issuedOn' | 'isCurrent'>;
+
+function period(item: PeriodItem, month: (day: string) => string, untilNow: (start: string) => string) {
   const { startDate: start, issuedOn } = item;
   const end = item.isCurrent ? null : item.endDate;
-  if (issuedOn && !start && !item.endDate) return monthAndYear(issuedOn);
-  if (start && item.isCurrent) return `${monthAndYear(start)} - nu`;
+  if (issuedOn && !start && !item.endDate) return month(issuedOn);
+  if (start && item.isCurrent) return untilNow(month(start));
   if (start && end) {
-    const [from, to] = [monthAndYear(start), monthAndYear(end)];
+    const [from, to] = [month(start), month(end)];
     return from === to ? from : `${from} - ${to}`;
   }
-  if (start) return `vanaf ${monthAndYear(start)}`;
-  if (end) return `tot ${monthAndYear(end)}`;
-  return issuedOn ? monthAndYear(issuedOn) : null;
+  if (start) return `vanaf ${month(start)}`;
+  if (end) return `tot ${month(end)}`;
+  return issuedOn ? month(issuedOn) : null;
+}
+
+/** "mrt 2025 - dec 2025", "nov 2025 - nu" or "jun 2025". Always Dutch, as it goes onto a cv; use shownItemPeriod on screen. */
+export function itemPeriod(item: PeriodItem) {
+  return period(item, (day) => monthAndYear(day), (start) => `${start} - nu`);
+}
+
+/** itemPeriod in the language PAVE is shown in: "Nov 2025 - now". */
+export function shownItemPeriod(item: PeriodItem) {
+  const locale = paveLocale();
+  return period(item, (day) => monthAndYear(day, locale), (start) => paveFormat('%@ - nu', start));
 }
 
 /** "Pixelwerk, Eindhoven". */
@@ -199,7 +239,7 @@ export function itemPlace(item: Pick<VaultItem, 'organisationName' | 'organisati
 }
 
 /**
- * Every item can be changed (migration 20261112120000). A confirmed one then goes back to "Niet bevestigd" until it is
+ * Every item can be changed (migration 20261112120000). A confirmed one then goes back to "Niet geverifieerd" until it is
  * confirmed again, so the app says so first (iOS changeNeedsReconfirmation).
  */
 export function needsReconfirmation(item: VaultItem) {
@@ -330,7 +370,7 @@ export function buildShelves(items: VaultItem[], folders: VaultFolder[], fallbac
     const style = folderStyle(folder, fallback);
     return {
       folder,
-      iconSrc: VAULT_FOLDER_ICONS[style.icon],
+      iconSrc: VAULT_FOLDER_OUTLINE_ICONS[style.icon],
       hex: style.hex,
       surface: style.surface,
       iconColor: style.iconColor,

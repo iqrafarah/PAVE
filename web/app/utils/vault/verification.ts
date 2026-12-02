@@ -7,7 +7,7 @@ import {
   REQUEST_SHARED_SKILLS,
 } from './verificationMessages';
 
-/** A request is open: shown as "In afwachting", and a new one cannot be sent until it is decided. */
+/** A request is open: shown as "Wordt geverifieerd", and a new one cannot be sent until it is decided. */
 export function isAwaitingReview(item: VaultItem) {
   return item.status === 'toVerify' && item.lastRequest?.status === 'pending';
 }
@@ -19,9 +19,12 @@ export function rejectionReason(item: VaultItem) {
   return reason || null;
 }
 
-/** Confirmed evidence first has to change; while a request is open the reviewer decides first. */
+/**
+ * Confirmed evidence first has to change; while a request is open the reviewer decides first. Archived evidence is put
+ * back first: the request window only knows the evidence in the vault.
+ */
 export function canRequestConfirmation(item: VaultItem) {
-  return item.status !== 'verified' && !isAwaitingReview(item);
+  return item.status !== 'verified' && !isAwaitingReview(item) && !item.archivedAt;
 }
 
 /** For comparing names: case, accents and extra spaces do not count (iOS VaultConfirmationRequest.normalised). */

@@ -68,6 +68,9 @@ struct VacanciesScreen: View {
             .scrollIndicators(.hidden)
             .background(Color.canvas.ignoresSafeArea())
             .mainScreenToolbar(MainDestination.vacancies.title, onShowMenu: onShowMenu)
+            // Knopmodus: the tab changes as you swipe; swipe through its vacancies and press to open one; a press
+            // without a choice lets Ayla search.
+            .cameraControlMenus("vacancies", menus: cameraMenus, press: model.isAvailable ? { onRequest(.search) } : nil, pressTitle: "zoeken met Ayla")
             // An application opens as a page here, next to the menu on a wide screen, with back instead of a cross.
             .navigationDestination(isPresented: Binding(get: { application != nil }, set: { if !$0 { application = nil } })) {
                 if let studio = application {
@@ -124,6 +127,33 @@ struct VacanciesScreen: View {
     }
 
     /// The studio opens over this page, so closing it comes back here and not to the chat.
+    private var cameraMenus: [CameraMenu] {
+        let tabs: [(VacancyList.Tab, String)] = [(.found, AylaMessages.vacancyFound), (.saved, AylaMessages.vacancySavedLabel), (.applications, AylaMessages.vacancyApplicationsTab)]
+        var menus = [CameraMenu(
+            id: "vacancies-tab", title: "Tabblad", symbol: "square.stack", items: tabs.map(\.1),
+            selected: tabs.firstIndex { $0.0 == tab } ?? 0,
+            onSwipe: { index in if tabs.indices.contains(index) { withAnimation(.snappy(duration: 0.2)) { tab = tabs[index].0 } } }
+        )]
+        let shown: [Vacancy] = switch tab {
+        case .found: latest.vacancies
+        case .saved: model.savedVacancies.map(\.vacancy)
+        case .applications: ApplicationStore().all().map(\.vacancy)
+        }
+        if !shown.isEmpty {
+            let isApplications = tab == .applications
+            menus.append(CameraMenu(
+                id: "vacancies-list", title: MainDestination.vacancies.title, symbol: "briefcase",
+                items: shown.prefix(25).map { "\($0.title) · \($0.company)" }, keys: shown.prefix(25).map(\.id),
+                onPress: { index in
+                    guard shown.indices.contains(index) else { return }
+                    if isApplications { openApplication(shown[index]) } else { opened = shown[index] }
+                },
+                pressTitle: "openen"
+            ))
+        }
+        return menus
+    }
+
     private func openApplication(_ vacancy: Vacancy) {
         guard let vault else { return onRequest(.application(vacancy)) }
         guard !isOpening else { return }

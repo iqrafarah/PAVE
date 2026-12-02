@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { PaveAssetIconName } from '~/utils/icons/paveAssetIcons';
 // The rail on wide screens: the same places and icons as the menu on small screens and on the iPhone
 // (MAIN_PLACES, the Figma icons from the iPhone app). The PAVE logo opens the chat history.
 const route = useRoute();
@@ -65,7 +66,7 @@ function hasPage(path: string) {
           :class="isPlaceActive(place, route.path) ? 'bg-brand text-white' : 'bg-tile text-brand'"
           class="flex h-9.5 w-10.25 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-brand"
         >
-          <LayoutPaveIcon v-if="place.icon !== 'ayla'" :name="placeIcon(place, route.path)" class="size-5" />
+          <PaveAssetIcon v-if="place.icon !== 'ayla'" :name="place.icon as PaveAssetIconName" class="size-5" />
           <span class="sr-only">{{ place.label }}</span>
         </NuxtLink>
         <button
@@ -75,7 +76,7 @@ function hasPage(path: string) {
           :title="`${place.label}: ${AYLA_NOT_AVAILABLE_YET}`"
           class="flex h-9.5 w-10.25 cursor-not-allowed items-center justify-center rounded-lg bg-tile text-heading"
         >
-          <LayoutPaveIcon v-if="place.icon !== 'ayla'" :name="placeIcon(place, route.path)" class="size-5" />
+          <PaveAssetIcon v-if="place.icon !== 'ayla'" :name="place.icon as PaveAssetIconName" class="size-5" />
           <span class="sr-only">{{ place.label }} ({{ AYLA_NOT_AVAILABLE_YET }})</span>
         </button>
       </li>
@@ -89,7 +90,7 @@ function hasPage(path: string) {
         class="flex size-9 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         :title="SETTINGS_TITLE"
       >
-        <LayoutPaveIcon name="settings" class="size-6" />
+        <PaveAssetIcon name="IconSettings" class="size-6" />
         <span class="sr-only">{{ SETTINGS_TITLE }}</span>
       </NuxtLink>
       <NuxtLink
@@ -99,7 +100,7 @@ function hasPage(path: string) {
         :class="route.path === '/meldingen' ? 'bg-brand text-white' : 'bg-tile text-brand'"
         class="relative flex size-9 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
-        <LayoutPaveIcon name="bell" class="size-5" />
+        <PaveAssetIcon name="IconBellSolid" class="size-5" />
         <span class="sr-only">{{ notificationsLabel }}</span>
         <NotificationBellBadge />
       </NuxtLink>

@@ -20,6 +20,8 @@ export default defineNuxtRouteMiddleware(async (to) => {
   if (to.path === LOGIN_PATH) return navigateTo(getMfaPath(status));
 
   if (status === 'complete') {
+    // Halfway a password reset the new password comes first, as on iOS, where the reset cannot be left for PAVE.
+    if (useAuth().isPasswordReset.value) return to.path === SET_PASSWORD_PATH ? undefined : navigateTo(SET_PASSWORD_PATH);
     if (MFA_STEP_PATHS.includes(to.path)) return navigateTo(HOME_PATH);
     return;
   }

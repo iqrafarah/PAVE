@@ -21,13 +21,13 @@ onMounted(() => {
       :to="{ path: '/plan', query: { plan: plan.id } }"
       class="flex items-center gap-3 rounded-2xl border border-card-line bg-white p-3.5 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
     >
-      <VaultIcon src="/images/plan/general.svg" class="size-4 shrink-0 text-brand" />
+      <PaveAssetIcon name="IconMapSolid" class="size-4 text-brand" />
       <span class="flex min-w-0 flex-1 flex-col gap-1.5">
         <span translate="no" class="truncate text-sm font-semibold text-heading">{{ plan.name }}</span>
         <PlanProgressBar :progress="planProgress(plan)" :label="PLAN_PROGRESS_DONE(doneCount(plan), totalCount(plan))" />
         <span class="text-xs text-subtle">{{ PLAN_PROGRESS(doneCount(plan), totalCount(plan)) }} stappen afgerond</span>
       </span>
-      <LayoutPaveIcon name="chevronRight" class="size-3 shrink-0 text-subtle" />
+      <PaveAssetIcon name="IconChevronRightSolid" class="size-3 text-subtle" />
     </NuxtLink>
   </section>
 </template>

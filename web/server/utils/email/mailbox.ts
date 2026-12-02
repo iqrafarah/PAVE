@@ -101,10 +101,16 @@ export async function verifyLogin(address: string, password: string) {
   throw new MailError('wrong_password');
 }
 
+/**
+ * The folder iCloud itself marks for this use, as iOS does (ICloudMailbox.findSentFolder); then one of iCloud's own
+ * names. A folder that only looks like it by name (imapflow guesses "daafheijnekamp@gmail.com/Sent", a leftover of
+ * another account) comes last: taking it made every message in it count as one you wrote.
+ */
 function findFolder(folders: ListResponse[], specialUse: string, names: string[]) {
   return (
-    folders.find((folder) => folder.specialUse === specialUse)?.path ??
+    folders.find((folder) => folder.specialUse === specialUse && folder.specialUseSource === 'extension')?.path ??
     folders.find((folder) => names.some((name) => name.toLowerCase() === folder.path.toLowerCase()))?.path ??
+    folders.find((folder) => folder.specialUse === specialUse)?.path ??
     null
   );
 }

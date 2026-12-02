@@ -2,7 +2,7 @@
 import type { VaultItem } from '~/types/vault';
 import type { ValidationContact, ValidationFilters, ValidationOrganizationKind, ValidationPlace } from '~/types/verification';
 
-// "Bevestiging aanvragen", as iOS VaultRequestConfirmationSheet: the evidence and what comes with it on top, then the
+// "Laten verifiëren", as iOS VaultRequestConfirmationSheet: the evidence and what comes with it on top, then the
 // organisation with one of its locations ("McDonald's · Westermarkt, Tilburg": from an earlier request or the evidence
 // by ID, a "Bedoel je …?" from the typed name, or found with the search and its kinds), then one person there from
 // those who may confirm this kind of evidence, with their photo, and the button with the name.
@@ -40,7 +40,7 @@ const isOpen = computed({
     else emit('close');
   },
 });
-const period = computed(() => (item.value ? itemPeriod(item.value) : null));
+const period = computed(() => (item.value ? shownItemPeriod(item.value) : null));
 const shared = computed(() => (item.value ? sharedLine(item.value) : null));
 const errorMessage = computed(() => sendError.value ?? form.directoryError.value);
 const sendTitle = computed(() => {
@@ -128,7 +128,7 @@ watch(
     <!-- Sent: the green seal, who decides and what happens next. -->
     <div v-if="isSent" class="flex flex-col items-center gap-4 py-10 text-center" role="status">
       <span class="flex size-18 items-center justify-center rounded-full bg-tint text-brand" aria-hidden="true">
-        <VaultIcon src="/images/vault/status-verified.svg" class="size-8" />
+        <PaveAssetIcon name="IconCheckBadgeSolid" class="size-8" />
       </span>
       <h3 class="font-heading text-xl font-semibold text-heading">{{ REQUEST_SENT_TITLE }}</h3>
       <p class="max-w-95 text-sm font-medium text-subtle">{{ REQUEST_SENT_MESSAGE(form.contact.value?.name ?? null) }}</p>
@@ -137,7 +137,7 @@ watch(
     <!-- The organisation search (iOS VaultOrganizationSearchSheet): a name, Alles or one kind, a page at a time. -->
     <div v-else-if="choosesOrganization" class="flex flex-col gap-3">
       <label :for="ids.organizationSearch" class="flex h-11 items-center gap-2 rounded-field border border-field-line bg-white px-3 has-focus-visible:border-brand">
-        <LayoutPaveIcon name="search" class="size-4 shrink-0 text-subtle" />
+        <PaveAssetIcon name="IconSearch" class="size-4 shrink-0 text-subtle" />
         <span class="sr-only">{{ REQUEST_ORGANISATION_PROMPT }}</span>
         <input
           :id="ids.organizationSearch"
@@ -167,14 +167,14 @@ watch(
       </p>
       <LayoutEmptyState
         v-else-if="form.placesFailed.value"
-        icon="search"
+        icon="IconSignalSlash"
         :title="REQUEST_ORGANISATION_FAILED_TITLE"
         :message="REQUEST_ORGANISATION_FAILED_MESSAGE"
         class="py-6"
       />
       <LayoutEmptyState
         v-else-if="!form.places.value.length"
-        icon="search"
+        icon="IconBuildingOfficeSolid"
         :title="REQUEST_ORGANISATION_NONE_TITLE"
         :message="REQUEST_ORGANISATION_NONE_MESSAGE"
         class="py-6"
@@ -188,13 +188,13 @@ watch(
             class="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
             @click="chooseOrganization(entry)"
           >
-            <VaultLogo :name="entry.organizationName" :logo-url="entry.logoUrl" :size="34" />
+            <VaultLogo :name="entry.organizationName" :logo-url="entry.logoUrl" :size="34" looks-up />
             <span class="flex min-w-0 flex-1 flex-col gap-0.5">
               <span class="text-sm font-medium text-heading">{{ entry.organizationName }}</span>
               <span class="text-xs text-subtle">{{ placeDetails(entry, !form.placeKind.value) }}</span>
               <span v-if="entry.address" class="truncate text-xs text-subtle">{{ entry.address }}</span>
             </span>
-            <LayoutIcon v-if="form.place.value?.locationId === entry.locationId" name="check" class="size-4 shrink-0 text-brand" />
+            <PaveAssetIcon v-if="form.place.value?.locationId === entry.locationId" name="IconCheck" class="size-4 shrink-0 text-brand" />
           </button>
         </li>
       </ul>
@@ -219,7 +219,7 @@ watch(
         <div class="flex min-w-0 flex-col gap-1">
           <p translate="no" class="line-clamp-2 text-sm font-semibold text-heading">{{ item.title }}</p>
           <p v-if="period" class="flex items-center gap-1.5 text-xs font-medium text-heading">
-            <VaultIcon src="/images/vault/calendar.svg" class="size-4 shrink-0 text-subtle" />{{ period }}
+            <PaveAssetIcon name="IconCalendarDaysSolid" class="size-4 shrink-0 text-subtle" />{{ period }}
           </p>
           <p v-if="shared" class="text-xs text-subtle">{{ shared }}</p>
         </div>
@@ -228,7 +228,7 @@ watch(
       <section :aria-labelledby="ids.organization" :class="sectionCard">
         <h3 :id="ids.organization" :class="sectionTitle">{{ REQUEST_ORGANISATION }}</h3>
         <div v-if="form.place.value" class="flex items-center gap-3">
-          <VaultLogo :name="form.place.value.organizationName" :logo-url="form.place.value.logoUrl" :size="40" />
+          <VaultLogo :name="form.place.value.organizationName" :logo-url="form.place.value.logoUrl" :size="40" looks-up />
           <span class="flex min-w-0 flex-1 flex-col gap-0.5">
             <span class="line-clamp-2 text-sm font-semibold text-heading">{{ form.place.value.organizationName }}</span>
             <span class="line-clamp-2 text-xs text-subtle">{{ placeDetails(form.place.value) }}</span>
@@ -241,7 +241,7 @@ watch(
         <p v-else-if="form.isStarting.value" role="status" class="py-1.5 text-sm text-subtle">{{ REQUEST_LOADING }}</p>
         <template v-else>
           <div v-if="form.suggestion.value" class="flex items-center gap-3">
-            <VaultLogo :name="form.suggestion.value.organizationName" :logo-url="form.suggestion.value.logoUrl" :size="40" />
+            <VaultLogo :name="form.suggestion.value.organizationName" :logo-url="form.suggestion.value.logoUrl" :size="40" looks-up />
             <span class="flex min-w-0 flex-1 flex-col gap-0.5">
               <span class="line-clamp-2 text-sm font-semibold text-heading">{{ REQUEST_SUGGESTION(form.suggestion.value.organizationName) }}</span>
               <span class="line-clamp-2 text-xs text-subtle">{{ placeDetails(form.suggestion.value) }}</span>
@@ -262,7 +262,7 @@ watch(
             class="flex h-12 items-center gap-2.5 rounded-xl border border-card-border bg-white px-3.5 text-left text-sm font-medium text-subtle hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand aria-invalid:border-danger"
             @click="openOrganizationSearch"
           >
-            <LayoutPaveIcon name="search" class="size-4 shrink-0" />
+            <PaveAssetIcon name="IconSearch" class="size-4 shrink-0" />
             <span class="truncate">{{ searchTitle }}</span>
           </button>
         </template>
@@ -290,7 +290,7 @@ watch(
 
         <template v-else>
           <label :for="ids.contactSearch" class="flex h-11 items-center gap-2 rounded-field border border-field-line bg-white px-3 has-focus-visible:border-brand">
-            <LayoutPaveIcon name="search" class="size-4 shrink-0 text-subtle" />
+            <PaveAssetIcon name="IconSearch" class="size-4 shrink-0 text-subtle" />
             <span class="sr-only">{{ REQUEST_CONTACT_SEARCH }}</span>
             <input
               :id="ids.contactSearch"
@@ -318,7 +318,7 @@ watch(
                 <option value="">{{ field.all }}</option>
                 <option v-for="option in field.options" :key="option.value" :value="option.value">{{ option.label }}</option>
               </select>
-              <LayoutIcon name="chevronDown" class="pointer-events-none absolute right-2 size-3 text-subtle" />
+              <PaveAssetIcon name="IconChevronDown" class="pointer-events-none absolute right-2 size-3 text-subtle" />
             </label>
           </div>
 

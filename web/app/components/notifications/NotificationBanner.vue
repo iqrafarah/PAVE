@@ -56,7 +56,7 @@ onBeforeUnmount(() => clearTimeout(timer));
       class="flex size-9 shrink-0 items-center justify-center rounded-lg text-subtle hover:bg-surface hover:text-heading focus-visible:outline-2 focus-visible:outline-brand"
       @click="emit('dismiss')"
     >
-      <LayoutIcon name="close" class="size-4" />
+      <PaveAssetIcon name="IconXMark" class="size-4" />
     </button>
   </div>
 </template>

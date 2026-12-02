@@ -46,24 +46,24 @@ const filterTab = 'flex h-9 items-center gap-1 rounded-lg px-2.5 text-[0.9375rem
 
     <div class="flex flex-wrap items-center gap-1.5">
       <label :for="searchId" class="flex h-9 w-64 items-center gap-2 rounded-field border border-toolbar-line bg-surface px-2.5 has-focus-visible:border-brand max-sm:w-full">
-        <LayoutPaveIcon name="search" class="size-4 shrink-0 text-subtle" />
+        <PaveAssetIcon name="IconSearch" class="size-4 shrink-0 text-subtle" />
         <span class="sr-only">{{ NOTIFICATIONS_SEARCH }}</span>
         <input :id="searchId" v-model="searchText" type="search" :placeholder="NOTIFICATIONS_SEARCH" class="min-w-0 flex-1 bg-transparent text-sm text-heading outline-none placeholder:text-subtle" />
       </label>
       <button v-if="hasEmail" type="button" :class="textButton" @click="emit('compose')">
-        <LayoutPaveIcon name="compose" class="size-4" />
+        <PaveAssetIcon name="IconPencil" class="size-4" />
         {{ EMAIL_NEW_MESSAGE }}
       </button>
       <button v-if="showsEmail" type="button" :class="textButton" @click="emit('openEmail')">
-        <VaultIcon src="/images/notifications/envelope.svg" class="size-4" />
+        <PaveAssetIcon name="IconEnvelopeSolid" class="size-4" />
         {{ EMAIL_ACCOUNT_BUTTON }}
       </button>
       <button type="button" :class="textButton" :disabled="!unreadCount" :title="NOTIFICATIONS_MARK_ALL_READ_LABEL" @click="emit('markAllRead')">
-        <LayoutPaveIcon name="mailOpen" class="size-4" />
+        <PaveAssetIcon name="IconEnvelopeOpenSolid" class="size-4" />
         {{ NOTIFICATIONS_MARK_ALL_READ }}
       </button>
       <button v-if="trashCount" type="button" :class="textButton" @click="emit('openTrash')">
-        <LayoutPaveIcon name="trash" class="size-4" />
+        <PaveAssetIcon name="IconTrash" class="size-4" />
         {{ NOTIFICATIONS_TRASH }}
         <span class="text-xs text-subtle">{{ trashCount }}</span>
       </button>

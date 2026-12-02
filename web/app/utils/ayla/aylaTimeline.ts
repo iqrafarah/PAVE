@@ -1,4 +1,5 @@
 import { AYLA_TODAY, AYLA_YESTERDAY } from './aylaMessages';
+import { paveLocale } from '~/utils/settings/language';
 
 // Times in the chat, as on the iPhone (PAVECore AylaTimeline, AylaConversationSection and AylaChatRow.when).
 
@@ -10,12 +11,7 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const DAYS_IN_WEEK = 7;
 const DAYS_IN_LAST_WEEK_SECTION = 7;
 const DAYS_IN_LAST_MONTH_SECTION = 30;
-const LOCALE = 'nl-NL';
-
-const TIME_FORMAT = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-const WEEKDAY_FORMAT = new Intl.DateTimeFormat(LOCALE, { weekday: 'long' });
-const DAY_FORMAT = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' });
-const DAY_WITH_YEAR_FORMAT = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' });
+const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(paveLocale(), options);
 
 /** A date from the database, or null when there is none or it cannot be read. */
 export function readChatDate(value: string | null | undefined) {
@@ -34,19 +30,20 @@ function daysAgo(date: Date, now: Date) {
 }
 
 function formatTime(date: Date) {
-  return TIME_FORMAT.format(date);
+  return format({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(date);
 }
 
 function formatWeekday(date: Date) {
-  const weekday = WEEKDAY_FORMAT.format(date);
-  return weekday.charAt(0).toLocaleUpperCase(LOCALE) + weekday.slice(1);
+  const weekday = format({ weekday: 'long' }).format(date);
+  return weekday.charAt(0).toLocaleUpperCase(paveLocale()) + weekday.slice(1);
 }
 
 /** "3 nov", or "3 nov 2025" in another year. */
 function formatDay(date: Date, now: Date) {
   const isSameYear = date.getFullYear() === now.getFullYear();
-  const format = isSameYear ? DAY_FORMAT : DAY_WITH_YEAR_FORMAT;
-  return format.format(date).replaceAll('.', '');
+  return format({ day: 'numeric', month: 'short', year: isSameYear ? undefined : 'numeric' })
+    .format(date)
+    .replaceAll('.', '');
 }
 
 /** Whether a message at `date` gets a time above it: the first one, and any after a pause of 15 minutes or more. */

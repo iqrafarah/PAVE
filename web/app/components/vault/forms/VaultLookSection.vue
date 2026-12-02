@@ -48,14 +48,14 @@ const OPTIONS = [
 ];
 
 const LOGO_ACTIONS: VaultMenuOption[] = [
-  { id: 'reframe', label: VAULT_REFRAME, icon: '/images/vault/icons/Pencil.svg' },
-  { id: 'replace', label: VAULT_LOGO_REPLACE, icon: '/images/vault/icons/PhotoSolid.svg' },
-  { id: 'remove', label: VAULT_LOGO_REMOVE, icon: '/images/vault/icons/Trash.svg' },
+  { id: 'reframe', label: VAULT_REFRAME, icon: '/images/icons/IconPencilSolid.svg' },
+  { id: 'replace', label: VAULT_LOGO_REPLACE, icon: '/images/icons/IconPhotoSolid.svg' },
+  { id: 'remove', label: VAULT_LOGO_REMOVE, icon: '/images/icons/IconTrashSolid.svg' },
 ];
 const COVER_ACTIONS: VaultMenuOption[] = [
-  { id: 'reframe', label: VAULT_REFRAME, icon: '/images/vault/icons/Pencil.svg' },
-  { id: 'replace', label: VAULT_COVER_REPLACE, icon: '/images/vault/icons/PhotoSolid.svg' },
-  { id: 'remove', label: VAULT_COVER_REMOVE, icon: '/images/vault/icons/Trash.svg' },
+  { id: 'reframe', label: VAULT_REFRAME, icon: '/images/icons/IconPencilSolid.svg' },
+  { id: 'replace', label: VAULT_COVER_REPLACE, icon: '/images/icons/IconPhotoSolid.svg' },
+  { id: 'remove', label: VAULT_COVER_REMOVE, icon: '/images/icons/IconTrashSolid.svg' },
 ];
 
 const tint = useImageTint(() => (props.hasLogo || props.hasOrganisationLogo ? props.logoUrl : null));
@@ -164,7 +164,7 @@ function handleAction(role: Role, action: string) {
         class="flex size-16 shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed border-drop-line bg-drop text-brand hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         @click="logoInputRef?.click()"
       >
-        <VaultIcon src="/images/vault/icons/Plus.svg" class="size-6" />
+        <PaveAssetIcon name="IconPlus" class="size-6" />
       </button>
       <div class="flex min-w-0 flex-1 flex-col gap-1">
         <h3 class="text-base font-semibold text-heading">{{ VAULT_LOGO }}</h3>
@@ -207,7 +207,7 @@ function handleAction(role: Role, action: string) {
             @select="handleAction('cover', $event)"
           >
             <template #label>
-              <VaultIcon src="/images/vault/icons/Ellipsis.svg" class="size-5" />
+              <PaveAssetIcon name="IconEllipsis" class="size-5" />
               <span class="sr-only">{{ VAULT_COVER_ACTIONS }}</span>
             </template>
           </VaultMenu>

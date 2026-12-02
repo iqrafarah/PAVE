@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
-import { alreadySo, asksAboutShown, shownNames, asksForWork, asksToSave, moreThanOneRound, writesEnglish, announcesSearchOnly, answer, asksBeforeDoing, confirmable, declinedOffer, entriesSoFar, ownWords, vaultScope, bestFirst, sitesFromName, cleanActions, cleanTitle, effortFor, resultsMessage, siteFits, withLogos, consentAskSoFar, vacancySearchSoFar, withMatches, consentAskIn, endsWithOpenQuestion, partialText, titleFrom, toPastMessage, withAttachments, withoutConsentAsk, withoutRepeatedQuestion, namesPlan, mayMakePlan, saysStepIs } from '../brain.ts'
+import { wishIn, wishText, WISH_QUESTION, planForWish, wishPlanText, wishPlanChosen, wishLead, wishLookPurpose, alreadySo, asksAboutShown, asksToMakeApplication, vacancyInTalk, withoutLookingNow, shownNames, asksForWork, asksToSave, moreThanOneRound, writesEnglish, announcesSearchOnly, answer, asksBeforeDoing, confirmable, declinedOffer, entriesSoFar, ownWords, vaultScope, bestFirst, sitesFromName, cleanActions, cleanTitle, effortFor, resultsMessage, siteFits, withLogos, consentAskSoFar, vacancySearchSoFar, withMatches, consentAskIn, endsWithOpenQuestion, partialText, titleFrom, toPastMessage, withAttachments, withoutConsentAsk, withoutRepeatedQuestion, namesPlan, mayMakePlan, saysStepIs, WEB_ACTIONS } from '../brain.ts'
 import { needsConfirmation, parseRequest } from '../contract.ts'
 import { cleanPurpose, grantsWholeVault, revokesVault, saysNo, saysYes, vaultConsent } from '../consent.ts'
 import { MODELS, modelsFor, openRouterCompletion } from '../openrouter.ts'
@@ -833,8 +833,8 @@ test('items chosen for the conversation are all Ayla sees and searches with', as
   assert.deepEqual(statuses.at(-1), { kind: 'vacancyMatch', count: 1, withVault: true, chosen: 1 })
 })
 
-test('after a search without the vault Ayla asks to show what fits, with Kies zelf on the phone only', async () => {
-  for (const [device, labels] of [['phone', ['Ja', 'Kies zelf', 'Nee']], ['web', ['Ja', 'Nee']]] as const) {
+test('after a search without the vault Ayla asks to show what fits, with Kies zelf on the phone and the web', async () => {
+  for (const [device, labels] of [['phone', ['Ja', 'Kies zelf', 'Nee']], ['web', ['Ja', 'Kies zelf', 'Nee']]] as const) {
     const fake = model(
       say('', { vacancySearch: { what: 'junior developer', where: 'Eindhoven', also: null } }),
       say('Ik vond er een.', { askVault: 'te laten zien welke vacatures bij je passen' }),
@@ -947,11 +947,95 @@ test('what Ayla does in the app reaches the iPhone as checked actions, in order'
   assert.match(fake.calls[0][0].content, /Zeg nooit dat je iets\s+gedaan hebt als het niet in actions staat/)
 })
 
-test('the web gets no actions and is told so', async () => {
-  const fake = model(say('Dat staat bij Instellingen.', { actions: [{ do: 'setDisplayMode', value: 'dark', target: null }] }))
-  const reply = await answer({ request: { ...request, device: 'web' }, conversationId: 'c', history: [] }, { complete: fake.complete, newId: ids() })
-  assert.equal(reply.actions, undefined)
-  assert.match(fake.calls[0][0].content, /actions is altijd een lege lijst/)
+test('the web gets the actions it carries out itself, and no others', async () => {
+  const fake = model(say('Ik zet PAVE op donker.', { actions: [
+    { do: 'setDisplayMode', value: 'dark', target: null },
+    { do: 'summarizeMail', value: null, target: 'Hogeschool Utrecht' },
+    { do: 'setChatsInSearch', value: 'on', target: null },
+    { do: 'openFolder', value: null, target: 'Stages' },
+  ] }))
+  const reply = await answer({ request: { ...request, device: 'web', text: 'Zet donker aan en open mijn map Stages' }, conversationId: 'c', history: [] }, { complete: fake.complete, newId: ids() })
+  assert.deepEqual(reply.actions, [{ do: 'setDisplayMode', value: 'dark' }, { do: 'openFolder', target: 'Stages' }])
+  const prompt = fake.calls[0][0].content
+  assert.match(prompt, /Je kunt op de website van PAVE zelf dingen doen/)
+  assert.match(prompt, /agendabestand/)
+  // What only the iPhone carries out is not offered to the model on the web: iPhone search, and Ayla inside a mail.
+  for (const kind of ['summarizeMail', 'replyMail', 'setChatsInSearch']) {
+    assert.equal(WEB_ACTIONS.includes(kind as never), false, kind)
+    assert.doesNotMatch(prompt, new RegExp(`\\b${kind}\\b`), kind)
+  }
+  for (const kind of WEB_ACTIONS) assert.match(prompt, new RegExp(`\\b${kind}\\b`), kind)
+})
+
+test('on the web too, what cannot be undone waits for Ja, and what is already so is not done again', async () => {
+  const web = { ...request, device: 'web' as const }
+  assert.deepEqual(cleanActions([{ do: 'deleteEvidence', target: 'Eindstage' }, { do: 'allowAyla', value: 'on', target: 'PSM I' }, { do: 'allowAyla', value: 'off', target: 'PSM I' }], 'web'), [
+    { do: 'deleteEvidence', target: 'Eindstage', confirm: true }, { do: 'allowAyla', value: 'on', target: 'PSM I', confirm: true }, { do: 'allowAyla', value: 'off', target: 'PSM I' },
+  ])
+  const remove = model(say('Ik zet klaar dat Eindstage weggaat.', { actions: [{ do: 'deleteEvidence', value: null, target: 'Eindstage' }] }))
+  const asked = await answer({ request: { ...web, text: 'Verwijder mijn eindstage' }, conversationId: 'c', history: [] }, { complete: remove.complete, newId: ids() })
+  assert.match(asked.text, /Eindstage/)
+  assert.deepEqual(asked.question?.choices.map((c) => c.label), ['Ja', 'Nee'])
+  assert.deepEqual(asked.actions, [{ do: 'deleteEvidence', target: 'Eindstage', confirm: true }])
+  const dark = model(say('Ik zet donker aan.', { actions: [{ do: 'setDisplayMode', value: 'dark', target: null }] }))
+  const same = await answer({ request: { ...web, text: 'Zet donker aan', app: { displayMode: 'dark' } }, conversationId: 'c', history: [] }, { complete: dark.complete, newId: ids() })
+  assert.equal(same.actions, undefined)
+  assert.equal(same.text, 'Dat staat al zo.')
+  // Going on with a plan stays in the chat on the web as well; the page opens only when asked to see it.
+  const plan = model(say('We gaan verder met je plan.', { actions: [{ do: 'openPlan', value: null, target: 'Piloot worden' }] }))
+  const on = await answer({ request: { ...web, text: 'Kunnen we verder met mijn plan om piloot te worden?' }, conversationId: 'c', history: [] }, { complete: plan.complete, newId: ids() })
+  assert.deepEqual(on.actions, [{ do: 'workOnPlan', target: 'Piloot worden' }])
+})
+
+test('the web carries out vacancies, applications, sharing, mail, invitations and evidence files too, with the same Ja', async () => {
+  // Opening, setting up a screen to confirm yourself, and plan details happen at once, as on the iPhone.
+  assert.deepEqual(cleanActions([
+    { do: 'openVacancy', value: '2' }, { do: 'makeVacancyPlan', value: '1' }, { do: 'startPractice', target: 'Kade' },
+    { do: 'setApplicationStatus', value: 'sent', target: 'Kade' },
+  ], 'web'), [
+    { do: 'openVacancy', value: '2' }, { do: 'makeVacancyPlan', value: '1' }, { do: 'startPractice', target: 'Kade' },
+    { do: 'setApplicationStatus', value: 'sent', target: 'Kade' },
+  ])
+  assert.deepEqual(cleanActions([
+    { do: 'shareWith', value: 'Kade', target: '7' }, { do: 'stopSharing', value: 'Kade' }, { do: 'makeSelection', value: 'Voor IT', target: 'PSM I, Eindstage' },
+    { do: 'editEvidence', value: 'eind: 2026-06-30', target: 'Eindstage' },
+  ], 'web').map((action) => action.do), ['shareWith', 'stopSharing', 'makeSelection', 'editEvidence'])
+  assert.deepEqual(cleanActions([
+    { do: 'setStepDue', value: '2026-12-15', target: 'Cv bijwerken' }, { do: 'moveStep', value: 'first', target: 'Cv bijwerken' },
+    { do: 'linkEvidenceToStep', value: 'PSM I', target: 'Cursus' }, { do: 'openMail', target: 'Fontys' },
+  ], 'web').map((action) => action.do), ['setStepDue', 'moveStep', 'linkEvidenceToStep', 'openMail'])
+  assert.deepEqual(cleanActions([{ do: 'back' }, { do: 'close' }, { do: 'writeMail', value: 'Open dag', target: 'info@fontys.nl' }, { do: 'addTalkToCalendar', target: 'Kade' }], 'web'), [
+    { do: 'back' }, { do: 'close' }, { do: 'writeMail', value: 'Open dag', target: 'info@fontys.nl' }, { do: 'addTalkToCalendar', target: 'Kade' },
+  ])
+  // Answering an employer, reading files, attaching a file and a project source wait for Ja on the web as well.
+  assert.deepEqual(cleanActions([
+    { do: 'answerInvitation', value: 'yes', target: 'Kade' }, { do: 'readEvidence', target: 'Cijferlijst' },
+    { do: 'attachToEvidence', value: 'last', target: 'Eindstage' }, { do: 'addProjectSource', target: 'PSM I' },
+  ], 'web'), [
+    { do: 'answerInvitation', value: 'yes', target: 'Kade', confirm: true }, { do: 'readEvidence', target: 'Cijferlijst', confirm: true },
+    { do: 'attachToEvidence', value: 'last', target: 'Eindstage', confirm: true }, { do: 'addProjectSource', target: 'PSM I', confirm: true },
+  ])
+  const invite = model(say('Ik zet klaar dat je komt.', { actions: [{ do: 'answerInvitation', value: 'yes', target: 'Kade' }] }))
+  const asked = await answer(
+    { request: { ...request, device: 'web', text: 'Laat Kade weten dat ik kom', app: { invitations: ['Kade Logistiek: Planner, dinsdag 8 december om 10:00, wacht op je antwoord'] } }, conversationId: 'c', history: [] },
+    { complete: invite.complete, newId: ids() },
+  )
+  assert.equal(asked.text, 'Zal ik Kade laten weten dat je komt?')
+  assert.deepEqual(asked.actions, [{ do: 'answerInvitation', value: 'yes', target: 'Kade', confirm: true }])
+  // A vacancy is only saved when the user said so, on the web too.
+  const keep = model(say('Ik bewaar de eerste.', { actions: [{ do: 'saveVacancy', value: '1', target: null }] }))
+  const kept = await answer({ request: { ...request, device: 'web', text: 'Bewaar de eerste vacature' }, conversationId: 'c', history: [] }, { complete: keep.complete, newId: ids() })
+  assert.deepEqual(kept.actions, [{ do: 'saveVacancy', value: '1' }])
+  const prompt = keep.calls[0][0].content
+  assert.match(prompt, /bij answerInvitation, readEvidence, attachToEvidence en addProjectSource, en bij allowAyla met on, vraagt PAVE zelf Ja of Nee/)
+  assert.match(prompt, /Een mail samenvatten of een antwoord erop voorstellen kan op de website niet/)
+})
+
+test('on the web, an answer to someone who did not invite you opens that mail instead', async () => {
+  const fake = model(say('Ik zet het klaar.', { actions: [{ do: 'answerInvitation', target: 'Sanne', value: 'yes' }] }))
+  const reply = await answer({ request: { ...request, device: 'web', text: 'Antwoord Sanne dat ik dinsdag kan' }, conversationId: 'c', history: [] }, { complete: fake.complete, newId: ids() })
+  assert.deepEqual(reply.actions, [{ do: 'openMail', target: 'Sanne' }])
+  assert.equal(reply.question, undefined)
 })
 
 test('the Watch only sets up what the iPhone carries out, and asks Ja itself', async () => {
@@ -1093,7 +1177,7 @@ test('Ayla giving herself the use of evidence asks first; taking it away does no
   assert.deepEqual(reply.question?.choices.map((c) => c.label), ['Ja', 'Nee'])
 })
 
-test('Ayla knows how the app is set, on the iPhone only, and nothing else gets in', async () => {
+test('Ayla knows how the app is set, on the iPhone and the web, and nothing else gets in', async () => {
   const app = { theme: 'blue', displayMode: 'dark', textSize: 'large', voiceText: false, chatTitle: 'Sollicitatie Philips', chatPinned: true }
   const parsed = parseRequest({ text: 'Staat donker aan?', device: 'phone', input: 'text', app })
   assert.ok(typeof parsed !== 'string')
@@ -1102,7 +1186,8 @@ test('Ayla knows how the app is set, on the iPhone only, and nothing else gets i
   assert.match(prompt, /Thema: blauw\. Tekstgrootte: groot\. Licht of donker: donker\./)
   assert.match(prompt, /Tekst bij praten: uit\./)
   assert.match(prompt, /heet "Sollicitatie Philips" en is vastgezet/)
-  assert.doesNotMatch(buildSystemPrompt({ device: 'web', app: parsed.app }), /Zo staat de app nu/)
+  assert.match(buildSystemPrompt({ device: 'web', app: parsed.app }), /Zo staat de app nu\n[\s\S]*Thema: blauw\./)
+  assert.doesNotMatch(buildSystemPrompt({ device: 'watch', app: parsed.app }), /Zo staat de app nu/)
   assert.equal(parseRequest({ text: 'Hoi', device: 'phone', input: 'text', app: { folders: ['Stages'] } }), 'app is not valid')
   assert.equal(parseRequest({ text: 'Hoi', device: 'phone', input: 'text', app: { theme: 5 } }), 'app is not valid')
   assert.equal(parseRequest({ text: 'Hoi', device: 'phone', input: 'text', app: { chatTitle: 'x'.repeat(81) } }), 'app is not valid')
@@ -1497,7 +1582,8 @@ test('the prompt fits the device and the conversation', () => {
   assert.doesNotMatch(phone, /hoeft geen diploma of certificaat te zijn/)
   assert.match(buildSystemPrompt({ device: 'phone', hasFiles: true }), /hoeft geen diploma of certificaat te zijn/)
   assert.match(phone, /Tot slot, bij elk antwoord[\s\S]*één vraag tegelijk, in de taal van de gebruiker\.\n7\. [^\n]*nooit in de kluis\.$/)
-  assert.match(web, /Tot slot, bij elk antwoord[\s\S]*één vraag tegelijk, in de taal van de gebruiker\.$/)
+  assert.match(web, /Tot slot, bij elk antwoord[\s\S]*één vraag tegelijk, in de taal van de gebruiker\.\n7\. [^\n]*een instelling, een map, een stap, de agenda[^\n]*nooit in de kluis\.$/)
+  assert.match(watch, /Tot slot, bij elk antwoord[\s\S]*één vraag tegelijk, in de taal van de gebruiker\.$/)
   // The first round no longer carries the matches; the round after a search does.
   assert.equal('vacancyMatches' in MODEL_OUTPUT_SCHEMA.properties, false)
   assert.deepEqual(MODEL_OUTPUT_SCHEMA.required[0], 'intent')
@@ -1779,4 +1865,181 @@ test('a question under the answer is not asked twice in the text', () => {
   )
   assert.equal(withoutRepeatedQuestion('Je mist:\n1. Natuurkunde\n2. Engels\nZal ik zoeken?', 'Waar wil je mee beginnen?'), 'Je mist:\n1. Natuurkunde\n2. Engels')
   assert.equal(withoutRepeatedQuestion('Zal ik zoeken?', ''), 'Zal ik zoeken?')
+})
+
+// The conversation of 2026-11-27: six vacancies for "planner", then a question about the one at Olympia, then a CV.
+const plannerCards = { role: 'ayla' as const, text: 'Ik vond zes vacatures.\n(Getoonde vacatures, gezocht op "planner": 1. Planner bij Logistic Force in Tilburg; 2. Magazijnmedewerker Dagdienst bij Olympia in Breda [mist: heftruckcertificaat])' }
+const aboutOlympia = [
+  plannerCards,
+  { role: 'user' as const, text: 'Vertel meer over Magazijnmedewerker Dagdienst bij Olympia Breda: waarom past die bij mij, en wat mis ik nog?' },
+  { role: 'ayla' as const, text: 'Die past bij je door je ervaring als teamleider. Wat je nog mist is ervaring in een magazijn.' },
+]
+
+test('asked to make a CV, the CV maker opens for the vacancy the conversation is about, not a plan in the chat', async () => {
+  const fake = model(say('Eerst het plan voor deze sollicitatie: 1. Je cv bijwerken. 2. Een brief. Waarmee beginnen we?'))
+  const ask = { ...request, text: 'Laten we cv gaan maken voor het solliciteren op de vacature' }
+  const reply = await answer({ request: ask, conversationId: 'c', history: aboutOlympia, vault }, { complete: fake.complete, newId: ids() })
+  assert.deepEqual(reply.actions, [{ do: 'openApplication', target: 'Magazijnmedewerker Dagdienst Olympia' }])
+  assert.equal(reply.text, 'Ik open de cv-maker voor Magazijnmedewerker Dagdienst bij Olympia. Daar schrijven we je cv en brief samen.')
+  assert.equal(reply.question, undefined)
+  assert.equal(reply.accessRequest, undefined)
+})
+
+test('"Cv" as the answer to where to begin opens the CV maker too', async () => {
+  const fake = model(say('Hier is een opzet voor je cv: Daaf, teamleider bij PLUS.'))
+  const history = [...aboutOlympia, { role: 'user' as const, text: 'Help me solliciteren' }, { role: 'ayla' as const, text: 'Waarmee beginnen we: je cv of je brief?' }]
+  const reply = await answer({ request: { ...request, text: 'Cv' }, conversationId: 'c', history, vault }, { complete: fake.complete, newId: ids() })
+  assert.equal(reply.actions?.[0].do, 'openApplication')
+})
+
+test('which CV is asked for, and which is advice', () => {
+  for (const text of ['Maak een cv voor deze vacature', 'Kun je een motivatiebrief schrijven?', 'laten we de brief gaan maken', 'Zet mijn cv klaar voor Olympia']) {
+    assert.equal(asksToMakeApplication(text, ''), true, text)
+  }
+  for (const text of ['Wat moet er in een cv?', 'Is mijn cv goed zo?', 'Ik heb al een cv', 'Cv']) {
+    assert.equal(asksToMakeApplication(text, 'Dat is mooi.'), false, text)
+  }
+  assert.equal(asksToMakeApplication('Cv', 'Waarmee beginnen we?'), true)
+})
+
+test('the vacancy in talk: named last, open in front, or the only card; none when it is unclear', () => {
+  assert.deepEqual(vacancyInTalk('maak een cv', aboutOlympia), { title: 'Magazijnmedewerker Dagdienst', company: 'Olympia' })
+  assert.equal(vacancyInTalk('maak een cv', [plannerCards]), null)
+  assert.deepEqual(vacancyInTalk('maak een cv voor Logistic Force', [plannerCards]), { title: 'Planner', company: 'Logistic Force' })
+  const open = { screen: 'vacancies' as const, vacancy: { title: 'Planner', company: 'Kade' } }
+  assert.deepEqual(vacancyInTalk('maak een cv', aboutOlympia, open as never), { title: 'Planner', company: 'Kade' })
+})
+
+test('the CV maker is the iPhone\'s: the Watch and a CV question without a vacancy are left to her', async () => {
+  const fake = model(say('Ik zet je cv klaar op je iPhone.', { actions: [{ do: 'openApplication', target: 'Olympia' }] }))
+  const watch = await answer({ request: { ...request, device: 'watch', text: 'Maak een cv' }, conversationId: 'c', history: aboutOlympia, vault }, { complete: fake.complete, newId: ids() })
+  assert.equal(watch.text, 'Ik zet je cv klaar op je iPhone.')
+  const plain = await answer({ request: { ...request, text: 'Maak een cv voor me' }, conversationId: 'c', history: [], vault }, { complete: model(say('Voor welke vacature?')).complete, newId: ids() })
+  assert.equal(plain.actions, undefined)
+  assert.equal(plain.text, 'Voor welke vacature?')
+})
+
+test('asked about a vacancy on the cards, she asks to see why it fits, and does not say she looks before a yes', async () => {
+  const fake = model(say('Ik kijk even wat je al in je kluis hebt staan om te zien waarom die vacature past.', { askVault: 'vacatures te zoeken die bij je passen' }))
+  const ask = { ...request, text: 'Vertel meer over Magazijnmedewerker Dagdienst bij Olympia Breda: waarom past die bij mij, en wat mis ik nog?' }
+  const reply = await answer({ request: ask, conversationId: 'c', history: [plannerCards], vault }, { complete: fake.complete, newId: ids() })
+  assert.equal(reply.accessRequest?.purpose, 'te zien waarom deze vacature bij je past')
+  assert.equal(reply.text, 'Mag ik in je kluis kijken om te zien waarom deze vacature bij je past?')
+})
+
+test('what she will do stays before the question for the vault; that she looks already goes', () => {
+  assert.equal(withoutLookingNow('Ik zoek hem voor je op.'), 'Ik zoek hem voor je op.')
+  assert.equal(withoutLookingNow('Ik kijk even in je kluis. Daarna zeg ik wat past.'), 'Daarna zeg ik wat past.')
+  assert.equal(withoutLookingNow('Ik bekijk je stages.'), '')
+})
+
+test('"ik wil piloot worden" is a wish: she responds and asks the way on, and searches nothing yet', async () => {
+  assert.equal(wishIn('ik wil een piloot worden'), 'piloot')
+  assert.equal(wishIn('Later wil ik verpleegkundige worden!'), 'verpleegkundige')
+  assert.equal(wishIn('ik wil graag leraar informatica worden'), 'leraar informatica')
+  for (const asks of ['welke opleidingen zijn er om piloot te worden?', 'zoek vacatures om planner te worden', 'maak een plan om piloot te worden', 'hoe word ik piloot']) assert.equal(wishIn(asks), null, asks)
+  for (const device of ['phone', 'web'] as const) {
+    const searching = model(say('Ik zoek opleidingen tot piloot.', { intent: 'search', educationSearch: { what: 'pilotenopleiding', where: '' } }))
+    let searched = false
+    const reply = await answer(
+      { request: { ...request, device, text: 'ik wil een piloot worden' }, conversationId: 'c', history: [] },
+      { complete: searching.complete, newId: ids(), searchEducations: async () => { searched = true; return [] } },
+    )
+    assert.equal(searched, false, device)
+    assert.deepEqual(reply.blocks, [])
+    assert.equal(reply.text, wishText('piloot'))
+    assert.deepEqual(reply.question?.choices.map((c) => c.label), ['Plan maken', 'Opleidingen zoeken', 'Vacatures zoeken'])
+  }
+  // Her own warm question stays as she wrote it.
+  const asking = model(say('Wat een mooi doel! Wil je eerst weten welke opleidingen er zijn, of zal ik een plan maken?', { intent: 'askUser', question: { text: '', choices: [{ id: 'a', label: 'Opleidingen zoeken' }, { id: 'b', label: 'Plan maken' }] } }))
+  const own = await answer({ request: { ...request, device: 'web', text: 'ik wil later piloot worden' }, conversationId: 'c', history: [] }, { complete: asking.complete, newId: ids() })
+  assert.match(own.text, /Wat een mooi doel/)
+  assert.deepEqual(own.question?.choices.map((c) => c.label), ['Opleidingen zoeken', 'Plan maken'])
+  assert.match(asking.calls[0][0].content, /Een wens of doel \("ik wil piloot worden"/)
+  assert.equal(WISH_QUESTION.choices.length, 3)
+})
+
+test('a wish she already has a plan for: she names the plan and the step of now and offers to go on with it', async () => {
+  const plans = ['Piloot worden (2 van 7 stappen, nu: Medische keuring aanvragen (deadline 12 dec))', 'Scrum-certificaat (0 van 3 stappen)']
+  assert.deepEqual(planForWish('piloot', plans), { name: 'Piloot worden', step: 'Medische keuring aanvragen' })
+  assert.deepEqual(planForWish('verpleegkundige', ['Verpleegkunde studeren (1 van 4 stappen, nu: Open dag bezoeken)']), { name: 'Verpleegkunde studeren', step: 'Open dag bezoeken' })
+  assert.deepEqual(planForWish('leraar informatica', ['Leraar informatica worden (0 van 5 stappen)']), { name: 'Leraar informatica worden', step: null })
+  assert.equal(planForWish('docent', plans), null)
+  assert.equal(planForWish('piloot', undefined), null)
+  const fake = model(say('Wat mooi! Zal ik een plan maken?', { intent: 'askUser', question: { text: '', choices: [{ id: 'a', label: 'Plan maken' }] }, newPlan: { name: 'Piloot', steps: [] } }))
+  const reply = await answer({ request: { ...request, device: 'web', text: 'ik wil piloot worden', app: { plans } }, conversationId: 'c', history: [], vault }, { complete: fake.complete, newId: ids() })
+  assert.equal(reply.text, wishPlanText({ name: 'Piloot worden', step: 'Medische keuring aanvragen' }))
+  assert.match(reply.text, /De stap van nu is "Medische keuring aanvragen"/)
+  assert.deepEqual(reply.question?.choices.map((c) => c.label), ['Verder met mijn plan', 'Opleidingen zoeken', 'Vacatures zoeken'])
+  assert.equal(reply.proposedAction, undefined)
+  assert.equal(reply.accessRequest, undefined)
+  // Choosing to go on: that plan joins the conversation, also when the model only opened it.
+  assert.equal(wishPlanChosen('Verder met mijn plan', reply.text), 'Piloot worden')
+  assert.equal(wishPlanChosen('Plan maken', reply.text), null)
+  const opens = model(say('Ik open je plan. De stap van nu is de medische keuring.', { actions: [{ do: 'openPlan', target: 'Piloot worden' }] }))
+  const goOn = await answer({ request: { ...request, device: 'web', text: 'Verder met mijn plan', app: { plans } }, conversationId: 'c', history: [{ role: 'user', text: 'ik wil piloot worden' }, { role: 'ayla', text: reply.text }], vault }, { complete: opens.complete, newId: ids() })
+  assert.deepEqual(goOn.actions?.map((a) => [a.do, a.target]), [['workOnPlan', 'Piloot worden']])
+})
+
+test('a wish with evidence she may not see yet: she first asks to look at what helps, then offers the ways on', async () => {
+  const searching = model(say('Ik zoek opleidingen tot piloot.', { intent: 'search', educationSearch: { what: 'pilotenopleiding', where: '' } }))
+  const first = await answer({ request: { ...request, text: 'ik wil piloot worden' }, conversationId: 'c', history: [], vault }, { complete: searching.complete, newId: ids(), searchEducations: async () => { throw new Error('no search') } })
+  assert.equal(first.text, wishLead('piloot'))
+  assert.equal(first.accessRequest?.purpose, wishLookPurpose('piloot'))
+  assert.equal(first.question?.text, 'Mag ik in je kluis kijken om te zien wat je al hebt om piloot te worden?')
+  assert.deepEqual(first.question?.choices.map((c) => c.label), ['Ja', 'Kies zelf', 'Nee'])
+  // With nothing Ayla may use in the vault, there is nothing to ask for: the ways on come at once.
+  const empty = await answer({ request: { ...request, text: 'ik wil piloot worden' }, conversationId: 'c', history: [], vault: { status: 'on', items: [] } }, { complete: searching.complete, newId: ids() })
+  assert.equal(empty.accessRequest, undefined)
+  assert.deepEqual(empty.question?.choices.map((c) => c.label), ['Plan maken', 'Opleidingen zoeken', 'Vacatures zoeken'])
+  // Allowed already: no question, she may name what helps in her own words.
+  const warm = model(say('Wat mooi! Je havo-diploma helpt al. Waar wil je beginnen?', { intent: 'askUser', question: { text: '', choices: [{ id: 'a', label: 'Plan maken' }, { id: 'b', label: 'Opleidingen zoeken' }] } }))
+  const seen = await answer({ request: { ...request, text: 'ik wil piloot worden' }, conversationId: 'c', history: allowedChat, vault }, { complete: warm.complete, newId: ids() })
+  assert.equal(seen.accessRequest, undefined)
+  assert.match(seen.text, /havo-diploma helpt al/)
+  assert.match(warm.calls[0][0].content, /noem er dan kort één of twee in je warme reactie/)
+
+  // Stored as the app keeps it: her words, then the question.
+  const asked = [{ role: 'user' as const, text: 'ik wil piloot worden' }, { role: 'ayla' as const, text: `${first.text}\n${first.question?.text}`, askedVault: true }]
+  const helps = model(say('Je havo-diploma en je stage bij LiveWall helpen al. Wat er nog bij moet, is een medische keuring.', { intent: 'answer' }))
+  const yes = await answer({ request: { ...request, text: 'Ja' }, conversationId: 'c', history: asked, vault }, { complete: helps.complete, newId: ids() })
+  assert.match(yes.text, /helpen al/)
+  assert.deepEqual(yes.question?.choices.map((c) => c.label), ['Plan maken', 'Opleidingen zoeken', 'Vacatures zoeken'])
+  assert.equal(yes.accessRequest, undefined)
+  // A search in answer to it becomes the question of the ways on.
+  let searched = false
+  const no = await answer(
+    { request: { ...request, text: 'Nee' }, conversationId: 'c', history: asked, vault },
+    { complete: model(say('Ik zoek vacatures.', { intent: 'search', vacancySearch: { what: 'piloot', where: '', also: null } })).complete, newId: ids(), searchVacancies: async () => { searched = true; return [] } },
+  )
+  assert.equal(searched, false)
+  assert.equal(no.text, wishText('piloot'))
+  assert.deepEqual(no.question?.choices.map((c) => c.label), ['Plan maken', 'Opleidingen zoeken', 'Vacatures zoeken'])
+})
+
+test('a study put in a plan with its card button gets a round of her own: the plan is ready, the step of now, help offered', async () => {
+  const results = [{ do: 'workOnPlan' as const, ok: true, said: 'Gekozen op een kaart: van de opleiding Pilotenopleiding bij Vliegschool Noord is het plan Pilotenopleiding gemaakt.' }]
+  const message = resultsMessage(results)
+  assert.match(message, /gebruikte net een knop op een kaart/)
+  assert.match(message, /van de opleiding Pilotenopleiding bij Vliegschool Noord is het plan Pilotenopleiding gemaakt/)
+  assert.match(message, /stap van nu/)
+  assert.doesNotMatch(message, /Dit kwam er van je acties/)
+  // Her own actions that went well still get the usual words.
+  assert.match(resultsMessage([{ do: 'addPlanStep', ok: true }]), /Dit kwam er van je acties/)
+  const fake = model(say('Je plan Pilotenopleiding staat klaar. De eerste stap is: de toelatingseisen nakijken. Zal ik je daarmee helpen?', {
+    intent: 'askUser', question: { text: '', choices: [{ id: 'yes', label: 'Ja, help me' }, { id: 'later', label: 'Later' }] },
+  }))
+  const reply = await answer({ request: { ...request, device: 'web', text: '(vervolg)', results }, conversationId: 'c', history: [] }, { complete: fake.complete, newId: ids() })
+  assert.match(fake.calls[0].at(-1)!.content, /knop op een kaart/)
+  assert.match(reply.text, /eerste stap/)
+  assert.deepEqual(reply.question?.choices.map((c) => c.label), ['Ja, help me', 'Later'])
+})
+
+test('an appointment for a fair talk you said yes to becomes that talk in the calendar', async () => {
+  const { acceptedInvitationFor } = await import('../brain.ts')
+  const invitations = ['Jumbo: Medewerker Planning & Support, zaterdag 28 november om 12:35, je komt', 'Coolblue: Stage, wacht op je antwoord']
+  assert.equal(acceptedInvitationFor('Gesprek Jumbo: Medewerker Planning & Support', invitations), 'Jumbo')
+  assert.equal(acceptedInvitationFor('Gesprek bij Coolblue', invitations), null)
+  assert.equal(acceptedInvitationFor('Open dag Fontys', invitations), null)
+  assert.equal(acceptedInvitationFor('Gesprek Jumbo', undefined), null)
 })

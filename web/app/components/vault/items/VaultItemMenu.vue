@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { VaultItem } from '~/types/vault';
 
-// The … menu of a card (iOS VaultItemActionButtons, there on a long press): Aanpassen, Bevestiging aanvragen, In mappen
+// The … menu of a card (iOS VaultItemActionButtons, there on a long press): Aanpassen, Laten verifiëren, In mappen
 // Archiveren and Verwijderen. As on iOS, "In mappen" is a menu of its own that opens beside the first one: every folder is ticked
 // on or off and both stay open meanwhile, since an item can be in several folders. (On a phone there is no room beside
 // it, so the folders show under the row.) The list is placed on the screen itself and opens upwards when
@@ -142,7 +142,7 @@ const row =
       class="flex size-8 items-center justify-center rounded-lg text-muted hover:bg-white hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
       @click="isOpen ? close(false) : open()"
     >
-      <LayoutPaveIcon name="ellipsis" class="size-5" />
+      <PaveAssetIcon name="IconEllipsis" class="size-5" />
       <span class="sr-only">{{ VAULT_ITEM_ACTIONS(item.title) }}</span>
     </button>
     <Teleport to="body">
@@ -158,12 +158,12 @@ const row =
         @keydown="handleKeydown"
       >
         <button type="button" role="menuitem" :class="row" class="text-ink" @mouseenter="setFolders(false)" @click="choose('edit')">
-          <VaultIcon src="/images/vault/icons/Pencil.svg" class="size-4.5 text-brand" />
+          <PaveAssetIcon name="IconPencilSolid" class="size-4.5 text-brand" />
           {{ VAULT_EDIT }}
         </button>
         <!-- Confirmed evidence needs no request, and an open one is decided first; anything else can be sent. -->
         <button v-if="canRequestConfirmation(item)" type="button" role="menuitem" :class="row" class="text-ink" @mouseenter="setFolders(false)" @click="choose('confirm')">
-          <VaultIcon src="/images/vault/icons/CheckBadgeSolid.svg" class="size-4.5 text-brand" />
+          <PaveAssetIcon name="IconCheckBadgeSolid" class="size-4.5 text-brand" />
           {{ VAULT_REQUEST_ACTION }}
         </button>
         <div v-if="hasFolders" ref="foldersRow" class="relative" @mouseenter="setFolders(true)">
@@ -179,9 +179,9 @@ const row =
             @keydown.right.prevent="setFolders(true)"
             @keydown.left.prevent="setFolders(false)"
           >
-            <VaultIcon src="/images/vault/icons/FolderClosedSolid.svg" class="size-4.5 text-brand" />
+            <PaveAssetIcon name="IconFolderArrowDownSolid" class="size-4.5 text-brand" />
             <span class="flex-1">{{ VAULT_IN_FOLDERS }}</span>
-            <LayoutPaveIcon name="chevronDown" :class="foldersOnRight ? 'sm:-rotate-90' : 'sm:rotate-90'" class="size-3 text-brand max-sm:hidden" />
+            <PaveAssetIcon name="IconChevronDown" :class="foldersOnRight ? 'sm:-rotate-90' : 'sm:rotate-90'" class="size-3 text-brand max-sm:hidden" />
           </button>
           <div
             v-if="showsFolders"
@@ -206,18 +206,18 @@ const row =
                 class="flex size-4 shrink-0 items-center justify-center rounded border"
                 aria-hidden="true"
               >
-                <LayoutPaveIcon v-if="item.folderIds.includes(entry.folder.id)" name="check" class="size-3" />
+                <PaveAssetIcon v-if="item.folderIds.includes(entry.folder.id)" name="IconCheck" class="size-3" />
               </span>
               <span translate="no" class="min-w-0 flex-1 truncate">{{ entry.folder.name }}</span>
             </button>
           </div>
         </div>
         <button v-if="vault.state.value.canArchive" type="button" role="menuitem" :class="row" class="text-ink" @mouseenter="setFolders(false)" @click="choose('archive')">
-          <VaultIcon src="/images/vault/icons/ArchiveBoxSolid.svg" class="size-4.5 text-brand" />
+          <PaveAssetIcon name="IconArchiveBoxSolid" class="size-4.5 text-brand" />
           {{ RETENTION_ARCHIVE }}
         </button>
         <button type="button" role="menuitem" :class="row" class="text-danger" @mouseenter="setFolders(false)" @click="choose('delete')">
-          <VaultIcon src="/images/vault/icons/Trash.svg" class="size-4.5" />
+          <PaveAssetIcon name="IconTrashSolid" class="size-4.5" />
           {{ VAULT_DELETE }}
         </button>
       </div>

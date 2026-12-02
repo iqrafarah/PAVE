@@ -65,7 +65,7 @@ const actionButton =
         :class="actionButton"
         @click="emit('action', 'read')"
       >
-        <LayoutPaveIcon name="mailOpen" class="size-4" />
+        <PaveAssetIcon name="IconEnvelopeOpenSolid" class="size-4" />
       </button>
       <button
         type="button"
@@ -75,7 +75,7 @@ const actionButton =
         class="hover:text-danger"
         @click="emit('action', 'delete')"
       >
-        <LayoutPaveIcon name="trash" class="size-4" />
+        <PaveAssetIcon name="IconTrash" class="size-4" />
       </button>
     </div>
   </div>

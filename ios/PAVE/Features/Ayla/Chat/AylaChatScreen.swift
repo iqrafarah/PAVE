@@ -72,6 +72,8 @@ struct AylaChatScreen: View {
     @State private var vacancyTab = VacancyList.Tab.found
     @State private var bottomBarHeight: CGFloat = 0
     @State private var scrollPosition = ScrollPosition(edge: .bottom)
+    /// How far the conversation can scroll, for the Camera Control slider.
+    @State private var scrollRoom: CGFloat = 0
     @State private var isAttachMenuOpen = false
     @State private var isChoosingFile = false
     @State private var isChoosingPhotos = false
@@ -102,6 +104,9 @@ struct AylaChatScreen: View {
     @State private var isAwayFromBottom = false
     /// The offline line above the text field; the conversation makes room for it, so it never covers a message.
     @State private var offlineNoticeHeight: CGFloat = 0
+    /// Ayla's steps above the text field; the conversation makes room for them too, so they never cover a card. The
+    /// room stays when they go, until you send again: the card you are about to tap does not move under your finger.
+    @State private var activityPillHeight: CGFloat = 0
     @AppStorage(AylaVoiceTextSetting.key) private var showsVoiceText = true
     private let connection = PaveConnection.shared
 
@@ -252,11 +257,11 @@ struct AylaChatScreen: View {
 
                 content(
                     height: proxy.size.height,
-                    bottomMargin: isOverVacancies ? sheetHeight - proxy.safeAreaInsets.bottom : bottomBarHeight + bottomGap + offlineNoticeHeight
+                    bottomMargin: isOverVacancies ? sheetHeight - proxy.safeAreaInsets.bottom : bottomBarHeight + bottomGap + offlineNoticeHeight + activityPillHeight
                 )
                 // The plan of this chat, just under the header; it stays while talking, so you go through the steps
                 // hands-free with Ayla and still see where you are.
-                .planBar(chat: model, isHidden: false)
+                .planBar(chat: model, isHidden: application != nil)
 
                 // Her answer while a page sits low over the chat: at the very top of the screen, over her name where
                 // the bar holds nothing else (the outer display of iPhone Duo keeps its buttons along the side), and
@@ -307,7 +312,7 @@ struct AylaChatScreen: View {
         .animation(reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.4), value: shelf)
         .animation(reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.35, bounce: 0.18), value: isAttachMenuOpen)
         .toolbar { toolbar }
-        .cameraControlMenus("chat", menus: cameraMenus, press: isTalking ? { stopVoice() } : nil)
+        .cameraControlMenus("chat", menus: cameraMenus, press: isTalking ? { stopVoice() } : nil, pressTitle: isTalking ? "stoppen met praten" : nil)
         .photosPicker(isPresented: $isChoosingPhotos, selection: $photoItems, maxSelectionCount: max(1, AylaAttachment.maxCount - model.attachments.count), matching: .images, preferredItemEncoding: .compatible)
         .onChange(of: photoItems) { _, items in
             guard !items.isEmpty else { return }
@@ -362,6 +367,13 @@ struct AylaChatScreen: View {
                 } else if shelf == .plan, let plans {
                     AylaPlanShelf(chat: model, onLeave: { closingShelf(then: $0) }, onOpen: openShelf)
                         .environment(plans)
+                } else if shelf == .profile, let sharing {
+                    // Profiel itself, as in the menu: your card, sharing, selections and applications.
+                    ProfileScreen(model: sharing, onShowMenu: nil)
+                        .environment(vault)
+                        .environment(profile)
+                        .environment(model)
+                        .environment(\.vaultButtonsInPage, toolbarIsBeside)
                 } else if shelf == .vault {
                     if let vault {
                         VaultScreen(onShowMenu: nil)
@@ -521,17 +533,9 @@ struct AylaChatScreen: View {
         .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
-        .onChange(of: model.entries.last?.id) {
-            // A new answer from Ayla replaces what she said about something she did in the app.
-            localReply = nil
-            guard !isVoiceActive, let last = model.entries.last, last.role == .ayla, !Self.vacancies(in: last).isEmpty else { return }
-            // First the answer and its card in the chat, then the panel comes up over it.
-            Task {
-                try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 700))
-                guard model.entries.last?.id == last.id, !isVoiceActive else { return }
-                openVacancies(from: last.id)
-            }
-        }
+        // A new answer from Ayla replaces what she said about something she did in the app. Vacancies she found stay
+        // on their card in the chat until you tap it: the panel coming up by itself was too much.
+        .onChange(of: model.entries.last?.id) { localReply = nil }
         .onChange(of: model.conversationID) { old, _ in
             // A new conversation getting its id while Ayla answers is still the same chat: the page stays open.
             if !model.isAnswering { shelf = nil }
@@ -596,7 +600,7 @@ struct AylaChatScreen: View {
         .sheet(item: $selectingText) { ChatTextSelection(text: $0.text) }
         // After a task from an application (practising, what is missing): one tap back to it.
         .overlay(alignment: .top) {
-            if let vacancy = backToApplication, application == nil {
+            if let vacancy = backToApplication, application == nil, !PaveTopSlot.shared.messageShows {
                 AylaBackToApplication(company: vacancy.company) {
                     backToApplication = nil
                     openApplication(for: vacancy)
@@ -608,21 +612,13 @@ struct AylaChatScreen: View {
             }
         }
         .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: backToApplication)
+        // Her answer floating at the top, or a page over the chat: meldingen wait until it is gone.
+        .reportsTop(holding: holdsTop)
         .onChange(of: model.conversationID) { old, new in
             if old != nil, old != new { backToApplication = nil }
         }
-        .fullScreenCover(item: $application) { studio in
-            ApplicationStudioView(
-                model: studio, photo: profile?.avatar,
-                onClose: { application = nil },
-                onTask: { task in
-                    let vacancy = studio.draft.vacancy
-                    application = nil
-                    run(task, on: [vacancy])
-                    backToApplication = vacancy
-                }
-            )
-        }
+        // An application opens as a page (back button), as from Vacatures: not a cover over everything.
+        .navigationDestination(isPresented: applicationIsOpen) { applicationPage }
         // Handoff to your other devices, with only a general title: the chat's own title stays private.
         .userActivity(AylaHandoff.activityType, isActive: model.conversationID != nil && !isVoiceActive) { activity in
             guard let id = model.conversationID else { return }
@@ -681,6 +677,7 @@ struct AylaChatScreen: View {
             if !actionSteps.isEmpty, shelf == nil, !isVoiceStageUp {
                 AylaActivityPill(steps: actionSteps)
                     .padding(.horizontal, 21)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height + 10 } action: { activityPillHeight = $0 }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
             if !isTalking, headAnswer != nil || (asksYesNoByHead && headGestures.isReceiving) {
@@ -933,6 +930,10 @@ struct AylaChatScreen: View {
         } action: { _, isAway in
             isAwayFromBottom = isAway
         }
+        .onScrollGeometryChange(for: CGFloat.self) { max(0, $0.contentSize.height - $0.containerSize.height) } action: { _, room in
+            // In steps of a screen, so the slider is not rebuilt while the conversation grows a line at a time.
+            if abs(room - scrollRoom) > 200 || (room == 0) != (scrollRoom == 0) { scrollRoom = room }
+        }
         .onChange(of: model.entries.count) { scrollToBottom() }
         .onChange(of: openVacanciesID) { scrollToBottom() }
         .onChange(of: bottomBarHeight) { scrollToBottom() }
@@ -941,6 +942,7 @@ struct AylaChatScreen: View {
         // leave the last message under the "Ayla denkt na" blocks: once more when that has settled.
         .onChange(of: model.phase) { _, phase in
             guard phase == .thinking else { return }
+            if actionSteps.isEmpty { activityPillHeight = 0 }
             scrollToBottom()
             Task {
                 try? await Task.sleep(for: .milliseconds(500))
@@ -948,6 +950,7 @@ struct AylaChatScreen: View {
             }
         }
         .onChange(of: offlineNoticeHeight) { if !isAwayFromBottom { scrollToBottom() } }
+        .onChange(of: activityPillHeight) { if !isAwayFromBottom { scrollToBottom() } }
     }
 
     @ViewBuilder
@@ -1336,6 +1339,28 @@ struct AylaChatScreen: View {
         }
         // Only the field and the round buttons move in; the rest fades out when the conversation stops.
         .transition(.asymmetric(insertion: .identity, removal: .opacity))
+    }
+
+    private var applicationIsOpen: Binding<Bool> {
+        Binding(get: { application != nil }, set: { if !$0 { application = nil } })
+    }
+
+    @ViewBuilder
+    private var applicationPage: some View {
+        if let studio = application {
+            ApplicationStudioView(
+                model: studio, photo: profile?.avatar, isPushed: true,
+                onClose: { application = nil },
+                onTask: { task in
+                    let vacancy = studio.draft.vacancy
+                    application = nil
+                    run(task, on: [vacancy])
+                    backToApplication = vacancy
+                }
+            )
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationBarBackButtonHidden()
+        }
     }
 
     /// The one line under the full-screen orb: what you say, Ayla's answer, or a hint while nothing is happening.
@@ -1854,6 +1879,12 @@ struct AylaChatScreen: View {
             menus.append(CameraMenu(id: "concept", title: "Bewijs", symbol: "doc.badge.plus", items: [AylaMessages.conceptAdd], onPress: { _ in
                 openProposedEvidence(from: reply)
             }))
+        }
+        // Sliding through the conversation: at the right the newest, at the left the start.
+        if !isTalking, scrollRoom > 0, !model.entries.isEmpty {
+            menus.append(.slider(id: "chat-scroll", title: "Scrollen", symbol: "arrow.up.and.down", value: 1) { value in
+                withAnimation(.easeOut(duration: 0.15)) { scrollPosition.scrollTo(y: CGFloat(value) * scrollRoom) }
+            })
         }
         let chats = Array(model.conversationList.visible.sorted { $0.updatedAt > $1.updatedAt }.prefix(8))
         if !chats.isEmpty, !isTalking {
@@ -2393,6 +2424,8 @@ struct AylaChatScreen: View {
             withAnimation(.easeOut(duration: 0.2)) { plans.addStepAfterCurrent(EducationMessages.step(for: education), to: plan.id) }
             PaveHaptics.success()
             AccessibilityNotification.Announcement(EducationMessages.addedTo(plan.name)).post()
+            // The flow goes on: Ayla says what the step of now is and offers help with it, as on the web.
+            model.continueAfter([.init("addPlanStep", ok: true, said: education.cardResult(addedTo: plan.name))], spoken: false, otherwise: nil)
             return
         }
         Task {
@@ -2400,6 +2433,7 @@ struct AylaChatScreen: View {
             putChat(in: made)
             PaveHaptics.success()
             AccessibilityNotification.Announcement(EducationMessages.planMade(made.name)).post()
+            model.continueAfter([.init("workOnPlan", ok: true, said: education.cardResult(madePlan: made.name))], spoken: false, otherwise: nil)
         }
     }
 
@@ -2688,6 +2722,8 @@ struct AylaChatScreen: View {
 
     /// Her answer shows at the top of the chat. The conversation under it says the same, so it steps back until the
     /// answer is tapped away.
+    private var holdsTop: Bool { replyIsOverChat || shelf != nil }
+
     private var replyIsOverChat: Bool {
         shelf != nil && replyFloatsOverChat && showsShelfReply && (!isTalking || showsVoiceText) && shelfReply != nil
     }
@@ -3086,6 +3122,7 @@ struct AylaChatScreen: View {
         case "openApplications":
             guard let openDestination else { return .failed(AylaMessages.actionUnavailable) }
             closeShelf()
+            model.opensApplications = true
             openDestination(.vacancies)
         case "openApplication":
             // An application you already have by its job or company; else the vacancy that is open or the one counted.
@@ -3094,7 +3131,10 @@ struct AylaChatScreen: View {
             let known = AylaAppAction.best(action.target, in: named).flatMap { found in drafts.first { $0.id == found.id }?.vacancy }
             let shown = shownVacancies
             let counted = action.place.flatMap { place in shown.indices.contains(place == -1 ? shown.count - 1 : place) ? shown[place == -1 ? shown.count - 1 : place] : nil }
-            guard let vacancy = known ?? counted ?? pageDriver.vacancy ?? (drafts.count == 1 ? drafts[0].vacancy : nil) else {
+            // A vacancy on the cards by its job or company ("Magazijnmedewerker Olympia"): a new application for it.
+            let onCards = AylaAppAction.best(action.target, in: shown.map { AylaAppCommand.Named(id: $0.id, name: "\($0.title) \($0.company)") })
+                .flatMap { found in shown.first { $0.id == found.id } }
+            guard let vacancy = known ?? counted ?? onCards ?? pageDriver.vacancy ?? (drafts.count == 1 ? drafts[0].vacancy : nil) else {
                 return .failed(AylaMessages.actionNoApplication(action.target ?? "die vacature"))
             }
             closeShelf()
@@ -3326,6 +3366,11 @@ struct AylaChatScreen: View {
             shareFromAyla(.share(organisation: who, duration: duration, withApplication: false))
         case "stopSharing":
             guard let shareFromAyla, let who = action.value, !who.isEmpty else { return .failed(AylaMessages.actionUnavailable) }
+            // Only a share that is live can be stopped; otherwise she hears it instead of saying she opened it.
+            if let sharing {
+                if sharing.shares.isEmpty { await sharing.load() }
+                guard sharing.live(named: who) != nil else { return .failed(AylaMessages.actionNotSharing(who)) }
+            }
             closeShelf()
             shareFromAyla(.stop(organisation: who))
         case "showShares":

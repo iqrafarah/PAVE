@@ -44,6 +44,12 @@ export type Language = (typeof LANGUAGES)[number]
 
 export interface ActionResult { do: ActionKind; ok: boolean; said?: string }
 
+/**
+ * The start of `said` when the user, not Ayla, put something in a plan with a button on a card ("Maak er een plan
+ * van" on a study): the app then sends a round of results like after her actions, and she goes on with the plan.
+ */
+export const CARD_RESULT = 'Gekozen op een kaart:'
+
 /** Settings and the open conversation as the app has them. No vault content and no names of folders or evidence. */
 export interface AppState {
   theme?: string

@@ -1,6 +1,6 @@
 import Foundation
 
-/// "Skill-kompas": over the vacancies you kept, found and applied for, which skills are asked most, which of them you
+/// "Wat werkgevers vragen": over the vacancies you kept, found and applied for, which skills are asked most, which of them you
 /// can show with evidence, and which you still miss, the most asked first. What you miss most often is the step that
 /// pays off most.
 public enum SkillCompass {

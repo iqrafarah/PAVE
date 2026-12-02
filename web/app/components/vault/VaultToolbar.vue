@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { VaultFilter, VaultOrder, VaultOrigin, VaultStatus } from '~/types/vault';
 
-// The bar above the vault items (Figma 1209:55066): Alle, Status, Bron and Datum on the left; grid or list, search and
+// The bar above the vault items (Figma 1209:55066): Alle, Status, Bron and Volgorde on the left; grid or list, search and
 // "Toevoegen" on the right. "Toevoegen" opens "Item toevoegen" and "Map aanmaken", like the plus menu on iOS.
 const filter = defineModel<VaultFilter>('filter', { required: true });
 const isGrid = defineModel<boolean>('isGrid', { required: true });
@@ -13,8 +13,8 @@ const emit = defineEmits<{
 }>();
 
 const ADD_OPTIONS = [
-  { id: 'item', label: VAULT_ADD_ITEM, icon: '/images/vault/icons/DocumentPlusSolid.svg' },
-  { id: 'folder', label: VAULT_FOLDER_CREATE, icon: '/images/vault/icons/FolderPlusSolid.svg' },
+  { id: 'item', label: VAULT_ADD_ITEM, icon: '/images/icons/IconDocumentPlusSolid.svg' },
+  { id: 'folder', label: VAULT_FOLDER_CREATE, icon: '/images/icons/IconFolderPlusSolid.svg' },
 ];
 
 function chooseAdd(id: string) {
@@ -46,7 +46,7 @@ function clearFilters() {
   filter.value.origin = null;
 }
 
-// Figma: "Alle" is a chip, Status, Bron and Datum are plain words until one of them filters.
+// Figma: "Alle" is a chip, Status, Bron and Volgorde are plain words until one of them filters.
 const tab = 'flex h-9 items-center rounded-lg text-[0.9375rem] font-medium text-heading focus-visible:outline-2 focus-visible:outline-brand';
 const allOn = `${tab} bg-tint px-3.25`;
 const allOff = `${tab} px-3.25 hover:bg-surface`;
@@ -81,7 +81,7 @@ const onButton = 'border-transparent bg-brand text-white';
         @select="selectOrigin"
       />
       <VaultMenu
-        :label="VAULT_FILTER_DATE"
+        :label="VAULT_FILTER_ORDER"
         :options="orderOptions"
         :toggle-class="tabOff"
         :summary="VAULT_ORDER_TITLES[filter.order]"
@@ -99,7 +99,7 @@ const onButton = 'border-transparent bg-brand text-white';
           :class="[iconButton, isGrid ? onButton : offButton]"
           @click="isGrid = true"
         >
-          <VaultIcon src="/images/vault/view-grid.svg" class="size-5" />
+          <PaveAssetIcon name="IconSquares2x2Solid" class="size-5" />
         </button>
         <button
           type="button"
@@ -109,7 +109,7 @@ const onButton = 'border-transparent bg-brand text-white';
           :class="[iconButton, isGrid ? offButton : onButton]"
           @click="isGrid = false"
         >
-          <VaultIcon src="/images/vault/view-list.svg" class="h-3.5 w-4.5" />
+          <PaveAssetIcon name="IconListBulletSolid" class="size-5" />
         </button>
       </div>
       <button
@@ -120,7 +120,7 @@ const onButton = 'border-transparent bg-brand text-white';
         :class="[iconButton, isSearching ? onButton : offButton]"
         @click="isSearching = !isSearching"
       >
-        <VaultIcon src="/images/vault/toolbar-search.svg" class="size-5" />
+        <PaveAssetIcon :name="isSearching ? 'IconXMark' : 'IconSearch'" class="size-5" />
       </button>
       <VaultMenu
         :label="VAULT_ADD_BUTTON"
@@ -130,7 +130,7 @@ const onButton = 'border-transparent bg-brand text-white';
         @select="chooseAdd"
       >
         <template #label>
-          <VaultIcon src="/images/vault/plus.svg" class="h-3 w-3.25" />
+          <PaveAssetIcon name="IconPlus" class="size-3.25" />
           {{ VAULT_ADD_BUTTON }}
         </template>
       </VaultMenu>

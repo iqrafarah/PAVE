@@ -32,7 +32,7 @@ function handleMenuChoice(id: string) {
 <template>
   <li class="flex items-center gap-3 rounded-2xl border border-card-border bg-white py-3 pl-3.5 pr-2 hover:bg-surface">
     <span :class="style.tintClass" class="flex size-10 shrink-0 items-center justify-center rounded-xl text-brand" aria-hidden="true">
-      <LayoutPaveIcon :name="style.icon" class="size-5" />
+      <PaveAssetIcon :name="style.icon" class="size-5" />
     </span>
     <button
       type="button"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+definePageMeta({ showsChats: true });
 // Instellingen › Gegevens bewaren (iOS SettingsRetentionScreen): after how long chats disappear by themselves ("verval",
 // as in WhatsApp), which chats stay anyway, and what Ayla may do with your archive. Nothing expires unless you choose it;
 // deleting is final, so a choice that can delete chats at once is asked first.
@@ -8,7 +9,7 @@ const retention = useAylaChatRetention();
 const problem = ref<string | null>(null);
 // A choice that deletes more than before, waiting for Ja.
 const pending = ref<PaveRetention | null>(null);
-const confirmRef = useTemplateRef<{ open: () => void }>('confirm');
+const confirmRef = useTemplateRef<{ open: () => void }>('confirmSheet');
 const expiryId = useId();
 const startId = useId();
 
@@ -101,7 +102,7 @@ const selectClass =
               <option value="none">{{ RETENTION_NO_EXPIRY }}</option>
               <option v-for="days in CHAT_EXPIRY_PERIODS" :key="days" :value="String(days)">{{ getRetentionPeriod(days) }}</option>
             </select>
-            <LayoutPaveIcon name="chevronDown" class="pointer-events-none absolute right-4 top-1/2 size-3 -translate-y-1/2 text-heading" aria-hidden="true" />
+            <PaveAssetIcon name="IconChevronDown" class="pointer-events-none absolute right-4 top-1/2 size-3 -translate-y-1/2 text-heading" />
           </span>
         </div>
         <p class="text-xs/normal text-subtle">{{ RETENTION_EXPIRY_HINT }}</p>
@@ -115,7 +116,7 @@ const selectClass =
                 <option value="last_message">{{ getRetentionStart('last_message') }}</option>
                 <option value="created">{{ getRetentionStart('created') }}</option>
               </select>
-              <LayoutPaveIcon name="chevronDown" class="pointer-events-none absolute right-4 top-1/2 size-3 -translate-y-1/2 text-heading" aria-hidden="true" />
+              <PaveAssetIcon name="IconChevronDown" class="pointer-events-none absolute right-4 top-1/2 size-3 -translate-y-1/2 text-heading" />
             </span>
           </div>
           <SettingsSwitch v-model="keepsPinned" :title="RETENTION_KEEP_PINNED" />
@@ -128,7 +129,7 @@ const selectClass =
     </template>
 
     <LayoutConfirmSheet
-      ref="confirm"
+      ref="confirmSheet"
       :title="RETENTION_CONFIRM_TITLE"
       :message="pending ? getRetentionConfirmMessage(pending.chatExpiry) : undefined"
       :confirm-label="RETENTION_CONFIRM_BUTTON"

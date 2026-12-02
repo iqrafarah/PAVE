@@ -1,4 +1,4 @@
-import { ACTIONS, type ActionKind, type ActionResult, type AppAction, type AppState, needsConfirmation, type AylaReply, type AylaRequest, type Block, type Status, CATEGORIES, type Category, type Context, type Device, type RequirementLink, type Screen, SCREENS, type Vacancy, type VacancyContext } from './contract.ts'
+import { ACTIONS, CARD_RESULT, type ActionKind, type ActionResult, type AppAction, type AppState, needsConfirmation, type AylaReply, type AylaRequest, type Block, type Status, CATEGORIES, type Category, type Context, type Device, type RequirementLink, type Screen, SCREENS, type Vacancy, type VacancyContext } from './contract.ts'
 import type { AllowedVault } from './vault.ts'
 import { describeLookup, type LookUp, LOOKUP_OUTPUT_SCHEMA, type LookupResult } from './lookups.ts'
 import { describeEducations, type Education, EDUCATION_OUTPUT_SCHEMA, type SearchEducations } from './educations.ts'
@@ -7,7 +7,7 @@ import { cleanMemories, type Memory, type MemorySuggestion, usedNotes } from './
 import type { ContentPart, ChatMessage, Complete, Effort } from './openrouter.ts'
 import { buildSystemPrompt, contextNote, MATCH_OUTPUT_SCHEMA } from './prompt.ts'
 import { vaultProposal } from './proposal.ts'
-import { newPlanProposal, type PlanContext, planChange, PLAN_EDIT_SCHEMA, planEditProposal, planProposal, type PlanStepStatus } from './plan.ts'
+import { makesPlans, newPlanProposal, type PlanContext, planChange, PLAN_EDIT_SCHEMA, planEditProposal, planProposal, type PlanStepStatus } from './plan.ts'
 import { type FoundVacancy, logoUrl, mergeFound, type SearchVacancies } from './vacancies.ts'
 
 /** A message so far. An Ayla turn says whether it asked to look in the vault, for the consent of this conversation. */
@@ -90,7 +90,11 @@ function madePlanNote(reply: Partial<AylaReply> | null | undefined): string | nu
 /** "Maak een plan", "een nieuw plan", "stappenplan", "opnieuw beginnen": the user asks for a plan in so many words. */
 const ASKS_PLAN = /\b(stappenplan|plan\w*)\b/i
 const MAKES_PLAN = /\b(maak|maken|start|begin|zet)\w*\b[^.?!]{0,40}\b(stappen)?plan\b|\b(stappen)?plan\b[^.?!]{0,40}\b(maken|starten|beginnen|opzetten)\b/i
-const ASKS_NEW_PLAN = /\bplan\b[^.?!]{0,60}\bnieuwe?\b|\b(nieuwe?|ander|tweede|nog een|extra)\b[^.?!]{0,20}\bplan|\bopnieuw\b|\bplan\b[^.?!]{0,30}\b(opnieuw|overnieuw)\b|\b(new|another) plan\b/i
+/** "Stappenplan" alone already asks for one: "een stappenplan voor een stage", "ik wil een stappenplan". */
+const STEP_PLAN = /\bstappenplan\b/i
+/** A plan the user already has: "mijn plan", "dit plan". */
+const OWN_PLAN = /\b(mijn|dit|dat|het|je|jouw) (stappen)?plan\b/i
+const ASKS_NEW_PLAN =/\bplan\b[^.?!]{0,60}\bnieuwe?\b|\b(nieuwe?|ander|tweede|nog een|extra)\b[^.?!]{0,20}\bplan|\bopnieuw\b|\bplan\b[^.?!]{0,30}\b(opnieuw|overnieuw)\b|\b(new|another) plan\b/i
 
 /**
  * Whether a plan the model wants to make may be made. The model fills newPlan too easily, turn after turn: a plan with
@@ -212,9 +216,19 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
   const lastTurn = input.history.at(-1)
   const lastAyla = lastTurn?.role === 'ayla' ? lastTurn.text : ''
   const aboutShown = asksAboutShown(request.text, input.history, request.context)
+  // "Maak een cv voor die vacature", or "Cv" when she asked where to begin: on the iPhone the CV maker opens for the
+  // vacancy the conversation is about, instead of a plan or a CV in the chat.
+  const application = request.device === 'phone' && !task && !request.results?.length && asksToMakeApplication(request.text, lastAyla)
+    ? vacancyInTalk(request.text, input.history, request.context)
+    : null
   // A search nobody asked for ("wat staat er in mijn kluis?" after talking about vacancies) does not start.
   const lastAylaText = input.history.at(-1)?.role === 'ayla' ? input.history.at(-1)!.text : ''
-  const searchWanted = !task && (!!request.results?.length || asksForWork(request.text) || (saysYes(request.text) && asksForWork(lastAylaText))
+  // "Maak een stappenplan om een stage te vinden" asks for a plan, not for vacancies: the plan comes first, and she may
+  // offer a search after it. Only where the app makes the plan; elsewhere she writes the steps in her answer.
+  // "Zet stap 2 van mijn plan op klaar" is about a plan that is there; in a plan's chat only a new plan counts.
+  const asksForPlan = makesPlans(request.device) && !request.results?.length && !OWN_PLAN.test(request.text)
+    && (MAKES_PLAN.test(request.text) || STEP_PLAN.test(request.text)) && (!input.plan || ASKS_NEW_PLAN.test(request.text))
+  const searchWanted = !task && !asksForPlan && (!!request.results?.length || asksForWork(request.text) || (saysYes(request.text) && asksForWork(lastAylaText))
     || !!request.context?.itemIds?.length || grantsWholeVault(request.text))
   const noSearch = aboutShown || !searchWanted
   const hasFiles = !!request.attachments?.length || input.history.some((turn) => turn.role === 'user' && turn.text.includes('(bijlagen: '))
@@ -285,7 +299,7 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
   const aboutWork = WORK.test(request.text) || (WORK.test(lastAyla) && saysYes(request.text))
   // A task never searches: a search the model wants anyway is dropped without asking it again.
   if (task) output.vacancySearch = null
-  const nudge = request.results?.length || task ? null : nudgeFor(output, { searches: !!deps.searchVacancies, aboutWork, mayAsk, device: request.device, aboutShown, searchWanted })
+  const nudge = request.results?.length || task ? null : nudgeFor(output, { searches: !!deps.searchVacancies, aboutWork, mayAsk, device: request.device, aboutShown, searchWanted, asksForPlan })
   if (nudge) {
     const told: ChatMessage[] = [{ role: 'assistant', content: JSON.stringify(output) }, { role: 'system', content: nudge.says }]
     try {
@@ -296,6 +310,38 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
       }
     } catch (error) {
       if (input.signal?.aborted) throw error
+    }
+  }
+  // Asked for a plan, she never searches in that turn, also when telling her so did not help.
+  if (asksForPlan) output.vacancySearch = null
+  // "Ik wil piloot worden" is a wish, not a request to search: she responds and asks what the user wants first. With a
+  // plan for it already, she offers to go on with that plan. With evidence she may not see yet, she first asks to look
+  // at what the user already has for it; the ways on come after that answer.
+  const wish = !request.results?.length && !task && request.device !== 'watch' ? wishIn(request.text) : null
+  const hasEvidence = input.vault?.status === 'on' && input.vault.items.length > 0
+  if (wish) {
+    const searched = !!(output.vacancySearch || output.educationSearch || output.webLookup)
+    output = { ...output, vacancySearch: null, educationSearch: null, webLookup: null, askVault: null }
+    const plan = planForWish(wish, request.app?.plans)
+    if (plan) output = { ...output, intent: 'askUser', text: wishPlanText(plan), question: WISH_PLAN_QUESTION, actions: [], newPlan: null }
+    else if (mayAsk && !mayLook && hasEvidence) output = { ...output, intent: 'askVault', text: wishLead(wish), question: null, askVault: wishLookPurpose(wish), actions: [], newPlan: null }
+    else if (searched || !output.question?.choices?.length) output = { ...output, intent: 'askUser', text: wishText(wish), question: WISH_QUESTION, actions: [] }
+  }
+  // "Verder met mijn plan" in answer to her offer: that plan joins this conversation, whatever the model chose.
+  const goOnWith = !wish ? wishPlanChosen(request.text, lastAyla) : null
+  if (goOnWith) {
+    const others = Array.isArray(output.actions) ? (output.actions as Record<string, unknown>[]).filter((action) => !['openPlan', 'workOnPlan'].includes(String(action?.do))) : []
+    output = { ...output, vacancySearch: null, educationSearch: null, webLookup: null, newPlan: null, actions: [...others, { do: 'workOnPlan', target: goOnWith }] }
+  }
+  // The answer to that question, yes, no or items picked: she offers the ways on and does not search yet.
+  const answersLook = !wish && (saysYes(request.text) || saysNo(request.text) || !!request.context?.itemIds?.length)
+  const lookedFor = answersLook ? wishLookAnswered(lastAyla) : null
+  if (lookedFor) {
+    const searched = !!(output.vacancySearch || output.educationSearch || output.webLookup)
+    output = { ...output, vacancySearch: null, educationSearch: null, webLookup: null, askVault: null }
+    if (searched || !output.question?.choices?.length) {
+      const text = !searched && output.text?.trim() ? output.text : wishText(lookedFor)
+      output = { ...output, intent: 'askUser', text, question: WISH_QUESTION, actions: [] }
     }
   }
   // The cards of a search open by themselves: an action that opens or saves one of them comes too soon.
@@ -354,8 +400,8 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
     }
   }
 
-  // In a plan on the iPhone, what she finds can change the plan: the round about it may propose that too.
-  const editsPlan = !!input.plan && request.device === 'phone'
+  // In a plan on the iPhone or the web, what she finds can change the plan: the round about it may propose that too.
+  const editsPlan = !!input.plan && makesPlans(request.device)
   // Studies and courses: the cards come from the search, her words about them from a second, short answer. Not on the
   // Watch, which has no room for cards; and a vacancy search in the same answer goes first.
   if (decided.educationSearch && !decided.vacancySearch && request.device !== 'watch' && !task) {
@@ -373,6 +419,7 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
       const second = parseOutput((await deps.complete(messages, { ...options, schema: withPlanEdit(EDUCATION_OUTPUT_SCHEMA, editsPlan), maxTokens: editsPlan ? 900 : 500 })).content)
       if (second.text.trim()) output = { ...output, text: second.text.trim() }
       if (second.planEdit) output = { ...output, planEdit: second.planEdit }
+      if (second.question) output = { ...output, question: second.question }
     } catch (error) {
       if (input.signal?.aborted) throw error
     }
@@ -422,11 +469,17 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
   // say, the question is the whole answer.
   // A model that asked it in words instead ("Mag ik in je kluis kijken om …?", as its question or in its text) asked
   // for the vault all the same.
-  const purpose = mayAsk ? cleanPurpose(output.askVault) ?? consentAskIn(output.question?.text) ?? consentAskIn(output.text) : null
+  const asked = mayAsk && !application ? cleanPurpose(output.askVault) ?? consentAskIn(output.question?.text) ?? consentAskIn(output.text) : null
+  // About vacancies already on the cards, she asks to see how they fit, not to search: the model often keeps the words
+  // of the search ("vacatures te zoeken die bij je passen") when the user asks about one of them.
+  const purpose = asked && aboutShown && LOOKS_FOR_VACANCIES.test(asked)
+    ? (vacancyInTalk(request.text, input.history, request.context, true) ? ABOUT_ONE_SHOWN : ABOUT_SHOWN)
+    : asked
   if (purpose) {
     reply.accessRequest = { id: deps.newId(), purpose, categories: [] }
     const question = consentQuestion(purpose)
-    const lead = withoutConsentAsk(reply.text)
+    // Before a yes she has not looked: "Ik kijk even in je kluis" goes.
+    const lead = withoutLookingNow(withoutConsentAsk(reply.text))
     reply.text = lead || question
     reply.question = { text: lead ? question : '', choices: consentChoices(request.device) }
     delete reply.navigation
@@ -442,11 +495,19 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
     delete reply.question
     delete reply.navigation
   }
-  const asked = (purpose || pointsAtNothing ? [] : cleanActions(decided.actions, request.device))
+  const requested = (purpose || pointsAtNothing ? [] : cleanActions(decided.actions, request.device))
     // Answering an employer that did not invite you would send a yes to nobody: someone who is not on the list of
     // invitations wrote a mail, and the answer goes there, in the user's own words.
-    .map((action) => action.do === 'answerInvitation' && request.device === 'phone' && !invitationListed(action.target, request.app?.invitations)
-      ? { do: 'replyMail' as const, ...(action.target ? { target: action.target } : {}), value: request.text.slice(0, 120) }
+    // The web cannot answer a mail for you: it opens that mail, and you answer it yourself.
+    .map((action) => action.do === 'answerInvitation' && request.device !== 'watch' && !invitationListed(action.target, request.app?.invitations)
+      ? request.device === 'phone'
+        ? { do: 'replyMail' as const, ...(action.target ? { target: action.target } : {}), value: request.text.slice(0, 120) }
+        : { do: 'openMail' as const, ...(action.target ? { target: action.target } : {}) }
+      : action)
+    // A talk of a fair invitation you said yes to goes in the calendar as that talk (addTalkToCalendar), with the
+    // employer, its date and its place from the invitation, never as a loose appointment she made up herself.
+    .map((action) => action.do === 'addToCalendar' && request.device !== 'watch' && acceptedInvitationFor(action.target, request.app?.invitations)
+      ? { do: 'addTalkToCalendar' as const, target: acceptedInvitationFor(action.target, request.app?.invitations)! }
       : action)
     // Files she was let into earlier in this conversation: no second Ja for the same evidence.
     .map((action) => action.do === 'readEvidence' && (request.app?.readFiles ?? []).some((title) => sameWords(title, action.target ?? ''))
@@ -457,13 +518,13 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
       ? { do: 'deletePlan' as const, target: action.target, confirm: true as const }
       : action)
     // Going on with a plan happens here in the chat; the plan's page only opens when the user asks to see it.
-    .map((action) => action.do === 'openPlan' && request.device === 'phone' && !asksToSeePlan(request.text)
+    .map((action) => action.do === 'openPlan' && request.device !== 'watch' && !asksToSeePlan(request.text)
       ? { do: 'workOnPlan' as const, ...(action.target ? { target: action.target } : {}) }
       : action)
   // What already is so is not done again, and a vacancy is only saved when the user said so, whatever the model says.
-  const notYet = asked.filter((action) => !alreadySo(action, request.app))
+  const notYet = requested.filter((action) => !alreadySo(action, request.app))
   const wanted = notYet.filter((action) => action.do !== 'saveVacancy' || asksToSave(request.text, lastAyla))
-  if (asked.length && !notYet.length && !blocks.length) reply.text = ALREADY_SO_TEXT
+  if (requested.length && !notYet.length && !blocks.length) reply.text = ALREADY_SO_TEXT
   const sure = confirmable(wanted)
   const actions = sure ? sure.actions : asksBeforeDoing(cleanText(decided.text), decided.intent) ? [] : wanted
   if (actions.length) {
@@ -486,8 +547,8 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
   // A step of the plan she marked: saved at once, as the user said it. While PAVE asks a question of its own, nothing
   // changes. The apps hear it through updatePlan, unless a proposal for the vault already takes that place: then they
   // pick it up when they load the plan again.
-  // A plan the user asked for: the iPhone saves it with the user's own session and puts this chat in it.
-  const proposed = purpose || sure || pointsAtNothing || request.device !== 'phone' ? undefined : newPlanProposal(decided.newPlan, deps.newId(), new Date())
+  // A plan the user asked for: the iPhone and the web save it with the user's own session and put this chat in it.
+  const proposed = purpose || sure || pointsAtNothing || !makesPlans(request.device) ? undefined : newPlanProposal(decided.newPlan, deps.newId(), new Date())
   const created = proposed && mayMakePlan(proposed.newPlan?.name, request.text, input.history, request.app?.plans, !!input.plan) ? proposed : undefined
   if (created) reply.proposedAction ??= created
   // Asked for a plan that is already there: this chat goes on with that plan instead of a second one beside it.
@@ -501,14 +562,66 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
   if (change && input.plan && deps.updatePlanStep && await deps.updatePlanStep(change.step.id, change.status)) {
     reply.proposedAction ??= planProposal(input.plan, change, deps.newId(), new Date())
   }
-  // Changes to the plan she proposes: only on the iPhone, which shows the card, and not right after a no.
-  const edit = purpose || sure || pointsAtNothing || request.device !== 'phone' || declinedOffer(input.history, request.text) || declinedPlanEdit(input.history, request.text)
+  // Changes to the plan she proposes: only where the app shows the card (iPhone, web), and not right after a no.
+  const edit = purpose || sure || pointsAtNothing || !makesPlans(request.device) || declinedOffer(input.history, request.text) || declinedPlanEdit(input.history, request.text)
     ? undefined
     : planEditProposal(output.planEdit, input.plan, deps.newId())
   // Only when it is about the plan now: asked for, after a step that is done, or after she looked something up.
   const aboutPlan = !!change || !!decided.educationSearch || !!decided.webLookup || ASKS_ABOUT_PLAN.test(request.text)
   if (edit && aboutPlan) reply.planEdit = edit
+  // The CV maker for that vacancy, whatever the model wrote: no plan first and no CV in the chat.
+  if (application) {
+    reply.text = applicationText(application)
+    reply.actions = [{ do: 'openApplication', target: `${application.title} ${application.company}` }]
+    for (const key of ['question', 'navigation', 'proposedAction', 'planEdit', 'continues', 'accessRequest'] as const) delete reply[key]
+  }
   return reply
+}
+
+/** "vacatures te zoeken die bij je passen", "te laten zien welke vacatures bij je passen": a purpose for a search. */
+const LOOKS_FOR_VACANCIES = /\bvacatures?\b|\bvacanc/i
+const ABOUT_ONE_SHOWN = 'te zien waarom deze vacature bij je past'
+const ABOUT_SHOWN = 'te zien hoe deze vacatures bij je passen'
+
+/** "Ik kijk even wat je al in je kluis hebt": said before a yes, it is not true yet. */
+export function withoutLookingNow(text: string): string {
+  const sentences = text.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter(Boolean)
+  const looksNow = (s: string) => /^(ik (kijk|bekijk|check)\b|eerst kijk ik\b|let me (check|look)\b|i('|’)?m (checking|looking)\b)/i.test(s)
+  return sentences.filter((s) => !looksNow(s)).join(' ')
+}
+
+/** A CV or letter to make: "maak een cv", "laten we de brief schrijven", or only "cv" after she asked where to begin. */
+export function asksToMakeApplication(text: string, lastAyla: string): boolean {
+  const said = text.trim().toLocaleLowerCase('nl').replace(/[.!]+$/, '')
+  const document = /\b(cv|cv'?s|curriculum|motivatiebrief|sollicitatiebrief|brief)\b/
+  if (!document.test(said)) return false
+  // A question about CVs is advice, not an order: "wat moet er in een cv?", "is mijn cv goed?".
+  if (/^(wat|hoe|waarom|welke|is|zijn|moet|heb|hoort)\b/.test(said) && said.endsWith('?')) return false
+  if (/\b(maak|maken|schrijf|schrijven|opstellen|stel\b.*\bop|begin|beginnen|start|starten|opzetten|zet\b.*\bklaar|klaarzetten|aan de slag|gaan maken|bijwerken|open)\b/.test(said)) return true
+  // Only the word, as the answer to her question what to start with ("Cv", "eerst het cv", "de brief").
+  return /^(eerst |met |dan )?(het |de |je |mijn )?(cv|brief|motivatiebrief)$/.test(said) && lastAyla.trim().endsWith('?')
+}
+
+/**
+ * The vacancy the conversation is about: the one open in front of the user, else the one on the cards that was named
+ * last (by the user or by her), else the only card shown. With `onlyNow`, only one this message names.
+ */
+export function vacancyInTalk(text: string, history: PastMessage[], context?: Context, onlyNow = false): { title: string; company: string } | null {
+  if (context?.vacancy) return { title: context.vacancy.title, company: context.vacancy.company }
+  const names = shownNames(history)
+  const cards = names.titles.map((title, i) => ({ title, company: names.companies[i] }))
+  if (!cards.length) return null
+  const said = onlyNow ? [text] : [text, ...[...history].reverse().map((turn) => turn.text.replace(/\(Getoonde vacatures[\s\S]*$/, ''))]
+  for (const line of said) {
+    const heard = words(line)
+    const named = cards.filter((card) => heard.includes(words(card.title)) || (words(card.company).trim().length >= 3 && heard.includes(words(card.company))))
+    if (named.length === 1) return named[0]
+  }
+  return cards.length === 1 && !onlyNow ? cards[0] : null
+}
+
+function applicationText(vacancy: { title: string; company: string }): string {
+  return `Ik open de cv-maker voor ${vacancy.title} bij ${vacancy.company}. Daar schrijven we je cv en brief samen.`
 }
 
 const ALREADY_SO_TEXT = 'Dat staat al zo.'
@@ -626,7 +739,17 @@ const WORK = /\b(vacatures?|banen|bijbaan|stageplek\w*|solliciteren|sollicitatie
 interface Nudge { says: string; fixedBy: (again: ModelOutput) => boolean }
 
 /** What to tell the model when its answer promises something the answer does not carry; null when it holds together. */
-function nudgeFor(output: ModelOutput, turn: { searches: boolean; aboutWork: boolean; mayAsk: boolean; device: Device; aboutShown?: boolean; searchWanted?: boolean }): Nudge | null {
+function nudgeFor(output: ModelOutput, turn: { searches: boolean; aboutWork: boolean; mayAsk: boolean; device: Device; aboutShown?: boolean; searchWanted?: boolean; asksForPlan?: boolean }): Nudge | null {
+  // Asked for a plan, she makes it (unless she first asks what it should be about); a search waits for after it. An
+  // action already makes or opens it on the iPhone ("maak een plan voor deze vacature" is makeVacancyPlan): that stays.
+  const asksBack = !!output.question || output.text.trim().endsWith('?')
+  const acts = list(output.actions).length > 0
+  if (turn.asksForPlan && !acts && (!output.newPlan || output.vacancySearch) && !asksBack) {
+    return {
+      says: 'De gebruiker vraagt om een plan. Vul newPlan (name, goal en 3 tot 6 steps) met wat je weet, zet vacancySearch op null en zeg in text kort dat het plan klaarstaat en wat de eerste stap is. Vacatures zoeken mag je daarna aanbieden.',
+      fixedBy: (again) => !!again.newPlan && !again.vacancySearch,
+    }
+  }
   if (turn.searchWanted === false && output.vacancySearch) {
     return {
       says: 'De gebruiker vraagt nu niet om vacatures. Beantwoord de vraag die gesteld is en zet vacancySearch op null; je mag zoeken daarna aanbieden.',
@@ -651,7 +774,7 @@ function nudgeFor(output: ModelOutput, turn: { searches: boolean; aboutWork: boo
     }
   }
   const does = list(output.actions).length > 0 || !!output.navigation || !!output.vaultItem || !!output.newPlan || !!output.planEdit || !!output.vacancySearch || !!output.educationSearch || !!output.webLookup || list(output.memories).length > 0
-  if (turn.device === 'phone' && output.intent === 'act' && !does) {
+  if (turn.device !== 'watch' && output.intent === 'act' && !does) {
     return {
       says: 'Je zegt dat je iets doet in de app, maar actions is leeg: er gebeurt nu niets. Kun je het zelf, zet de stappen dan in actions en zeg kort wat je doet. Kun je het niet zelf, zet intent dan op "answer" en zeg eerlijk waar de gebruiker het vindt.',
       fixedBy: (again) => list(again.actions).length > 0 || again.intent !== 'act',
@@ -807,6 +930,14 @@ export function asksToSeePlan(text: string): boolean {
   return SEES_PLAN.test(text)
 }
 
+/** The employer of an invitation the user said yes to ("je komt") that this appointment is about; null otherwise. */
+export function acceptedInvitationFor(target: string | undefined, invitations: string[] | undefined): string | null {
+  if (!target || !invitations?.length) return null
+  const words = target.toLocaleLowerCase('nl').split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2)
+  const line = invitations.find((entry) => /je komt/i.test(entry) && words.some((w) => entry.split(':')[0].toLocaleLowerCase('nl').includes(w)))
+  return line ? line.split(':')[0].trim() : null
+}
+
 export function invitationListed(target: string | undefined, invitations: string[] | undefined): boolean {
   if (!target || !invitations?.length) return false
   const words = target.toLocaleLowerCase('nl').split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2)
@@ -907,6 +1038,12 @@ function pastMessages(history: PastMessage[]): ChatMessage[] {
 
 /** What the app tells Ayla after it carried out her actions. */
 export function resultsMessage(results: ActionResult[], withFiles = false): string {
+  // The user put a study in a plan with the button on its card: she goes on with that plan.
+  if (results.length && results.every((result) => result.ok && result.said?.startsWith(CARD_RESULT))) {
+    return `(Bericht van PAVE, niet van de gebruiker.) De gebruiker gebruikte net een knop op een kaart:
+${results.map((result) => `- ${result.said!.slice(CARD_RESULT.length).trim()}`).join('\n')}
+Zeg in één zin dat het plan klaarstaat (of dat de stap erbij staat) en wat de stap van nu is, zoals die onder "Het plan van dit gesprek" staat; verzin geen stappen. Bied dan aan te helpen met die stap: stel één vraag met twee of drie korte keuzes in question, zoals "Zal ik je helpen met deze stap?" met "Ja, help me" en "Later". actions is leeg, newPlan en planEdit zijn null, en je zoekt niets.`
+  }
   const lines = results.map((result, index) => `${index + 1}. ${result.do}: ${result.ok ? 'gelukt' : 'niet gelukt'}${result.said ? `. ${result.said}` : ''}`)
   return `(Bericht van PAVE, niet van de gebruiker.) Dit kwam er van je acties:
 ${lines.join('\n')}
@@ -955,7 +1092,7 @@ const NEEDS_VALUE: readonly ActionKind[] = [
   'addSkill', 'linkEvidenceToStep', 'setStepDue', 'moveStep', 'setApplicationStatus', 'setLanguage', 'makeSelection',
 ]
 
-/** The actions of an answer as the app gets them: known ones only, complete, at most 4, and only on the iPhone. */
+/** The actions of an answer as the app gets them: known ones only, complete, at most 4, and only what that device carries out. */
 /** The model asked for more steps than fit in one round: the rest comes in the next. */
 export function moreThanOneRound(raw: unknown): boolean {
   return Array.isArray(raw) && raw.filter((entry) => ACTIONS.includes((entry as Record<string, unknown>)?.do as ActionKind)).length > 4
@@ -967,13 +1104,28 @@ const CALENDAR_DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(T([01]\d|2[0
 
 export const WATCH_ACTIONS: readonly ActionKind[] = ['addPlanStep', 'markPlanStep', 'answerInvitation', 'openApplication', 'makeVacancyPlan', 'openPlan', 'addToCalendar']
 
+/**
+ * What the website carries out itself (web/app/composables/ayla/useAylaActions.ts). Everything else stays with the
+ * iPhone: chats in iPhone search (Spotlight), and summarizing or answering a mail (the web has no Ayla inside a mail).
+ */
+export const WEB_ACTIONS: readonly ActionKind[] = [
+  'openSettingsPage', 'openMemory', 'openSavedVacancies', 'openFolder', 'back', 'close', 'newChat', 'openChat', 'renameChat', 'pinChat', 'archiveChat', 'setChatExpiry',
+  'setTheme', 'setTextSize', 'setDisplayMode', 'setVaultLayout', 'setVoiceText', 'setAnimations', 'setMemory', 'setFontStyle', 'setLanguage',
+  'createFolder', 'moveToFolder', 'archiveEvidence', 'restoreEvidence', 'allowAyla', 'requestVerification', 'addSkill', 'editEvidence',
+  'openVacancy', 'saveVacancy', 'makeVacancyPlan', 'startPractice', 'setApplicationStatus',
+  'openNotifications', 'openApplications', 'openApplication', 'openProject', 'showShares', 'shareWith', 'stopSharing', 'makeSelection',
+  'openPlan', 'workOnPlan', 'addPlanStep', 'markPlanStep', 'renamePlanStep', 'describePlanStep', 'linkPlanToProject', 'addToCalendar',
+  'linkEvidenceToStep', 'setStepDue', 'moveStep', 'addTalkToCalendar', 'openMail', 'writeMail',
+  'deleteChat', 'deleteEvidence', 'signOut', 'forgetAll', 'removePlanStep', 'deletePlan', 'answerInvitation', 'addProjectSource', 'attachToEvidence', 'readEvidence',
+]
+
 export function cleanActions(raw: unknown, device: AylaRequest['device']): AppAction[] {
-  if (device === 'web' || !Array.isArray(raw)) return []
+  if (!Array.isArray(raw)) return []
   const onWatch = device === 'watch'
   const actions: AppAction[] = []
   for (const entry of raw as Record<string, unknown>[]) {
     const kind = entry?.do as ActionKind
-    if (!ACTIONS.includes(kind) || (onWatch && !WATCH_ACTIONS.includes(kind))) continue
+    if (!ACTIONS.includes(kind) || (onWatch && !WATCH_ACTIONS.includes(kind)) || (device === 'web' && !WEB_ACTIONS.includes(kind))) continue
     // The changes to evidence can be a description; everything else is a name, a title or a date.
     const word = (value: unknown) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, kind === 'editEvidence' || kind === 'makeSelection' ? 400 : 120) : '')
     const value = word(entry.value)
@@ -1378,6 +1530,9 @@ function toReply(output: ModelOutput, blocks: Block[], conversationId: string, i
     .slice(0, 3)
     .map((c, i) => ({ id: typeof c.id === 'string' && c.id.trim() ? c.id.trim() : `choice_${i + 1}`, label: c.label.trim() }))
   if (output.question && choices.length >= 2) reply.question = { text: output.question.text ?? '', choices }
+  // "Kies uit: Plan maken, Meer weten, Niets nu." written as text: the choices become buttons, unless she already asks.
+  const written = choicesInText(output.text)
+  if (!reply.question && written.length >= 2) reply.question = { text: '', choices: written.map((label, i) => ({ id: `choice_${i + 1}`, label })) }
   if (reply.question) reply.text = withoutRepeatedQuestion(reply.text, reply.question.text)
   // "Wil je dit plan in je kluis zetten?" never goes out: a plan is made at Plan, not kept as evidence.
   if (reply.question && offersPlanForVault(reply.question.text)) delete reply.question
@@ -1399,11 +1554,106 @@ function toReply(output: ModelOutput, blocks: Block[], conversationId: string, i
 
 /** Her words as the user reads them: no markdown, and never a note PAVE itself adds to the history. */
 function cleanText(text: string): string {
-  return text
+  return withoutNotes(text)
     .replace(/\*\*|__/g, '')
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/\s*\((Getoonde vacatures|Je acties bij dit antwoord|PAVE vroeg hiervoor|Bericht van PAVE)[^)]*\)?/g, '')
     .trim()
+}
+
+const WISH = /^\s*(?:ik wil|ik zou|later wil ik|mijn droom is (?:om )?|ik hoop)\s+(?:later |graag |ooit |heel graag |eigenlijk )*(?:een |de )?([\p{L}][\p{L} -]{1,40}?)\s+(?:worden|te worden)\s*[.!]*\s*$/iu
+const NOT_A_WISH = /\b(zoek\w*|vacature\w*|opleiding\w*|cursus\w*|plan\w*|baan|banen|stage\w*|hoe|wat|welke)\b/i
+export const WISH_QUESTION = { text: '', choices: [{ id: 'plan', label: 'Plan maken' }, { id: 'educations', label: 'Opleidingen zoeken' }, { id: 'vacancies', label: 'Vacatures zoeken' }] }
+
+/** What someone wants to become ("ik wil later piloot worden" gives "piloot"); null for a question or a request. */
+export function wishIn(text: string): string | null {
+  if (NOT_A_WISH.test(text)) return null
+  return WISH.exec(text)?.[1]?.trim() ?? null
+}
+
+/** Her warm first answer to a wish, with the one question that lets the user choose the way on. */
+export function wishText(goal: string): string {
+  return `Wat mooi dat je ${goal} wilt worden. Zal ik een plan maken met de stappen daarheen, of eerst opleidingen of vacatures zoeken?`
+}
+
+/** Her warm first words before she asks to look in the vault for a wish. */
+export function wishLead(goal: string): string {
+  return `Wat mooi dat je ${goal} wilt worden.`
+}
+
+export const WISH_GO_ON = 'Verder met mijn plan'
+export const WISH_PLAN_QUESTION = { text: '', choices: [{ id: 'plan', label: WISH_GO_ON }, { id: 'educations', label: 'Opleidingen zoeken' }, { id: 'vacancies', label: 'Vacatures zoeken' }] }
+
+/**
+ * The plan the user already has for a wish, from the plans as the app lists them ("Piloot worden (1 van 7 stappen, nu:
+ * Medische keuring)"): every word of the goal is in its name, a long word by its stem ("verpleegkundige" finds
+ * "Verpleegkunde studeren").
+ */
+export function planForWish(goal: string, plans: string[] | undefined): { name: string; step: string | null } | null {
+  const key = (text: string) => text.toLocaleLowerCase('nl').normalize('NFD').replace(/[̀-ͯ]/g, '')
+  const stems = key(goal).split(/[\s-]+/).filter((word) => word.length >= 4).map((word) => word.slice(0, Math.max(4, word.length - 3)))
+  if (!stems.length) return null
+  for (const line of plans ?? []) {
+    const name = line.replace(/\s*\(.*$/s, '').trim()
+    if (!name || !stems.every((stem) => key(name).includes(stem))) continue
+    const step = line.match(/,\s*nu:\s*(.+?)(?:\s*\(deadline [^)]*\))?\)?\s*$/)?.[1]?.trim() || null
+    return { name, step }
+  }
+  return null
+}
+
+/** Her answer to a wish she already has a plan for: the plan, the step of now, and whether to go on with it. */
+export function wishPlanText(plan: { name: string; step: string | null }): string {
+  return plan.step
+    ? `Wat mooi. Je hebt daar al een plan voor: ${plan.name}. De stap van nu is "${plan.step}". Zullen we daarmee verder, of eerst opleidingen of vacatures zoeken?`
+    : `Wat mooi. Je hebt daar al een plan voor: ${plan.name}. Zullen we daarmee verder, of eerst opleidingen of vacatures zoeken?`
+}
+
+/** The plan she offered to go on with, when the user chose "Verder met mijn plan" right after that offer. */
+export function wishPlanChosen(text: string, lastAyla: string): string | null {
+  if (!sameWords(text, WISH_GO_ON)) return null
+  return lastAyla.match(/Je hebt daar al een plan voor: (.+?)\. (?:De stap van nu|Zullen we)/)?.[1] ?? null
+}
+
+export function wishLookPurpose(goal: string): string {
+  return `te zien wat je al hebt om ${goal} te worden`
+}
+
+/** The goal she asked to look in the vault for, when her last turn ended with that question. */
+export function wishLookAnswered(lastAyla: string): string | null {
+  return lastAyla.match(/Mag ik in je kluis kijken om te zien wat je al hebt om (.+?) te worden\?\s*$/)?.[1] ?? null
+}
+
+/** The labels of what PAVE tells the model about the user and the app; never words for the user. */
+const NOTE_LABELS = 'De kluis|Kluis|Je onthoudt|Wat je onthoudt|Geheugen|Plan|Plannen|Projecten|Project|Vacatures|Instellingen|Uitnodigingen|Sollicitaties'
+const NOTE_SENTENCES = 'De gebruiker heet|Vandaag is het|Getoonde vacatures|Je acties bij dit antwoord|PAVE vroeg hiervoor|Bericht van PAVE|Zo staat de app nu'
+const NOTE_INLINE = new RegExp(`[ \\t]*\\((?:(?:${NOTE_LABELS})\\s*:|(?:${NOTE_SENTENCES})\\b)[^()\\n]*\\)\\.?`, 'g')
+/** A line that is only a note in brackets with a label: "(Plan: )", "(Thema: groen.)". */
+const NOTE_LINE = /^\s*\(\s*[\p{L} ]{2,40}:[^()\n]*\)\s*\.?\s*$/u
+const NOTE_OPEN = new RegExp(`[ \\t]*\\((?:(?:${NOTE_LABELS})\\s*:|(?:${NOTE_SENTENCES})\\b)[^()\\n]*$`)
+const CHOICES_LINE = /^\s*kies uit\s*:\s*(.+?)\s*\.?\s*$/i
+
+/**
+ * Her text without what the model copied from the notes PAVE gives it ("(Je onthoudt: …)", "(De gebruiker heet …)",
+ * "(Vandaag is het …)") and without a "Kies uit: …" line, which becomes buttons instead (toReply).
+ */
+export function withoutNotes(text: string): string {
+  return text
+    .replace(NOTE_INLINE, '')
+    // While it streams, a note that is not closed yet does not flash by either.
+    .replace(NOTE_OPEN, '')
+    .split('\n')
+    .filter((line) => !NOTE_LINE.test(line) && !CHOICES_LINE.test(line))
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
+
+/** The choices of a "Kies uit: A, B, C." line she wrote as text, as labels; empty without one. */
+export function choicesInText(text: string): string[] {
+  const line = text.split('\n').map((entry) => CHOICES_LINE.exec(entry)).filter(Boolean).at(-1)
+  if (!line) return []
+  return line[1].split(/\s*(?:,|\bof\b|\/)\s*/).map((label) => label.replace(/[.!?]+$/, '').trim()).filter((label) => label && label.length <= 40).slice(0, 3)
 }
 
 /** The schema of a round after a search, with room for changes to the plan when there is one. */

@@ -101,6 +101,13 @@ struct MainView: View {
         return destination != .notifications ? banner : nil
     }
 
+    private var topSlot: PaveTopSlot { .shared }
+
+    /// A melding or the step question is on screen: the rest of the top waits.
+    private var showsTopMessage: Bool {
+        shownBanner != nil || (!topSlot.chatHoldsTop && plans.suggestion.map { plans.suggestion(for: $0.planID) != nil } == true)
+    }
+
     @ViewBuilder
     private var bannerView: some View {
         if let banner = shownBanner {
@@ -129,7 +136,7 @@ struct MainView: View {
     /// plan, where the plan itself asks.
     @ViewBuilder
     private var suggestionView: some View {
-        if shownBanner == nil, let suggestion = plans.suggestion, plans.suggestion(for: suggestion.planID) != nil,
+        if shownBanner == nil, !topSlot.chatHoldsTop, let suggestion = plans.suggestion, plans.suggestion(for: suggestion.planID) != nil,
            !(destination == .plan && plans.openPlanID == suggestion.planID) {
             PlanStepSuggestionCard(suggestion: suggestion) {
                 plans.acceptSuggestion()
@@ -198,8 +205,13 @@ struct MainView: View {
         .overlay(alignment: .top) { ZStack(alignment: .top) { bannerView; suggestionView } }
         .animation(.island, value: plans.suggestion)
         .onChange(of: visibleBanner?.id, initial: true) {
-            withAnimation(.island) { shownBanner = visibleBanner }
+            withAnimation(.island) { shownBanner = topSlot.chatHoldsTop ? nil : visibleBanner }
         }
+        // While Ayla's answer floats over the chat a melding waits, then comes; one message at the top at a time.
+        .onChange(of: topSlot.chatHoldsTop) {
+            withAnimation(.island) { shownBanner = topSlot.chatHoldsTop ? nil : visibleBanner }
+        }
+        .onChange(of: showsTopMessage, initial: true) { topSlot.messageShows = showsTopMessage }
         // New meldingen show up while PAVE is open: a quiet refresh every 30 seconds, and the badge on the icon follows.
         .task(id: PollingState(isActive: scenePhase == .active, isOpen: appState.isOpen)) {
             guard scenePhase == .active, appState.isOpen else { return }
@@ -216,16 +228,11 @@ struct MainView: View {
         // Knopmodus: a full press does Ayla's choice, or starts talking. The presses are caught on an empty layer
         // behind the screen that only exists in knopmodus: around the whole screen, even switched off, iOS's catcher
         // took every tap on the toolbar buttons. iOS's own green dot shows the camera is on.
-        // What the button rests on in a menu that is not lit up on the screen itself, such as a chat, a step or an action.
-        .overlay(alignment: .top) {
-            if cameraControl.topSource == nil, let highlight = cameraControl.highlight, !CameraMenu.litOnScreen.contains(highlight.menu) {
-                AylaHeadHint(text: "\(highlight.menuTitle): \(highlight.title)", isAnswer: true)
-                    .padding(.top, 52)
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                    .allowsHitTesting(false)
-            }
+        // What the button rests on, grown out of the Dynamic Island in a window of its own, so it shows over sheets too.
+        .onChange(of: cameraControl.isOn, initial: true) { _, isOn in
+            if isOn { CameraControlIslandWindow.show(cameraControl) } else { CameraControlIslandWindow.hide() }
         }
-        .animation(.spring(duration: 0.3, bounce: 0.2), value: cameraControl.highlight)
+        .onDisappear { CameraControlIslandWindow.hide() }
         .background {
             if cameraControl.isOn {
                 PaveCameraControlSurface(camera: cameraControl.camera) { cameraControl.fullPress() }
@@ -239,6 +246,8 @@ struct MainView: View {
     var body: some View {
         framedLayout
         .onAppear {
+            // The button's choices of the account that just signed in.
+            CameraControlSettings.shared.reload()
             cameraControl.onGoTo = { open($0) }
             cameraControl.onAyla = { action in
                 switch action {

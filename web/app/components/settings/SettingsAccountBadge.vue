@@ -22,6 +22,6 @@ const initial = computed(() => props.name?.trim().charAt(0).toUpperCase() ?? '')
     aria-hidden="true"
   >
     <template v-if="initial">{{ initial }}</template>
-    <LayoutPaveIcon v-else name="person" class="h-4.25 w-3.5" />
+    <PaveAssetIcon v-else name="IconUserSolid" class="size-5" />
   </span>
 </template>

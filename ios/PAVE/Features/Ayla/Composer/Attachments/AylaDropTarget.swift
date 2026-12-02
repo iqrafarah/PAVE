@@ -14,7 +14,7 @@ struct AylaDropTarget: View {
                 Text("Laat los om aan je bericht toe te voegen")
                     .textStyle(.listTitle)
                     .foregroundStyle(Color.ink)
-                Text("Een pdf, foto of tekstbestand. Alleen de tekst gaat naar Ayla.")
+                Text("Een pdf, Word-bestand, foto of tekstbestand. Alleen de tekst gaat naar Ayla.")
                     .textStyle(.caption)
                     .foregroundStyle(Color.inkMuted)
             }

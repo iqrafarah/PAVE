@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { cleanPurpose, vaultConsent } from '../consent.ts'
+import { cleanPurpose, consentChoices, vaultConsent } from '../consent.ts'
 
 const asked = { role: 'ayla' as const, text: 'Mag ik in je kluis kijken om je diploma te zoeken?', askedVault: true }
 const user = (text: string) => ({ role: 'user' as const, text })
@@ -36,4 +36,10 @@ test('the purpose fits "Mag ik in je kluis kijken om …?"', () => {
   assert.equal(cleanPurpose(''), null)
   assert.equal(cleanPurpose(null), null)
   assert.ok((cleanPurpose('x '.repeat(200)) ?? '').length <= 140)
+})
+
+test('Kies zelf is offered where the app has the picker: the iPhone and the web, not the Watch', () => {
+  assert.deepEqual(consentChoices('phone').map((c) => c.id), ['yes', 'choose', 'no'])
+  assert.deepEqual(consentChoices('web').map((c) => c.id), ['yes', 'choose', 'no'])
+  assert.deepEqual(consentChoices('watch').map((c) => c.id), ['yes', 'no'])
 })

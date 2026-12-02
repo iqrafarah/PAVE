@@ -29,7 +29,7 @@ defineExpose({ focus: () => inputRef.value?.focus() });
 
 <template>
   <div class="flex h-10 items-center gap-2.5 rounded-field border border-field-line bg-white pl-3 pr-1.5 focus-within:border-subtle">
-    <LayoutPaveIcon name="search" class="size-4 shrink-0 text-brand" aria-hidden="true" />
+    <PaveAssetIcon name="IconSearch" class="size-4 shrink-0 text-brand" />
     <label :for="id" class="sr-only">{{ label }}</label>
     <input
       :id="id"
@@ -47,9 +47,7 @@ defineExpose({ focus: () => inputRef.value?.focus() });
       class="flex size-6 shrink-0 items-center justify-center rounded-full bg-tint text-subtle hover:bg-brand-soft hover:text-heading focus-visible:outline-2 focus-visible:outline-brand"
       @click="clear"
     >
-      <svg viewBox="0 0 12 12" class="size-2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-        <path d="M2 2l8 8M10 2L2 10" />
-      </svg>
+      <PaveAssetIcon name="IconPlus" class="size-2.75 rotate-45" />
       <span class="sr-only">{{ SEARCH_CLEAR }}</span>
     </button>
   </div>

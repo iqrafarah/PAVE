@@ -18,7 +18,7 @@ const emit = defineEmits<{
     <p class="-mt-2 mb-4 text-sm text-subtle">{{ NOTIFICATIONS_TRASH_INTRO }}</p>
     <LayoutEmptyState
       v-if="!notifications.length"
-      icon="trash"
+      icon="IconTrash"
       :title="NOTIFICATIONS_TRASH_EMPTY_TITLE"
       :message="NOTIFICATIONS_TRASH_EMPTY_MESSAGE"
       class="py-6"
@@ -37,7 +37,7 @@ const emit = defineEmits<{
           class="flex min-h-10 shrink-0 items-center gap-1.5 rounded-field px-2.5 text-sm font-medium text-brand hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
           @click="emit('restore', notification.id)"
         >
-          <LayoutIcon name="redo" class="size-4" />
+          <PaveAssetIcon name="IconArrowPath" class="size-4" />
           {{ NOTIFICATIONS_RESTORE }}
         </button>
       </li>

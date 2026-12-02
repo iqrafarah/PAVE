@@ -117,7 +117,7 @@ onMounted(scrollToBottom);
       class="absolute bottom-2 left-1/2 flex size-9 -translate-x-1/2 items-center justify-center rounded-full border border-rail-line bg-white text-heading shadow-sm hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand"
       @click="scrollToBottom"
     >
-      <LayoutPaveIcon name="arrowDown" class="size-4" />
+      <PaveAssetIcon name="IconArrowDown" class="size-4" />
     </button>
   </div>
 </template>

@@ -1,7 +1,7 @@
-// Asking an organisation to confirm evidence (iOS VaultRequestConfirmationSheet, VaultOrganizationSearchSheet and
+// Asking an organisation to verify evidence (iOS VaultRequestConfirmationSheet, VaultOrganizationSearchSheet and
 // VaultMessages; docs/ui-teksten.md).
 
-export const REQUEST_TITLE = 'Bevestiging aanvragen';
+export const REQUEST_TITLE = 'Laten verifiëren';
 export const REQUEST_KIND_TITLES = {
   school: 'Onderwijs',
   company: 'Bedrijf',
@@ -44,7 +44,7 @@ export const REQUEST_FILTER_FUNCTION = 'Functie';
 export const REQUEST_FILTER_FUNCTION_ALL = 'Alle functies';
 export const REQUEST_FILTERS_CLEAR = 'Filters wissen';
 export const REQUEST_OTHER_FUNCTION = 'Overig';
-export const REQUEST_NOBODY_CAN_CONFIRM = 'Bij deze vestiging kan niemand dit soort bewijs bevestigen.';
+export const REQUEST_NOBODY_CAN_CONFIRM = 'Bij deze vestiging kan niemand dit soort bewijs verifiëren.';
 export const REQUEST_NO_CONTACTS = 'Niemand gevonden.';
 export const REQUEST_LOADING = 'Laden…';
 export const REQUEST_LOAD_MORE = (shown: number, total: number) => `Meer laden (${shown} van ${total})`;
@@ -70,7 +70,7 @@ export const REQUEST_DISCARD_KEEP = 'Verder met invullen';
 
 export const REQUEST_MISSING = {
   organization: 'Kies een organisatie.',
-  contact: 'Kies de persoon die je bewijs kan bevestigen.',
+  contact: 'Kies de persoon die je bewijs kan verifiëren.',
 } as const;
 
 export const REQUEST_LOAD_FAILED = {
@@ -78,9 +78,7 @@ export const REQUEST_LOAD_FAILED = {
   contacts: 'De contactpersonen konden niet worden geladen. Probeer het opnieuw.',
 } as const;
 
-// The status of a request in the vault.
-export const REQUEST_AWAITING_TITLE = 'In afwachting';
-
+// The status of a request in the vault; its label "Wordt geverifieerd" is with the other status words in vaultMessages.ts.
 export function awaitingReviewExplanation(organisation: string | null | undefined) {
   if (organisation) return `Je aanvraag ligt bij ${organisation}. Je krijgt een melding zodra je bewijs is beoordeeld.`;
   return 'Je aanvraag is verstuurd. Je krijgt een melding zodra je bewijs is beoordeeld.';

@@ -34,7 +34,7 @@ const emit = defineEmits<{
       class="relative flex size-8 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-brand"
       @click="emit('mute')"
     >
-      <VaultIcon src="/images/ayla/microphone.svg" :width="15" :height="21" class="text-brand" :class="isMuted ? 'opacity-50' : ''" />
+      <PaveAssetIcon name="IconMicrophone" class="h-5.25 w-3.75 text-brand" :class="isMuted ? 'opacity-50' : ''" />
       <span v-if="isMuted" class="absolute h-5.5 w-0.5 -rotate-45 rounded-full bg-critical" aria-hidden="true" />
     </button>
     <button
@@ -45,7 +45,7 @@ const emit = defineEmits<{
       class="flex size-8 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-brand"
       @click="emit('toggleDictation')"
     >
-      <VaultIcon src="/images/ayla/microphone.svg" :width="15" :height="21" class="text-brand" />
+      <PaveAssetIcon name="IconMicrophone" class="h-5.25 w-3.75 text-brand" />
       <span class="sr-only">{{
         isListening ? AYLA_STOP_DICTATE_LABEL : AYLA_DICTATE_LABEL
       }}</span>
@@ -59,7 +59,7 @@ const emit = defineEmits<{
       class="flex size-7.5 items-center justify-center rounded-full bg-brand text-white shadow-composer hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       @click="emit('stopTalking')"
     >
-      <LayoutPaveIcon name="xMark" class="size-4" />
+      <PaveAssetIcon name="IconPlus" class="size-3.25 rotate-45" />
     </button>
     <button
       v-else-if="isWriting && !isTalking"
@@ -67,7 +67,7 @@ const emit = defineEmits<{
       class="flex size-7.5 items-center justify-center rounded-full bg-brand text-tint shadow-composer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       @click="emit('stop')"
     >
-      <span class="size-2.5 rounded-xs bg-tint" aria-hidden="true" />
+      <PaveAssetIcon name="IconStop" class="size-4" />
       <span class="sr-only">{{ AYLA_STOP_LABEL }}</span>
     </button>
     <button
@@ -87,7 +87,7 @@ const emit = defineEmits<{
       class="flex size-7.5 items-center justify-center rounded-full bg-brand focus-visible:outline-offset-2 focus-visible:outline-brand"
       @click="emit('send')"
     >
-      <VaultIcon src="/images/ayla/send.svg" :width="12.9" :height="15.9" class="text-white" />
+      <PaveAssetIcon name="IconSend" class="h-4 w-3.25 text-white" />
       <span class="sr-only">{{ AYLA_SEND_LABEL }}</span>
     </button>
   </div>
