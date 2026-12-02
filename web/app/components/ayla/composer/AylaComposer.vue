@@ -278,8 +278,8 @@ defineExpose({ openFilePicker, focus });
       <template v-if="!isPlain || attachments.length" #strip>
         <slot v-if="!contextLabel && !attachments.length" name="task" />
         <span v-if="contextLabel && !attachments.length" class="flex items-center gap-1.75 font-heading text-xs font-semibold text-heading">
-          <!-- The envelope fills its whole width, so it is drawn a size smaller to look as big as the others. -->
-          <PaveAssetIcon :name="contextIcon ?? 'IconFolderSolid'" :class="contextIcon === 'IconEnvelopeSolid' ? 'size-5' : 'size-6'" class="text-brand" />
+          <!-- 20px, as big as the text beside it: the filled icons (bell, person, envelope) fill their whole square. -->
+          <PaveAssetIcon :name="contextIcon ?? 'IconFolderSolid'" class="size-5 text-brand" />
           {{ contextLabel }}
         </span>
         <AylaAttachmentChip
