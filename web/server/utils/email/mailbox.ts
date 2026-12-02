@@ -1,7 +1,6 @@
 import { ImapFlow, type ListResponse } from 'imapflow';
 import { simpleParser, type AddressObject, type ParsedMail } from 'mailparser';
 import nodemailer from 'nodemailer';
-import MailComposer from 'nodemailer/lib/mail-composer';
 import type { EmailAddress, EmailAttachment, EmailErrorCode, EmailMessage, EmailMessageBody, EmailRef, EmailTrashedMessage } from '#shared/types/email';
 import { isAutomatedMail, stripQuotedText } from './threading';
 
@@ -360,7 +359,9 @@ export interface OutgoingMail {
 
 /** Sends over SMTP, then puts a copy in Verzonden, which over SMTP is up to the app. Not worth failing the send over. */
 export async function send(credentials: MailCredentials, mail: OutgoingMail) {
-  const composer = new MailComposer({
+  // Built once with nodemailer's stream transport (nothing is sent), so the same bytes go over SMTP and into Verzonden.
+  // Not MailComposer from nodemailer/lib/…: that import of a folder breaks the server once it is built for Netlify.
+  const built = await nodemailer.createTransport({ streamTransport: true, buffer: true, newline: 'windows' }).sendMail({
     from: { name: mail.senderName ?? '', address: credentials.address },
     to: mail.to.map((person) => ({ name: person.name ?? '', address: person.address })),
     cc: mail.cc.map((person) => ({ name: person.name ?? '', address: person.address })),
@@ -370,10 +371,8 @@ export async function send(credentials: MailCredentials, mail: OutgoingMail) {
     references: mail.references.length ? mail.references : undefined,
     attachments: mail.attachments.map((file) => ({ filename: file.name, contentType: file.mimeType, content: file.content })),
   });
-  const message = composer.compile();
-  message.keepBcc = false;
-  const raw = await message.build();
-  const messageId = message.messageId();
+  const raw = built.message as Buffer;
+  const messageId = built.messageId;
 
   const transport = nodemailer.createTransport({
     host: SMTP_HOST,
