@@ -254,6 +254,22 @@ struct EmailTests {
         #expect(layout.map(\.isLastOfRun) == [false, true, true, true])
     }
 
+    @Test func showsWhoWasAddedLikeAGroupChat() {
+        let a = message(id: "1", from: "renee@fontys.nl", subject: "S", date: 0)
+        var b = message(id: "2", from: "ravi@icloud.com", subject: "S", date: 60, isFromMe: true, to: ["renee@fontys.nl"])
+        b.cc = [EmailAddress(name: "Lisa", address: "lisa@x.nl")]
+        let c = message(id: "3", from: "renee@fontys.nl", subject: "S", date: 120, to: ["ravi@icloud.com", "sam@x.nl"])
+        let d = message(id: "4", from: "joost@x.nl", subject: "S", date: 180)
+        let e = message(id: "5", from: "lisa@x.nl", subject: "S", date: 240)
+        let events = EmailJoinEvent.make([a, b, c, d, e], me: "ravi@icloud.com")
+        #expect(events["1"] == nil)
+        #expect(events["2"]?.lines(by: b) == ["Jij hebt Lisa toegevoegd"])
+        #expect(events["3"]?.lines(by: c) == ["renee heeft sam toegevoegd"])
+        #expect(events["4"]?.lines(by: d) == ["joost doet mee aan het gesprek"])
+        // Someone already added is not announced again when they write.
+        #expect(events["5"] == nil)
+    }
+
     @Test func textIsSentAsReadableQuotedPrintable() {
         let text = "Hoi Renée,\n\nZullen we om 10 uur afspreken? " + String(repeating: "lang ", count: 30)
         let encoded = MIMEBuilder.quotedPrintable(text)

@@ -244,6 +244,7 @@ struct EmailThreadScreen: View {
         let layouts = EmailBubbleLayout.make(thread.messages)
         let lastSentID = thread.messages.last(where: \.isFromMe)?.id
         let me = email.account(for: thread.provider)?.address ?? ""
+        let joins = EmailJoinEvent.make(thread.messages, me: me)
         return ScrollView {
             LazyVStack(spacing: 2) {
                 if !thread.subject.isEmpty {
@@ -269,6 +270,7 @@ struct EmailThreadScreen: View {
                         layout: layout,
                         isGroup: thread.participants.count > 1,
                         showsSent: message.id == lastSentID && thread.messages.last?.id == lastSentID,
+                        joinLines: joins[message.id]?.lines(by: message) ?? [],
                         isLoading: isLoading && !message.isLoaded,
                         openingAttachmentID: openingAttachmentID,
                         onOpenAttachment: { attachment in Task { await open(attachment, of: message) } },

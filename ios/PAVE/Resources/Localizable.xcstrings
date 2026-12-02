@@ -474,6 +474,23 @@
         }
       }
     },
+    "%@ doet mee aan het gesprek": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ joined the conversation"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a drenta e kombersashon"
+          }
+        }
+      }
+    },
     "%@ door %@": {
       "extractionState": "manual",
       "localizations": {
@@ -623,6 +640,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ verifiká"
+          }
+        }
+      }
+    },
+    "%@ heeft %@ toegevoegd": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ added %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a agregá %@"
           }
         }
       }
@@ -23420,6 +23454,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bo ta disidí kiko bo ta kompartí, ku ken i pa kuantu tempu. Bo por pousa òf retir'é semper."
+          }
+        }
+      }
+    },
+    "Jij hebt %@ toegevoegd": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You added %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bo a agregá %@"
           }
         }
       }
