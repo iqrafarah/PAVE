@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { NotificationEntry } from '~/types/notifications';
 
-// One row of the list beside the opened notification, like a mail inbox (iOS NotificationInboxRow): a coloured icon, the
-// title in bold while unread, who or what it is about ("Ayla · 3 berichten" for a chat) and when. "Markeer als gelezen"
+// One row of the list beside the opened notification (iOS NotificationInboxRow): flat inside its section's panel, a
+// coloured tile, the title in bold while unread, who or what it is about ("Ayla · 3 berichten" for a chat) and when. "Markeer als gelezen"
 // and "Verwijderen" appear on hover and keyboard focus. In "Recent verwijderd" the hint says how long it can come back.
 const props = defineProps<{
   entry: NotificationEntry;
@@ -33,22 +33,24 @@ const actionButton =
       type="button"
       data-notification-row
       :aria-current="isSelected ? 'true' : undefined"
-      :class="isSelected ? 'bg-tint' : 'hover:bg-surface'"
-      class="flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
+      :class="[isSelected ? 'bg-tint' : 'hover:bg-surface', isTrash ? 'rounded-xl' : '']"
+      class="flex w-full items-start gap-3 pl-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
       @click="emit('open')"
     >
-      <NotificationKindIcon :kind="notification.kind" class="mt-0.5" />
-      <span class="min-w-0 flex-1">
-        <span :translate="isOwnText ? 'no' : undefined" :class="isUnread ? 'font-semibold' : 'font-medium'" class="line-clamp-2 text-sm text-heading">
-          {{ notification.title }}
+      <NotificationKindIcon :kind="notification.kind" class="mt-3" />
+      <span :class="isTrash ? '' : 'border-b border-card-line group-last/li:border-b-0'" class="flex min-w-0 flex-1 items-start gap-3 py-3 pr-4">
+        <span class="min-w-0 flex-1">
+          <span :translate="isOwnText ? 'no' : undefined" :class="isUnread ? 'font-semibold' : 'font-medium'" class="line-clamp-2 text-[0.9375rem] leading-snug text-heading">
+            {{ notification.title }}
+          </span>
+          <span v-if="subtitle" :translate="notification.kind === 'email' ? 'no' : undefined" class="mt-0.5 block truncate text-[0.8125rem] text-subtle">{{ subtitle }}</span>
+          <span v-if="hint" class="mt-1 block text-xs font-medium text-brand">{{ hint }}</span>
         </span>
-        <span v-if="subtitle" :translate="notification.kind === 'email' ? 'no' : undefined" class="mt-0.5 block truncate text-xs text-subtle">{{ subtitle }}</span>
-        <span v-if="hint" class="mt-1 block text-xs font-medium text-brand">{{ hint }}</span>
-      </span>
-      <span class="flex shrink-0 flex-col items-end gap-1.5 group-hover:invisible group-focus-within:invisible">
-        <time :datetime="notification.date" :class="isUnread ? 'text-brand' : 'text-subtle'" class="text-xs">{{ time }}</time>
-        <span v-if="isUnread" class="size-2 rounded-full bg-brand">
-          <span class="sr-only">{{ NOTIFICATIONS_UNREAD }}</span>
+        <span class="flex shrink-0 flex-col items-end gap-1.5 group-hover:invisible group-focus-within:invisible">
+          <time :datetime="notification.date" :class="isUnread ? 'text-brand' : 'text-subtle'" class="text-xs">{{ time }}</time>
+          <span v-if="isUnread" class="size-2 rounded-full bg-brand">
+            <span class="sr-only">{{ NOTIFICATIONS_UNREAD }}</span>
+          </span>
         </span>
       </span>
     </button>

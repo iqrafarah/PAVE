@@ -5,6 +5,9 @@ const route = useRoute();
 const user = useSupabaseUser();
 const notifications = useNotifications();
 const email = useEmail();
+// For the bell, as on iOS: invitations from employers and from the fair count too.
+const fair = useFairInvitations();
+const applications = useApplications();
 const alerts = useNotificationAlerts();
 
 const banner = computed(() => (route.path === '/meldingen' ? null : notifications.state.value.banner));
@@ -27,6 +30,8 @@ onMounted(() => {
       if (id) {
         notifications.start();
         email.start();
+        fair.load();
+        applications.load();
       }
     },
     { immediate: true },

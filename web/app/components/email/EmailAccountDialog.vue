@@ -1,6 +1,12 @@
 <script setup lang="ts">
-// Meldingen › E-mail (iOS EmailAccountsScreen): the connected iCloud Mail account and disconnecting it, or connecting
-// one with the address and an app-specific password, which Apple requires for every app other than its own.
+// Berichten › E-mailaccount, laid out as on iOS. Without an account it is EmailICloudSheet: "iCloud Mail koppelen", one
+// card with the address and the app-specific password (which Apple requires for every app other than its own), and how
+// to get that password under it. With an account it is EmailAccountsScreen: the account with Ontkoppelen, which
+// e-mails you see, and what PAVE keeps.
+const APPLE_SECURITY_URL = 'https://account.apple.com/account/manage/section/security';
+/** Apple's app-specific passwords are 16 letters, shown as xxxx-xxxx-xxxx-xxxx. */
+const PASSWORD_LENGTH = 16;
+
 const isOpen = defineModel<boolean>('open', { required: true });
 
 const email = useEmail();
@@ -17,7 +23,13 @@ const domainProblem = computed(() => {
   if (kind === 'outlook') return EMAIL_NOT_ICLOUD_OUTLOOK;
   return kind === 'other' ? EMAIL_NOT_ICLOUD : null;
 });
-const canConnect = computed(() => /^[^@\s]+@[^@\s]+$/.test(address.value.trim()) && password.value.trim() && !domainProblem.value && !isBusy.value);
+const canConnect = computed(
+  () =>
+    /^[^@\s]+@[^@\s]+$/.test(address.value.trim()) &&
+    password.value.replace(/[\s-]/g, '').length >= PASSWORD_LENGTH &&
+    !domainProblem.value &&
+    !isBusy.value,
+);
 
 watch(isOpen, (open) => {
   if (!open) return;
@@ -47,49 +59,53 @@ async function disconnect() {
   problem.value = error;
 }
 
-const field =
-  'h-11 w-full rounded-field border border-field-line bg-white px-3 text-sm font-medium text-heading outline-none focus:border-brand aria-invalid:border-danger';
-const label = 'text-sm font-semibold text-heading';
+// As a grouped list on iOS: a small title above a white card, a caption under it.
+const sectionTitle = 'px-1 text-[0.8125rem] font-normal text-subtle';
+const card = 'overflow-hidden rounded-xl border border-card-line bg-white';
+const caption = 'px-1 text-[0.8125rem] leading-relaxed text-subtle';
+const field = 'h-12 w-full bg-transparent px-4 text-base text-heading outline-none placeholder:text-subtle focus:bg-surface aria-invalid:text-danger';
 const primaryButton =
   'min-h-11 w-full rounded-field bg-brand px-4 text-base font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60';
-const dangerButton =
-  'min-h-11 w-full rounded-field bg-field-line px-4 text-base font-medium text-danger hover:bg-tile focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60';
 </script>
 
 <template>
   <VaultSheet v-model:open="isOpen" :title="account ? EMAIL_ACCOUNT_TITLE : EMAIL_CONNECT_TITLE" width="narrow">
-    <div class="flex flex-col gap-5 pb-2">
+    <div class="flex flex-col gap-6 pb-2">
       <template v-if="account">
-        <section class="flex flex-col gap-2">
-          <p class="text-[0.6875rem] font-semibold uppercase tracking-wide text-subtle">{{ EMAIL_THIS_ACCOUNT }}</p>
-          <div class="flex items-center gap-3 rounded-xl border border-card-border bg-white p-3.5">
+        <section class="flex flex-col gap-1.5">
+          <h3 :class="sectionTitle">{{ EMAIL_CONNECTED }}</h3>
+          <div :class="card" class="flex items-center gap-3 p-3.5">
             <NotificationKindIcon kind="email" />
             <span class="flex min-w-0 flex-1 flex-col">
-              <span class="text-sm font-semibold text-heading">{{ EMAIL_PROVIDER }}</span>
-              <span class="truncate text-xs text-subtle">{{ account.address }}</span>
+              <span class="truncate text-base text-heading">{{ account.address }}</span>
+              <span class="text-[0.8125rem] text-subtle">{{ EMAIL_PROVIDER }}</span>
             </span>
-            <span class="rounded-full bg-tint px-2 py-0.5 text-xs font-medium text-brand">{{ EMAIL_CONNECTED }}</span>
+            <button
+              type="button"
+              class="shrink-0 rounded-lg px-2 py-1 text-[0.8125rem] font-medium text-danger hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-60"
+              :disabled="isBusy"
+              @click="disconnectRef?.open()"
+            >
+              {{ EMAIL_DISCONNECT }}
+            </button>
           </div>
         </section>
-        <section class="flex flex-col gap-1">
-          <h3 class="text-sm font-semibold text-heading">{{ EMAIL_WHICH_TITLE }}</h3>
-          <p class="text-sm text-subtle">{{ EMAIL_WHICH_MESSAGE }}</p>
+
+        <section class="flex flex-col gap-1.5">
+          <h3 :class="sectionTitle">{{ EMAIL_WHICH_TITLE }}</h3>
+          <p :class="caption">{{ EMAIL_WHICH_MESSAGE }}</p>
         </section>
-        <p class="text-xs text-subtle">{{ EMAIL_PRIVACY }}</p>
+
+        <div :class="card" class="flex items-start gap-3 p-3.5">
+          <PaveAssetIcon name="IconShieldCheckSolid" class="mt-0.5 size-5 shrink-0 text-brand" />
+          <p class="text-[0.8125rem] leading-relaxed text-subtle">{{ EMAIL_PRIVACY }}</p>
+        </div>
       </template>
 
-      <form v-else id="email-connect" class="flex flex-col gap-4" @submit.prevent="connect">
-        <p class="text-sm text-subtle">{{ EMAIL_CONNECT_INTRO }}</p>
-        <div class="flex items-center gap-3 rounded-xl border border-brand bg-tint p-3.5">
-          <NotificationKindIcon kind="email" />
-          <span class="flex min-w-0 flex-col">
-            <span class="text-sm font-semibold text-heading">{{ EMAIL_PROVIDER }}</span>
-            <span class="text-xs text-subtle">{{ EMAIL_PROVIDER_SUBTITLE }}</span>
-          </span>
-        </div>
-
-        <div class="flex flex-col gap-1.5">
-          <label :for="ids.address" :class="label">{{ EMAIL_ADDRESS }}</label>
+      <form v-else id="email-connect" class="flex flex-col gap-1.5" @submit.prevent="connect">
+        <h3 :class="sectionTitle">{{ EMAIL_CONNECT_HEADER }}</h3>
+        <div :class="card" class="divide-y divide-card-line">
+          <label :for="ids.address" class="sr-only">{{ EMAIL_ADDRESS }}</label>
           <input
             :id="ids.address"
             v-model="address"
@@ -101,11 +117,7 @@ const dangerButton =
             :aria-describedby="domainProblem ? ids.problem : undefined"
             :class="field"
           />
-          <p v-if="domainProblem" :id="ids.problem" class="text-xs text-danger">{{ domainProblem }}</p>
-        </div>
-
-        <div class="flex flex-col gap-1.5">
-          <label :for="ids.password" :class="label">{{ EMAIL_PASSWORD }}</label>
+          <label :for="ids.password" class="sr-only">{{ EMAIL_PASSWORD }}</label>
           <input
             :id="ids.password"
             v-model="password"
@@ -115,27 +127,26 @@ const dangerButton =
             :aria-describedby="ids.help"
             :class="field"
           />
-          <p :id="ids.help" class="text-xs text-subtle">
-            {{ EMAIL_PASSWORD_HELP }}
-            <a href="https://account.apple.com" target="_blank" rel="noopener noreferrer" class="font-semibold text-brand hover:underline">
-              {{ EMAIL_APPLE_LINK }}
-            </a>
-          </p>
         </div>
-
-        <section class="flex flex-col gap-1">
-          <h3 class="text-sm font-semibold text-heading">{{ EMAIL_WHICH_TITLE }}</h3>
-          <p class="text-sm text-subtle">{{ EMAIL_WHICH_MESSAGE }}</p>
-        </section>
-        <p class="text-xs text-subtle">{{ EMAIL_PRIVACY }}</p>
+        <p v-if="domainProblem" :id="ids.problem" class="px-1 text-[0.8125rem] text-danger">{{ domainProblem }}</p>
+        <div :id="ids.help" class="flex flex-col items-start gap-2 pt-1">
+          <p :class="caption">{{ EMAIL_PASSWORD_HELP }}</p>
+          <a
+            :href="APPLE_SECURITY_URL"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-1 text-[0.8125rem] font-medium text-brand hover:underline focus-visible:outline-2 focus-visible:outline-brand"
+          >
+            {{ EMAIL_APPLE_LINK }}
+          </a>
+        </div>
       </form>
 
       <p v-if="problem" role="alert" class="rounded-xl bg-status-rejected-surface p-3 text-sm text-status-rejected">{{ problem }}</p>
     </div>
 
-    <template #footer>
-      <button v-if="account" type="button" :class="dangerButton" :disabled="isBusy" @click="disconnectRef?.open()">{{ EMAIL_DISCONNECT }}</button>
-      <button v-else type="submit" form="email-connect" :class="primaryButton" :disabled="!canConnect">
+    <template v-if="!account" #footer>
+      <button type="submit" form="email-connect" :class="primaryButton" :disabled="!canConnect">
         {{ isBusy ? EMAIL_CONNECTING : EMAIL_CONNECT }}
       </button>
     </template>

@@ -156,6 +156,7 @@ export const PAVE_ASSET_ICONS = [
   'IconUserGroupOutline',
   'IconUserGroupSolid',
   'IconUserOutline',
+  'IconUserPlusSolid',
   'IconUserSolid',
   'IconVaultBuildingOutline',
   'IconVaultCalendarOutline',

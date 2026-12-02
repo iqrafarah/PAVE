@@ -99,7 +99,7 @@ const listRow =
   <div class="relative flex min-h-0 flex-1 flex-col">
     <AylaChatView screen="profile">
       <template #empty>
-  <main class="flex min-h-0 flex-1 flex-col bg-surface pb-[var(--ayla-float-height,10rem)]">
+  <main class="quiet-scroll flex min-h-0 flex-1 flex-col bg-surface pb-[var(--ayla-float-height,10rem)]">
     <header class="flex shrink-0 items-center gap-2 px-4 pt-7.5 sm:px-13.25">
       <LayoutMenuLogo />
       <AylaSlashIcon class="h-7.5 w-4.5" />

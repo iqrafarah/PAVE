@@ -2,7 +2,7 @@ import { ImapFlow, type ListResponse } from 'imapflow';
 import { simpleParser, type AddressObject, type ParsedMail } from 'mailparser';
 import nodemailer from 'nodemailer';
 import MailComposer from 'nodemailer/lib/mail-composer';
-import type { EmailAddress, EmailAttachment, EmailErrorCode, EmailMessage, EmailMessageBody, EmailRef } from '#shared/types/email';
+import type { EmailAddress, EmailAttachment, EmailErrorCode, EmailMessage, EmailMessageBody, EmailRef, EmailTrashedMessage } from '#shared/types/email';
 import { isAutomatedMail, stripQuotedText } from './threading';
 
 // iCloud Mail, the mail Mail on the Mac reads too (iOS ICloudMailbox; keep the two the same). Apple offers no sign-in
@@ -228,14 +228,24 @@ function htmlToText(html: string) {
     .replace(/\n{3,}/g, '\n\n');
 }
 
+/** HTML worth showing as it was written: the plain text loses its tables, lists and pictures (iOS EmailMessage.html). */
+const FORMATTED = /<(table|ul|ol|img)\b/i;
+const MAX_HTML = 500_000;
+
 /** The messages with their text (only the new part) and their files. */
 export function loadBodies(credentials: MailCredentials, refs: EmailRef[]) {
   return session(credentials, async (imap) => {
     const bodies: EmailMessageBody[] = [];
     for (const [folder, uids] of byFolder(refs)) {
       for (const { uid, parsed } of await parsedMessages(imap, folder, uids)) {
-        const text = parsed.text ?? (typeof parsed.html === 'string' ? htmlToText(parsed.html) : '');
-        bodies.push({ id: `${folder}:${uid}`, text: stripQuotedText(text), attachments: attachmentsOf(parsed) });
+        const html = typeof parsed.html === 'string' ? parsed.html : null;
+        const text = parsed.text ?? (html ? htmlToText(html) : '');
+        bodies.push({
+          id: `${folder}:${uid}`,
+          text: stripQuotedText(text),
+          html: html && FORMATTED.test(html) ? html.slice(0, MAX_HTML) : null,
+          attachments: attachmentsOf(parsed),
+        });
       }
     }
     return bodies;
@@ -278,6 +288,62 @@ export function trash(credentials: MailCredentials, refs: EmailRef[]) {
         lock.release();
       }
     }
+  });
+}
+
+/**
+ * Out of the bin again, back to the folder each came from (iOS ICloudMailbox.restore). Found by Message-ID, since a
+ * message gets a new UID in the bin. Nothing found means the bin was emptied: gone for good.
+ */
+export function restore(credentials: MailCredentials, messages: EmailTrashedMessage[]) {
+  return session(credentials, async (imap) => {
+    const bin = await folderOf(imap, '\\Trash', TRASH_NAMES, false);
+    if (!bin) throw new MailError('gone_for_good');
+    let restored = 0;
+    const groups = new Map<string, string[]>();
+    for (const item of messages) groups.set(item.folder, [...(groups.get(item.folder) ?? []), item.messageId]);
+    for (const [folder, ids] of groups) {
+      // Verzonden may be missing now too; then it comes back.
+      const exists = (await imap.list()).some((entry) => entry.path === folder);
+      if (!exists) await imap.mailboxCreate(folder).catch(() => null);
+      const lock = await imap.getMailboxLock(bin);
+      try {
+        const uids: number[] = [];
+        for (const id of ids) {
+          for (const value of [id, id.replace(/^<|>$/g, '')]) {
+            const found = await imap.search({ header: { 'message-id': value } }, { uid: true });
+            if (found && found.length) {
+              uids.push(...found);
+              break;
+            }
+          }
+        }
+        if (!uids.length) continue;
+        await imap.messageMove([...new Set(uids)], folder, { uid: true });
+        restored += uids.length;
+      } finally {
+        lock.release();
+      }
+    }
+    if (!restored) throw new MailError('gone_for_good');
+  });
+}
+
+/** The files of messages already in the mailbox, to send along again when forwarding. */
+export function storedAttachments(credentials: MailCredentials, refs: { folder: string; uid: number; index: number }[]) {
+  return session(credentials, async (imap) => {
+    const files: { name: string; mimeType: string; content: Buffer }[] = [];
+    const groups = new Map<string, Set<number>>();
+    for (const ref of refs) groups.set(ref.folder, new Set([...(groups.get(ref.folder) ?? []), ref.uid]));
+    for (const [folder, uids] of groups) {
+      for (const { uid, parsed } of await parsedMessages(imap, folder, [...uids])) {
+        for (const ref of refs.filter((entry) => entry.folder === folder && entry.uid === uid)) {
+          const file = parsed.attachments[ref.index];
+          if (file) files.push({ name: file.filename || `Bijlage ${ref.index + 1}`, mimeType: file.contentType, content: file.content });
+        }
+      }
+    }
+    return files;
   });
 }
 

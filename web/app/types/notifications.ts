@@ -39,7 +39,7 @@ export interface NotificationEntry {
  * The tabs above Meldingen (iOS NotificationTab): everything, the people you write with (e-mail), what employers
  * answered (the fair, above the list), and what happens to your evidence.
  */
-export type NotificationTab = 'all' | 'conversations' | 'applications' | 'evidence';
+export type NotificationTab = 'all' | 'applications' | 'evidence';
 
 /** "Actie nodig" first (open verification requests), then Vandaag, Deze week and Eerder. */
 export interface NotificationSection {

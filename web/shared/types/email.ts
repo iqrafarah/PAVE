@@ -1,4 +1,4 @@
-// E-mail in Meldingen (iOS Features/Notifications/Email): the learner's own iCloud Mail, read and sent by PAVE's web
+// E-mail in Berichten (iOS Features/Notifications/Email): the learner's own iCloud Mail, read and sent by PAVE's web
 // server, shown as chats. Shared by the browser (app/) and the server routes (server/api/email).
 
 export interface EmailAddress {
@@ -48,7 +48,22 @@ export interface EmailMessage {
 export interface EmailMessageBody {
   id: string;
   text: string;
+  /** The HTML too when it has formatting the text loses (a table, a list, pictures), for "Bekijk opgemaakt". */
+  html: string | null;
   attachments: EmailAttachment[];
+}
+
+/** A message in the bin, found again by its Message-ID, and the folder it came from (iOS EmailTrashedMessage). */
+export interface EmailTrashedMessage {
+  messageId: string;
+  folder: string;
+}
+
+/** A file of a message already in the mailbox, sent along again (forwarding). */
+export interface EmailAttachmentRef {
+  folder: string;
+  uid: number;
+  index: number;
 }
 
 export interface EmailThread {
@@ -76,4 +91,5 @@ export type EmailErrorCode =
   | 'server'
   | 'too_large'
   | 'invalid'
-  | 'not_found';
+  | 'not_found'
+  | 'gone_for_good';

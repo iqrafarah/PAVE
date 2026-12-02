@@ -1,13 +1,25 @@
 <script setup lang="ts">
 import type { PaveAssetIconName } from '~/utils/icons/paveAssetIcons';
+import type { MainPlace } from '~/utils/layout/mainMenu';
 // The rail on wide screens: the same places and icons as the menu on small screens and on the iPhone
 // (MAIN_PLACES, the Figma icons from the iPhone app). The PAVE logo opens the chat history.
 const route = useRoute();
-const { unreadCount } = useNotifications();
+const unreadCount = useBellCount();
+const { unreadCount: unreadMessages } = useEmail();
 // "Meldingen, 3 ongelezen" for a screen reader; the badge itself is hidden from it.
 const notificationsLabel = computed(() =>
   unreadCount.value ? `${MENU_NOTIFICATIONS}, ${NOTIFICATIONS_UNREAD_COUNT(unreadCount.value)}` : MENU_NOTIFICATIONS,
 );
+
+/** Berichten has its own count of unread e-mail, as on iOS; the other places have none. */
+function unreadOf(place: MainPlace) {
+  return place.path === MESSAGES_PATH ? unreadMessages.value : 0;
+}
+
+function placeLabel(place: MainPlace) {
+  const unread = unreadOf(place);
+  return unread ? `${place.label}, ${NOTIFICATIONS_UNREAD_COUNT(unread)}` : place.label;
+}
 const router = useRouter();
 const { isCollapsed, toggleFromLogo } = useAylaPanel();
 
@@ -64,10 +76,11 @@ function hasPage(path: string) {
           :title="place.label"
           :aria-current="isPlaceActive(place, route.path) ? 'page' : undefined"
           :class="isPlaceActive(place, route.path) ? 'bg-brand text-white' : 'bg-tile text-brand'"
-          class="flex h-9.5 w-10.25 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-brand"
+          class="relative flex h-9.5 w-10.25 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-brand"
         >
           <PaveAssetIcon v-if="place.icon !== 'ayla'" :name="place.icon as PaveAssetIconName" class="size-5" />
-          <span class="sr-only">{{ place.label }}</span>
+          <span class="sr-only">{{ placeLabel(place) }}</span>
+          <LayoutUnreadBadge :count="unreadOf(place)" />
         </NuxtLink>
         <button
           v-else
@@ -102,7 +115,7 @@ function hasPage(path: string) {
       >
         <PaveAssetIcon name="IconBellSolid" class="size-5" />
         <span class="sr-only">{{ notificationsLabel }}</span>
-        <NotificationBellBadge />
+        <LayoutUnreadBadge :count="unreadCount" />
       </NuxtLink>
       <!-- Your photo, or the first letter of your name when there is no photo yet (iOS AccountBadge). -->
       <LayoutAccountMenu class="mt-0.75" />
