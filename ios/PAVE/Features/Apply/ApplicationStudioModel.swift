@@ -46,6 +46,10 @@ final class ApplicationStudioModel: Identifiable {
     /// Asks the user for permission to notify; true when it may.
     var requestReminderAccess: () async -> Bool = { true }
     var keepInVault: ((_ itemID: String, _ sentence: String) async -> [VaultItem]?)?
+    /// Lets Ayla look at these pieces of evidence (`ayla_allowed_at`), as Ja does in the chat; the vault as it is then.
+    var allowAyla: ((_ itemIDs: [String]) async -> [VaultItem]?)?
+    /// You answered "Mag ik in je kluis kijken?" in this studio, so it is not asked again.
+    var answeredVaultQuestion = false
     private let service: (any AylaService)?
     /// For looking up the company on Mijn sollicitatie.
     var lookupService: (any AylaService)? { service }
@@ -147,6 +151,25 @@ final class ApplicationStudioModel: Identifiable {
         return items.filter { $0.aylaAllowedAt != nil && $0.archivedAt == nil && !hidden.contains($0.id) }
     }
 
+    /// The evidence on the CV now.
+    var shownSourceIDs: [String] {
+        draft.cv.sections.filter(\.isVisible).flatMap { section in section.entries.filter(\.isVisible).compactMap(\.sourceItemID) }
+    }
+
+    /// Ayla may look at none of the evidence on the CV: she asks first, as in the chat (Ja, Kies zelf, Nee).
+    var asksForVault: Bool {
+        guard canWrite, allowAyla != nil, !answeredVaultQuestion else { return false }
+        let shown = Set(shownSourceIDs)
+        return !shown.isEmpty && !itemsForAyla.contains { shown.contains($0.id) }
+    }
+
+    /// Ja (all evidence on the CV) or Kies zelf (the ones picked).
+    func allowAyla(on itemIDs: [String]) async {
+        answeredVaultQuestion = true
+        guard let allowAyla, !itemIDs.isEmpty, let now = await allowAyla(itemIDs) else { return }
+        items = now
+    }
+
     // MARK: Keeping track
 
     var tracking: ApplicationTracking { draft.progress }
@@ -167,6 +190,7 @@ final class ApplicationStudioModel: Identifiable {
             if status == .sent { tracking.send() } else { tracking.set(status) }
             draft.tracking = tracking
         }
+        if status == .sent { PlanProgress.report(.applicationSent(vacancyID: draft.vacancy.id)) }
         // The demo invitation arrives as a notification: ask now, when it is about to matter.
         if firstSend {
             Task {

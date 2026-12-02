@@ -31,6 +31,11 @@ struct EmailThreadScreen: View {
     @State private var deletingMessage: EmailMessage?
     /// Who the next reply goes to; nil is everyone on the newest message.
     @State private var replyTarget: EmailReplyTarget?
+    /// People added to the conversation, in Cc on the next reply.
+    @State private var addedPeople: [EmailAddress] = []
+    /// The earlier messages go along under that reply, so the people added can read back.
+    @State private var sendsHistory = true
+    @State private var addsPerson = false
     @State private var forwarding: EmailForwarding?
     @State private var formatted: EmailMessage?
     /// Asked once: after this the ✨ in the reply field goes straight to Ayla.
@@ -93,7 +98,7 @@ struct EmailThreadScreen: View {
                 PaveHaptics.tap(.medium)
                 Task { await email.delete(message, in: threadID) }
             }
-            Button("Annuleren", role: .cancel) {}
+            Button(ApplyMessages.cancel, role: .cancel) {}
         } message: { _ in
             Text("Het gaat naar de prullenmand van je iCloud-mailbox. Daar kun je het in Mail nog terugzetten.")
         }
@@ -135,7 +140,7 @@ struct EmailThreadScreen: View {
                 aylaAllowed = true
                 Task { await runAyla(task) }
             }
-            Button("Annuleren", role: .cancel) {}
+            Button(ApplyMessages.cancel, role: .cancel) {}
         } message: { _ in
             Text("Hiervoor gaat de tekst van dit gesprek naar Ayla, met de namen en adressen erin. Ze gebruikt hem alleen hiervoor; er komt geen chat van bij je chats. Ayla kan fouten maken, dus lees na wat ze schrijft.")
         }
@@ -152,7 +157,7 @@ struct EmailThreadScreen: View {
                 .navigationTitle("Gesprek vergrendelen")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button("Annuleren") { choosesLockPin = false } }
+                    ToolbarItem(placement: .cancellationAction) { Button(ApplyMessages.cancel) { choosesLockPin = false } }
                 }
             }
             .tint(.paveAccent)
@@ -197,17 +202,18 @@ struct EmailThreadScreen: View {
                     .disabled(ayla?.service == nil || aylaWorking != nil)
             }
             Section {
+                Button { addsPerson = true } label: { Label("Iemand toevoegen", tinted: .iconUserPlusSolid) }
                 Button { forwarding = EmailForwarding(messages: thread.messages) } label: {
-                    Label(thread.messages.count == 1 ? "Doorsturen" : "Gesprek doorsturen", systemImage: "arrowshape.turn.up.right.fill")
+                    Label(thread.messages.count == 1 ? "Doorsturen" : "Gesprek doorsturen", tinted: .iconArrowUturnRightSolid)
                 }
                 Button {
                     PaveHaptics.selection()
                     email.toggleMute(threadID)
                 } label: {
                     if email.isMuted(thread) {
-                        Label("Dempen opheffen", systemImage: "bell.fill")
+                        Label("Dempen opheffen", tinted: .iconBellSolid)
                     } else {
-                        Label("Dempen", systemImage: "bell.slash.fill")
+                        Label("Dempen", tinted: .iconBellSlashSolid)
                     }
                 }
                 if email.isLocked(thread) {
@@ -238,6 +244,7 @@ struct EmailThreadScreen: View {
         let layouts = EmailBubbleLayout.make(thread.messages)
         let lastSentID = thread.messages.last(where: \.isFromMe)?.id
         let me = email.account(for: thread.provider)?.address ?? ""
+        let joins = EmailJoinEvent.make(thread.messages, me: me)
         return ScrollView {
             LazyVStack(spacing: 2) {
                 if !thread.subject.isEmpty {
@@ -249,7 +256,7 @@ struct EmailThreadScreen: View {
                         .padding(.top, 8)
                 }
                 if email.isMuted(thread) {
-                    Label("Gedempt", systemImage: "bell.slash.fill")
+                    Label("Gedempt", tinted: .iconBellSlashSolid)
                         .textStyle(.meta)
                         .foregroundStyle(Color.inkMuted)
                 }
@@ -263,6 +270,7 @@ struct EmailThreadScreen: View {
                         layout: layout,
                         isGroup: thread.participants.count > 1,
                         showsSent: message.id == lastSentID && thread.messages.last?.id == lastSentID,
+                        joinLines: joins[message.id]?.lines(by: message) ?? [],
                         isLoading: isLoading && !message.isLoaded,
                         openingAttachmentID: openingAttachmentID,
                         onOpenAttachment: { attachment in Task { await open(attachment, of: message) } },
@@ -296,6 +304,14 @@ struct EmailThreadScreen: View {
             Task { await email.open(threadID) }
         }
         .onAppear { email.openThreadID = threadID }
+        // Asked from a chat with Ayla: what she was asked starts here, behind the same consent as the buttons.
+        .task(id: threadID) {
+            guard let asked = email.aylaRequest, asked.threadID == threadID else { return }
+            email.aylaRequest = nil
+            try? await Task.sleep(for: .milliseconds(400))
+            if !asked.wish.isEmpty { draft = asked.wish }
+            askAyla(asked.task)
+        }
         .onDisappear {
             dictation.stop()
             if email.openThreadID == threadID { email.openThreadID = nil }
@@ -318,6 +334,14 @@ struct EmailThreadScreen: View {
         .animation(.easeOut(duration: 0.2), value: isAwayFromBottom)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             composer(thread)
+        }
+        .sheet(isPresented: $addsPerson) {
+            EmailAddPersonSheet(excluded: Set(
+                (thread.participants + addedPeople).map { $0.address.lowercased() } + [me.lowercased()]
+            )) { person in
+                withAnimation(.snappy) { addedPeople.append(person) }
+                isReplyFocused = true
+            }
         }
     }
 
@@ -342,12 +366,13 @@ struct EmailThreadScreen: View {
         isReplyFocused = true
     }
 
-    /// Who the reply goes to, in words: "iedereen" or one name.
+    /// Who the reply goes to, in words: "iedereen" or one name, and whoever you added.
     private func recipientsLabel(_ thread: EmailThread) -> String {
-        guard let replyTarget else { return thread.participantNames }
+        let added = addedPeople.map(\.displayName)
+        guard let replyTarget else { return ([thread.participantNames] + added).joined(separator: ", ") }
         let me = email.account(for: thread.provider)?.address ?? ""
-        let people = replyTarget.recipients(as: me).everyone
-        return people.isEmpty ? thread.participantNames : people.map(\.displayName).joined(separator: ", ")
+        let people = replyTarget.recipients(as: me).everyone.map(\.displayName)
+        return ((people.isEmpty ? [thread.participantNames] : people) + added).joined(separator: ", ")
     }
 
     /// Only after "Antwoord" or "Allen antwoorden" on one message (hold it): who the reply goes to, and a way back. Without
@@ -355,6 +380,7 @@ struct EmailThreadScreen: View {
     @ViewBuilder
     private func recipientsBar(_ thread: EmailThread) -> some View {
         let senders = EmailReplyTarget.senders(in: thread)
+        if !addedPeople.isEmpty { addedBar }
         if replyTarget != nil {
             HStack(spacing: 6) {
                 Menu {
@@ -392,6 +418,8 @@ struct EmailThreadScreen: View {
                             .frame(width: 9, height: 9)
                             .foregroundStyle(Color.inkMuted)
                             .frame(width: 30, height: 30)
+                            .frame(width: 44, height: 44)
+                            .contentShape(.rect)
                     }
                     .buttonStyle(.pave)
                     .accessibilityLabel("Terug naar antwoorden aan iedereen")
@@ -401,6 +429,67 @@ struct EmailThreadScreen: View {
             // In line with the rounded edge of the field below.
             .padding(.leading, 12)
         }
+    }
+
+    /// The people you added, each with a ✕, and whether the earlier messages go along. Until you send.
+    private var addedBar: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 6) {
+                ForEach(addedPeople, id: \.address) { person in
+                    HStack(spacing: 4) {
+                        Text("+ \(person.displayName)")
+                            .textStyle(.meta)
+                            .foregroundStyle(Color.ink)
+                            .lineLimit(1)
+                        Button {
+                            withAnimation(.snappy) { addedPeople.removeAll { $0.address == person.address } }
+                        } label: {
+                            Image(.iconXMark)
+                                .renderingMode(.template)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 8, height: 8)
+                                .foregroundStyle(Color.inkMuted)
+                                .frame(width: 30, height: 30)
+                                .contentShape(.rect)
+                        }
+                        .buttonStyle(.pave)
+                        .accessibilityLabel("\(person.displayName) niet toevoegen")
+                    }
+                    .padding(.leading, 10)
+                    .frame(minHeight: 30)
+                    .background(Color.panel, in: .capsule)
+                    .overlay { Capsule().strokeBorder(Color.cardBorder) }
+                }
+                Button {
+                    PaveHaptics.selection()
+                    sendsHistory.toggle()
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(sendsHistory ? .iconCheck : .iconXMark)
+                            .renderingMode(.template)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 9, height: 9)
+                        Text("Eerdere berichten meesturen")
+                            .textStyle(.meta)
+                            .lineLimit(1)
+                    }
+                    .foregroundStyle(sendsHistory ? Color.paveAccent : Color.inkMuted)
+                    .padding(.horizontal, 10)
+                    .frame(minHeight: 30)
+                    .background(sendsHistory ? Color.paveSurfaceTint : Color.panel, in: .capsule)
+                    .overlay { Capsule().strokeBorder(Color.cardBorder) }
+                }
+                .buttonStyle(.pave)
+                .accessibilityLabel("Eerdere berichten meesturen")
+                .accessibilityValue(sendsHistory ? "Aan" : "Uit")
+                .accessibilityHint("Zo kunnen de mensen die je toevoegt teruglezen waar het over ging.")
+            }
+            .padding(.leading, 12)
+        }
+        .scrollIndicators(.hidden)
+        .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
     private func composer(_ thread: EmailThread) -> some View {
@@ -434,6 +523,7 @@ struct EmailThreadScreen: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: dictation.isListening)
+        .animation(.snappy, value: addedPeople)
         // Where Ayla's composer is in her chat: the glass field floats over the conversation, without a bar behind it.
         .padding(.leading, 33)
         .padding(.trailing, 31)
@@ -465,11 +555,14 @@ struct EmailThreadScreen: View {
         do {
             try await email.reply(
                 in: threadID, text: draft.trimmingCharacters(in: .whitespacesAndNewlines), attachments: files,
-                to: replyTarget?.message, onlySender: replyTarget?.onlySender ?? false
+                to: replyTarget?.message, onlySender: replyTarget?.onlySender ?? false,
+                adding: addedPeople, withHistory: sendsHistory
             )
             draft = ""
             files = []
             replyTarget = nil
+            addedPeople = []
+            sendsHistory = true
             PaveHaptics.success()
         } catch {
             sendError = (error as? LocalizedError)?.errorDescription ?? "Je antwoord kon niet worden verstuurd. Probeer opnieuw."
@@ -537,6 +630,8 @@ struct EmailThreadScreen: View {
                         .frame(width: 9, height: 9)
                         .foregroundStyle(Color.inkMuted)
                         .frame(width: 30, height: 30)
+                        .frame(width: 44, height: 44)
+                        .contentShape(.rect)
                 }
                 .buttonStyle(.pave)
                 .accessibilityLabel("Samenvatting sluiten")
@@ -814,7 +909,7 @@ struct EmailReplyField: View {
                 .accessibilityHint("Ayla maakt van je tekst een net antwoord op deze mail")
         } else if let onAyla {
             Menu {
-                Button { onAyla(.suggestReply) } label: { Label("Stel een antwoord voor", systemImage: "text.bubble.fill") }
+                Button { onAyla(.suggestReply) } label: { Label("Stel een antwoord voor", tinted: .iconAyla) }
                 Button { onAyla(.summarize) } label: { Label("Vat samen", tinted: .iconListBulletSolid) }
             } label: { markLabel }
                 .menuOrder(.fixed)

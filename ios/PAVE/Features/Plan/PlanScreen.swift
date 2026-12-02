@@ -13,6 +13,8 @@ struct PlanChatActions {
     var moveChats: (PavePlan, String?) -> Void = { _, _ in }
     /// Deletes these chats, when a plan is deleted together with its chats.
     var deleteChats: ([String]) -> Void = { _ in }
+    /// Asks Ayla something in the plan's latest chat (nil: a new chat in the plan), such as checking the plan.
+    var ask: (PavePlan, String?, String) -> Void = { _, _, _ in }
 }
 
 /// All plans: the ones still going, the most recently changed first, and below them the finished ones. A plan opens on
@@ -47,6 +49,8 @@ struct PlanScreen: View {
                 }
             }
             .background(Color.canvas.ignoresSafeArea())
+            // Knopmodus: swipe through your plans and press to open one; a press without a choice makes a new one.
+            .cameraControlMenus("plans", menus: cameraMenus, press: model.isAvailable ? { createsPlan = true } : nil, pressTitle: PlanMessages.newPlan.lowercased())
             .mainScreenToolbar(PlanMessages.title, onShowMenu: onShowMenu)
             .toolbar {
                 if !model.plans.isEmpty, model.isAvailable {
@@ -124,6 +128,16 @@ struct PlanScreen: View {
     }
 
     /// A native list, for the swipe actions; the rows keep PAVE's own cards.
+    private var cameraMenus: [CameraMenu] {
+        let plans = model.activePlans + model.finishedPlans
+        guard !plans.isEmpty else { return [] }
+        return [CameraMenu(
+            id: "plans", title: PlanMessages.title, symbol: "map", items: plans.map(\.name), keys: plans.map(\.id),
+            onPress: { index in if plans.indices.contains(index) { model.openPlanID = plans[index].id } },
+            pressTitle: "openen"
+        )]
+    }
+
     private var list: some View {
         List {
             if !model.activePlans.isEmpty {
@@ -245,7 +259,7 @@ private struct PlanDeletion: ViewModifier {
                 Button(PlanMessages.deleteKeepChats) { delete(plan, chats: []) }
                 Button(PlanMessages.deleteWithChats, role: .destructive) { delete(plan, chats: ids) }
             }
-            Button("Annuleren", role: .cancel) {}
+            Button(ApplyMessages.cancel, role: .cancel) {}
         } message: { plan in
             let count = chatIDs(of: plan).count
             Text(count == 0 ? PlanMessages.deleteBody : PlanMessages.deleteBody(chats: count))

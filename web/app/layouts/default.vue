@@ -37,7 +37,7 @@ const showsChats = computed(() => route.meta.showsChats === true);
 </script>
 
 <template>
-  <div class="flex h-dvh overflow-hidden bg-surface text-ink">
+  <div class="relative flex h-dvh overflow-clip bg-surface text-ink">
     <LayoutIconRail class="max-md:hidden" />
     <LayoutMenuDrawer />
     <AylaChatSidebar v-if="showsChats" />
@@ -53,5 +53,6 @@ const showsChats = computed(() => route.meta.showsChats === true);
     <VaultAddDialog />
     <VaultFilePreview />
     <AylaSearchDialog :open="search.isOpen.value" @close="search.close()" />
+    <NotificationCenter />
   </div>
 </template>

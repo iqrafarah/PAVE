@@ -23,7 +23,7 @@ const name = computed(() => deviceName(props.device));
       class="flex size-10 shrink-0 items-center justify-center rounded-[0.625rem]"
       aria-hidden="true"
     >
-      <VaultIcon :src="deviceIcon(device)" class="size-5" />
+      <PaveAssetIcon :name="deviceIcon(device)" class="size-5" />
     </span>
     <span class="flex min-w-0 flex-1 flex-col gap-0.75">
       <span class="text-base font-semibold text-heading">{{ name }}</span>

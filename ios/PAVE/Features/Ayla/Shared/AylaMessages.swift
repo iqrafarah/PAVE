@@ -5,17 +5,36 @@ import PAVECore
 enum AylaMessages {
     /// Above Ja and Nee when Ayla offers to add something to the vault, as on the web (AYLA_VAULT_LABEL).
     static let thinking = "Ayla denkt na…"
+    /// For VoiceOver when her answer is in: her words, cut short when long, since the bubble itself has all of it.
+    static func answered(_ text: String) -> String {
+        let short = text.count > 220 ? String(text.prefix(220)).components(separatedBy: " ").dropLast().joined(separator: " ") + "…" : text
+        return "Ayla: \(short)"
+    }
+    static let selectChatHint = "Selecteert of deselecteert dit gesprek"
+    static let sourcesTitle = "Bronnen"
+    static let sourceHint = "Opent de pagina in Safari"
+    static let calendarNotes = "Klaargezet door Ayla in PAVE."
+    static let actionBadDate = "Die datum kon ik niet lezen. Zeg de dag nog eens, bijvoorbeeld 3 december."
+    static func actionNotArchived(_ name: String) -> String { "Ik kon \(name) niet vinden in het archief." }
+    static func actionSkillThere(_ skill: String) -> String { "\(skill) staat er al bij." }
+    static func actionNoApplicationFound(_ name: String) -> String { "Ik kon geen sollicitatie of vacature vinden bij \(name)." }
+    static let actionNoChatFile = "Ik zie geen bestand in dit gesprek. Stuur de foto of het bestand eerst hier."
+    static let actionMailOpened = "De mail staat klaar. Lees hem na en verstuur hem zelf."
     /// On one line where "Ayla denkt na…" stands, so a long search is shortened in the middle.
     static func activity(_ activity: AylaActivity) -> String {
         switch activity {
         case .searchingVacancies(let what, let place, let also):
-            let terms = also.map { "\(what) en \($0)" } ?? what
+            let terms = also.map { PaveTranslator.format("%@ en %@", what, $0) } ?? what
             return place.isEmpty ? "Ayla zoekt vacatures: \(terms)…" : "Ayla zoekt vacatures: \(terms) in \(place)…"
         case .comparingVacancies(let count, let withVault, let chosen):
             let vacancies = count == 1 ? "1 vacature" : "\(count) vacatures"
             guard withVault else { return "Ayla bekijkt \(vacancies)…" }
             if let chosen, chosen > 0 { return "Ayla vergelijkt \(vacancies) met wat je koos…" }
             return "Ayla vergelijkt \(vacancies) met je kluis…"
+        case .searchingEducations(let what, let place):
+            return EducationMessages.searching(what, in: place)
+        case .lookingUp(let question):
+            return "Ayla zoekt het op: \(question)…"
         case .continuing:
             return "Ayla gaat verder…"
         }
@@ -23,6 +42,10 @@ enum AylaMessages {
     // What the app says when something Ayla set out to do could not be done, or was done after your Ja.
     static func actionNoFolder(_ name: String) -> String { "Ik kon de map \(name) niet vinden." }
     static func actionNoItem(_ name: String) -> String { "Ik kon \(name) niet vinden in je kluis." }
+    static func actionNotSharing(_ name: String) -> String { "Je deelt nu niets met \(name)." }
+    static func actionNoFiles(_ title: String) -> String { "Bij \(title) staan geen bestanden om in te kijken." }
+    static func actionFilesUnreadable(_ title: String) -> String { "Ik kon de bestanden van \(title) nu niet lezen." }
+    static func actionReadsFiles(_ title: String) -> String { "Ik kijk in de bestanden van \(title)." }
     static func actionNoChat(_ name: String) -> String { "Ik kon geen gesprek vinden over \(name)." }
     static let actionNoCurrentChat = "Dit gesprek staat nog niet in je lijst, dus dat lukt nu nog niet. Probeer het zo opnieuw."
     static let actionUnknownValue = "Dat kon ik niet instellen: die keuze ken ik niet."
@@ -33,6 +56,8 @@ enum AylaMessages {
     static func actionNoProject(_ name: String) -> String { "Ik kon het project \(name) niet vinden." }
     static func actionNoApplication(_ name: String) -> String { "Ik kon geen sollicitatie vinden voor \(name). Open eerst de vacature, dan begin ik er een." }
     static let actionNoVacancyForPlan = "Ik weet niet voor welke vacature. Open de vacature of zeg welke van de getoonde vacatures je bedoelt."
+    static func actionNoMail(_ words: String) -> String { words.isEmpty ? "Ik weet niet welke mail je bedoelt. Noem de naam of het onderwerp." : "Ik kon geen mail vinden van of over \(words)." }
+    static let actionNoMailbox = "Er is nog geen e-mail gekoppeld. Dat doe je bij Berichten in het menu."
     static func actionNoInvitation(_ name: String) -> String { "Ik kon geen uitnodiging vinden van \(name)." }
     static func actionInvitationAccepted(_ employer: String) -> String { "Ik heb \(employer) laten weten dat je komt. Ik open je agenda: bewaar het gesprek daar als je wilt." }
     static let actionInvitationNotAccepted = "Zeg eerst dat je komt, dan zet ik het gesprek in je agenda."
@@ -42,6 +67,8 @@ enum AylaMessages {
     static func actionFolderExists(_ name: String) -> String { "De map \(name) bestond al. Ik open hem." }
     static func actionDeletedEvidence(_ title: String) -> String { "Ik heb \(title) uit je kluis verwijderd." }
     static let actionDeletedChat = "Ik heb het gesprek verwijderd."
+    static func actionDeletedPlan(_ name: String) -> String { "Ik heb je plan \(name) verwijderd." }
+    static let askNewPlanGoal = "Waar moet je nieuwe plan over gaan?"
     static let actionForgotAll = "Ik heb alles vergeten wat ik over je onthield."
     static let actionSignsOut = "Ik log je uit."
     static let actionDone = "Gedaan."
@@ -67,6 +94,8 @@ enum AylaMessages {
         switch activity {
         case .searchingVacancies: "Zoekt vacatures"
         case .comparingVacancies: "Vergelijkt vacatures"
+        case .searchingEducations: EducationMessages.searchingShort
+        case .lookingUp: "Zoekt het op"
         case .continuing: "Gaat verder"
         }
     }
@@ -121,7 +150,7 @@ enum AylaMessages {
         count == 1 ? "Gebruik het item dat ik koos." : "Gebruik de \(count) gegevens die ik koos."
     }
     static func vacancySearchedFor(_ search: VacancySearch) -> String {
-        let terms = search.also.map { "\(search.what) en \($0)" } ?? search.what
+        let terms = search.also.map { PaveTranslator.format("%@ en %@", search.what, $0) } ?? search.what
         return search.where.isEmpty ? "Gezocht op: \(terms)" : "Gezocht op: \(terms) in \(search.where)"
     }
     static let vacancyNoData = "Zonder je kluis"
@@ -144,7 +173,7 @@ enum AylaMessages {
     /// "Geplaatst op 20 november", from the day the source gives ("2026-11-20"); nil when that is not a day.
     static func vacancyPosted(_ day: String) -> String? {
         guard let date = try? Date(day, strategy: .iso8601.year().month().day()) else { return nil }
-        return "Geplaatst op \(date.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "nl_NL"))))"
+        return "Geplaatst op \(date.formatted(.dateTime.day().month(.wide).locale(PaveLanguageStore.current.locale)))"
     }
     static let vacancyTitle = "Vacature"
     static let vacancyFromText = "Uit de vacaturetekst"
@@ -169,6 +198,7 @@ enum AylaMessages {
     static let selectChatsHint = "Tik op de chats die je wilt vastzetten of verwijderen."
     static let vacancyNoMatch = "Ayla heeft deze vacature nog niet met je kluis vergeleken. Vraag het haar hieronder."
     static let vacancyAskButton = "Vraag Ayla"
+    static let vacancyView = "Bekijken"
     static let vacancyActionGaps = "Wat mis ik?"
     static let vacancyActionPrepare = "Solliciteren"
     static let vacancyActionPractice = "Oefen gesprek"
@@ -209,6 +239,7 @@ enum AylaMessages {
         case .share(let organisation, _, _): "Ik zet het klaar voor \(organisation). Controleer wat erin staat en bevestig het; ik deel niets zelf."
         case .stop(let organisation): "Ik open het delen met \(organisation). Tik op Intrekken om het te stoppen."
         case .showShares: "Hier zie je wat je nu deelt, met wie en hoe lang nog."
+        case .selection(let name, _, _): "De selectie \(name) staat klaar bij Profiel. Kijk hem na en bewaar hem."
         }
     }
     static let vacancyApplicationsTab = "Sollicitaties"
@@ -261,7 +292,7 @@ enum AylaMessages {
     static func yesNoAnswer(_ isYes: Bool, byHead: Bool) -> String {
         byHead ? headAnswer(isYes) : isYes ? "Je koos: Ja" : "Je koos: Nee"
     }
-    static let conceptRequestConfirmation = "Bevestiging aanvragen"
+    static let conceptRequestConfirmation = "Laten verifiëren"
     static let conceptUnknown = "nog niet bekend"
 
     static func conceptFromFiles(logo: Bool, cover: Bool, items: Int) -> String? {
@@ -342,6 +373,9 @@ enum AylaMessages {
     static let moveFailed = "De chat kon niet worden verplaatst. Probeer het opnieuw."
     static let moveToProject = "Naar project verplaatsen"
     static let removeFromProject = "Uit project halen"
+    static let projectBackToChats = "Terug naar alle chats"
+    static let projectDeleteChatQuestion = "Gesprek verwijderen?"
+    static let projectDeleteChatHint = "Het gesprek met Ayla verdwijnt. Bewijs in je kluis blijft altijd bewaard."
     static let moveEmpty = "Je hebt nog geen projecten. Maak er een met de + bij Projecten."
     static let lockMenu = "Chat vergrendelen"
     static let unlockMenu = "Ontgrendelen"

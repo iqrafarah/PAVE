@@ -1,8 +1,26 @@
 <script setup lang="ts">
+import type { PaveAssetIconName } from '~/utils/icons/paveAssetIcons';
+import type { MainPlace } from '~/utils/layout/mainMenu';
 // The menu on small screens (iOS MainMenuDrawer with MainSidebar style .drawer): a panel against the left edge over
 // the dimmed screen. PAVE and the bell at the top, the places, and at the bottom "Nieuw gesprek" and your account.
 // Opened only with the PAVE logo at the top of a screen. Escape, a click next to it or a place closes it.
 const route = useRoute();
+const unreadCount = useBellCount();
+const { unreadCount: unreadMessages } = useEmail();
+// "Meldingen, 3 ongelezen" for a screen reader; the badge itself is hidden from it.
+const notificationsLabel = computed(() =>
+  unreadCount.value ? `${MENU_NOTIFICATIONS}, ${NOTIFICATIONS_UNREAD_COUNT(unreadCount.value)}` : MENU_NOTIFICATIONS,
+);
+
+/** Berichten has its own count of unread e-mail, as on iOS; the other places have none. */
+function unreadOf(place: MainPlace) {
+  return place.path === MESSAGES_PATH ? unreadMessages.value : 0;
+}
+
+function placeLabel(place: MainPlace) {
+  const unread = unreadOf(place);
+  return unread ? `${place.label}, ${NOTIFICATIONS_UNREAD_COUNT(unread)}` : place.label;
+}
 const router = useRouter();
 const conversation = useAylaConversation();
 const { isMenuOpen, closeMenu } = useMainMenu();
@@ -64,6 +82,7 @@ watch(() => route.fullPath, closeMenu);
 </script>
 
 <template>
+  <Transition name="motion-drawer" :duration="{ enter: 300, leave: 160 }">
   <div v-if="isMenuOpen" class="md:hidden">
     <button
       type="button"
@@ -88,10 +107,11 @@ watch(() => route.fullPath, closeMenu);
           to="/meldingen"
           :aria-current="route.path === '/meldingen' ? 'page' : undefined"
           :class="route.path === '/meldingen' ? 'ring-2 ring-brand' : ''"
-          class="flex size-11 items-center justify-center rounded-full bg-tile text-brand focus-visible:outline-2 focus-visible:outline-brand"
+          class="relative flex size-11 items-center justify-center rounded-full bg-tile text-brand focus-visible:outline-2 focus-visible:outline-brand"
         >
-          <LayoutPaveIcon name="bell" class="size-5" />
-          <span class="sr-only">{{ MENU_NOTIFICATIONS }}</span>
+          <PaveAssetIcon name="IconBellSolid" class="size-5" />
+          <span class="sr-only">{{ notificationsLabel }}</span>
+          <LayoutUnreadBadge :count="unreadCount" />
         </NuxtLink>
       </div>
 
@@ -106,9 +126,17 @@ watch(() => route.fullPath, closeMenu);
           >
             <span class="flex size-6 items-center justify-center text-brand" aria-hidden="true">
               <LayoutAylaGlyph v-if="place.icon === 'ayla'" class="h-4.25 w-3.75" />
-              <LayoutPaveIcon v-else :name="placeIcon(place, route.path)" class="size-5" />
+              <PaveAssetIcon v-else :name="place.icon as PaveAssetIconName" class="size-5" />
             </span>
-            {{ place.label }}
+            <span class="flex-1">{{ place.label }}</span>
+            <span
+              v-if="unreadOf(place)"
+              class="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-xs font-bold text-white"
+              aria-hidden="true"
+            >
+              {{ unreadOf(place) > 9 ? '9+' : unreadOf(place) }}
+            </span>
+            <span v-if="unreadOf(place)" class="sr-only">{{ NOTIFICATIONS_UNREAD_COUNT(unreadOf(place)) }}</span>
           </NuxtLink>
           <button
             v-else
@@ -117,7 +145,7 @@ watch(() => route.fullPath, closeMenu);
             class="flex min-h-12 w-full cursor-not-allowed items-center gap-3.5 rounded-xl px-3 text-base font-semibold text-ink-soft"
           >
             <span class="flex size-6 items-center justify-center text-brand" aria-hidden="true">
-              <LayoutPaveIcon v-if="place.icon !== 'ayla'" :name="placeIcon(place, route.path)" class="size-5" />
+              <PaveAssetIcon v-if="place.icon !== 'ayla'" :name="place.icon as PaveAssetIconName" class="size-5" />
             </span>
             {{ place.label }}
             <span class="sr-only">({{ AYLA_NOT_AVAILABLE_YET }})</span>
@@ -130,7 +158,7 @@ watch(() => route.fullPath, closeMenu);
             @click="openChats"
           >
             <span class="flex size-6 items-center justify-center text-brand" aria-hidden="true">
-              <LayoutPaveIcon name="chat" class="size-5" />
+              <PaveAssetIcon name="IconChat" class="size-5" />
             </span>
             {{ MENU_CHATS }}
           </button>
@@ -143,11 +171,12 @@ watch(() => route.fullPath, closeMenu);
           class="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-brand px-3.5 text-base font-semibold text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           @click="startNewConversation"
         >
-          <LayoutPaveIcon name="pencil" class="size-5" />
+          <PaveAssetIcon name="IconCompose" class="size-5" />
           {{ MENU_NEW_CONVERSATION }}
         </button>
         <LayoutAccountMenu align="end" />
       </div>
     </nav>
   </div>
+  </Transition>
 </template>

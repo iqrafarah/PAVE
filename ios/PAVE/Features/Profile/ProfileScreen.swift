@@ -25,6 +25,7 @@ struct ProfileScreen: View {
     @State private var showsEarlier = false
     @State private var editing: SavedProfile?
     @Environment(VaultModel.self) private var vault
+    @Environment(PaveCameraControl.self) private var cameraControl: PaveCameraControl?
 
     var body: some View {
         NavigationStack {
@@ -57,6 +58,8 @@ struct ProfileScreen: View {
                 await model.load()
             }
             .mainScreenToolbar(SharingMessages.title, onShowMenu: onShowMenu)
+            // Knopmodus: what you can do here, and the shares that are live; a press shares your profile.
+            .cameraControlMenus("profile", menus: cameraMenus, press: { share(.profile) }, pressTitle: "profiel delen")
             .navigationDestination(item: $opened) { id in ShareDetailView(model: model, shareID: id) }
             .navigationDestination(isPresented: Bindable(model).showsFairDay) { FairDayView(model: model) }
             .onChange(of: model.shareToOpen, initial: true) { _, id in
@@ -86,6 +89,9 @@ struct ProfileScreen: View {
                 }
             case .showShares:
                 break
+            case .selection(let name, let template, let itemIDs):
+                let chosen = vault.items.filter { itemIDs.contains($0.id) }
+                editing = SavedProfile(name: name, template: template, itemIDs: chosen.map(\.id), fileIDs: ShareFiles.byDefault(chosen))
             }
         }
         .sheet(item: $composing, onDismiss: {
@@ -99,6 +105,8 @@ struct ProfileScreen: View {
                 savedProfile: choice.profile
             ) { composing = nil }
         }
+        // The QR scanner needs the camera that knopmodus holds: knopmodus waits meanwhile.
+        .onChange(of: showsScanner) { _, scans in cameraControl?.isSuspended = scans }
         .sheet(isPresented: $showsScanner, onDismiss: {
             guard let employer = sharesBack else { return }
             sharesBack = nil
@@ -216,6 +224,32 @@ struct ProfileScreen: View {
                 }
             }
         }
+    }
+
+    private var cameraMenus: [CameraMenu] {
+        var actions: [(String, () -> Void)] = [
+            (SharingMessages.quickShare, { share(.profile) }),
+            (SharingMessages.scan, { showsScanner = true }),
+            (SharingMessages.fairDay, { model.showsFairDay = true }),
+            (SharingMessages.report, { showsReport = true }),
+        ]
+        for profile in (model.profiles ?? []).prefix(6) {
+            actions.append((profile.name, { share(.selection(profile.id)) }))
+        }
+        var menus = [CameraMenu(
+            id: "profile-actions", title: SharingMessages.title, symbol: "person.crop.circle", items: actions.map(\.0),
+            onPress: { index in if actions.indices.contains(index) { actions[index].1() } },
+            pressTitle: "doen"
+        )]
+        let live = model.shares.filter { $0.isLive() }
+        if !live.isEmpty {
+            menus.append(CameraMenu(
+                id: "profile-shares", title: "Gedeeld", symbol: "link", items: live.map(\.recipientName), keys: live.map(\.id),
+                onPress: { index in if live.indices.contains(index) { opened = live[index].id } },
+                pressTitle: "openen"
+            ))
+        }
+        return menus
     }
 
     /// Your saved profiles, to share in two taps, and a new one.

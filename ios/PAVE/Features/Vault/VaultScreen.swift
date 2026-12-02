@@ -84,6 +84,11 @@ struct VaultScreen: View {
             .task { await model.load() }
     }
 
+    /// The evidence open as a page, by id: back closes it.
+    private var openedItemID: Binding<String?> {
+        Binding(get: { openedItem?.id }, set: { id in if id == nil { openedItem = nil } })
+    }
+
     var body: some View {
         NavigationStack(path: $path) {
             routedContent
@@ -108,9 +113,10 @@ struct VaultScreen: View {
                 .onChange(of: model.folders.map(\.id)) { _, ids in
                     path.removeAll { $0 != .all && !ids.contains($0.id) }
                 }
-                .sheet(item: $openedItem) { item in
-                    VaultItemDetailView(itemID: item.id, onShowMenu: onShowMenu)
-                        .paveSheet()
+                // Evidence opens as a page in the vault (back button), also when the vault is a sheet over the chat:
+                // no card on a card.
+                .navigationDestination(item: openedItemID) { id in
+                    VaultItemDetailView(itemID: id, onShowMenu: onShowMenu, isPushed: true)
                 }
                 .sheet(item: $editedItem) { item in
                     VaultEvidenceEditor(vault: model, item: item)
@@ -155,27 +161,29 @@ struct VaultScreen: View {
                     .presentationDragIndicator(.visible)
                     .paveSheet()
                 }
-                .confirmationDialog("Uit je kluis verwijderen?", isPresented: isPresented($deletedItem), titleVisibility: .visible, presenting: deletedItem) { item in
-                    Button("Verwijderen", role: .destructive) {
-                        PaveHaptics.tap(.heavy)
-                        Task { await model.delete(item) }
-                    }
-                } message: { _ in
-                    Text(VaultMessages.deleteItemMessage)
-                }
-                .confirmationDialog("Map verwijderen?", isPresented: isPresented($deletedFolder), titleVisibility: .visible, presenting: deletedFolder) { folder in
-                    Button("Map verwijderen", role: .destructive) {
-                        path.removeAll { $0.id == folder.id }
-                        Task { await model.deleteFolder(folder) }
-                    }
-                } message: { _ in
-                    Text(VaultMessages.deleteFolderMessage)
-                }
-                .alert("Dat lukte niet", isPresented: Binding(get: { model.problem != nil && addFlow == nil && editedItem == nil && openedItem == nil && folderSheet == nil }, set: { if !$0 { model.problem = nil } })) {
-                    Button("OK", role: .cancel) {}
-                } message: {
-                    Text(model.problem ?? "")
-                }
+        }
+        // On the stack itself, not on the vault under it: the questions show on every page, also in a folder or in
+        // "Alle mappen" (on the hidden page under it, iOS showed nothing and deleting did nothing).
+        .confirmationDialog("Uit je kluis verwijderen?", isPresented: isPresented($deletedItem), titleVisibility: .visible, presenting: deletedItem) { item in
+            Button("Verwijderen", role: .destructive) {
+                PaveHaptics.tap(.heavy)
+                Task { await model.delete(item) }
+            }
+        } message: { _ in
+            Text(VaultMessages.deleteItemMessage)
+        }
+        .confirmationDialog("Map verwijderen?", isPresented: isPresented($deletedFolder), titleVisibility: .visible, presenting: deletedFolder) { folder in
+            Button("Map verwijderen", role: .destructive) {
+                path.removeAll { $0.id == folder.id }
+                Task { await model.deleteFolder(folder) }
+            }
+        } message: { _ in
+            Text(VaultMessages.deleteFolderMessage)
+        }
+        .alert("Dat lukte niet", isPresented: Binding(get: { model.problem != nil && addFlow == nil && editedItem == nil && openedItem == nil && folderSheet == nil }, set: { if !$0 { model.problem = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(model.problem ?? "")
         }
         .tint(.paveAccent)
     }

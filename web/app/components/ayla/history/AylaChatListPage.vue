@@ -25,7 +25,7 @@ const hasTabs = computed(() => Boolean(props.projectId) && sources.state.value.s
 onMounted(() => props.projectId && sources.load(props.projectId));
 function formatDate(value: string) {
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString(paveLocale(), { day: 'numeric', month: 'short' });
 }
 </script>
 
@@ -39,8 +39,9 @@ function formatDate(value: string) {
           class="flex size-11 shrink-0 items-center justify-center rounded-pill bg-tint text-brand"
           :style="look?.hex ? { color: look.hex, background: `color-mix(in srgb, ${look.hex} 12%, white)` } : undefined"
         >
-          <VaultIcon v-if="icon === 'folder'" :src="look?.iconSrc ?? '/images/vault/icons/FolderClosedSolid.svg'" class="size-5.5" />
-          <LayoutPaveIcon v-else :name="icon" class="size-5" />
+          <VaultIcon v-if="icon === 'folder' && look" :src="look.iconSrc" class="size-5.5" />
+          <PaveAssetIcon v-else-if="icon === 'folder'" name="IconFolderClosedSolid" class="size-5.5" />
+          <PaveAssetIcon v-else :name="icon === 'lock' ? 'IconLockClosedSolid' : 'IconLockOpenSolid'" class="size-5" />
         </span>
         <h1 class="min-w-0 flex-1 truncate font-heading text-2xl font-semibold text-heading">{{ title }}</h1>
         <slot name="actions" />
@@ -80,7 +81,7 @@ function formatDate(value: string) {
                     <option value="oldest">{{ AYLA_SOURCES_SORT_OLDEST }}</option>
                     <option value="name">{{ AYLA_SOURCES_SORT_NAME }}</option>
                   </select>
-                  <LayoutPaveIcon name="chevronDown" class="pointer-events-none absolute right-3 top-1/2 size-3 -translate-y-1/2 text-subtle" />
+                  <PaveAssetIcon name="IconChevronDown" class="pointer-events-none absolute right-3 top-1/2 size-3 -translate-y-1/2 text-subtle" />
                 </label>
                 <label class="relative">
                   <span class="sr-only">{{ AYLA_SOURCES_FILTER_LABEL }}</span>
@@ -88,7 +89,7 @@ function formatDate(value: string) {
                     <option value="all">{{ AYLA_SOURCES_FILTER_ALL }}</option>
                     <option v-for="category in sourceCategories" :key="category" :value="category">{{ VAULT_CATEGORY_PLURALS[category] }}</option>
                   </select>
-                  <LayoutPaveIcon name="chevronDown" class="pointer-events-none absolute right-3 top-1/2 size-3 -translate-y-1/2 text-subtle" />
+                  <PaveAssetIcon name="IconChevronDown" class="pointer-events-none absolute right-3 top-1/2 size-3 -translate-y-1/2 text-subtle" />
                 </label>
               </template>
             </div>
@@ -100,7 +101,7 @@ function formatDate(value: string) {
                   :to="`/ayla/${chat.id}`"
                   class="flex items-baseline gap-4 rounded-bubble px-4 py-3 transition-colors hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
                 >
-                  <span class="min-w-0 flex-1 truncate text-sm font-medium text-heading">{{ chat.title }}</span>
+                  <span translate="no" class="min-w-0 flex-1 truncate text-sm font-medium text-heading">{{ chat.title }}</span>
                   <span class="shrink-0 text-xs text-subtle">{{ formatDate(chat.updatedAt) }}</span>
                 </NuxtLink>
               </li>

@@ -60,7 +60,7 @@ onMounted(async () => {
         :title="AYLA_PROJECT_SETTINGS"
         @click="editError = null; isEditing = true"
       >
-        <LayoutPaveIcon name="settings" class="size-5" />
+        <PaveAssetIcon name="IconSettings" class="size-5" />
         <span class="sr-only">{{ AYLA_PROJECT_SETTINGS }}</span>
       </button>
     </template>
@@ -78,6 +78,7 @@ onMounted(async () => {
         @save="saveSettings"
         @close="isEditing = false"
       />
+      <PlanProjectList :project-id="project.id" class="mb-4" />
     </template>
   </AylaChatListPage>
 </template>

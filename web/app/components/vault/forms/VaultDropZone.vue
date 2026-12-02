@@ -63,7 +63,7 @@ function handleDrop(event: DragEvent) {
       @dragleave.prevent="isDraggingOver = false"
       @drop.prevent="handleDrop"
     >
-      <VaultIcon src="/images/vault/icons/CloudArrowUpSolid.svg" :class="isCompact ? 'size-6' : 'size-13'" class="text-brand" />
+      <PaveAssetIcon name="IconCloudArrowUpSolid" :class="isCompact ? 'size-6' : 'size-13'" class="text-brand" />
       <span class="flex min-w-0 flex-col" :class="isCompact ? 'gap-0.5' : 'gap-1'">
         <span :class="isCompact ? 'text-sm' : 'text-base'" class="font-semibold text-heading">{{ title ?? VAULT_DROP_FILE }}</span>
         <span class="text-xs font-medium text-subtle">{{ hint ?? (kind === 'cover' ? VAULT_COVER_HINT : VAULT_UPLOAD_HINT) }}</span>

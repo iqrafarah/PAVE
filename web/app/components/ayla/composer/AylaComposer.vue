@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AylaAttachment } from '~/types/ayla';
+import type { PaveAssetIconName } from '~/utils/icons/paveAssetIcons';
 
 const MAX_TEXT_LENGTH = 4000;
 
@@ -11,8 +12,9 @@ const props = defineProps<{
   // While talking with Ayla the field stays as it is: the microphone mutes and the green button stops talking.
   isTalking?: boolean;
   isMuted?: boolean;
-  // Shown above the field when the chat sits on a screen, such as "Kluis" (Figma 1209:55066).
+  // Shown above the field when the chat sits on a screen, such as "Kluis" (Figma 1209:55066), with that screen's pill.
   contextLabel?: string;
+  contextIcon?: PaveAssetIconName;
   // Replaces "Vraag het aan Ayla", such as "Nieuwe chat in Project" on the start page of a project.
   placeholder?: string;
   // No strip above the field (and no empty room for it): the tray is a plain bar.
@@ -29,6 +31,8 @@ const emit = defineEmits<{
   readingFiles: [isReading: boolean];
   // "Item uit je kluis" in the plus menu: the chat opens its picker.
   pickItem: [];
+  // "Plan toevoegen": the chat opens its list of plans.
+  pickPlan: [];
 }>();
 
 const text = defineModel<string>('text', { required: true });
@@ -112,6 +116,44 @@ async function addFiles(files: File[]) {
   }
 }
 
+// A photo or file on the clipboard is added as an attachment; plain text is pasted as usual.
+function handlePaste(event: ClipboardEvent) {
+  const named = attachments.value.filter((attachment) => attachment.name.startsWith(AYLA_PASTED_PHOTO)).length;
+  const files = pastedFiles(event, named);
+  if (!files.length) return;
+  event.preventDefault();
+  addFiles(files);
+}
+
+// Files dragged from the computer onto the field. The counter keeps the hint steady while the pointer moves over the
+// parts of the field, which each fire their own enter and leave.
+const dragDepth = ref(0);
+const isDraggingFiles = computed(() => dragDepth.value > 0);
+
+function handleDragEnter(event: DragEvent) {
+  if (!holdsFiles(event)) return;
+  event.preventDefault();
+  dragDepth.value += 1;
+}
+
+function handleDragOver(event: DragEvent) {
+  if (!holdsFiles(event)) return;
+  event.preventDefault();
+  if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+}
+
+function handleDragLeave(event: DragEvent) {
+  if (holdsFiles(event)) dragDepth.value = Math.max(0, dragDepth.value - 1);
+}
+
+function handleDrop(event: DragEvent) {
+  if (!holdsFiles(event)) return;
+  event.preventDefault();
+  dragDepth.value = 0;
+  addFiles(Array.from(event.dataTransfer?.files ?? []));
+  focus();
+}
+
 function handleFileChange(event: Event) {
   const input = event.target as HTMLInputElement;
   addFiles(Array.from(input.files ?? []));
@@ -139,7 +181,13 @@ defineExpose({ openFilePicker, focus });
 </script>
 
 <template>
-  <div class="flex w-full flex-col items-center">
+  <div
+    class="flex w-full flex-col items-center"
+    @dragenter="handleDragEnter"
+    @dragover="handleDragOver"
+    @dragleave="handleDragLeave"
+    @drop="handleDrop"
+  >
     <input
       ref="fileInput"
       type="file"
@@ -173,9 +221,17 @@ defineExpose({ openFilePicker, focus });
     <!-- Figma Start: white card (591 x 109) on a grey card that shows the actions row. -->
     <div v-else-if="isHome" class="relative w-full max-w-147.75 pb-9.25">
       <div class="absolute inset-x-6 bottom-0 top-9.25 rounded-composer bg-bubble shadow-composer sm:inset-x-12.5">
-        <AylaHomeActions class="absolute inset-x-0 bottom-0 h-9.25" @add-file="openFilePicker" />
+        <AylaHomeActions
+          class="absolute inset-x-0 bottom-0 h-9.25"
+          @add-file="openFilePicker"
+          @pick-item="emit('pickItem')"
+          @pick-plan="emit('pickPlan')"
+        />
       </div>
-      <div class="relative flex min-h-27.25 flex-col rounded-composer bg-white px-4.5 pb-2.75 pt-4.25 shadow-composer">
+      <div
+        :class="isDraggingFiles ? 'outline-2 outline-dashed outline-brand' : ''"
+        class="relative flex min-h-27.25 flex-col rounded-composer bg-white px-4.5 pb-2.75 pt-4.25 shadow-composer"
+      >
         <div class="flex flex-1 gap-2">
           <AylaSlashIcon :blocks="4" class="mt-0.5 h-4.25 w-2.75" />
           <textarea
@@ -186,8 +242,9 @@ defineExpose({ openFilePicker, focus });
             :maxlength="MAX_TEXT_LENGTH"
             :placeholder="placeholder ?? AYLA_PLACEHOLDER"
             aria-describedby="ayla-composer-notice"
-            class="h-10 flex-1 resize-none overflow-y-auto bg-transparent text-xs font-semibold text-heading placeholder:text-subtle/40 focus:outline-none"
+            class="h-10 flex-1 resize-none overflow-y-auto bg-transparent text-xs font-semibold text-heading placeholder:text-subtle focus:outline-none"
             @keydown="handleKeydown"
+          @paste="handlePaste"
           />
         </div>
         <div class="flex items-end gap-2">
@@ -219,8 +276,10 @@ defineExpose({ openFilePicker, focus });
     <!-- Figma Kluis doorzoeken: one-line white field (591 x 53) in the tray. -->
     <AylaTray v-else>
       <template v-if="!isPlain || attachments.length" #strip>
+        <slot v-if="!contextLabel && !attachments.length" name="task" />
         <span v-if="contextLabel && !attachments.length" class="flex items-center gap-1.75 font-heading text-xs font-semibold text-heading">
-          <VaultIcon src="/images/ayla/pill-vault.svg" :width="20.3122" :height="18" class="text-brand" />
+          <!-- The envelope fills its whole width, so it is drawn a size smaller to look as big as the others. -->
+          <PaveAssetIcon :name="contextIcon ?? 'IconFolderSolid'" :class="contextIcon === 'IconEnvelopeSolid' ? 'size-5' : 'size-6'" class="text-brand" />
           {{ contextLabel }}
         </span>
         <AylaAttachmentChip
@@ -231,8 +290,11 @@ defineExpose({ openFilePicker, focus });
           @remove="removeAttachment(index)"
         />
       </template>
-      <div class="flex min-h-13.25 items-center gap-3 rounded-composer bg-white py-2 pl-4.5 pr-2.75">
-        <AylaAttachMenu @add-file="openFilePicker" @add-photo="openPhotoPicker" @pick-item="emit('pickItem')" />
+      <div
+        :class="isDraggingFiles ? 'outline-2 outline-dashed outline-brand' : ''"
+        class="flex min-h-13.25 items-center gap-3 rounded-composer bg-white py-2 pl-4.5 pr-2.75"
+      >
+        <AylaAttachMenu @add-file="openFilePicker" @add-photo="openPhotoPicker" @pick-item="emit('pickItem')" @pick-plan="emit('pickPlan')" />
         <AylaSlashIcon :blocks="4" class="h-4.25 w-2.75" />
         <textarea
           id="ayla-question"
@@ -242,8 +304,9 @@ defineExpose({ openFilePicker, focus });
           :maxlength="MAX_TEXT_LENGTH"
           :placeholder="placeholder ?? AYLA_PLACEHOLDER"
           aria-describedby="ayla-composer-notice"
-          class="h-7 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-1 text-sm font-medium text-heading placeholder:text-subtle/40 focus:outline-none"
+          class="h-7 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-1 text-sm font-medium text-heading placeholder:text-subtle focus:outline-none"
           @keydown="handleKeydown"
+          @paste="handlePaste"
         />
         <AylaComposerButtons
           :can-send="canSend"
@@ -264,7 +327,8 @@ defineExpose({ openFilePicker, focus });
     </AylaTray>
 
     <p id="ayla-composer-notice" aria-live="polite" class="w-full max-w-147.75 px-3 text-sm">
-      <span v-if="notice" class="mt-2 block text-danger">{{ notice }}</span>
+      <span v-if="isDraggingFiles" class="mt-2 block font-medium text-brand">{{ AYLA_DROP_HINT }}</span>
+      <span v-else-if="notice" class="mt-2 block text-danger">{{ notice }}</span>
       <span v-else-if="isAtLimit" class="mt-2 block text-subtle">{{ AYLA_TEXT_TOO_LONG }}</span>
     </p>
   </div>

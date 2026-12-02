@@ -32,14 +32,14 @@ function handleMenuChoice(id: string) {
 <template>
   <li class="flex items-center gap-3 rounded-2xl border border-card-border bg-white py-3 pl-3.5 pr-2 hover:bg-surface">
     <span :class="style.tintClass" class="flex size-10 shrink-0 items-center justify-center rounded-xl text-brand" aria-hidden="true">
-      <LayoutPaveIcon :name="style.icon" class="size-5" />
+      <PaveAssetIcon :name="style.icon" class="size-5" />
     </span>
     <button
       type="button"
       class="flex min-w-0 flex-1 flex-col gap-0.5 rounded-lg py-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       @click="emit('edit')"
     >
-      <span :class="isEnabled ? 'text-heading' : 'text-subtle'" class="break-words text-sm font-medium leading-snug">
+      <span translate="no" :class="isEnabled ? 'text-heading' : 'text-subtle'" class="break-words text-sm font-medium leading-snug">
         {{ note.text }}
       </span>
       <span class="text-xs/normal text-subtle">{{ sourceLine }}</span>

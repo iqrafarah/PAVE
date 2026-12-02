@@ -60,9 +60,11 @@ private struct EmailPreview<Content: View>: View {
     EmailPreview { _ in EmailAccountsScreen() }
 }
 
-#Preview("Meldingen · met e-mail") {
-    EmailPreview { model in
-        NotificationsScreen(onShowMenu: {}, notifications: model.notifications)
-    }
+#Preview("Berichten") {
+    @Previewable @State var model = EmailModel(mailboxes: [PreviewMailbox()])
+    // MessagesScreen has its own NavigationStack, so not inside EmailPreview's.
+    MessagesScreen(onShowMenu: {})
+        .environment(model)
+        .task { await model.refresh() }
 }
 #endif

@@ -130,11 +130,10 @@ extension View {
     }
 }
 
-/// The tabs above Meldingen: everything, the people you write with, what employers answered, and what happens to your
-/// evidence. Each tab shows only its own kind; Alles shows them all.
+/// The tabs above Meldingen: everything, what employers answered, and what happens to your evidence. Each tab shows
+/// only its own kind; Alles shows them all. E-mail is not here: it has its own place, Berichten.
 enum NotificationTab: String, CaseIterable, Identifiable {
     case all
-    case conversations
     case applications
     case evidence
 
@@ -143,7 +142,6 @@ enum NotificationTab: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .all: "Alles"
-        case .conversations: "Gesprekken"
         case .applications: "Werk"
         case .evidence: "Bewijs"
         }
@@ -151,14 +149,10 @@ enum NotificationTab: String, CaseIterable, Identifiable {
 
     /// Invitations from employers and from the fair: they are no meldingen of their own, but sections above the list.
     var showsApplications: Bool { self == .all || self == .applications }
-    /// Pinned e-mail conversations.
-    var showsPinned: Bool { self == .all || self == .conversations }
-
     func includes(_ kind: PaveNotificationKind) -> Bool {
         switch self {
-        case .all: true
-        // People you write with. Ayla's chats live in Ayla; their meldingen stay under Alles.
-        case .conversations: kind == .email
+        // E-mail lives in Berichten, never here.
+        case .all: kind != .email
         case .applications: false
         case .evidence: kind == .verifiedEvidence || kind == .rejectedEvidence || kind == .verificationRequest
         }
@@ -167,7 +161,6 @@ enum NotificationTab: String, CaseIterable, Identifiable {
     var emptyTitle: String {
         switch self {
         case .all: "Je bent helemaal bij"
-        case .conversations: "Geen gesprekken"
         case .applications: "Geen uitnodigingen"
         case .evidence: "Niets over je bewijs"
         }
@@ -198,12 +191,6 @@ struct NotificationsScreen: View {
     @State private var tab = NotificationTab.all
     @AppStorage("meldingen.fairCollapsed") private var fairCollapsed = false
     @AppStorage("meldingen.employersCollapsed") private var employersCollapsed = false
-    /// Not there in previews; MainView passes the connected mailboxes.
-    @Environment(EmailModel.self) private var email: EmailModel?
-    @AppStorage("emailCardDismissed") private var emailCardDismissed = false
-    @State private var showsEmailAccounts = false
-    @State private var composesEmail = false
-    @State private var openedEmailThreadID: String?
     @State private var alertStatus: UNAuthorizationStatus?
     @Environment(\.openURL) private var openURL
     @State private var showsTrash = false
@@ -211,8 +198,6 @@ struct NotificationsScreen: View {
     @State private var readIDs: Set<String> = []
     /// The meldingen just deleted (a chat with several is one row), while "Ongedaan maken" is on screen.
     @State private var undoIDs: [String] = []
-    /// An e-mail conversation just deleted; it goes to the bin of the mailbox once "Ongedaan maken" is gone.
-    @State private var undoEmailThreadID: String?
     /// What was just done with a verification request, shown for a moment after coming back to the list.
     @State private var resolved: String?
 
@@ -221,24 +206,22 @@ struct NotificationsScreen: View {
 
     /// Everything not deleted.
     private var inbox: [PaveNotification] {
-        notifications.filter { $0.deletedAt == nil }
+        notifications.filter { $0.deletedAt == nil && $0.kind != .email }
     }
 
     /// "Recent verwijderd": newest deletion first.
     private var deletedNotifications: [PaveNotification] {
         notifications
-            .filter { ($0.restoreDeadline ?? .distantPast) > .now }
+            .filter { $0.kind != .email && ($0.restoreDeadline ?? .distantPast) > .now }
             .sorted { ($0.deletedAt ?? .distantPast) > ($1.deletedAt ?? .distantPast) }
     }
 
     private var visibleNotifications: [PaveNotification] {
-        // E-mail is also found by what is in its messages, not only by its subject and names.
-        let mailMatches = email?.threadIDs(matching: searchText) ?? []
-        return inbox
+        inbox
             .filter { tab.includes($0.kind) }
             .filter {
-                searchText.isEmpty || $0.emailThreadID.map(mailMatches.contains) == true || [
-                    $0.title, $0.personName, $0.documentName ?? "", $0.documentType ?? "", $0.emailPreview ?? ""
+                searchText.isEmpty || [
+                    $0.title, $0.personName, $0.documentName ?? "", $0.documentType ?? ""
                 ].joined(separator: " ").localizedCaseInsensitiveContains(searchText)
             }
             .sorted { $0.date > $1.date }
@@ -253,7 +236,7 @@ struct NotificationsScreen: View {
     }
 
     private var hasUnread: Bool {
-        inbox.contains { $0.isUnread && !readIDs.contains($0.id) } || (email?.unreadCount ?? 0) > 0
+        inbox.contains { $0.isUnread && !readIDs.contains($0.id) }
     }
 
     /// Everything behind one row: all meldingen of the same chat, or just the one.
@@ -275,19 +258,8 @@ struct NotificationsScreen: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(Color.panel, in: .rect(cornerRadius: 12))
                 }
-                if let problem = email?.problem {
-                    Text(problem)
-                        .textStyle(.caption)
-                        .foregroundStyle(Color.statusRejected)
-                        .padding(12)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.panel, in: .rect(cornerRadius: 12))
-                }
                 if alertStatus == .notDetermined || alertStatus == .denied {
                     alertsCard
-                }
-                if let email, !email.hasAccounts, !emailCardDismissed {
-                    emailCard
                 }
                 if inbox.count >= Self.searchThreshold || !searchText.isEmpty {
                     PaveSearchField(text: $searchText, prompt: "Zoek in meldingen")
@@ -303,18 +275,6 @@ struct NotificationsScreen: View {
                 .listRowBackground(Color.clear)
                 if let sharing, searchText.isEmpty, tab.showsApplications {
                     NotificationFairSection(sharing: sharing, isCollapsed: $fairCollapsed)
-                }
-                if let email, searchText.isEmpty, tab.showsPinned, !email.pinnedThreads.isEmpty {
-                    EmailPinnedGrid(threads: email.pinnedThreads) { openedEmailThreadID = $0 } onUnpin: { id in
-                        PaveHaptics.selection()
-                        withAnimation(.snappy) { email.unpin(id) }
-                    } onDelete: { id in
-                        PaveHaptics.tap(.medium)
-                        deleteEmail(id)
-                    }
-                    .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
                 }
                 if !invitations.isEmpty, searchText.isEmpty, tab.showsApplications {
                     Section {
@@ -343,16 +303,7 @@ struct NotificationsScreen: View {
             .animation(.snappy, value: visibleNotifications.map(\.id))
             .refreshable { await onRefresh?() }
             .safeAreaInset(edge: .bottom, spacing: 12) {
-                if let id = undoEmailThreadID {
-                    AylaUndoBar(message: "Gesprek verwijderd") {
-                        PaveHaptics.success()
-                        withAnimation(.snappy) { email?.undoDelete(id) }
-                        undoEmailThreadID = nil
-                    }
-                    .padding(.horizontal, 16)
-                    .frame(maxWidth: 560)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                } else if !undoIDs.isEmpty {
+                if !undoIDs.isEmpty {
                     AylaUndoBar(message: "Melding verwijderd") { undoDelete() }
                         .padding(.horizontal, 16)
                         .frame(maxWidth: 560)
@@ -365,13 +316,6 @@ struct NotificationsScreen: View {
                 }
             }
             .animation(.snappy, value: undoIDs)
-            .animation(.snappy, value: undoEmailThreadID)
-            .task(id: undoEmailThreadID) {
-                guard undoEmailThreadID != nil else { return }
-                try? await Task.sleep(for: .seconds(EmailModel.undoSeconds))
-                guard !Task.isCancelled else { return }
-                undoEmailThreadID = nil
-            }
             .animation(.snappy, value: resolved)
             .task(id: resolved) {
                 guard resolved != nil else { return }
@@ -387,6 +331,9 @@ struct NotificationsScreen: View {
             }
             .background(Color.canvas.ignoresSafeArea())
             .mainScreenToolbar("Meldingen", onShowMenu: onShowMenu)
+            // Knopmodus: the filter changes as you swipe; swipe through the meldingen and press to open one; a press
+            // without a choice marks everything read.
+            .cameraControlMenus("notifications", menus: cameraMenus, press: { markAllRead() }, pressTitle: "alles gelezen")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { moreMenu }
             }
@@ -414,28 +361,11 @@ struct NotificationsScreen: View {
                     }
                 }
             }
-            .navigationDestination(isPresented: Binding(
-                get: { openedEmailThreadID != nil },
-                set: { if !$0 { openedEmailThreadID = nil } }
-            )) {
-                if let id = openedEmailThreadID { EmailThreadScreen(threadID: id) }
-            }
-            .sheet(isPresented: $composesEmail) {
-                EmailComposeSheet { threadID in openedEmailThreadID = threadID }
-            }
-            .navigationDestination(isPresented: $showsEmailAccounts) {
-                EmailAccountsScreen()
-            }
             .navigationDestination(isPresented: $showsTrash) {
                 NotificationTrashScreen(notifications: deletedNotifications, onRestore: onRestore)
             }
         }
         .tint(.paveAccent)
-        .onChange(of: email?.threadToOpen, initial: true) { _, id in
-            guard let id else { return }
-            openedEmailThreadID = id
-            email?.threadToOpen = nil
-        }
         .task { await onRefresh?() }
         .task { alertStatus = await NotificationAlerts.status() }
     }
@@ -480,57 +410,9 @@ struct NotificationsScreen: View {
         .overlay { RoundedRectangle(cornerRadius: 13).strokeBorder(Color.cardBorder) }
     }
 
-    /// Your e-mail in Meldingen: offered once, and always reachable from the menu.
-    private var emailCard: some View {
-        HStack(spacing: 11) {
-            Image(.iconEnvelopeSolid)
-                .renderingMode(.template)
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(Color.paveAccent)
-                .frame(width: 18, height: 18)
-                .frame(width: 36, height: 36)
-                .background(Color.paveSurfaceTint, in: .rect(cornerRadius: 10))
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Je e-mail ook hier?")
-                    .textStyle(.bodyMedium)
-                    .foregroundStyle(Color.ink)
-                Text("Koppel iCloud Mail en beantwoord e-mails als een chat.")
-                    .textStyle(.caption)
-                    .foregroundStyle(Color.inkMuted)
-            }
-            Spacer(minLength: 6)
-            Button("Koppel") { showsEmailAccounts = true }
-                .textStyle(.caption)
-                .foregroundStyle(Color.paveAccent)
-                .buttonStyle(.pave)
-            Button { emailCardDismissed = true } label: {
-                Image(.iconXMark)
-                    .renderingMode(.template)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 11, height: 11)
-                    .foregroundStyle(Color.inkMuted)
-                    .frame(width: 32, height: 32)
-            }
-            .buttonStyle(.pave)
-            .accessibilityLabel("Niet nu")
-        }
-        .padding(10)
-        .background(Color.panel, in: .rect(cornerRadius: 13))
-        .overlay { RoundedRectangle(cornerRadius: 13).strokeBorder(Color.cardBorder) }
-    }
-
-    /// Everything that is not about one melding: read them all, your e-mail, and the bin.
+    /// Everything that is not about one melding: read them all, and the bin.
     private var moreMenu: some View {
         Menu {
-            if email?.hasAccounts == true {
-                Section {
-                    Button { composesEmail = true } label: {
-                        Label("Nieuw bericht", tinted: .iconPencil)
-                    }
-                }
-            }
             Section {
                 Button {
                     markAllRead()
@@ -543,13 +425,6 @@ struct NotificationsScreen: View {
                         deletedNotifications.isEmpty ? "Recent verwijderd" : "Recent verwijderd (\(deletedNotifications.count))",
                         image: .iconTrash
                     )
-                }
-            }
-            if email != nil {
-                Section {
-                    Button { showsEmailAccounts = true } label: {
-                        Label(email?.hasAccounts == true ? "E-mailaccounts" : "E-mailaccount koppelen", tinted: .iconEnvelopeSolid)
-                    }
                 }
             }
         } label: {
@@ -623,11 +498,6 @@ struct NotificationsScreen: View {
 
     private var emptyMessage: String {
         if tab == .applications { return "Nodigt een werkgever je uit, dan staat dat hier." }
-        if tab == .conversations {
-            return email?.hasAccounts == true
-                ? "E-mails van mensen die je kent staan hier. Begin een gesprek via ⋯ › Nieuw bericht."
-                : "Koppel je e-mail via ⋯ om je gesprekken hier te zien."
-        }
         return switch audience {
         case .learner: "Zodra een organisatie je bewijs beoordeelt, zie je dat hier."
         case .administrator: "Nieuwe verificatieaanvragen en beslissingen verschijnen hier."
@@ -650,10 +520,6 @@ struct NotificationsScreen: View {
             .tint(.red)
         }
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
-            if let id = notification.emailThreadID, email?.canPinMore == true, !notification.emailIsLocked {
-                Button { pin(id) } label: { Label("Vastzetten", tinted: .iconBookmarkSolid) }
-                    .tint(.paveAccent)
-            }
             if isUnread(notification) {
                 Button { markRead(notification) } label: {
                     Label("Gelezen", tinted: .iconEnvelopeOpenSolid)
@@ -673,54 +539,26 @@ struct NotificationsScreen: View {
                 Label("Markeer als gelezen", tinted: .iconEnvelopeOpenSolid)
             }
         }
-        if let id = notification.emailThreadID, email?.canPinMore == true, !notification.emailIsLocked {
-            Button { pin(id) } label: { Label("Vastzetten", tinted: .iconBookmarkSolid) }
-        }
-        if let id = notification.emailThreadID {
-            Button {
-                PaveHaptics.selection()
-                withAnimation(.snappy) { email?.toggleMute(id) }
-            } label: {
-                if notification.emailIsMuted {
-                    Label("Dempen opheffen", systemImage: "bell.fill")
-                } else {
-                    Label("Dempen", systemImage: "bell.slash.fill")
-                }
-            }
-        }
         Button(role: .destructive) { delete(notification) } label: {
             Label("Verwijderen", tinted: .iconTrash)
         }
     }
 
     private func open(_ notification: PaveNotification) {
-        // A locked conversation is only read once the PIN opens it.
-        if !notification.emailIsLocked || email?.showsLocked == true { markRead(notification) }
+        markRead(notification)
         switch notification.kind {
         case .conversation:
             if let id = notification.conversationID, let onOpenConversation { onOpenConversation(id); return }
         case .verifiedEvidence, .rejectedEvidence:
             if let id = notification.vaultItemID, let onOpenVerifiedEvidence { onOpenVerifiedEvidence(id); return }
-        case .email:
-            if let id = notification.emailThreadID { openedEmailThreadID = id; return }
-        case .verificationRequest:
+        case .email, .verificationRequest:
             break
         }
         openedNotification = notification
     }
 
-    private func pin(_ threadID: String) {
-        PaveHaptics.selection()
-        withAnimation(.snappy) { email?.togglePin(threadID) }
-    }
-
     private func delete(_ notification: PaveNotification) {
         PaveHaptics.tap(.medium)
-        // E-mail goes to the bin of your mailbox, after the few seconds of "Ongedaan maken".
-        if let threadID = notification.emailThreadID {
-            deleteEmail(threadID)
-            return
-        }
         let all = ids(of: notification)
         undoIDs = all
         Task {
@@ -730,11 +568,6 @@ struct NotificationsScreen: View {
                 undoIDs = undoIDs.filter { $0 != id }
             }
         }
-    }
-
-    private func deleteEmail(_ threadID: String) {
-        withAnimation(.snappy) { email?.delete(threadID) }
-        undoEmailThreadID = threadID
     }
 
     private func undoDelete() {
@@ -781,6 +614,26 @@ struct NotificationsScreen: View {
         Task { for id in all { await onMarkRead?(id) } }
     }
 
+    private var cameraMenus: [CameraMenu] {
+        let shown = Array(visibleNotifications.prefix(25))
+        var menus = [CameraMenu(
+            id: "notifications-filter", title: "Filter", symbol: "line.3.horizontal.decrease.circle",
+            items: NotificationTab.allCases.map(\.title), selected: NotificationTab.allCases.firstIndex(of: tab) ?? 0,
+            onSwipe: { index in
+                guard NotificationTab.allCases.indices.contains(index) else { return }
+                withAnimation(.snappy(duration: 0.2)) { tab = NotificationTab.allCases[index] }
+            }
+        )]
+        if !shown.isEmpty {
+            menus.append(CameraMenu(
+                id: "notifications-list", title: "Meldingen", symbol: "bell", items: shown.map(\.title), keys: shown.map(\.id),
+                onPress: { index in if shown.indices.contains(index) { open(shown[index]) } },
+                pressTitle: "openen"
+            ))
+        }
+        return menus
+    }
+
     private func markAllRead() {
         PaveHaptics.selection()
         readIDs.formUnion(inbox.map(\.id))
@@ -806,6 +659,9 @@ private struct VerificationRequestNotificationDetail: View {
     @State private var previewURL: URL?
     @State private var writesRejection = false
     @State private var isRejected = false
+    /// Verified: the status of the evidence turns and the button becomes the confirmation, for a moment before it closes.
+    @State private var isVerified = false
+    @Environment(\.paveReduceMotion) private var reduceMotion
 
     private var requestID: String? { notification.validationRequestID }
 
@@ -889,15 +745,20 @@ private struct VerificationRequestNotificationDetail: View {
                 if let errorMessage {
                     Text(errorMessage).textStyle(.caption).foregroundStyle(Color.statusRejected)
                 }
-                PavePrimaryButton(title: isWorking ? "Bezig…" : "Verifieer document") {
-                    Task { await verify() }
-                }
-                .disabled(isWorking || onResolve == nil || review == nil)
-                Button("Aanvraag afwijzen", role: .destructive) { writesRejection = true }
-                    .textStyle(.caption)
-                    .frame(maxWidth: .infinity)
-                    .buttonStyle(.pave)
+                if isVerified {
+                    verifiedConfirmation
+                        .transition(reduceMotion ? .opacity : .scale(scale: 0.92).combined(with: .opacity))
+                } else {
+                    PavePrimaryButton(title: isWorking ? "Bezig…" : "Verifieer document") {
+                        Task { await verify() }
+                    }
                     .disabled(isWorking || onResolve == nil || review == nil)
+                    Button("Aanvraag afwijzen", role: .destructive) { writesRejection = true }
+                        .textStyle(.caption)
+                        .frame(maxWidth: .infinity)
+                        .buttonStyle(.pave)
+                        .disabled(isWorking || onResolve == nil || review == nil)
+                }
             }
             .padding(20)
             .frame(maxWidth: 560, alignment: .leading)
@@ -959,7 +820,11 @@ private struct VerificationRequestNotificationDetail: View {
             HStack {
                 Text(item.title).textStyle(.bodyMedium).foregroundStyle(Color.ink).lineLimit(2)
                 Spacer(minLength: 4)
-                Text("In afwachting").textStyle(.meta).foregroundStyle(Color.statusPending)
+                if isVerified {
+                    VaultStatusMorph(from: .init(status: .toVerify, isAwaitingReview: true), to: .init(status: .verified), delay: .milliseconds(120))
+                } else {
+                    VaultStatusBadge(status: .toVerify, isAwaitingReview: true)
+                }
             }
             .padding(.top, 28)
             Text(item.categoryTitle).textStyle(.caption).foregroundStyle(Color.inkMuted)
@@ -1023,8 +888,12 @@ private struct VerificationRequestNotificationDetail: View {
     }
 
     private func logoFallback(_ item: NotificationReviewItem) -> some View {
-        Text(String((item.organisationName ?? item.title).prefix(1)).uppercased())
-            .font(.system(size: 18, weight: .semibold))
+        // An organisation without a logo gets the building, never its first letter.
+        Image(.iconBuildingOfficeSolid)
+            .renderingMode(.template)
+            .resizable()
+            .scaledToFit()
+            .paveIconFrame(18)
             .foregroundStyle(Color.paveAccent)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.panel)
@@ -1065,8 +934,30 @@ private struct VerificationRequestNotificationDetail: View {
             PaveHaptics.error()
         } else {
             PaveHaptics.success()
+            AccessibilityNotification.Announcement(VaultMessages.reviewVerified).post()
+            withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.45, bounce: 0.3)) { isVerified = true }
+            // A moment to see it turn, as at the end of the wallet; then back to the notifications.
+            try? await Task.sleep(for: .milliseconds(reduceMotion ? 500 : 900))
             dismiss()
         }
+    }
+
+    /// In place of the buttons once the evidence is verified: the same shape as the button, with the tick of a
+    /// confirmed item.
+    private var verifiedConfirmation: some View {
+        HStack(spacing: 10) {
+            Image(.iconCheckBadgeSolid)
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 20, height: 20)
+                .accessibilityHidden(true)
+            Text(VaultMessages.reviewVerified)
+                .textStyle(.button)
+        }
+        .foregroundStyle(Color.paveAccent)
+        .frame(maxWidth: .infinity, minHeight: 53)
+        .background(Color.paveVerifiedSurface, in: .capsule)
     }
 
     private func detailField(_ title: String, value: String) -> some View {

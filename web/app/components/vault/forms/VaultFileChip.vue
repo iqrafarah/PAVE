@@ -14,10 +14,10 @@ const details = computed(() => describeFile(props.file));
 <template>
   <div class="flex min-h-17.75 items-center gap-3.5 rounded-xl bg-tint py-2.75 pl-2.5 pr-3">
     <span class="flex size-12 shrink-0 items-center justify-center rounded-field bg-badge">
-      <VaultIcon src="/images/vault/file.svg" :width="28" :height="28" class="text-brand" />
+      <PaveAssetIcon :name="file.type.startsWith('image/') ? 'IconPhotoSolid' : 'IconDocumentSolid'" class="size-7 text-brand" />
     </span>
     <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-      <span class="truncate font-heading text-sm font-semibold text-heading">{{ file.name }}</span>
+      <span translate="no" class="truncate font-heading text-sm font-semibold text-heading">{{ file.name }}</span>
       <span class="text-xs font-medium text-heading">{{ details }}</span>
     </span>
     <button
@@ -27,7 +27,7 @@ const details = computed(() => describeFile(props.file));
       class="flex size-9 shrink-0 items-center justify-center rounded-full hover:bg-white focus-visible:outline-2 focus-visible:outline-brand"
       @click="emit('remove')"
     >
-      <VaultIcon src="/images/vault/file-remove.svg" :width="10.8778" :height="10.8778" class="text-brand" />
+      <PaveAssetIcon name="IconXMark" class="size-5 text-brand" />
     </button>
   </div>
 </template>

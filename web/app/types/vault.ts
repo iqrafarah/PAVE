@@ -1,4 +1,5 @@
 import type { VaultCategory } from '~/types/ayla';
+import type { VaultValidationRequest } from '~/types/verification';
 
 /** The categories of vault_items, as in the database. "other" (Overige) came with the second vault migration. */
 export type VaultItemCategory = VaultCategory | 'other';
@@ -19,6 +20,12 @@ export interface VaultItemDraft {
   // A period (start and end) or one date. Null follows the kind: a period for experience, one date for a diploma,
   // certificate or badge. You can choose the other way for any kind (iOS VaultItemDraft.usesPeriod).
   usesPeriod: boolean | null;
+  // The city with the organisation ("Tilburg"), from the saved item or what Ayla found. The form has no field for it,
+  // as on iOS; it is kept so a save never drops it.
+  organisationLocation?: string;
+  // The whole days (YYYY-MM-DD) of the saved item or of Ayla's proposal. The form picks months; a month that did not
+  // change keeps its day, so an item made on the iPhone keeps "17 maart" when it is changed here.
+  days?: { start: string | null; end: string | null; issued: string | null };
 }
 
 export interface VaultSkillOption {
@@ -54,6 +61,8 @@ export interface VaultItem {
   category: VaultItemCategory;
   title: string;
   description: string | null;
+  // The organisation in the directory the evidence belongs to (vault_items.organization_id), when known.
+  organizationId: string | null;
   organisationName: string | null;
   organisationLocation: string | null;
   startDate: string | null;
@@ -63,7 +72,7 @@ export interface VaultItem {
   status: VaultStatus;
   source: VaultSource;
   // The round image on the card: the organisation's logo (organizations.logo_url), else your own logo, else the cover
-  // (as on iOS). Without any of them the card shows the first letter.
+  // (as on iOS). Without any of them the card shows an icon, never a letter.
   logoUrl: string | null;
   // A short-lived link to the cover ("Omslag"), shown in the band of a grid card.
   coverUrl: string | null;
@@ -78,6 +87,8 @@ export interface VaultItem {
   updatedAt: string;
   // Its place in "Eigen volgorde", once you dragged your evidence into an order of your own (vault_items.position).
   position: number | null;
+  // The newest request to verify it: "Wordt geverifieerd" while it is open, the reason after a rejection. Null without one.
+  lastRequest: VaultValidationRequest | null;
 }
 
 // The theme colours of Settings (green, blue, gold, rose = Roze, rust = Oranje, purple, red, lime), plus slate, which
@@ -152,7 +163,7 @@ export type VaultOrigin = 'own' | 'organisation' | 'ayla';
 // 'custom' is the order you dragged your evidence into; what you never moved comes after it, newest first.
 export type VaultOrder = 'newest' | 'oldest' | 'custom';
 
-/** Status, Bron and Datum in the design, plus search (iOS VaultFilter). */
+/** Status, Bron and Volgorde, plus search (iOS VaultFilter). */
 export interface VaultFilter {
   shelf: VaultShelf;
   status: VaultStatus | null;
@@ -164,7 +175,7 @@ export interface VaultFilter {
 export interface VaultMenuOption {
   id: string;
   label: string;
-  // Set for a choice (Status, Bron, Datum); left out for an action (Item toevoegen, Map aanmaken).
+  // Set for a choice (Status, Bron, Volgorde); left out for an action (Item toevoegen, Map aanmaken).
   isChecked?: boolean;
   icon?: string;
 }
@@ -211,3 +222,30 @@ export interface VaultEvidenceProposal {
   // The logo from the organisation's website, when the documents have none.
   logo: { data: string; mimeType: string; source: string } | null;
 }
+
+/**
+ * One credential in the demo wallet ("Uit je wallet", iOS VaultWalletCredential): evidence a school or employer already
+ * signed, which comes into the vault verified. The wallet is made up per account by the Edge Function vault-wallet;
+ * nothing is real.
+ */
+export interface VaultWalletCredential {
+  id: string;
+  category: VaultItemCategory;
+  // The kind of credential, such as "Open Badge", "Diploma" or "Werkgeversverklaring".
+  format: string;
+  title: string;
+  issuer: string;
+  place: string | null;
+  issuedOn: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  isCurrent: boolean;
+  description: string | null;
+  skills: string[];
+  // Already taken into the vault.
+  imported: boolean;
+  // The issuer's logo from its own site (base64), when it has one.
+  logo: { data: string; mimeType: string } | null;
+}
+
+export type VaultWalletPhase = 'choose' | 'checking' | 'done';

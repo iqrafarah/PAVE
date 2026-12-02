@@ -75,7 +75,7 @@ export function useShareView(code: string) {
 /** "februari 2026", in Dutch, from "2026-02-01". */
 export function monthYear(date?: string): string | undefined {
   if (!date) return undefined;
-  return new Date(date).toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' });
+  return new Date(date).toLocaleDateString(paveLocale(), { month: 'long', year: 'numeric' });
 }
 
 export function period(item: SharedItem): string | undefined {

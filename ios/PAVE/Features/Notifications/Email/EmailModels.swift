@@ -143,6 +143,19 @@ nonisolated enum EmailError: LocalizedError, Equatable, Sendable {
     case attachmentTooLarge(String)
     /// Not in the bin any more: removed for good, in Mail or by an older version of PAVE.
     case goneForGood
+    /// iCloud refused to send for lack of storage (SMTP 452): mostly a full iCloud, sometimes a passing problem there.
+    case noStorage
+    /// iCloud refused to send for now (an SMTP 4xx): it may work in a few minutes.
+    case tryLater
+
+    /// What an SMTP server's refusal means for you: 4xx is passing, 5xx is not.
+    init(smtpCode code: Int, text: String) {
+        switch code {
+        case 452: self = .noStorage
+        case 400..<500: self = .tryLater
+        default: self = .server(text)
+        }
+    }
 
     var errorDescription: String? {
         switch self {
@@ -158,6 +171,10 @@ nonisolated enum EmailError: LocalizedError, Equatable, Sendable {
             "\(name) is te groot om te versturen. Kies een kleiner bestand."
         case .goneForGood:
             "Dit gesprek staat niet meer in de prullenmand van iCloud. Het is definitief verwijderd en kan niet meer terug."
+        case .noStorage:
+            "iCloud kon je bericht niet versturen: er is te weinig opslag. Kijk of je iCloud vol is (Instellingen › je naam › iCloud). Is er genoeg ruimte, probeer het dan over een paar minuten opnieuw."
+        case .tryLater:
+            "iCloud kan je bericht nu even niet versturen. Probeer het over een paar minuten opnieuw."
         }
     }
 }
@@ -183,6 +200,11 @@ protocol EmailMailbox: Sendable {
     func reply(
         to message: EmailMessage, recipients: EmailReplyRecipients, text: String, attachments: [EmailOutgoingAttachment]
     ) async throws -> EmailSent
+    /// The same, with the earlier messages of the conversation quoted under it, for someone you add to it.
+    func reply(
+        to message: EmailMessage, recipients: EmailReplyRecipients, text: String, attachments: [EmailOutgoingAttachment],
+        history: [EmailMessage]
+    ) async throws -> EmailSent
     /// Forgets the credentials on this iPhone.
     func disconnect() async
     /// Returns once new mail may have arrived in the inbox (true), or after a while without news (false).
@@ -190,6 +212,14 @@ protocol EmailMailbox: Sendable {
 }
 
 extension EmailMailbox {
+    /// For mailboxes that cannot quote the conversation: the plain reply.
+    func reply(
+        to message: EmailMessage, recipients: EmailReplyRecipients, text: String, attachments: [EmailOutgoingAttachment],
+        history: [EmailMessage]
+    ) async throws -> EmailSent {
+        try await reply(to: message, recipients: recipients, text: text, attachments: attachments)
+    }
+
     /// For mailboxes that cannot be told: just a pause.
     func waitForNewMail() async throws -> Bool {
         try await Task.sleep(for: .seconds(120))

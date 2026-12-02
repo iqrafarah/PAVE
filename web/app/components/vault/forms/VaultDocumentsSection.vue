@@ -32,15 +32,15 @@ const count = computed(() => props.saved.length + props.files.length);
       :key="file.id"
       class="flex min-h-14 items-center gap-3.5 rounded-xl bg-tint py-2 pl-3 pr-2"
     >
-      <VaultIcon src="/images/vault/icons/DocumentSolid.svg" class="size-6 text-brand" />
-      <span class="min-w-0 flex-1 truncate text-sm font-semibold text-heading">{{ file.name }}</span>
+      <PaveAssetIcon name="IconDocumentSolid" class="size-6 text-brand" />
+      <span translate="no" class="min-w-0 flex-1 truncate text-sm font-semibold text-heading">{{ file.name }}</span>
       <button
         type="button"
         :aria-label="`${VAULT_REMOVE_FILE}: ${file.name}`"
         class="flex size-8 items-center justify-center rounded-lg text-subtle hover:bg-white hover:text-danger focus-visible:outline-2 focus-visible:outline-brand"
         @click="emit('removeSaved', file)"
       >
-        <VaultIcon src="/images/vault/icons/Trash.svg" class="size-4.5" />
+        <PaveAssetIcon name="IconXMark" class="size-5" />
       </button>
     </div>
     <VaultFileChip v-for="(file, index) in files" :key="`${file.name}-${file.size}-${index}`" :file="file" @remove="emit('removeFile', index)" />

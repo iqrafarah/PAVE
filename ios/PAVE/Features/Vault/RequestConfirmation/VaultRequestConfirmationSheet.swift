@@ -1,7 +1,7 @@
 import PAVECore
 import SwiftUI
 
-/// "Bevestiging aanvragen": automatic where possible, by hand where needed. The learner chooses an organisation with
+/// "Laten verifiëren": automatic where possible, by hand where needed. The learner chooses an organisation with
 /// one of its locations ("Albert Heijn · Breda"), known by ID from an earlier request where possible; a typed name only
 /// suggests one. Then one person there, found by searching the directory on the server, a page at a time, among the
 /// persons who may confirm this kind of evidence.
@@ -84,7 +84,7 @@ struct VaultRequestConfirmationSheet: View {
             Button("Weggooien", role: .destructive) { dismiss() }
             Button("Verder met invullen", role: .cancel) {}
         }
-        .sheet(isPresented: $choosesOrganization) {
+        .navigationDestination(isPresented: $choosesOrganization) {
             VaultOrganizationSearchSheet(
                 category: item.category, selectedID: request.place?.locationId,
                 initialQuery: request.place == nil ? suggestedSearch : ""
@@ -92,7 +92,6 @@ struct VaultRequestConfirmationSheet: View {
                 if place.locationId != request.place?.locationId { isDirty = true }
                 request.choose(place)
             }
-            .paveSheet()
         }
         .task(id: item.id) {
             evidenceLogo = nil
@@ -110,7 +109,7 @@ struct VaultRequestConfirmationSheet: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    Text("Bevestiging aanvragen").textStyle(.calloutTitle).foregroundStyle(Color.ink).accessibilityAddTraits(.isHeader)
+                    Text(VaultMessages.requestAction).textStyle(.calloutTitle).foregroundStyle(Color.ink).accessibilityAddTraits(.isHeader)
                     if let sendError { PaveNotice(message: sendError) }
                     if let directoryError { PaveNotice(message: directoryError) }
                     evidenceSummary
@@ -237,7 +236,7 @@ struct VaultRequestConfirmationSheet: View {
                     personRow(person, details: [person.details, person.organizationName].compactMap { $0 }.joined(separator: " · "))
                 }
             } else if request.place?.availableContacts == 0 {
-                Text("Bij deze vestiging kan niemand dit soort bewijs bevestigen.")
+                Text("Bij deze vestiging kan niemand dit soort bewijs verifiëren.")
                     .textStyle(.caption).foregroundStyle(Color.inkMuted)
             } else {
                 PaveSearchField(text: $request.search, prompt: "Zoek op naam of functie")
@@ -541,7 +540,7 @@ struct VaultRequestConfirmationSheet: View {
     private var successView: some View {
         VStack(spacing: 18) {
             Spacer(minLength: 0)
-            Image(systemName: "checkmark.seal.fill").resizable().scaledToFit().frame(width: 32, height: 32)
+            Image(.iconCheckBadgeSolid).renderingMode(.template).resizable().scaledToFit().frame(width: 32, height: 32)
                 .foregroundStyle(Color.paveAccent).frame(width: 72, height: 72).background(Color.paveSurfaceTint, in: .circle).accessibilityHidden(true)
             VStack(spacing: 8) {
                 Text("Verzoek verstuurd").textStyle(.emptyTitle).foregroundStyle(Color.ink).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)

@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { answer } from '../brain.ts'
 import { parseRequest } from '../contract.ts'
 import { buildSystemPrompt, MODEL_OUTPUT_SCHEMA } from '../prompt.ts'
-import { newPlanProposal, type PlanContext, planChange, planLayer, toPlan } from '../plan.ts'
+import { newPlanProposal, type PlanContext, planChange, planEditProposal, planLayer, toPlan } from '../plan.ts'
 
 const PLAN_ID = '11111111-1111-4111-8111-111111111111'
 const STEP_ID = '22222222-2222-4222-8222-222222222222'
@@ -136,10 +136,66 @@ test('no new plan on the Watch, without a name, or with fewer than two steps', a
   assert.equal(newPlanProposal(null, 'x', new Date()), undefined)
 })
 
-test('only the iPhone is told it can make a plan', () => {
+test('the iPhone and the web are told they can make a plan, the Watch is not', () => {
   assert.match(buildSystemPrompt({ device: 'phone' }), /newPlan: vraagt de gebruiker/)
+  assert.match(buildSystemPrompt({ device: 'web' }), /newPlan: vraagt de gebruiker/)
   assert.match(buildSystemPrompt({ device: 'watch' }), /newPlan is altijd null/)
   assert.ok(MODEL_OUTPUT_SCHEMA.required.includes('newPlan'))
+})
+
+test('the web gets the plan the user asked for, as the iPhone does', async () => {
+  const web = await answer(
+    { request: { ...request, device: 'web' as const, text: 'Maak een plan om een stage te vinden' }, conversationId: 'c', history: [] },
+    { ...model(say('Ik heb een plan gemaakt. Begin met je cv.', { intent: 'act', newPlan: madePlan })), newId: ids() },
+  )
+  assert.equal(web.proposedAction?.kind, 'createPlan')
+  assert.equal(web.proposedAction?.newPlan?.name, 'Stage vinden in Utrecht')
+  // The web sends its list of plans and can delete one after Ja, so it gets the rule about a plan that is already there.
+  assert.match(buildSystemPrompt({ device: 'web' }), /Heeft een plan onder "Zo staat de app nu" hetzelfde soort doel/)
+  assert.doesNotMatch(buildSystemPrompt({ device: 'watch' }), /Heeft een plan onder "Zo staat de app nu"/)
+})
+
+test('asked for a stappenplan she makes the plan and does not search vacancies', async () => {
+  const outputs = [
+    say('Ik zoek stages voor je.', { intent: 'search', vacancySearch: { what: 'stage zorg', where: 'Utrecht', also: null }, newPlan: null }),
+    say('Je plan staat klaar. Begin met je cv.', { intent: 'act', vacancySearch: null, newPlan: madePlan }),
+  ]
+  let searched = 0
+  const reply = await answer(
+    { request: { ...request, device: 'web' as const, text: 'Maak een stappenplan om een stage in de zorg te vinden' }, conversationId: 'c', history: [] },
+    {
+      complete: async () => ({ model: 'fake', content: JSON.stringify(outputs.shift() ?? outputs.at(-1)) }),
+      searchVacancies: async () => { searched++; return { items: [], source: 'jooble' } },
+      newId: ids(),
+    } as unknown as Parameters<typeof answer>[1],
+  )
+  assert.equal(searched, 0)
+  assert.equal(reply.proposedAction?.kind, 'createPlan')
+  assert.equal(reply.blocks.length, 0)
+})
+
+test('a plan for a vacancy stays the iPhone\'s own plan: asked for a plan, an action is not overruled', async () => {
+  let calls = 0
+  const reply = await answer(
+    { request: { ...request, text: 'Maak een plan voor deze vacature' }, conversationId: 'c', history: [] },
+    {
+      complete: async () => {
+        calls++
+        return { model: 'fake', content: JSON.stringify(say('Je plan staat klaar bij Plan.', { intent: 'act', newPlan: null, actions: [{ do: 'makeVacancyPlan', target: null, value: null }] })) }
+      },
+      newId: ids(),
+    },
+  )
+  assert.equal(calls, 1)
+  assert.equal(reply.actions?.[0]?.do, 'makeVacancyPlan')
+})
+
+test('a step of the plan you have is not a request for a new plan', async () => {
+  const reply = await answer(
+    { request: { ...request, device: 'web' as const, text: 'Zet de stap van mijn plan op klaar' }, conversationId: 'c', history: [], plan },
+    { ...model(say('Dat heb ik bijgewerkt.', { newPlan: null })), newId: ids() },
+  )
+  assert.notEqual(reply.proposedAction?.kind, 'createPlan')
 })
 
 test('a plan made for a vacancy tells her which one, what is missing, and where each kind of step is done', () => {
@@ -158,4 +214,48 @@ test('a plan made for a vacancy tells her which one, what is missing, and where 
   assert(layer.includes('(soort: cv of brief schrijven)'))
   assert(layer.includes('(soort: bewijs in de Kluis zetten)'))
   assert.equal(toPlan({ id: 'p2', name: 'Plan', goal: '', plan_steps: [] }).vacancy, undefined)
+})
+
+test('a proposed change to the plan keeps only real changes to steps that are not done yet', () => {
+  const edit = planEditProposal({ changes: [
+    { op: 'add', step: 0, title: 'Een medische keuring aanvragen', kind: 'action', after: 2, why: 'De opleiding vraagt een keuring.' },
+    { op: 'add', step: 0, title: 'je CV bijwerken!', kind: 'document', after: 0, why: 'staat er al' },
+    { op: 'remove', step: 1, title: '', kind: 'general', after: 0, why: 'al gedaan' },
+    { op: 'remove', step: 3, title: '', kind: 'general', after: 0, why: 'Je kluis heeft je certificaat al.' },
+    { op: 'move', step: 3, title: '', kind: 'general', after: 0, why: 'al weggehaald' },
+    { op: 'move', step: 2, title: '', kind: 'general', after: 1, why: 'staat daar al' },
+    { op: 'add', step: 0, title: 'Iets', kind: 'onbekend', after: 99, why: '' },
+  ] }, plan, 'e1')
+  assert.deepEqual(edit, {
+    id: 'e1',
+    planId: 'plan',
+    changes: [
+      { op: 'add', title: 'Een medische keuring aanvragen', kind: 'action', afterStepId: 's2', why: 'De opleiding vraagt een keuring.' },
+      { op: 'remove', stepId: 's3', title: 'Bewijs in je kluis', why: 'Je kluis heeft je certificaat al.' },
+      { op: 'add', title: 'Iets', kind: 'general', afterStepId: 's3', why: '' },
+    ],
+  })
+  assert.equal(planEditProposal({ changes: [{ op: 'remove', step: 1, title: '', kind: 'general', after: 0, why: '' }] }, plan, 'e'), undefined)
+  assert.equal(planEditProposal({ changes: [] }, undefined, 'e'), undefined)
+})
+
+test('the plan card goes to the iPhone and the web in a plan, never to the Watch or right after a no', async () => {
+  const output = say('Ik stel een aanpassing van je plan voor.', { planStep: null, planEdit: { changes: [{ op: 'add', step: 0, title: 'Proefsollicitatie doen', kind: 'conversation', after: 2, why: 'Zo oefen je voor het echte gesprek.' }] } })
+  const phone = await answer({ request: { ...request, text: 'kijk mijn plan na' }, conversationId: 'c', history: [], plan }, { ...model(output), newId: ids() })
+  assert.equal(phone.planEdit?.planId, 'plan')
+  assert.equal(phone.planEdit?.changes[0].afterStepId, 's2')
+  const web = await answer({ request: { ...request, device: 'web', text: 'kijk mijn plan na' }, conversationId: 'c', history: [], plan }, { ...model(output), newId: ids() })
+  assert.equal(web.planEdit?.planId, 'plan')
+  assert.match(buildSystemPrompt({ device: 'web', plan }), /planEdit: stel wijzigingen aan het plan voor/)
+  const watch = await answer({ request: { ...request, device: 'watch', text: 'kijk mijn plan na' }, conversationId: 'c', history: [], plan }, { ...model(output), newId: ids() })
+  assert.equal(watch.planEdit, undefined)
+  const proposed = [{ role: 'ayla' as const, text: 'Ik stel een aanpassing van je plan voor. Zal ik het plan zo aanpassen?' }]
+  const longNo = await answer({ request: { ...request, text: 'Nee, laat maar zo' }, conversationId: 'c', history: proposed, plan }, { ...model(output), newId: ids() })
+  assert.equal(longNo.planEdit, undefined)
+  const history = [{ role: 'ayla' as const, text: 'Zal ik een proefsollicitatie aan je plan toevoegen?' }]
+  const no = await answer({ request: { ...request, text: 'nee, nog niet' }, conversationId: 'c', history, plan }, { ...model(output), newId: ids() })
+  assert.equal(no.planEdit, undefined)
+  assert.match(buildSystemPrompt({ device: 'phone', plan }), /planEdit: stel wijzigingen aan het plan voor/)
+  assert.match(buildSystemPrompt({ device: 'watch', plan }), /planEdit is altijd null/)
+  assert.ok(MODEL_OUTPUT_SCHEMA.required.includes('planEdit'))
 })

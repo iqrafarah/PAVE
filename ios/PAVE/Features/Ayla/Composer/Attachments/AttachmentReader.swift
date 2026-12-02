@@ -13,7 +13,10 @@ nonisolated enum AttachmentReader {
         case refused
     }
 
-    static let contentTypes: [UTType] = [.pdf, .image, .plainText, .text]
+    /// A Word file (.docx): its text is read with VaultWordText, as for Laat Ayla invullen.
+    static let wordType = UTType("org.openxmlformats.wordprocessingml.document")
+
+    static let contentTypes: [UTType] = [.pdf, .image, .plainText, .text] + [wordType].compactMap(\.self)
 
     /// A chosen file with its text, and the file itself when the vault accepts its kind and size.
     @concurrent
@@ -60,6 +63,8 @@ nonisolated enum AttachmentReader {
         var image: String?
         if type.conforms(to: .pdf) {
             text = PDFDocument(url: url)?.string ?? ""
+        } else if let wordType, type.conforms(to: wordType) {
+            text = (try? Data(contentsOf: url)).flatMap(VaultWordText.text(of:)) ?? ""
         } else if type.conforms(to: .image) {
             // A photo goes along as a small image too, so Ayla looks at it herself instead of asking what is on it.
             let recognized = try await recognizeText(in: url)
@@ -78,6 +83,20 @@ nonisolated enum AttachmentReader {
         }
         guard let attachment = AylaAttachment(name: url.lastPathComponent, text: text, image: image) else { throw Failure.unreadable }
         return attachment
+    }
+
+    /// A file of evidence in the vault, fetched from the private bucket: read on the device as a file in the chat
+    /// would be, for Ayla's next round only. The copy is gone again once it is read.
+    @concurrent
+    static func read(data: Data, name: String, mimeType: String) async throws -> AylaAttachment {
+        let type = UTType(mimeType: mimeType) ?? UTType(filenameExtension: (name as NSString).pathExtension) ?? .data
+        let fileName = (name as NSString).pathExtension.isEmpty ? name + "." + (type.preferredFilenameExtension ?? "bin") : name
+        let folder = URL.temporaryDirectory.appending(path: "evidence-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appending(path: fileName)
+        try data.write(to: url, options: .completeFileProtection)
+        return try await read(url)
     }
 
     /// A file that was dragged in or pasted: the first kind PAVE can read, copied before it is read, because iOS

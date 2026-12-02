@@ -95,7 +95,7 @@ export const VAULT_SKILL_REMOVE = 'Weghalen';
 export const VAULT_SKILL_ADD_TYPED = (name: string) => `“${name}” toevoegen`;
 
 export const VAULT_DONE_TITLE = 'Bewijs toegevoegd';
-export const VAULT_DONE_MESSAGE = 'Het staat als Niet bevestigd in je kluis, tot een school of werkgever het bevestigt.';
+export const VAULT_DONE_MESSAGE = 'Het staat als Niet geverifieerd in je kluis, tot een school of werkgever het verifieert.';
 export const VAULT_CONSENT = (hasFile: boolean) =>
   hasFile ? 'Ayla mag dit document bekijken en gebruiken' : 'Ayla mag dit bewijs bekijken en gebruiken';
 export const VAULT_CONSENT_MEANING = 'Dan neemt Ayla dit mee in je vragen en zoekopdrachten. Je kunt het altijd weer uitzetten.';
@@ -168,7 +168,7 @@ export const VAULT_OK = 'OK';
 export const VAULT_FILTER_ALL = 'Alle';
 export const VAULT_FILTER_STATUS = 'Status';
 export const VAULT_FILTER_SOURCE = 'Bron';
-export const VAULT_FILTER_DATE = 'Datum';
+export const VAULT_FILTER_ORDER = 'Volgorde';
 export const VAULT_FILTER_CLEAR = 'Filters wissen';
 export const VAULT_VIEW = 'Weergave';
 export const VAULT_SHOW_GRID = 'Toon als raster';
@@ -183,17 +183,29 @@ export const VAULT_BACK_TO_VAULT = 'Terug naar je kluis';
 export const VAULT_BACK_TO_ALL_FOLDERS = 'Terug naar alle mappen';
 export const VAULT_FOLDERS = 'Mappen';
 
-export const VAULT_STATUS_TITLES = { verified: 'Bevestigd', toVerify: 'Niet bevestigd', rejected: 'Afgewezen' } as const;
+// One verb for evidence everywhere: verifiëren (docs/ui-teksten.md, iOS VaultMessages).
+export const VAULT_STATUS_TITLES = { verified: 'Geverifieerd', toVerify: 'Niet geverifieerd', rejected: 'Afgewezen' } as const;
+export const VAULT_STATUS_AWAITING_TITLE = 'Wordt geverifieerd';
 export const VAULT_STATUS_EXPLANATIONS = {
-  verified: 'Bevestigd door een officiële of vertrouwde bron. Pas je iets aan, dan moet het opnieuw bevestigd worden.',
-  toVerify: 'Nog niet bevestigd door een school, opleiding of werkgever.',
-  rejected: 'De organisatie kon dit niet bevestigen. Kijk of alles klopt en pas het zo nodig aan.',
+  verified:
+    'Een school, opleiding of werkgever heeft gecontroleerd dat dit klopt. Pas je iets aan, dan moet het opnieuw geverifieerd worden.',
+  toVerify: 'Dit heb je zelf toegevoegd. Nog geen school, opleiding of werkgever heeft gecontroleerd dat het klopt.',
+  rejected: 'De organisatie kon niet verifiëren dat dit klopt. Kijk of alles klopt, pas het zo nodig aan en vraag het opnieuw aan.',
 } as const;
+// The explanation behind the status label (iOS VaultStatusInfo): the three steps every piece of evidence goes through.
+export const VAULT_STATUS_INFO_HINT = 'Klik voor uitleg';
+export const VAULT_STATUS_INFO_LABEL = (status: string) => `Status: ${status}. Klik voor uitleg`;
+export const VAULT_STATUS_STEPS_TITLE = 'De stappen van verifiëren';
+export const VAULT_STATUS_STEP_ADDED = 'Je zet het zelf in je kluis.';
+export const VAULT_STATUS_STEP_CHECKING = 'Je vraagt een school, opleiding of werkgever om het te controleren.';
+export const VAULT_STATUS_STEP_VERIFIED = 'Zij hebben gecontroleerd dat het klopt. Scholen en werkgevers kunnen erop vertrouwen.';
+export const VAULT_STATUS_STEP_REJECTED = 'Zij konden niet verifiëren dat het klopt. Pas het aan en vraag het opnieuw aan.';
+export const VAULT_STATUS_STEP_STATES = { current: 'Hier staat je bewijs nu', done: 'Gedaan', todo: 'Nog niet' } as const;
 export const VAULT_SOURCE_TITLES = {
   user: 'Zelf toegevoegd',
   organization: 'Van een organisatie',
   ayla: 'Voorgesteld door Ayla',
-  import: 'Geïmporteerd',
+  import: 'Uit je wallet (demo)',
 } as const;
 export const VAULT_ORIGIN_TITLES = { own: 'Zelf toegevoegd', organisation: 'Van een organisatie', ayla: 'Via Ayla' } as const;
 export const VAULT_ORDER_TITLES = { newest: 'Nieuwste eerst', oldest: 'Oudste eerst', custom: 'Eigen volgorde' } as const;
@@ -211,16 +223,15 @@ export const VAULT_DOWNLOAD_FAILED = 'Downloaden lukte niet. Probeer het opnieuw
 export const VAULT_DETAIL_DONE = 'Klaar';
 export const VAULT_EDIT = 'Aanpassen';
 export const VAULT_EDIT_TITLE = 'Bewijs aanpassen';
-export const VAULT_RECONFIRM_TITLE = 'Dit bewijs is bevestigd';
+export const VAULT_RECONFIRM_TITLE = 'Dit bewijs is geverifieerd';
 export const VAULT_RECONFIRM_MESSAGE =
-  'Pas je de gegevens of bestanden aan, dan staat het weer als Niet bevestigd in je kluis. Daarna kun je opnieuw bevestiging aanvragen.';
-export const VAULT_RECONFIRM_QUESTION = 'Opnieuw laten bevestigen?';
+  'Pas je de gegevens of bestanden aan, dan staat het weer als Niet geverifieerd in je kluis. Daarna kun je het opnieuw laten verifiëren.';
+export const VAULT_RECONFIRM_QUESTION = 'Opnieuw laten verifiëren?';
 export const VAULT_DISCARD_CHANGES_TITLE = 'Wijzigingen weggooien?';
 export const VAULT_DISCARD_CHANGES_CONFIRM = 'Weggooien';
 export const VAULT_DISCARD_CHANGES_MESSAGE = 'Wat je hebt aangepast, wordt niet bewaard.';
 export const VAULT_DISCARD_CHANGES_KEEP = 'Verder met aanpassen';
 export const VAULT_IN_FOLDERS = 'In mappen';
-export const VAULT_REQUEST_DISCARD_KEEP = 'Verder met invullen';
 export const VAULT_FIELD_FOLDERS = 'Mappen';
 export const VAULT_NO_FOLDER = 'Geen map';
 export const VAULT_NEW_KIND_FOLDER = (name: string) => `${name} (nieuwe map)`;
@@ -299,54 +310,9 @@ export const VAULT_ERROR_NOT_ALLOWED = 'Dit mag niet met je account. Log opnieuw
 export const VAULT_ERROR_GENERIC = 'Er ging iets mis. Probeer het zo nog een keer.';
 export const VAULT_ERROR_NOT_READY = 'Dit is nog niet beschikbaar. Probeer het later nog een keer.';
 
-// Bevestiging aanvragen (iOS VaultRequestConfirmationSheet). Only the front for now: nothing is sent or stored.
-export const VAULT_REQUEST_ACTION = 'Bevestiging aanvragen';
-export const VAULT_REQUEST_AGAIN_ACTION = 'Opnieuw bevestiging aanvragen';
-export const VAULT_REQUEST_PREVIEW_LABEL = 'Voorbeeld';
-export const VAULT_REQUEST_PREVIEW_ACCESSIBILITY = 'Voorbeeld, werkt nog niet';
-export const VAULT_REQUEST_NOT_ACTIVE =
-  'Bevestiging aanvragen werkt nog niet. Je kunt alvast kijken hoe het wordt, maar er wordt niets verstuurd.';
-export const VAULT_REQUEST_WHO_TITLE = 'Wie kan dit bevestigen?';
-export const VAULT_REQUEST_ORGANISATION_PROMPT = 'Bijvoorbeeld Fontys of LiveWall';
-export const VAULT_REQUEST_EMAIL_TITLE = 'E-mailadres van je contactpersoon';
-export const VAULT_REQUEST_EMAIL_PROMPT = 'naam@organisatie.nl';
-export const VAULT_REQUEST_MESSAGE_TITLE = 'Bericht';
-export const VAULT_REQUEST_MESSAGE_PROMPT = 'Bijvoorbeeld: Wil je mijn eindstage bevestigen?';
-export const VAULT_REQUEST_SHARED_TITLE = 'Dit ziet de ontvanger';
-export const VAULT_REQUEST_SEND = 'Verzoek versturen';
-export const VAULT_REQUEST_NOT_SENT_TITLE = 'Nog niet verstuurd';
-export const VAULT_REQUEST_NOT_SENT_MESSAGE = (organisation: string) =>
-  `Bevestiging aanvragen werkt nog niet in deze versie van PAVE. Er is niets naar ${organisation.trim() || 'de organisatie'} gestuurd en niets bewaard.`;
-export const VAULT_REQUEST_DISCARD_TITLE = 'Verzoek weggooien?';
-export const VAULT_REQUEST_DISCARD_CONFIRM = 'Weggooien';
-export const VAULT_REQUEST_MISSING = {
-  organisation: 'Vul de naam van de organisatie in.',
-  email: 'Vul een geldig e-mailadres in, zoals naam@organisatie.nl.',
-} as const;
-export const VAULT_REQUEST_RECIPIENTS = {
-  school: {
-    title: 'School of opleiding',
-    example: "Voor diploma's, cijfers en certificaten.",
-    organisationLabel: 'School of opleiding',
-    icon: '/images/vault/icons/AcademicCapSolid.svg',
-  },
-  employer: {
-    title: 'Werkgever of stagebedrijf',
-    example: 'Voor werkervaring en stages.',
-    organisationLabel: 'Werkgever of stagebedrijf',
-    icon: '/images/vault/icons/BriefcaseSolid.svg',
-  },
-  mentor: {
-    title: 'Docent of begeleider',
-    example: 'Voor projecten, feedback en vaardigheden.',
-    organisationLabel: 'School of organisatie van je begeleider',
-    icon: '/images/vault/icons/UserGroupSolid.svg',
-  },
-} as const;
-export const VAULT_SHARED_DESCRIPTION = 'Je omschrijving';
-export const VAULT_SHARED_TITLE = (title: string, kind: string) => `${title} (${kind.toLowerCase()})`;
-export const VAULT_SHARED_FILES = (count: number) => (count === 1 ? '1 bestand' : `${count} bestanden`);
-export const VAULT_SHARED_SKILLS = (count: number) => (count === 1 ? '1 vaardigheid' : `${count} vaardigheden`);
+// Laten verifiëren (iOS VaultRequestConfirmationSheet). The rest of its texts are in verificationMessages.ts.
+export const VAULT_REQUEST_ACTION = 'Laten verifiëren';
+export const VAULT_REQUEST_AGAIN_ACTION = 'Opnieuw laten verifiëren';
 
 // "Laat Ayla invullen" (iOS VaultMessages, aylaFill...)
 export const VAULT_AYLA_FILL = 'Laat Ayla invullen';
@@ -389,3 +355,38 @@ export const VAULT_FILE_CLOSE = 'Bestand sluiten';
 export const VAULT_FILE_LOADING = 'Bestand laden…';
 export const VAULT_FILE_FAILED = 'Dit bestand kon niet worden geopend. Probeer het opnieuw.';
 export const VAULT_FILE_NO_PREVIEW = 'Dit bestandstype kan hier niet worden getoond. Download het om het te openen.';
+
+// "Haal bewijs uit je wallet" (demo, iOS VaultMessages wallet...). The wallet and the check are made up; the texts say so.
+export const VAULT_WALLET_CHOICE_TITLE = 'Haal bewijs uit je wallet';
+export const VAULT_WALLET_CHOICE_MESSAGE =
+  "Diploma's, certificaten en badges die je school of werkgever al ondertekende. Ze komen geverifieerd in je kluis.";
+export const VAULT_WALLET_TITLE = 'Uit je wallet';
+export const VAULT_WALLET_DEMO = 'Demo';
+export const VAULT_WALLET_STEPS = ['Kiezen', 'Controleren', 'Toestemming'] as const;
+export const VAULT_WALLET_INTRO =
+  'Kies wat je in je kluis zet. Het komt erin als Geverifieerd, omdat je school of werkgever het al ondertekende.';
+export const VAULT_WALLET_DEMO_MESSAGE =
+  'Dit is een demo: de wallet en de controle zijn nagemaakt, met verzonnen bewijs. Er gaat niets naar of uit een echte wallet.';
+export const VAULT_WALLET_LOADING = 'Je wallet openen…';
+export const VAULT_WALLET_IN_VAULT = 'In je kluis';
+export const VAULT_WALLET_ALL_IN_VAULT = 'Alles uit je wallet staat al in je kluis.';
+export const VAULT_WALLET_CHOOSE_FIRST = 'Kies eerst iets';
+export const VAULT_WALLET_ADD = (count: number) => `Voeg ${count} toe`;
+export const VAULT_WALLET_CHOSEN = 'Gekozen';
+export const VAULT_WALLET_NOT_CHOSEN = 'Niet gekozen';
+export const VAULT_WALLET_CHECKING = 'Controleren…';
+export const VAULT_WALLET_CHECKING_BADGE = 'Controleren';
+export const VAULT_WALLET_CHECKING_INTRO =
+  'PAVE kijkt bij elk bewijsstuk of het echt is: wie het ondertekende, of die uitgever bekend is en of het nog geldt.';
+export const VAULT_WALLET_CHECKS = ['Handtekening controleren…', 'Uitgever opzoeken…', 'Kijken of het nog geldt…'] as const;
+export const VAULT_WALLET_DONE_TITLE = 'In je kluis';
+export const VAULT_WALLET_ADDED = (count: number) =>
+  count === 1 ? '1 bewijsstuk staat geverifieerd in je kluis.' : `${count} bewijsstukken staan geverifieerd in je kluis.`;
+export const VAULT_WALLET_CONSENT = (count: number) =>
+  count === 1 ? 'Ayla mag dit bewijs bekijken en gebruiken' : 'Ayla mag deze bewijsstukken bekijken en gebruiken';
+export const VAULT_WALLET_FINISH = 'Klaar';
+export const VAULT_WALLET_FAILED = 'Je wallet kon niet geopend worden. Probeer het zo nog eens.';
+export const VAULT_WALLET_NOT_SET_UP = 'De demowallet staat nog niet aan. Vraag het team om de functie vault-wallet te zetten.';
+export const VAULT_WALLET_IMPORT_FAILED = 'Het lukte niet om dit in je kluis te zetten. Probeer het zo nog eens.';
+export const VAULT_WALLET_RETRY = 'Opnieuw proberen';
+export const VAULT_WALLET_STEP_ANNOUNCEMENT = (index: number) => `Stap ${index + 1} van 3: ${VAULT_WALLET_STEPS[index]}`;

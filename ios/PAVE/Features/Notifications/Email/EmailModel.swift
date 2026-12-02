@@ -1,4 +1,5 @@
 import Foundation
+import PAVECore
 import Observation
 
 /// The connected mailboxes and their conversations, for Meldingen. Mail is fetched live from iCloud and
@@ -149,7 +150,17 @@ final class EmailModel {
 
     // MARK: Pinned
 
-    static let pinnedKey = "emailPinnedThreads"
+    /// Pinned, muted and locked conversations changed on another device came in.
+    func reloadMarks() {
+        let pinned = UserDefaults.standard.stringArray(forKey: Self.pinnedKey) ?? []
+        let muted = UserDefaults.standard.stringArray(forKey: Self.mutedKey) ?? []
+        let locked = UserDefaults.standard.stringArray(forKey: Self.lockedKey) ?? []
+        if pinned != pinnedIDs { pinnedIDs = pinned }
+        if muted != mutedIDs { mutedIDs = muted }
+        if locked != lockedIDs { lockedIDs = locked }
+    }
+
+    static var pinnedKey: String { PaveAccount.key("emailPinnedThreads") }
     /// As in Messages: at most nine conversations at the top.
     static let maxPinned = 9
 
@@ -196,7 +207,7 @@ final class EmailModel {
 
     // MARK: Muted
 
-    static let mutedKey = "emailMutedThreads"
+    static var mutedKey: String { PaveAccount.key("emailMutedThreads") }
 
     /// "Dempen": the conversation stays in the list and counts as unread, but no banner comes for it.
     private(set) var mutedIDs: [String] = UserDefaults.standard.stringArray(forKey: EmailModel.mutedKey) ?? [] {
@@ -220,7 +231,7 @@ final class EmailModel {
 
     // MARK: Locked
 
-    static let lockedKey = "emailLockedThreads"
+    static var lockedKey: String { PaveAccount.key("emailLockedThreads") }
 
     /// "Vergrendelen": the conversation needs your PIN, the same as for locked chats. In the list it shows no names,
     /// subject or text, and search and banners leave it out.
@@ -554,9 +565,12 @@ final class EmailModel {
 
     /// Answers `message`, or else the newest message of the conversation: to everyone on it, or with `onlySender` only
     /// to the person who wrote it. Shown at once; the next refresh brings the copy from the mailbox.
+    /// `adding` puts new people in Cc; with `withHistory` the earlier messages go along under the reply, so they can
+    /// read what the conversation was about. After that they are on it, as in a group chat.
     func reply(
         in threadID: String, text: String, attachments: [EmailOutgoingAttachment],
-        to message: EmailMessage? = nil, onlySender: Bool = false
+        to message: EmailMessage? = nil, onlySender: Bool = false,
+        adding people: [EmailAddress] = [], withHistory: Bool = false
     ) async throws {
         guard let thread = thread(threadID), let mailbox = mailboxes[thread.provider],
               let latest = message ?? thread.messages.last(where: { !$0.isFromMe }) ?? thread.latest else { return }
@@ -564,11 +578,19 @@ final class EmailModel {
         if total > EmailOutgoingAttachment.maxTotalSize, let last = attachments.last { throw EmailError.attachmentTooLarge(last.name) }
         let original = loaded[latest.id] ?? latest
         let account = mailbox.account
-        let recipients = onlySender
+        var recipients = onlySender
             ? EmailReplyRecipients(onlySenderOf: original, as: account.address)
             : EmailReplyRecipients(replyingTo: original, as: account.address)
+        // Someone you added has not answered yet, so they are only on your own last message: keep them on the reply.
+        if !onlySender, message == nil, let mine = thread.messages.last(where: \.isFromMe), mine.date > original.date {
+            recipients = recipients.adding(mine.to + mine.cc, as: account.address)
+        }
+        recipients = recipients.adding(people, as: account.address)
         guard !recipients.everyone.isEmpty else { throw EmailError.server("Er is niemand om aan te antwoorden.") }
-        let result = try await mailbox.reply(to: original, recipients: recipients, text: text, attachments: attachments)
+        let history = withHistory && !people.isEmpty ? thread.messages.map { loaded[$0.id] ?? $0 } : []
+        let result = try await mailbox.reply(
+            to: original, recipients: recipients, text: text, attachments: attachments, history: history
+        )
         let messageID = result.messageID
 
         let sent = EmailMessage(
@@ -595,6 +617,7 @@ final class EmailModel {
         update(threadID) { $0.messages.append(sent) }
         if let messageID { pendingSent[messageID] = (threadID, sent) }
         threads.sort { $0.date > $1.date }
+        knownPeople.formUnion(people.map { $0.address.lowercased() })
     }
 
     /// Starts a new conversation and returns its id, so the screen can open it.
@@ -766,6 +789,19 @@ final class EmailModel {
 
     /// Asked from outside Meldingen (the banner): Meldingen opens this conversation as soon as it is on screen.
     var threadToOpen: String?
+
+    /// Asked of Ayla from a chat: once this conversation is open, she summarises it or proposes a reply (with what
+    /// the user wants it to say). The thread asks for her consent first, as when you tap the button yourself.
+    var aylaRequest: (threadID: String, task: EmailAylaTask, wish: String)?
+
+    /// A conversation by the words you use for it: a name, an address or the subject. Nil when none or several fit.
+    func thread(matching words: String?) -> EmailThread? {
+        let named = threads.map { AylaAppCommand.Named(id: $0.id, name: "\($0.participantNames) \($0.participants.map(\.address).joined(separator: " ")) \($0.subject)") }
+        if let found = AylaAppAction.best(words, in: named) { return thread(found.id) }
+        // "de laatste mail", or no words at all: the newest conversation.
+        if words.map({ $0.isEmpty || $0.lowercased().contains("laatste") || $0.lowercased().contains("nieuwste") }) ?? true { return threads.max { $0.date < $1.date } }
+        return nil
+    }
 
     /// Conversations whose names, subject or text contain `text`, for the search in Meldingen.
     func threadIDs(matching text: String) -> Set<String> {

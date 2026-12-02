@@ -1,5 +1,6 @@
 import PAVECore
 import SwiftUI
+import UserNotifications
 
 /// The app after signing in. You can go to Ayla, your vault or your plans yourself with the menu, laid out like
 /// ChatGPT: on a wide screen (iPad, the open iPhone Duo held sideways) it is a sidebar next to the screen that you
@@ -25,9 +26,12 @@ struct MainView: View {
     @State private var sharing: SharingModel
     /// Ayla was asked to share: the composer opens over the chat, so you are back with her once it is done.
     @State private var aylaShare: ShareTemplateChoice?
+    /// A moment Ayla set up on the Watch, for the iPhone's calendar screen.
+    @State private var calendarFromWatch: AylaCalendarMoment?
     /// An employer opened from the iPhone's camera, over whatever screen is open.
     @State private var fairEmployer: FairEmployerSlug?
     @State private var draftSync: ApplicationDraftSyncer?
+    @State private var accountSync: AccountStateSync?
     /// The employer's inbox of the demo, opened from its key's code.
     @State private var employerInbox: EmployerInboxKey?
     /// Applications whose demo invitation has arrived, for Meldingen and the bell; read again when you move around.
@@ -72,9 +76,14 @@ struct MainView: View {
         _plans = State(initialValue: PlanModel(service: planService, liveActivity: PlanActivityController()))
     }
 
-    /// Meldingen, e-mail conversations and invitations you have not read: the bell and the app icon.
+    /// Meldingen, e-mail conversations and invitations you have not read: the app icon.
     private var unreadCount: Int {
-        notificationsModel.unreadCount + emailModel.unreadCount
+        unreadMeldingen + emailModel.unreadCount
+    }
+
+    /// Meldingen and invitations you have not read: the bell. Unread e-mail shows at Berichten in the menu.
+    private var unreadMeldingen: Int {
+        notificationsModel.unreadCount
             + invitations.filter { $0.progress.invitation?.isRead == false }.count
             // Invitations from the fair wait for an answer in Meldingen too.
             + (sharing.fairApplications?.filter(\.awaitsAnswer).count ?? 0)
@@ -82,11 +91,21 @@ struct MainView: View {
 
     private var currentBanner: PaveNotification? { notificationsModel.banner ?? emailModel.banner }
 
-    /// The banner that may show here: in Meldingen the list shows what is new; inside an e-mail conversation, mail for
-    /// another one still gets its banner, as in Messages.
+    /// The banner that may show here: in Meldingen and Berichten the list shows what is new; inside an e-mail
+    /// conversation, mail for another one still gets its banner, as in Messages.
     private var visibleBanner: PaveNotification? {
         guard let banner = currentBanner else { return nil }
-        return destination != .notifications || (banner.kind == .email && emailModel.openThreadID != nil) ? banner : nil
+        if banner.kind == .email {
+            return destination != .messages || emailModel.openThreadID != nil ? banner : nil
+        }
+        return destination != .notifications ? banner : nil
+    }
+
+    private var topSlot: PaveTopSlot { .shared }
+
+    /// A melding or the step question is on screen: the rest of the top waits.
+    private var showsTopMessage: Bool {
+        shownBanner != nil || (!topSlot.chatHoldsTop && plans.suggestion.map { plans.suggestion(for: $0.planID) != nil } == true)
     }
 
     @ViewBuilder
@@ -96,7 +115,7 @@ struct MainView: View {
                 // A message opens its conversation, not just the list.
                 emailModel.threadToOpen = banner.emailThreadID
                 dismissBanners()
-                open(.notifications)
+                open(banner.kind == .email ? .messages : .notifications)
                 isMenuOpen = false
             } onDismiss: {
                 dismissBanners()
@@ -108,6 +127,29 @@ struct MainView: View {
             .environment(emailModel)
             // Its own identity per melding, so a new one replacing the last also comes out of the island.
             .id(banner.id)
+            .transition(.fromIsland)
+        }
+    }
+
+    /// "Klaar met deze stap?" over the app, after the melding when both are there. It waits for an answer: what you
+    /// did often happens in a sheet, and the question should still be there when it closes. Not on the page of that
+    /// plan, where the plan itself asks.
+    @ViewBuilder
+    private var suggestionView: some View {
+        if shownBanner == nil, !topSlot.chatHoldsTop, let suggestion = plans.suggestion, plans.suggestion(for: suggestion.planID) != nil,
+           !(destination == .plan && plans.openPlanID == suggestion.planID) {
+            PlanStepSuggestionCard(suggestion: suggestion) {
+                plans.acceptSuggestion()
+            } onDismiss: {
+                plans.dismissSuggestion()
+            }
+            .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
+            .gesture(DragGesture(minimumDistance: 12).onEnded { value in
+                if value.translation.height < -10 { plans.dismissSuggestion() }
+            })
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .id(suggestion.stepID)
             .transition(.fromIsland)
         }
     }
@@ -124,8 +166,12 @@ struct MainView: View {
             await notificationsModel.refresh()
             if round % 4 == 0 { await emailModel.refresh() }
             await sharing.loadFairApplications()
+            // With a Watch, who looked at what you shared taps your wrist within half a minute.
+            if ShareWatchBridge.isAvailable { await sharing.load() }
             if draftSync == nil { draftSync = ApplicationDraftSyncer.make(auth: appState.authService) }
             if await draftSync?.run() == true { sharing.reloadApplications() }
+            if accountSync == nil { accountSync = AccountStateSync.make(auth: appState.authService) }
+            await accountSync?.run()
             round += 1
             try? await Task.sleep(for: .seconds(30))
         }
@@ -151,14 +197,21 @@ struct MainView: View {
         .environment(memory)
         .environment(plans)
         .environment(cameraControl)
-        .environment(\.unreadNotifications, unreadCount)
+        .environment(\.unreadNotifications, unreadMeldingen)
+        .environment(\.unreadMessages, emailModel.unreadCount)
         .environment(emailModel)
         .task(id: destination) { invitations = Self.arrivedInvitations() }
         // A container that is always there, so the card's insertion and removal have something to animate in.
-        .overlay(alignment: .top) { ZStack(alignment: .top) { bannerView } }
+        .overlay(alignment: .top) { ZStack(alignment: .top) { bannerView; suggestionView } }
+        .animation(.island, value: plans.suggestion)
         .onChange(of: visibleBanner?.id, initial: true) {
-            withAnimation(.island) { shownBanner = visibleBanner }
+            withAnimation(.island) { shownBanner = topSlot.chatHoldsTop ? nil : visibleBanner }
         }
+        // While Ayla's answer floats over the chat a melding waits, then comes; one message at the top at a time.
+        .onChange(of: topSlot.chatHoldsTop) {
+            withAnimation(.island) { shownBanner = topSlot.chatHoldsTop ? nil : visibleBanner }
+        }
+        .onChange(of: showsTopMessage, initial: true) { topSlot.messageShows = showsTopMessage }
         // New meldingen show up while PAVE is open: a quiet refresh every 30 seconds, and the badge on the icon follows.
         .task(id: PollingState(isActive: scenePhase == .active, isOpen: appState.isOpen)) {
             guard scenePhase == .active, appState.isOpen else { return }
@@ -175,16 +228,11 @@ struct MainView: View {
         // Knopmodus: a full press does Ayla's choice, or starts talking. The presses are caught on an empty layer
         // behind the screen that only exists in knopmodus: around the whole screen, even switched off, iOS's catcher
         // took every tap on the toolbar buttons. iOS's own green dot shows the camera is on.
-        // What the button rests on in a menu that is not lit up on the screen itself, such as a chat, a step or an action.
-        .overlay(alignment: .top) {
-            if cameraControl.topSource == nil, let highlight = cameraControl.highlight, !CameraMenu.litOnScreen.contains(highlight.menu) {
-                AylaHeadHint(text: "\(highlight.menuTitle): \(highlight.title)", isAnswer: true)
-                    .padding(.top, 52)
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                    .allowsHitTesting(false)
-            }
+        // What the button rests on, grown out of the Dynamic Island in a window of its own, so it shows over sheets too.
+        .onChange(of: cameraControl.isOn, initial: true) { _, isOn in
+            if isOn { CameraControlIslandWindow.show(cameraControl) } else { CameraControlIslandWindow.hide() }
         }
-        .animation(.spring(duration: 0.3, bounce: 0.2), value: cameraControl.highlight)
+        .onDisappear { CameraControlIslandWindow.hide() }
         .background {
             if cameraControl.isOn {
                 PaveCameraControlSurface(camera: cameraControl.camera) { cameraControl.fullPress() }
@@ -198,6 +246,8 @@ struct MainView: View {
     var body: some View {
         framedLayout
         .onAppear {
+            // The button's choices of the account that just signed in.
+            CameraControlSettings.shared.reload()
             cameraControl.onGoTo = { open($0) }
             cameraControl.onAyla = { action in
                 switch action {
@@ -217,16 +267,32 @@ struct MainView: View {
             }
         }
         .task { await model.start() }
+        .task { connectWatch() }
+        .onChange(of: plans.plans) { _, all in sendPlanToWatch(all) }
         .followsPlans(plans, chat: model)
         .keepsOpenChat(destination == .ayla && scenePhase == .active && appState.isOpen ? model.conversationID : nil, in: notificationsModel)
         .task { await memory.load() }
         .task { await model.followConversationChanges() }
         .onChange(of: hasSidebar) { isMenuOpen = false }
+        // What changes on this iPhone goes to the account a moment later, for the laptop and the other devices.
+        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in accountSync?.localChanged() }
+        .onReceive(NotificationCenter.default.publisher(for: AccountStateSync.didPull)) { _ in
+            plans.reloadEditDecisions()
+            emailModel.reloadMarks()
+        }
+        // An application saved here is in the account a moment later, not only at the next round.
+        .onReceive(NotificationCenter.default.publisher(for: ApplicationStore.didChange)) { _ in
+            Task {
+                try? await Task.sleep(for: .seconds(2))
+                if await draftSync?.run() == true { sharing.reloadApplications() }
+            }
+        }
         // A deleted chat that could still be brought back is really deleted when the app goes away.
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {
                 // What was written just now is in the account before the app sleeps, for the next device.
                 Task { await draftSync?.run() }
+                Task { await accountSync?.run() }
                 model.commitPendingDeletion()
                 memory.commitPendingForget()
                 // Locked e-mail conversations need the PIN again, as locked chats do.
@@ -311,6 +377,10 @@ struct MainView: View {
             sharing: sharing, vault: vault, profile: profile, model: model,
             fairEmployer: $fairEmployer, employerInbox: $employerInbox, aylaShare: $aylaShare
         ))
+        .sheet(item: $calendarFromWatch) { moment in
+            AylaCalendarEditor(moment: moment) { calendarFromWatch = nil }
+                .ignoresSafeArea()
+        }
     }
 
     private var openDestinationAction: (MainDestination) -> Void {
@@ -348,12 +418,14 @@ struct MainView: View {
         }
         if appState.opensNotifications {
             appState.opensNotifications = false
+            isMenuOpen = false
             if let threadID = appState.emailThreadToOpen {
                 appState.emailThreadToOpen = nil
                 emailModel.threadToOpen = threadID
+                open(.messages)
+            } else {
+                open(.notifications)
             }
-            isMenuOpen = false
-            open(.notifications)
         }
     }
 
@@ -532,7 +604,7 @@ struct MainView: View {
                     for chat in model.conversationList.conversations where plan.conversations.contains(where: { $0.id == chat.id }) && chat.projectID != projectID {
                         model.move(chat, to: project)
                     }
-                }, deleteChats: deleteChats)
+                }, deleteChats: deleteChats, ask: askInPlan)
             )
             // Ayla's proposal for steps reads the evidence she may see and asks her service.
             .environment(vault)
@@ -559,33 +631,17 @@ struct MainView: View {
             NotificationsScreen(
                 onShowMenu: onShowMenu,
                 audience: notificationsModel.audience,
-                notifications: notificationsModel.notifications + emailModel.notifications + emailModel.deletedNotifications,
+                notifications: notificationsModel.notifications,
                 loadError: notificationsModel.problem,
-                onRefresh: {
-                    async let meldingen: Void = notificationsModel.refresh()
-                    async let mail: Void = emailModel.refresh()
-                    _ = await (meldingen, mail)
-                },
-                onMarkRead: { id in
-                    if let thread = EmailModel.threadID(fromNotification: id) {
-                        await emailModel.markRead(thread)
-                    } else {
-                        await notificationsModel.markRead(id)
-                    }
-                },
-                onMarkAllRead: {
-                    await notificationsModel.markAllRead()
-                    await emailModel.markAllRead()
-                },
+                onRefresh: { await notificationsModel.refresh() },
+                onMarkRead: { await notificationsModel.markRead($0) },
+                onMarkAllRead: { await notificationsModel.markAllRead() },
                 onOpenConversation: openNotificationConversation,
                 onOpenVerifiedEvidence: openNotificationEvidence,
                 onLoadReview: { await notificationsModel.review($0) },
                 onResolveRequest: { await notificationsModel.resolve($0, action: $1, response: $2) },
                 onDelete: { await notificationsModel.delete($0) },
-                onRestore: { id in
-                    if let thread = EmailModel.threadID(fromNotification: id) { return await emailModel.restore(thread) }
-                    return await notificationsModel.restore(id)
-                },
+                onRestore: { await notificationsModel.restore($0) },
                 invitations: invitations,
                 onOpenApplication: { vacancy in
                     model.request(.application(vacancy))
@@ -593,8 +649,11 @@ struct MainView: View {
                 }
             )
             .environment(vault)
-            // The PIN for locked e-mail, and Ayla's help with a mail.
-            .environment(model)
+        case .messages:
+            MessagesScreen(onShowMenu: onShowMenu)
+                .environment(vault)
+                // The PIN for locked e-mail, and Ayla's help with a mail.
+                .environment(model)
         }
     }
 
@@ -605,6 +664,7 @@ struct MainView: View {
 
     /// The evidence of a notification opens in the vault, as when Ayla points to it.
     private func openNotificationEvidence(_ id: String) {
+        vault.statusNews = id
         vault.itemToOpen = id
         isMenuOpen = false
         open(.vault)
@@ -689,6 +749,24 @@ struct MainView: View {
         if !isWide { showsChats = false }
     }
 
+    /// A question to Ayla about a plan, such as "Laat Ayla nakijken": in its latest chat, or a new one in the plan.
+    private func askInPlan(_ plan: PavePlan, chatID: String?, text: String) {
+        destination = .ayla
+        isMenuOpen = false
+        if !isWide { showsChats = false }
+        if let chatID {
+            let conversation = model.conversationList.conversations.first { $0.id == chatID } ?? AylaConversation(id: chatID, title: "", updatedAt: .now)
+            Task {
+                if model.conversationID != chatID { await model.open(conversation) }
+                model.send(text)
+            }
+        } else {
+            let project = model.conversationList.projects.first { $0.id == plan.projectID }
+            model.newConversation(in: project, plan: plan.id, step: nil)
+            model.send(text)
+        }
+    }
+
     /// A plan deleted together with its chats: they go as when deleted from the list of chats.
     private func deleteChats(_ ids: [String]) {
         let chats = model.conversationList.conversations.filter { ids.contains($0.id) }
@@ -710,6 +788,125 @@ struct MainView: View {
 #Preview {
     MainView(service: nil, vaultService: nil)
         .environment(AppState())
+}
+
+// MARK: The Watch
+
+extension MainView {
+    /// What you decide on the Watch is carried out here: an invitation answered, a plan step, an application to open.
+    func connectWatch() {
+        WatchEventBridge.onAnswer = { id, accepted in
+            guard let application = sharing.fairApplications?.first(where: { $0.id == id }) else { return false }
+            await sharing.answer(application, accepted: accepted)
+            return true
+        }
+        WatchEventBridge.onActions = { actions in await carryOutFromWatch(actions) }
+        sendPlanToWatch(plans.plans)
+    }
+
+    /// The plan you follow, or else the one changed last, for the wrist.
+    func sendPlanToWatch(_ all: [PavePlan]) {
+        let going = all.filter { !$0.isFinished }
+        guard let plan = going.first(where: { $0.id == plans.followedPlanID }) ?? going.max(by: { $0.updatedAt < $1.updatedAt }) else { return }
+        WatchEventBridge.send(.plan(name: plan.name, done: plan.doneCount, total: plan.totalCount, current: plan.currentStep?.title))
+    }
+
+    /// Actions Ayla proposed on the Watch, after Ja there. Plans and invitations change here at once; an application or
+    /// plan opens on the iPhone, which says so on the wrist and lights up with a notification.
+    func carryOutFromWatch(_ actions: [AylaAppAction]) async -> String {
+        var said: [String] = []
+        let planActions = AylaPlanActions(plans: plans, chatPlan: nil)
+        for action in actions.prefix(4) {
+            switch action.kind {
+            case "addPlanStep":
+                said.append(planActions.addStep(action.value, toPlanNamed: action.target) ?? WatchHandoffMessages.stepAdded(action.value ?? ""))
+            case "markPlanStep":
+                said.append(planActions.markStep(action.target, as: action.value) ?? WatchHandoffMessages.stepMarked(action.target ?? ""))
+            case "answerInvitation":
+                let accepted = ["yes", "ja", "on"].contains(action.value?.lowercased() ?? "")
+                guard let application = AylaPlanActions.invitation(action.target, in: sharing.fairApplications ?? []) else {
+                    said.append(AylaMessages.actionNoInvitation(action.target ?? ""))
+                    continue
+                }
+                await sharing.answer(application, accepted: accepted)
+                said.append(AylaMessages.actionInvitationAnswered(FairApplicationDetail.employerName(application), accepted: accepted))
+            case "openApplication", "makeVacancyPlan":
+                guard let vacancy = vacancyFromWatch(action.target) else {
+                    said.append(WatchHandoffMessages.noVacancy(action.target ?? ""))
+                    continue
+                }
+                if action.kind == "makeVacancyPlan" {
+                    let template = PlanVacancy.template(for: vacancy)
+                    if plans.plans.contains(where: { PlanVacancy.vacancyID(of: $0) == vacancy.id }) == false {
+                        _ = await plans.create(name: template.name, goal: template.goal, from: template)
+                    }
+                    handOff(title: WatchHandoffMessages.planReady(vacancy), detail: WatchHandoffMessages.onIPhone)
+                    open(.plan)
+                } else {
+                    handOff(title: WatchHandoffMessages.applicationReady(vacancy), detail: WatchHandoffMessages.onIPhone)
+                    model.request(.application(vacancy))
+                    open(.ayla)
+                }
+                said.append(WatchHandoffMessages.onIPhone)
+            case "addToCalendar":
+                guard let moment = AylaCalendarMoment(title: action.target ?? "", value: action.value ?? "") else {
+                    said.append(AylaMessages.actionBadDate)
+                    continue
+                }
+                calendarFromWatch = moment
+                handOff(title: moment.title, detail: WatchHandoffMessages.calendarOnIPhone)
+                said.append(WatchHandoffMessages.calendarOnIPhone)
+            case "openPlan":
+                guard let plan = planActions.plan(named: action.target) else {
+                    said.append(AylaMessages.actionNoPlan(action.target))
+                    continue
+                }
+                plans.openPlanID = plan.id
+                open(.plan)
+                handOff(title: plan.name, detail: WatchHandoffMessages.onIPhone)
+                said.append(WatchHandoffMessages.onIPhone)
+            default:
+                said.append(WatchHandoffMessages.onlyOnIPhone)
+            }
+        }
+        return said.joined(separator: " ")
+    }
+
+    /// A vacancy by the words said on the Watch: an application you have, one you kept, or one Ayla found last.
+    func vacancyFromWatch(_ words: String?) -> Vacancy? {
+        let known = ApplicationStore().all().map(\.vacancy) + model.savedVacancies.map(\.vacancy) + model.latestVacancySearch.vacancies
+        let named = known.map { AylaAppCommand.Named(id: $0.id, name: "\($0.title) \($0.company)") }
+        if let found = AylaAppAction.best(words, in: named) { return known.first { $0.id == found.id } }
+        return words?.isEmpty != false ? known.first : nil
+    }
+
+    /// The iPhone lights up, and the wrist says it is ready there.
+    func handOff(title: String, detail: String) {
+        WatchEventBridge.send(.handoff(title: title, detail: detail))
+        Task {
+            let center = UNUserNotificationCenter.current()
+            let status = await center.notificationSettings().authorizationStatus
+            guard status == .authorized || status == .provisional else { return }
+            let content = UNMutableNotificationContent()
+            content.title = title
+            content.body = WatchHandoffMessages.fromWatch
+            content.sound = .default
+            try? await center.add(UNNotificationRequest(identifier: "watch.handoff.\(UUID().uuidString)", content: content, trigger: nil))
+        }
+    }
+}
+
+/// The words of what was set up from the Watch.
+enum WatchHandoffMessages {
+    static let onIPhone = "Het staat klaar op je iPhone."
+    static let fromWatch = "Klaargezet door Ayla, vanaf je Watch."
+    static let onlyOnIPhone = "Dat kan alleen op je iPhone."
+    static let calendarOnIPhone = "Open je iPhone om het in je agenda te bewaren."
+    static func stepAdded(_ title: String) -> String { "Ik heb de stap \(title) toegevoegd." }
+    static func stepMarked(_ title: String) -> String { "Ik heb de stap \(title) bijgewerkt." }
+    static func noVacancy(_ words: String) -> String { "Ik vond geen vacature bij \(words). Open hem op je iPhone." }
+    static func applicationReady(_ vacancy: Vacancy) -> String { "Je cv en brief voor \(vacancy.company)" }
+    static func planReady(_ vacancy: Vacancy) -> String { "Je plan voor \(vacancy.company)" }
 }
 
 /// When knopmodus should run: chosen, PAVE in front, and unlocked.

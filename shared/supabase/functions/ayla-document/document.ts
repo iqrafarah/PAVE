@@ -229,7 +229,7 @@ export function documentAnswer(raw: unknown, request: DocumentRequest): Document
       .filter((e: EntryOut) => e.text)
   }
   if (request.kind === 'rewrite') answer.text = cleanWriting(r.text, MAX_TEXT)
-  if (request.kind === 'answer') answer.text = cleanWriting(r.text, 400)
+  if (request.kind === 'answer') answer.text = cleanWriting(r.text, 400) ?? ownWordsAdded(request)
   if (request.kind === 'questions') {
     const seen = new Set<number>()
     answer.questions = (Array.isArray(r.questions) ? r.questions : [])
@@ -258,4 +258,16 @@ export function documentAnswer(raw: unknown, request: DocumentRequest): Document
       .slice(0, 5)
   }
   return answer
+}
+
+/**
+ * When the model wrote nothing usable, what the user answered still goes on the CV, in their own words, after what was
+ * there: better than an error after they took the time to answer. They see it and can undo it.
+ */
+export function ownWordsAdded(request: DocumentRequest): string | undefined {
+  const said = cleanWriting(request.answer, 300)
+  if (!said) return undefined
+  const sentence = `${said.charAt(0).toLocaleUpperCase('nl')}${said.slice(1)}`.replace(/([^.!?])$/, '$1.')
+  const before = request.text?.trim()
+  return (before ? `${before.replace(/([^.!?])$/, '$1.')} ${sentence}` : sentence).slice(0, 400)
 }

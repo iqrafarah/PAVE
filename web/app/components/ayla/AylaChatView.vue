@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import type { AylaAttachment, AylaErrorCode, AylaScreen, AylaVaultItemProposal } from '~/types/ayla';
+import type { PaveAssetIconName } from '~/utils/icons/paveAssetIcons';
+import type { VaultItem } from '~/types/vault';
+import type { AylaActionRequest } from '~/composables/ayla/useAylaConversation';
 
 const props = defineProps<{
   // The screen this chat sits on, such as the vault: the chatbox then says so and Ayla hears it with the question.
@@ -11,6 +14,10 @@ const props = defineProps<{
   // The start page of a project or of Vergrendelde chats: the chatbox sits at the top, the chat list under it.
   hasComposerOnTop?: boolean;
   placeholder?: string;
+  // What is open on a page without a screen of its own, such as Meldingen: Ayla hears it with the question, and the
+  // chatbox floats over the page with this pill, as on the vault. A question asked there goes on in the chat itself.
+  seeing?: string;
+  pill?: { label: string; icon: PaveAssetIconName };
 }>();
 
 interface ErrorAction {
@@ -25,6 +32,8 @@ const ERROR_ACTIONS: Partial<Record<AylaErrorCode, ErrorAction>> = {
 };
 
 const conversation = useAylaConversation();
+// What Ayla does in the app herself: carried out here, one step after the other, with a line per step.
+const aylaActions = useAylaActions();
 const voice = useAylaVoice();
 const memory = useAylaMemory();
 const vaultAdd = useVaultAdd();
@@ -39,7 +48,19 @@ const newChatProject = computed(() =>
 const lock = useAylaChatLock();
 const isNewChatLocked = computed(() => !conversationId.value && (props.isLocked || lock.state.value.isNewChatLocked));
 const chatProjectId = computed(() => props.projectId ?? newChatProject.value?.id);
+// "Bespreken met Ayla" on a plan: the new chat belongs to that plan (and step); the chip says so, ✕ undoes it.
+const plans = usePlans();
+const newChatPlan = computed(() => (conversationId.value ? null : plans.find(plans.state.value.newChat?.planId)));
+// "Plan toevoegen": the list of plans, the form of the Plan page for a new one, and Ayla's steps for a plan made "with
+// Ayla", as on the Plan page.
+const isPickingPlan = ref(false);
+const isCreatingPlan = ref(false);
+const proposalPlanId = ref<string | null>(null);
+const isProposingSteps = ref(false);
+const proposalPlan = computed(() => plans.find(proposalPlanId.value));
 const { readDraft, saveDraft } = useAylaDraft();
+// A question from a vacancy ("Wat mis ik?", "Vraag Ayla"), asked here or on Vacatures: sent once this chat is on screen.
+const vacancyChat = useVacancyChat();
 
 const text = ref('');
 const attachments = ref<AylaAttachment[]>([]);
@@ -100,7 +121,16 @@ const isReadingAttachment = computed(() => {
 });
 const isReadingFiles = computed(() => isComposerReading.value || isReadingAttachment.value);
 // The vault shows under the chatbox until a chat starts.
-const isFloating = computed(() => Boolean(props.screen));
+const isFloating = computed(() => Boolean(props.screen || props.seeing));
+// The pill in the chatbox on a page Ayla's chat sits on: which page this is, so you know she knows.
+const SCREEN_PILLS: Partial<Record<AylaScreen, { label: string; icon: PaveAssetIconName }>> = {
+  vault: { label: AYLA_VAULT_LABEL, icon: 'IconFolderSolid' },
+  plans: { label: PLAN_TITLE, icon: 'IconMapSolid' },
+  profile: { label: SHARE_PAGE_TITLE, icon: 'IconUserSolid' },
+  vacancies: { label: VACANCIES_TITLE, icon: 'IconBriefcaseSolid' },
+  settings: { label: SETTINGS_TITLE, icon: 'IconSettings' },
+};
+const screenPill = computed(() => props.pill ?? (props.screen ? SCREEN_PILLS[props.screen] ?? null : null));
 const errorMessage = computed(() => (state.value.error ? getAylaErrorMessage(state.value.error) : null));
 const errorAction = computed(() => (state.value.error ? ERROR_ACTIONS[state.value.error] : undefined));
 // The user's question that Ayla's newest answer is about.
@@ -115,8 +145,18 @@ const isFollowUp = computed(
     Boolean(lastAdded.value) &&
     (isAppVaultMessage(askedText.value) || /bevestig/i.test(lastQuestionSentence(latestAnswer.value?.text ?? '') ?? '')),
 );
+// What Ayla's newest answer does once the user says Ja (deleting, signing out, giving herself the use of evidence).
+const waitingActions = computed(() => (state.value.isWriting ? [] : actionsWaitingForYes(latestAnswer.value?.reply)));
+const actionSteps = computed(() => aylaActions.stepsFor(conversationId.value));
+// "Kies zelf" on her question about the vault: the picker opens, and what is chosen is all she uses in this chat.
+const picksForAyla = ref(false);
+const canChooseItems = computed(
+  () => Boolean(latestAnswer.value?.reply?.accessRequest) && Boolean(latestAnswer.value?.reply?.question?.choices.some((choice) => choice.id === AYLA_CHOOSE_CHOICE_ID)),
+);
 // Never an offer to add again right after something was added: Ja would save it twice.
-const isVaultOffer = computed(() => !isAppVaultMessage(askedText.value) && offersToAddEvidence(latestAnswer.value?.reply, askedText.value));
+const isVaultOffer = computed(
+  () => !waitingActions.value.length && !isAppVaultMessage(askedText.value) && offersToAddEvidence(latestAnswer.value?.reply, askedText.value),
+);
 const openQuestion = computed(() => {
   if (isSavingToVault.value) return null;
   if (state.value.isWriting) {
@@ -189,6 +229,14 @@ function restoreFailed(failedText: string | null, failedAttachments: AylaAttachm
 
 /** What you type and send: a short yes to "Wil je dit aan je kluis toevoegen?" saves it, as Ja does (iOS isConfirmation). */
 function sendTyped(questionText: string, input: 'text' | 'voice' = 'text') {
+  if (!attachments.value.length && waitingActions.value.length && isConfirmation(questionText)) {
+    text.value = '';
+    return confirmWaitingActions(questionText.trim());
+  }
+  if (!attachments.value.length && canChooseItems.value && wantsToChooseItems(questionText)) {
+    text.value = '';
+    return chooseItemsForAyla();
+  }
   const isYesToVault =
     !attachments.value.length && isVaultOffer.value && asksToPutInVault(latestAnswer.value?.reply) && isConfirmation(questionText);
   if (!isYesToVault) return send(questionText, input);
@@ -202,7 +250,10 @@ async function send(questionText: string, input: 'text' | 'voice' = 'text') {
   const startedWithoutConversation = !conversationId.value;
   // Decided when sending, so nothing that happens while Ayla answers can drop it.
   const shouldLock = isNewChatLocked.value;
+  // Also decided now: once the chat exists it is no longer a new chat, so the plan it starts in is gone from view.
+  const startsInPlan = newChatPlan.value;
   conversation.redoError.value = null;
+  aylaActions.clearSteps();
   text.value = '';
   attachments.value = [];
   // Without new files, the ones sent earlier in this chat go along again, so Ayla keeps seeing the photo.
@@ -213,9 +264,17 @@ async function send(questionText: string, input: 'text' | 'voice' = 'text') {
     attachments: sentAttachments,
     ...(sentAttachments.length ? { carriedAttachments: [] } : { getCarriedAttachments: () => chatAttachmentsOf(chatId) }),
     input,
+    app: { ...aylaActions.appState(chatId), ...(props.seeing ? { seeing: props.seeing.slice(0, 200) } : {}) },
     ...(props.screen ? { context: { screen: props.screen } } : {}),
     ...(chatProjectId.value ? { projectId: chatProjectId.value } : {}),
+    ...(startsInPlan
+      ? { planId: startsInPlan.id, ...(plans.state.value.newChat?.stepId ? { planStepId: plans.state.value.newChat.stepId } : {}) }
+      : {}),
     onConversationStarted(newId) {
+      if (startsInPlan) {
+        plans.state.value.newChat = null;
+        plans.load(true);
+      }
       moveNewChatFiles(newId);
       if (startedWithoutConversation) saveDraft(null, '');
       if (chatProjectId.value) projects.setMembership(newId, chatProjectId.value);
@@ -237,6 +296,16 @@ async function send(questionText: string, input: 'text' | 'voice' = 'text') {
   restoreFailed(failedText, failedAttachments);
 }
 
+/** A plan just made from the chat: the chat goes in it (a new chat starts in it), and "Stappen van Ayla" proposes steps. */
+async function joinNewPlan(planId: string) {
+  if (conversationId.value) await plans.addChatToPlan(planId, conversationId.value);
+  else plans.state.value.newChat = { planId, stepId: null, prompt: null };
+  if (plans.state.value.proposesStepsFor !== planId) return;
+  plans.state.value.proposesStepsFor = null;
+  proposalPlanId.value = planId;
+  isProposingSteps.value = true;
+}
+
 async function lockNewChat(id: string) {
   const { isFailed } = await lock.lockChat(id);
   if (isFailed) projects.showNotice(AYLA_LOCK_FAILED, true);
@@ -255,6 +324,14 @@ function choose(label: string) {
     return;
   }
   const reply = latestAnswer.value?.reply;
+  if (waitingActions.value.length && isYesChoice(label)) {
+    confirmWaitingActions(label);
+    return;
+  }
+  if (canChooseItems.value && label === reply?.question?.choices.find((choice) => choice.id === AYLA_CHOOSE_CHOICE_ID)?.label) {
+    chooseItemsForAyla();
+    return;
+  }
   if (missingLook.value && lastAdded.value) {
     if (label === AYLA_LOOK_LOGO) pickLook('logo');
     else if (label === AYLA_LOOK_COVER) pickLook('cover');
@@ -271,6 +348,60 @@ function choose(label: string) {
     return;
   }
   send(label);
+}
+
+/** Ja to what waits for it: the answer and what she then did show in the chat, and she does it once. */
+async function confirmWaitingActions(yes: string) {
+  const waiting = waitingActions.value;
+  const replyId = latestAnswer.value?.reply?.id ?? '';
+  const chatId = conversationId.value;
+  if (!waiting.length) return;
+  // She only says it is done when it can be done: evidence that is not there, or a chat not in the list yet.
+  const missing = await aylaActions.missingFor(waiting, chatId);
+  conversation.confirmActions(yes, missing ?? aylaActionsDone(waiting));
+  if (!missing) await runActions({ id: replyId, actions: waiting, continues: false, screen: null }, true);
+}
+
+function chooseItemsForAyla() {
+  picksForAyla.value = true;
+  pickerRef.value?.open();
+}
+
+/** Items from the picker: for the conversation from here on, and after "Kies zelf" Ayla hears it and goes on. */
+function pickItems(items: VaultItem[]) {
+  const answersAyla = picksForAyla.value;
+  picksForAyla.value = false;
+  conversation.attachItems(items, answersAyla);
+  if (answersAyla && items.length) send(AYLA_USE_CHOSEN(items.length));
+  else composerRef.value?.focus();
+}
+
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Carries out Ayla's actions (iOS run): each shows as a step; what failed, or a job too big for one answer, goes back
+ * to her for a round of her own; and the page her actions open comes last, so the steps are seen first.
+ */
+async function runActions(request: AylaActionRequest, isConfirmed = false) {
+  const chatId = conversationId.value;
+  const run = await aylaActions.run(request.actions, chatId);
+  if (!run) return;
+  const hasFailed = run.results.some((result) => !result.ok);
+  const hasMore = request.continues && request.actions.length >= AYLA_STEPS_PER_ROUND;
+  const words = run.said.join(' ');
+  // Reading evidence is the start of her answer: with the files she goes on at once, also after your Ja (iOS).
+  if (((hasMore || hasFailed) && !isConfirmed) || run.attachments.length) {
+    await pause(500);
+    await conversation.continueAfter(run.results, words || null, aylaActions.appState(chatId), run.attachments);
+  } else if (words) {
+    conversation.say(words);
+  }
+  const screenRoute = request.screen ? getScreenRoute(request.screen) : null;
+  const opens = run.opens ?? (screenRoute && hasPageAt(router.getRoutes(), screenRoute.path) ? screenRoute.path : null);
+  // Another chat or page was opened by the user meanwhile: her page no longer follows.
+  if (!opens || conversationId.value !== chatId) return;
+  await pause(hasFailed || words ? 2500 : 900);
+  if (conversationId.value === chatId) await navigateTo(opens);
 }
 
 /**
@@ -399,6 +530,27 @@ function openFilePicker() {
   composerRef.value?.openFilePicker();
 }
 
+// The actions of an answer that just came in are carried out once, on whichever screen the chat is open.
+watch(
+  conversation.actionRequest,
+  (request) => {
+    if (!request) return;
+    const taken = conversation.takeActionRequest();
+    if (taken) runActions(taken);
+  },
+  { immediate: true },
+);
+// "Laten verifiëren" for evidence, asked of Ayla: the form opens here; the user chooses who and sends it.
+watch(
+  aylaActions.verifyItemId,
+  (itemId) => {
+    if (!itemId) return;
+    confirmItemId.value = itemId;
+    aylaActions.verifyItemId.value = null;
+  },
+  { immediate: true },
+);
+
 watch(conversationId, (id, previousId) => {
   // What was added is kept with the chat it was said in (by its id); another chat shows nothing of it.
   if (previousId !== null || id === null) missingLook.value = null;
@@ -423,8 +575,49 @@ watch(conversation.questionToEdit, async (question) => {
   composerRef.value?.focus();
 });
 
+function sendVacancyQuestion() {
+  // After the page around this chat has started or opened its conversation.
+  setTimeout(() => {
+    if (props.screen) return;
+    const question = vacancyChat.takePending();
+    if (question) send(question);
+  }, VACANCY_QUESTION_DELAY_MS);
+}
+watch(() => vacancyChat.state.value.pending?.id, (id) => id && sendVacancyQuestion());
+
+// A question the Plan page asks for you ("Laat Ayla nakijken"): sent once its chat is open here, or from the start page
+// for a new chat in the plan. Never from a chat that sits on another screen.
+watch(
+  [conversationId, () => state.value.loadStatus, () => plans.state.value.askAtOnce, newChatPlan],
+  () => {
+    const ask = plans.state.value.askAtOnce;
+    if (!ask || props.screen || state.value.loadStatus !== 'ready' || state.value.isWriting) return;
+    if (ask.conversationId !== conversationId.value) return;
+    if (!ask.conversationId && !newChatPlan.value) return;
+    plans.state.value.askAtOnce = null;
+    // Not during the mount: the start page clears the chat when it mounts, after this, and would drop the answer.
+    setTimeout(() => send(ask.text));
+  },
+  { immediate: true },
+);
+
+// A mail Ayla wrote: it opens filled in, and you send it yourself.
+const isMailOpen = computed({
+  get: () => aylaActions.mailRequest.value !== null,
+  set: (open) => {
+    if (!open) aylaActions.mailRequest.value = null;
+  },
+});
+
 onMounted(() => {
+  aylaActions.loadAppState();
+  if (vacancyChat.state.value.pending) sendVacancyQuestion();
   text.value = readDraft(conversationId.value);
+  // A step to talk through: its question is ready in the chatbox.
+  const prompt = conversationId.value ? null : plans.state.value.newChat?.prompt;
+  if (prompt && !text.value.trim()) text.value = prompt;
+  if (plans.state.value.newChat) plans.state.value.newChat = { ...plans.state.value.newChat, prompt: null };
+  if (plans.state.value.newChat && plans.state.value.status === 'idle') plans.load(true);
   // The memory cards under replies need the notes the user already has.
   if (memory.state.value.status === 'idle') memory.load();
 });
@@ -435,6 +628,8 @@ onBeforeUnmount(() => {
   if (router.currentRoute.value.path !== '/') {
     projects.state.value.newChatProjectId = null;
     lock.state.value.isNewChatLocked = false;
+    plans.state.value.newChat = null;
+    if (!plans.state.value.askAtOnce?.conversationId) plans.state.value.askAtOnce = null;
   }
 });
 
@@ -450,6 +645,9 @@ defineExpose({ openFilePicker });
       :is-writing="state.isWriting"
       :is-reading-files="isReadingFiles"
       :conversation-id="conversationId"
+      :evidence="{ isAdded: Boolean(lastAdded && missingLook), isSaving: isSavingToVault, hidesChoices: isVaultOffer && Boolean(trayQuestion) }"
+      @add-evidence="addToVault(AYLA_FILL_BY_AYLA, getSuggestedSkills(latestAnswer?.reply), latestAnswer?.reply?.proposedAction?.vaultItem)"
+      @fill-evidence="fillMyself(latestAnswer?.reply?.proposedAction?.vaultItem)"
     />
     <slot v-else name="empty" />
 
@@ -473,6 +671,9 @@ defineExpose({ openFilePicker });
       <AylaVoiceDock v-if="voice.isActive.value" class="relative mb-3" />
       <!-- While Ayla saves, above her message, where the chat goes on. -->
       <AylaPixelLoader v-if="isSavingToVault" class="relative mb-4" mode="thinking" :label="AYLA_VAULT_SAVING" />
+      <Transition name="motion-rise">
+        <AylaActivityPill v-if="actionSteps.length" class="relative mb-2.5" :steps="actionSteps" />
+      </Transition>
       <AylaLatestBubble
         v-if="latestAnswer?.text && !(missingLook && lastAdded)"
         :key="latestAnswer.id"
@@ -483,10 +684,10 @@ defineExpose({ openFilePicker });
         @answer-again="conversation.changeLastTurn('answerAgain')"
       />
       <AylaPixelLoader
-        v-if="isThinking && !isReadingAttachment && !voice.isActive.value"
+        v-if="(isThinking || state.activity) && !isReadingAttachment && !voice.isActive.value"
         class="relative mb-10.25"
         mode="thinking"
-        :label="AYLA_THINKING"
+        :label="state.activity ?? AYLA_THINKING"
       />
       <div v-if="errorMessage" class="relative mb-6 flex flex-col items-center gap-3 px-4">
         <AylaPixelLoader mode="failed" :label="errorMessage" />
@@ -514,6 +715,14 @@ defineExpose({ openFilePicker });
         icon="folder"
         :look="projectLook(newChatProject)"
         @clear="projects.state.value.newChatProjectId = null"
+      />
+      <AylaContextChip
+        v-if="newChatPlan && !hasComposerOnTop"
+        class="relative mb-2.5"
+        :title="newChatPlan.name"
+        :label="PLAN_IN_PLAN(newChatPlan.name)"
+        icon="plan"
+        @clear="plans.state.value.newChat = null"
       />
       <AylaContextChip
         v-else-if="isNewChatLocked && !hasComposerOnTop"
@@ -546,8 +755,9 @@ defineExpose({ openFilePicker });
         v-model:text="text"
         v-model:attachments="attachments"
         class="relative"
-        :variant="hasMessages || screen || hasComposerOnTop ? 'chat' : 'home'"
-        :context-label="screen === 'vault' ? AYLA_VAULT_LABEL : undefined"
+        :variant="hasMessages || screen || seeing || hasComposerOnTop ? 'chat' : 'home'"
+        :context-label="screenPill?.label"
+        :context-icon="screenPill?.icon"
         :placeholder="placeholder"
         :is-plain="hasComposerOnTop"
         :is-writing="state.isWriting"
@@ -559,8 +769,13 @@ defineExpose({ openFilePicker });
         @mute="voice.toggleMute"
         @stop-talking="voice.stop"
         @reading-files="isComposerReading = $event"
-        @pick-item="pickerRef?.open()"
-      />
+        @pick-item="picksForAyla = false; pickerRef?.open()"
+        @pick-plan="isPickingPlan = true"
+      >
+        <template v-if="!screen && hasMessages" #task>
+          <VacancyTrayStrip />
+        </template>
+      </AylaComposer>
       </Transition>
       <p v-if="!hasComposerOnTop" class="relative mt-2 text-center text-xs text-muted">{{ AYLA_DISCLAIMER }}</p>
     </div>
@@ -585,7 +800,16 @@ defineExpose({ openFilePicker });
       @change="addLook"
     />
     <VaultRequestDialog :item-id="confirmItemId" @close="confirmItemId = null" />
-    <AylaVaultPicker ref="picker" @pick="conversation.attachItems($event); composerRef?.focus()" />
+    <VaultItemEditDialog :item-id="aylaActions.editRequest.value?.itemId ?? null" :changes="aylaActions.editRequest.value?.changes" @close="aylaActions.editRequest.value = null" />
+    <EmailComposeDialog v-model:open="isMailOpen" :prefill="aylaActions.mailRequest.value" @sent="aylaActions.mailRequest.value = null" />
+    <AylaVaultPicker ref="picker" @pick="pickItems" />
+    <PlanPickerDialog v-model:open="isPickingPlan" :conversation-id="conversationId" @new-plan="isCreatingPlan = true" />
+    <PlanEditorDialog v-model:open="isCreatingPlan" :plan="null" @created="joinNewPlan" />
+    <PlanProposalDialog
+      v-model:open="isProposingSteps"
+      :plan="proposalPlan"
+      @add="proposalPlan && plans.addPlanSteps(proposalPlan.id, $event)"
+    />
 
     <!-- Announces Ayla's answer once it is complete, not every word while she writes. -->
     <p class="sr-only" aria-live="polite">{{ state.announcement }}</p>

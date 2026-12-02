@@ -9,8 +9,31 @@ enum SharingMessages {
     static let earlier = "Eerder gedeeld"
     static let scan = "Scan een QR-code"
     static let scanHint = "Van een werkgever op een beurs, of een gedeeld profiel."
-    static let report = "Delen-rapport"
-    static let reportHint = "Wie wat de afgelopen 30 dagen heeft bekeken."
+    static let report = "Wie keek er"
+    static let reportHint = "Wie wat van je zag en wanneer, en wat nog te zien is."
+    static let whoLookedActive = "Nu gedeeld"
+    static let whoLookedViews = "Bekeken"
+    static let whoLookedDownloads = "Gedownload"
+    static let whoLookedIntro = "Iedere keer dat iemand iets opende wat je deelde, de afgelopen 30 dagen. Wat nog te zien is, stop je hier in één tik."
+    static let whoLookedEmptyTitle = "Nog niemand keek"
+    static let whoLookedEmpty = "Zodra iemand opent wat je deelde, zie je hier wie, wat en wanneer."
+    static let whoLookedStillVisible = "Nog te zien"
+    static let whoLookedStop = "Stop"
+    static let whoLookedStopQuestion = "Stoppen met delen?"
+    static func whoLookedStopLabel(_ who: String) -> String { "Stop delen met \(who)" }
+    static func whoLookedStopHint(_ who: String) -> String { "\(who) kan het daarna niet meer openen. Wat al gedownload is, kan PAVE niet terughalen." }
+    static func whoLookedWhat(_ downloaded: Bool, title: String) -> String { downloaded ? "Downloadde je cv of brief · \(title)" : "Bekeek \(title)" }
+    static func whoLookedSaid(_ recipient: String) -> String { "Noemde zichzelf zo; je deelde dit met \(recipient)." }
+    static func whoLookedUntil(_ date: Date, looks: Int) -> String {
+        "Tot \(date.formatted(.dateTime.day().month(.wide).locale(PaveLanguageStore.current.locale))) · \(looks == 0 ? "nog niet bekeken" : looks == 1 ? "1 keer bekeken" : "\(looks) keer bekeken")"
+    }
+    static func whoLookedDay(_ date: Date) -> String {
+        let calendar = Calendar.current
+        if calendar.isDateInToday(date) { return "Vandaag" }
+        if calendar.isDateInYesterday(date) { return "Gisteren" }
+        let text = date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(PaveLanguageStore.current.locale))
+        return text.prefix(1).uppercased() + text.dropFirst()
+    }
     static let howItWorks = "Zo gaan we met je gegevens om"
     static let notSetUp = "Delen is nog niet beschikbaar in dit account."
     static let demoOnly = "Delen werkt alleen met een echt account."
@@ -147,7 +170,7 @@ enum SharingMessages {
     static let fairDetailWithProfile = "Meegestuurd. Stoppen kan bij Profiel, onder wat je deelt."
     static let fairDetailNoProfile = "Niet meegestuurd."
     static func fairDetailFooter(_ date: Date) -> String {
-        "Achtergelaten op \(date.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "nl_NL")))). Alles van je beursdag staat bij Profiel › Mijn beursdag."
+        "Achtergelaten op \(date.formatted(.dateTime.day().month(.wide).locale(PaveLanguageStore.current.locale))). Alles van je beursdag staat bij Profiel › Mijn beursdag."
     }
     static let fairDetailGone = "Niet meer gevonden"
     static let fairDetailGoneHint = "Deze sollicitatie staat niet meer in je lijst."
@@ -155,6 +178,12 @@ enum SharingMessages {
     static let quickApplyNeedsWhy = "Schrijf kort waarom je hier wilt werken, of spreek het in."
     static let fairVacancies = "Vacatures"
     static let fairShareBack = "Deel je profiel"
+    static let leaveProfile = "Laat je profiel achter"
+    static func leaveProfileHint(_ employer: String) -> String { "\(employer) ziet je kaartje en je profiel in de postbus van de stand, ook zonder vacature." }
+    static let leaveProfileTitle = "Profiel achterlaten"
+    static let leaveProfileWhy = "Wat zoek je? (niet verplicht)"
+    static func leaveProfileSend(_ employer: String) -> String { "Laat achter bij \(employer)" }
+    static let shareByCode = "Of deel met een QR-code"
     static let quickApplySentTitle = "Achtergelaten"
     static func quickApplySentText(_ employer: String, vacancy: String) -> String {
         "Je kaartje voor \(vacancy) staat klaar bij \(employer). Je krijgt een melding als je wordt uitgenodigd; alles staat in Mijn beursdag."
@@ -198,7 +227,7 @@ enum SharingMessages {
     static let detailBrief = "Kort"
     static let detailFullHint = "Met beschrijving en vaardigheden"
     static let detailBriefHint = "Alleen titel, organisatie, periode en status"
-    static let detailExplained = "Kort: alleen titel, organisatie, periode en status. Uitgebreid: ook de beschrijving en vaardigheden. Bestanden uit je kluis deel je niet."
+    static let detailExplained = "Kort: alleen titel, organisatie, periode en status. Uitgebreid: ook de beschrijving en vaardigheden. Een bestand gaat alleen mee als je dat aanzet."
     static let profiles = "Selecties"
     static let profilesHint = "Een selectie is wat je één keer kiest voor een soort ontvanger. Tik op een rij om hem samen te stellen of aan te passen, met Delen deel je hem."
     static let newProfile = "Nieuwe selectie"
@@ -263,11 +292,11 @@ enum SharingMessages {
     static let quickShareSeesLink = "Bekijk wat zij zien"
     static let quickShareWaiting = "Nog niet bekeken"
     static func quickShareLooked(_ date: Date, by name: String?) -> String {
-        let time = date.formatted(.dateTime.hour().minute().locale(Locale(identifier: "nl_NL")))
+        let time = date.formatted(.dateTime.hour().minute().locale(PaveLanguageStore.current.locale))
         return name.map { "Bekeken door \($0) om \(time)" } ?? "Bekeken om \(time)"
     }
     static func quickShareEnds(_ date: Date) -> String {
-        "Stopt vanzelf op \(date.formatted(.dateTime.weekday(.wide).day().month(.wide).hour().minute().locale(Locale(identifier: "nl_NL"))))"
+        "Stopt vanzelf op \(date.formatted(.dateTime.weekday(.wide).day().month(.wide).hour().minute().locale(PaveLanguageStore.current.locale)))"
     }
     static let quickShareStop = "Stop met delen"
     static func quickShareGoes(_ items: Int, files: Int) -> String {
@@ -359,7 +388,7 @@ enum SharingMessages {
             .joined(separator: ", ")
     }
     static func checkUntilValue(_ date: Date) -> String {
-        date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "nl_NL")))
+        date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(PaveLanguageStore.current.locale))
     }
     static func checkRightsValue(_ allowsDownload: Bool) -> String { allowsDownload ? "Bekijken en downloaden" : "Alleen bekijken" }
 
@@ -370,7 +399,7 @@ enum SharingMessages {
         if draft.content.letter != nil { parts.append("je brief") }
         let what = parts.isEmpty ? "je gegevens" : parts.joined(separator: ", ").replacingLast(", ", with: " en ")
         let who = draft.recipientOrganisation.isEmpty ? draft.recipientName : "\(draft.recipientName) van \(draft.recipientOrganisation)"
-        let when = until.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "nl_NL")))
+        let when = until.formatted(.dateTime.day().month(.wide).locale(PaveLanguageStore.current.locale))
         let rights = draft.allowsDownload ? "mag ze bekijken en downloaden" : "mag ze alleen bekijken"
         return "\(who) kan \(what) zien tot en met \(when), en \(rights). Je ziet wanneer iemand kijkt, en je kunt het altijd intrekken."
     }

@@ -24,7 +24,7 @@ enum NotificationAlerts {
     private static let seenKey = "notificationSeenIDs"
 
     /// Set by `AppState`: someone tapped a banner, so PAVE opens on Meldingen once it is unlocked; for e-mail, with the
-    /// conversation's id so it opens that conversation.
+    /// conversation's id, so it opens that conversation in Berichten.
     static var onTap: ((_ emailThreadID: String?) -> Void)?
     static let emailThreadKey = "emailThreadID"
 
@@ -64,6 +64,8 @@ enum NotificationAlerts {
     static func forgetEverything() {
         UserDefaults.standard.removeObject(forKey: seenKey)
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+        // Reminders of this account (a deadline, an invitation that is coming) do not go off for the next one.
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
         UNUserNotificationCenter.current().setBadgeCount(0)
         EmailPhotoStore.forgetAll()
     }

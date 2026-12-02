@@ -70,7 +70,7 @@ onBeforeUnmount(release);
     @click="backdropClick"
   >
     <div class="flex items-center gap-3 border-b border-card-line px-5 py-3">
-      <h2 :id="titleId" class="min-w-0 flex-1 truncate text-base font-semibold text-heading">{{ file?.name }}</h2>
+      <h2 translate="no" :id="titleId" class="min-w-0 flex-1 truncate text-base font-semibold text-heading">{{ file?.name }}</h2>
       <button
         type="button"
         class="h-9 shrink-0 rounded-lg px-3 text-sm font-medium text-brand hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand"
@@ -83,9 +83,7 @@ onBeforeUnmount(release);
         class="flex size-9 shrink-0 items-center justify-center rounded-lg text-subtle hover:bg-surface hover:text-heading focus-visible:outline-2 focus-visible:outline-brand"
         @click="preview.close()"
       >
-        <svg viewBox="0 0 12 12" class="size-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-          <path d="M2 2l8 8M10 2L2 10" />
-        </svg>
+        <PaveAssetIcon name="IconXMark" class="size-4.5" />
         <span class="sr-only">{{ VAULT_FILE_CLOSE }}</span>
       </button>
     </div>

@@ -35,7 +35,7 @@ nonisolated struct EmailBubbleLayout: Equatable {
     /// "Vandaag 21:59", "Gisteren 14:02", "di 14:02" this week, otherwise "24 nov. 14:02".
     static func timeLabel(_ date: Date, now: Date = .now) -> String {
         let calendar = Calendar.current
-        let locale = Locale(identifier: "nl_NL")
+        let locale = PaveLanguageStore.current.locale
         let time = date.formatted(.dateTime.hour().minute().locale(locale))
         if calendar.isDate(date, inSameDayAs: now) { return "Vandaag \(time)" }
         if let yesterday = calendar.date(byAdding: .day, value: -1, to: now), calendar.isDate(date, inSameDayAs: yesterday) {
@@ -48,6 +48,47 @@ nonisolated struct EmailBubbleLayout: Equatable {
     }
 }
 
+/// Someone new on a conversation, as WhatsApp shows it in a group: "Jij hebt Lisa toegevoegd" above the message that
+/// first had them in To or Cc. Read from the mails themselves, so both sides see it, also on mail sent from elsewhere.
+nonisolated struct EmailJoinEvent: Equatable {
+    /// Wrote in without anyone adding them on a mail in this conversation, such as after a forward.
+    var joined: EmailAddress?
+    /// Put in To or Cc by the sender of the message.
+    var added: [EmailAddress] = []
+
+    /// By message id; the first message has none, its people started the conversation.
+    static func make(_ messages: [EmailMessage], me: String) -> [String: EmailJoinEvent] {
+        let mine = Set(messages.filter(\.isFromMe).map { $0.from.address.lowercased() } + [me.lowercased()])
+        var seen = mine
+        var events: [String: EmailJoinEvent] = [:]
+        for (index, message) in messages.enumerated() {
+            var new: [EmailAddress] = []
+            for person in [message.from] + message.to + message.cc where seen.insert(person.address.lowercased()).inserted {
+                new.append(person)
+            }
+            guard index > 0, !new.isEmpty else { continue }
+            var event = EmailJoinEvent()
+            if !message.isFromMe, let sender = new.first(where: { $0.matches(message.from.address) }) { event.joined = sender }
+            event.added = new.filter { !$0.matches(message.from.address) }
+            events[message.id] = event
+        }
+        return events
+    }
+
+    /// The lines to show, translated: who joined, and who was added by whom.
+    func lines(by message: EmailMessage) -> [String] {
+        var lines: [String] = []
+        if let joined { lines.append(PaveTranslator.format("%@ doet mee aan het gesprek", joined.displayName)) }
+        if !added.isEmpty {
+            let names = added.map(\.displayName).joined(separator: ", ")
+            lines.append(message.isFromMe
+                ? PaveTranslator.format("Jij hebt %@ toegevoegd", names)
+                : PaveTranslator.format("%@ heeft %@ toegevoegd", message.from.displayName, names))
+        }
+        return lines
+    }
+}
+
 /// One message in the conversation: photos, the text bubble and files, with the time above when a pause starts.
 struct EmailMessageRow: View {
     let message: EmailMessage
@@ -56,6 +97,8 @@ struct EmailMessageRow: View {
     var isGroup = false
     /// "Verstuurd" under your last message.
     var showsSent = false
+    /// Who came into the conversation with this message, as a small line in the middle, as in WhatsApp.
+    var joinLines: [String] = []
     var isLoading = false
     var openingAttachmentID: String?
     var onOpenAttachment: (EmailAttachment) -> Void = { _ in }
@@ -85,7 +128,16 @@ struct EmailMessageRow: View {
                     .padding(.top, 14)
                     .padding(.bottom, 6)
             }
-            if isGroup, !mine, layout.isFirstOfRun {
+            ForEach(joinLines, id: \.self) { line in
+                Text(verbatim: line)
+                    .textStyle(.meta)
+                    .foregroundStyle(Color.inkMuted)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 30)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+            }
+            if isGroup, !mine, layout.isFirstOfRun || !joinLines.isEmpty {
                 Text(message.from.displayName)
                     .textStyle(.meta)
                     .foregroundStyle(Color.inkMuted)
@@ -179,13 +231,13 @@ struct EmailMessageRow: View {
     @ViewBuilder
     private func messageMenu(copy: String) -> some View {
         if let onReply {
-            Button(action: onReply) { Label("Antwoord", systemImage: "arrowshape.turn.up.left.fill") }
+            Button(action: onReply) { Label("Antwoord", tinted: .iconArrowUturnLeftSolid) }
         }
         if let onReplyAll {
-            Button(action: onReplyAll) { Label("Allen antwoorden", systemImage: "arrowshape.turn.up.left.2.fill") }
+            Button(action: onReplyAll) { Label("Allen antwoorden", tinted: .iconArrowUturnLeftSolid) }
         }
         if let onForward {
-            Button(action: onForward) { Label("Doorsturen", systemImage: "arrowshape.turn.up.right.fill") }
+            Button(action: onForward) { Label("Doorsturen", tinted: .iconArrowUturnRightSolid) }
         }
         Button { UIPasteboard.general.string = copy } label: {
             Label("Kopiëren", tinted: .iconDocumentDuplicate)
@@ -211,7 +263,7 @@ struct EmailMessageRow: View {
             Button { onSaveToVault(attachment) } label: { Label("Bewaar in kluis", tinted: .iconFolderArrowDownSolid) }
         }
         if let onForward {
-            Button(action: onForward) { Label("Doorsturen", systemImage: "arrowshape.turn.up.right.fill") }
+            Button(action: onForward) { Label("Doorsturen", tinted: .iconArrowUturnRightSolid) }
         }
         if let onDelete {
             Button(role: .destructive, action: onDelete) { Label("Verwijderen", tinted: .iconTrash) }
@@ -502,7 +554,7 @@ struct EmailForwardCard: View {
 
     var body: some View {
         VStack(alignment: mine ? .trailing : .leading, spacing: 4) {
-            Label("Doorgestuurd", systemImage: "arrowshape.turn.up.right.fill")
+            Label("Doorgestuurd", tinted: .iconArrowUturnRightSolid)
                 .labelStyle(EmailSmallLabelStyle())
                 .textStyle(.meta)
                 .foregroundStyle(Color.inkMuted)

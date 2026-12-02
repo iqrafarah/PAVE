@@ -277,7 +277,7 @@ onBeforeUnmount(() => clearTimeout(dropTimer));
           @click="isCollapsed = !isCollapsed"
         >
           {{ AYLA_PROJECTS }}
-          <LayoutPaveIcon name="chevronRight" :class="isCollapsed ? '' : 'rotate-90'" class="size-2 transition-transform" />
+          <PaveAssetIcon name="IconChevronRight" :class="isCollapsed ? '' : 'rotate-90'" class="size-2 transition-transform" />
         </button>
       </h2>
       <button
@@ -286,7 +286,7 @@ onBeforeUnmount(() => clearTimeout(dropTimer));
         :title="AYLA_NEW_PROJECT"
         @click="startCreating"
       >
-        <LayoutIcon name="plus" class="size-4" />
+        <PaveAssetIcon name="IconPlus" class="size-3" />
         <span class="sr-only">{{ AYLA_NEW_PROJECT }}</span>
       </button>
     </div>
@@ -307,7 +307,7 @@ onBeforeUnmount(() => clearTimeout(dropTimer));
             @click="openProject(project.id)"
           >
             <VaultIcon :src="projectIconSrc(project, isOpen(project.id))" :style="{ color: projectLook(project).hex ?? undefined }" class="size-4 shrink-0 text-brand" />
-            <span class="min-w-0 flex-1 truncate text-sm font-medium text-heading">{{ project.name }}</span>
+            <span translate="no" class="min-w-0 flex-1 truncate text-sm font-medium text-heading">{{ project.name }}</span>
           </button>
           <!-- Like ChatGPT: on hover the ⋯ menu and a new chat in this project show over the end of the row, so
                nothing moves. -->
@@ -323,7 +323,7 @@ onBeforeUnmount(() => clearTimeout(dropTimer));
               class="flex size-7 items-center justify-center rounded-lg text-brand hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
               @click="handleMenuChoice(project, 'pin')"
             >
-              <LayoutPaveIcon :name="project.pinnedAt ? 'pinFilled' : 'pin'" class="size-3.5" />
+              <PaveAssetIcon :name="project.pinnedAt ? 'IconBookmarkSlashSolid' : 'IconBookmarkSolid'" class="size-3.5" />
               <span class="sr-only">{{ `${project.pinnedAt ? AYLA_PROJECT_UNPIN : AYLA_PROJECT_PIN}: ${project.name}` }}</span>
             </button>
             <AylaRowMenu
@@ -338,7 +338,7 @@ onBeforeUnmount(() => clearTimeout(dropTimer));
               :title="AYLA_PROJECT_NEW_CHAT"
               @click="startChat(project.id)"
             >
-              <LayoutPaveIcon name="compose" class="size-3.5" />
+              <PaveAssetIcon name="IconCompose" class="size-3.5" />
               <span class="sr-only">{{ `${AYLA_PROJECT_NEW_CHAT}: ${project.name}` }}</span>
             </button>
           </div>
@@ -369,7 +369,7 @@ onBeforeUnmount(() => clearTimeout(dropTimer));
             :class="{ 'max-md:pr-18': isUnlocked }"
             @click="toggleLocked"
           >
-            <LayoutPaveIcon :name="isUnlocked ? 'lockOpen' : 'lock'" class="size-4 shrink-0 text-brand" />
+            <PaveAssetIcon :name="isUnlocked ? 'IconLockOpenSolid' : 'IconLockClosedSolid'" class="size-4 text-brand" />
             <span class="min-w-0 flex-1 truncate text-sm font-medium text-heading">{{ AYLA_LOCKED_CHATS }}</span>
           </button>
           <div
@@ -388,7 +388,7 @@ onBeforeUnmount(() => clearTimeout(dropTimer));
               :title="AYLA_LOCKED_NEW_CHAT"
               @click="handleLockedChoice('new')"
             >
-              <LayoutPaveIcon name="compose" class="size-3.5" />
+              <PaveAssetIcon name="IconCompose" class="size-3.5" />
               <span class="sr-only">{{ AYLA_LOCKED_NEW_CHAT }}</span>
             </button>
           </div>

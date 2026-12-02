@@ -387,7 +387,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateShelfFade));
       </div>
 
       <div v-else-if="state.status === 'failed'" class="flex flex-col items-center gap-5 pb-16 pt-41.25">
-        <LayoutEmptyState icon="folder" :title="VAULT_LOAD_FAILED_TITLE" :message="state.loadError ?? VAULT_ERROR_GENERIC" />
+        <LayoutEmptyState icon="IconExclamationCircleSolid" :title="VAULT_LOAD_FAILED_TITLE" :message="state.loadError ?? VAULT_ERROR_GENERIC" />
         <button
           type="button"
           class="min-h-10 rounded-field border border-brand px-4 text-base font-medium text-brand hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
@@ -477,7 +477,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateShelfFade));
             class="-ml-2 flex h-8 items-center gap-2 rounded-lg px-2 text-sm font-medium text-subtle hover:bg-surface hover:text-heading focus-visible:outline-2 focus-visible:outline-brand"
             @click="closeShelf"
           >
-            <VaultIcon src="/images/vault/icons/ArrowLeft.svg" class="size-4" />
+            <PaveAssetIcon name="IconArrowLeft" class="size-4" />
             {{ VAULT_BACK_TO_VAULT }}
           </button>
           <div class="flex w-full items-center gap-3">
@@ -496,13 +496,13 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateShelfFade));
             class="-ml-2 flex h-8 items-center gap-2 rounded-lg px-2 text-sm font-medium text-subtle hover:bg-surface hover:text-heading focus-visible:outline-2 focus-visible:outline-brand"
             @click="closeShelf"
           >
-            <VaultIcon src="/images/vault/icons/ArrowLeft.svg" class="size-4" />
+            <PaveAssetIcon name="IconArrowLeft" class="size-4" />
             {{ cameFromAll ? VAULT_BACK_TO_ALL_FOLDERS : VAULT_BACK_TO_VAULT }}
           </button>
           <div class="flex w-full items-center gap-3">
             <VaultFolderBadge v-if="openEntry" :icon="openEntry.iconSrc" :color="openEntry.hex" :icon-color="openEntry.iconColor" size="large" />
             <div class="flex min-w-0 flex-1 flex-col">
-              <h3 class="truncate font-heading text-xl font-semibold text-heading">{{ shelfFolder?.name }}</h3>
+              <h3 translate="no" class="truncate font-heading text-xl font-semibold text-heading">{{ shelfFolder?.name }}</h3>
               <p class="text-xs font-medium text-ink-soft">{{ itemCount(vault.count(filter.shelf)) }}</p>
             </div>
             <AylaRowMenu
@@ -552,15 +552,15 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateShelfFade));
         <!-- Nothing to show: what to do next depends on why, as on iOS. -->
         <div v-if="emptyKind" class="flex flex-col items-center gap-5 py-12">
           <template v-if="emptyKind === 'vault'">
-            <LayoutEmptyState icon="folder" :title="VAULT_EMPTY_TITLE" :message="VAULT_EMPTY_MESSAGE" />
+            <LayoutEmptyState icon="IconFolderSolid" :title="VAULT_EMPTY_TITLE" :message="VAULT_EMPTY_MESSAGE" />
             <button type="button" :class="primaryButton" @click="add">{{ VAULT_ADD_ITEM }}</button>
           </template>
           <template v-else-if="emptyKind === 'noResults'">
-            <LayoutEmptyState icon="search" :title="VAULT_NO_RESULTS_TITLE" :message="VAULT_NO_RESULTS_MESSAGE" />
+            <LayoutEmptyState icon="IconSearch" :title="VAULT_NO_RESULTS_TITLE" :message="VAULT_NO_RESULTS_MESSAGE" />
             <button type="button" :class="primaryButton" @click="clearFilters">{{ VAULT_FILTER_CLEAR }}</button>
           </template>
           <template v-else-if="shelfFolder">
-            <LayoutEmptyState icon="folder" :title="VAULT_FOLDER_EMPTY_TITLE(shelfFolder.name)" :message="VAULT_EMPTY_FOLDER_MESSAGE" />
+            <LayoutEmptyState icon="IconFolderSolid" :title="VAULT_FOLDER_EMPTY_TITLE(shelfFolder.name)" :message="VAULT_EMPTY_FOLDER_MESSAGE" />
             <button type="button" :class="primaryButton" @click="add">{{ VAULT_ADD_ITEM }}</button>
           </template>
         </div>
@@ -596,7 +596,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateShelfFade));
           @click="shownCount += PAGE_SIZE"
         >
           {{ VAULT_SHOW_MORE }}
-          <img src="/images/vault/chevron-down.svg" alt="" width="16" height="16" />
+          <PaveAssetIcon name="IconArrowDown" class="size-4" />
         </button>
         </template>
       </template>

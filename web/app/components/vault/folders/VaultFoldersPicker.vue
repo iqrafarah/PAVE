@@ -21,7 +21,7 @@ const emit = defineEmits<{
 const vault = useVault();
 const isOpen = ref(false);
 const rootRef = useTemplateRef<HTMLDivElement>('root');
-const toggleRef = useTemplateRef<HTMLButtonElement>('toggle');
+const toggleRef = useTemplateRef<HTMLButtonElement>('toggleButton');
 const listRef = useTemplateRef<HTMLDivElement>('list');
 const listId = useId();
 const floatingStyle = ref<Record<string, string>>({});
@@ -132,7 +132,7 @@ const box = (isOn: boolean) => (isOn ? 'border-brand bg-brand text-white' : 'bor
   <div ref="root" class="relative" @focusout="handleFocusOut" @keydown="handleKeydown">
     <button
       :id="props.id"
-      ref="toggle"
+      ref="toggleButton"
       type="button"
       aria-haspopup="listbox"
       :aria-expanded="isOpen"
@@ -148,7 +148,7 @@ const box = (isOn: boolean) => (isOn ? 'border-brand bg-brand text-white' : 'bor
         </span>
       </span>
       <span v-else class="flex-1 pl-1.5 text-subtle/70">{{ VAULT_NO_FOLDER }}</span>
-      <LayoutPaveIcon name="chevronDown" :class="isOpen ? 'rotate-180' : ''" class="size-3.5 shrink-0 text-brand transition-transform" />
+      <PaveAssetIcon name="IconChevronDown" :class="isOpen ? 'rotate-180' : ''" class="size-3.5 shrink-0 text-brand transition-transform" />
     </button>
     <div
       v-if="isOpen"
@@ -162,9 +162,9 @@ const box = (isOn: boolean) => (isOn ? 'border-brand bg-brand text-white' : 'bor
     >
       <button v-if="newFolderName" type="button" role="option" :aria-selected="makesNewFolder" :class="row" @click="toggleNewFolder">
         <span :class="box(makesNewFolder)" class="flex size-4.5 shrink-0 items-center justify-center rounded border" aria-hidden="true">
-          <LayoutPaveIcon v-if="makesNewFolder" name="check" class="size-3" />
+          <PaveAssetIcon v-if="makesNewFolder" name="IconCheck" class="size-3" />
         </span>
-        <VaultFolderBadge icon="/images/vault/icons/FolderPlusSolid.svg" color="var(--color-brand)" />
+        <VaultFolderBadge icon="/images/icons/IconPlusCircleOutline.svg" color="var(--color-brand)" />
         <span class="min-w-0 flex-1 truncate">{{ VAULT_NEW_KIND_FOLDER(newFolderName) }}</span>
       </button>
       <button
@@ -177,10 +177,10 @@ const box = (isOn: boolean) => (isOn ? 'border-brand bg-brand text-white' : 'bor
         @click="toggle(entry.folder.id)"
       >
         <span :class="box(folderIds.includes(entry.folder.id))" class="flex size-4.5 shrink-0 items-center justify-center rounded border" aria-hidden="true">
-          <LayoutPaveIcon v-if="folderIds.includes(entry.folder.id)" name="check" class="size-3" />
+          <PaveAssetIcon v-if="folderIds.includes(entry.folder.id)" name="IconCheck" class="size-3" />
         </span>
         <VaultFolderBadge :icon="entry.iconSrc" :color="entry.hex" :icon-color="entry.iconColor" />
-        <span class="min-w-0 flex-1 truncate">{{ entry.folder.name }}</span>
+        <span translate="no" class="min-w-0 flex-1 truncate">{{ entry.folder.name }}</span>
       </button>
       <p v-if="!newFolderName && !vault.shelves.value.length" class="px-2.5 py-2 text-xs text-subtle">{{ VAULT_NO_FOLDER }}</p>
     </div>

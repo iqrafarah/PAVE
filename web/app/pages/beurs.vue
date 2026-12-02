@@ -2,7 +2,7 @@
 // The job fair of the demo: every (fictional) employer with the QR code of its stand, to scan with PAVE.
 definePageMeta({ layout: 'public' });
 useHead({ title: 'Banenbeurs · PAVE' });
-const { data: employers, error } = await useAsyncData('fair', () => loadFairEmployers(), { server: false });
+const { data: employers, error, status } = await useAsyncData('fair', () => loadFairEmployers(), { server: false });
 </script>
 
 <template>
@@ -14,8 +14,10 @@ const { data: employers, error } = await useAsyncData('fair', () => loadFairEmpl
         Deze werkgevers zijn verzonnen.
       </p>
     </section>
-    <LayoutEmptyState v-if="error" icon="userGroup" title="De beurs kon niet laden" message="Probeer het zo opnieuw." />
-    <ul class="grid gap-4 sm:grid-cols-2">
+    <LayoutEmptyState v-if="error" icon="IconUserGroupSolid" title="De beurs kon niet laden" message="Probeer het zo opnieuw." />
+    <p v-else-if="status === 'idle' || status === 'pending'" role="status" class="py-10 text-center text-sm text-subtle">Even laden…</p>
+    <LayoutEmptyState v-else-if="!employers?.length" icon="IconUserGroupSolid" title="Nog geen werkgevers" message="Er staan nog geen werkgevers op de beurs." />
+    <ul v-else class="grid gap-4 sm:grid-cols-2">
       <li v-for="employer in employers ?? []" :key="employer.slug" class="flex flex-col items-center gap-3 rounded-2xl border border-card-border bg-panel p-5 text-center">
         <p class="font-heading text-lg font-semibold text-heading">{{ employer.name }}</p>
         <p class="text-sm text-subtle">{{ employer.stand }}</p>

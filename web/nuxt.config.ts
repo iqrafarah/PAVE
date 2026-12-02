@@ -27,6 +27,11 @@ export default defineNuxtConfig({
       ],
     },
   },
+  // Server only: the key that encrypts the app-specific passwords of connected mailboxes (NUXT_EMAIL_SECRET, at least
+  // 32 characters, e.g. `openssl rand -base64 48`). Without it e-mail in Meldingen says it is not available.
+  runtimeConfig: {
+    emailSecret: '',
+  },
   css: ['~/assets/css/main.css'],
   vite: {
     plugins: [tailwindcss()],
@@ -36,7 +41,7 @@ export default defineNuxtConfig({
       login: '/login',
       callback: '/confirm',
       // A shared profile, an employer at a fair and the fair itself open without an account.
-      exclude: ['/register', '/forgot-password', '/password-updated', '/gedeeld/*', '/werkgever/*', '/inbox/*', '/beurs'],
+      exclude: ['/register', '/forgot-password', '/password-updated', '/uitgelogd', '/gedeeld/*', '/werkgever/*', '/inbox/*', '/beurs'],
     },
   },
 });

@@ -15,9 +15,33 @@ struct CameraMenu {
     var selected = 0
     var onSwipe: ((Int) -> Void)?
     var onPress: ((Int) -> Void)?
+    /// What a full press does with the item the swipe rests on ("Openen", "Afvinken"), said in the hint at the top.
+    var pressTitle: String?
+    /// A slider instead of a list: a value you slide through, such as scrolling.
+    var slider: CameraSlider?
 
     /// Only a change in what can be chosen rebuilds the menus; a rebuild in the middle of a swipe would close them.
-    var signature: String { id + "|" + items.joined(separator: "\u{1F}") }
+    var signature: String { id + "|" + (slider.map { "slider \($0.range)" } ?? items.joined(separator: "\u{1F}")) }
+
+    /// Shows next to the button: a list with something in it, or a slider.
+    var isUsable: Bool { slider != nil || !items.isEmpty }
+}
+
+/// A slider next to the Camera Control button: sliding calls `onChange` with the value at once.
+struct CameraSlider {
+    let range: ClosedRange<Float>
+    var value: Float
+    var step: Float?
+    let onChange: (Float) -> Void
+}
+
+extension CameraMenu {
+    /// A slider menu, such as "Scrollen" through a page from top (0) to bottom (1).
+    static func slider(id: String, title: String, symbol: String, value: Float = 0, range: ClosedRange<Float> = 0...1, onChange: @escaping (Float) -> Void) -> CameraMenu {
+        var menu = CameraMenu(id: id, title: title, symbol: symbol, items: [])
+        menu.slider = CameraSlider(range: range, value: value, onChange: onChange)
+        return menu
+    }
 
     /// Menus whose choice lights up on the screen itself; the others get a short label at the top.
     static let litOnScreen: Set<String> = ["folders", "items", "answer", "item-files"]
@@ -28,7 +52,8 @@ struct CameraMenu {
 /// green dot of iOS shows it, and it is switched off in Instellingen › Ayla. It runs while PAVE is in front and
 /// unlocked.
 /// - Light press: the menus of the screen you are on (such as the folders and evidence in the vault, the chats,
-///   Ayla's answer or her vacancies), then "Ga naar" (swiping opens that page at once) and "Ayla".
+///   Ayla's answer or her vacancies), then "Ga naar" (a swipe points, a full press opens it; Instellingen can make the
+///   swipe open it at once) and "Ayla". Those two always keep their place.
 /// - Double light press: switch between those menus.
 /// - Full press: what the menu you swiped rests on; otherwise what the screen does with the button (scanning
 ///   evidence in the vault, ending a spoken conversation), or a conversation with Ayla.
@@ -56,7 +81,8 @@ final class PaveCameraControl {
         }
     }
 
-    static let destinations: [MainDestination] = [.ayla, .vault, .plan, .profile, .notifications, .settings]
+    @ObservationIgnored let settings = CameraControlSettings.shared
+    private var destinations: [MainDestination] { settings.goToPages }
     /// Knopmodus stays chosen: it starts again whenever PAVE is open and unlocked.
     static let enabledKey = "cameraControlEnabled"
 
@@ -71,8 +97,8 @@ final class PaveCameraControl {
     private(set) var isOn = false
     private(set) var isStarting = false
     private(set) var highlight: Highlight?
-    /// The screen in front that brought its own menus: it shows the label of a choice.
-    private(set) var topSource: String?
+    /// What the button did last, in a few words, for "Probeer het" in Instellingen.
+    private(set) var lastEvent: String?
     /// iOS shows the menus next to the button: they are only rebuilt once it closes them, so a swipe that opens a
     /// large page (with menus of its own) never closes them under your finger.
     private(set) var isMenuOpen = false
@@ -94,7 +120,7 @@ final class PaveCameraControl {
     @ObservationIgnored var onAyla: (AylaAction) -> Void = { _ in }
 
     @ObservationIgnored let camera = CameraControlSession()
-    @ObservationIgnored private var screens: [(source: String, menus: [CameraMenu], press: (() -> Void)?)] = []
+    @ObservationIgnored private var screens: [(source: String, menus: [CameraMenu], press: (() -> Void)?, pressTitle: String?)] = []
     @ObservationIgnored private var applied: [CameraMenu] = []
     /// The menu last swiped and the item it rests on, until a full press uses it.
     @ObservationIgnored private var active: (menu: Int, item: Int)?
@@ -139,16 +165,14 @@ final class PaveCameraControl {
     }
 
     /// The menus of the screen that is in front; the newest screen wins until it goes away.
-    func setMenus(_ menus: [CameraMenu], press: (() -> Void)?, source: String) {
+    func setMenus(_ menus: [CameraMenu], press: (() -> Void)?, pressTitle: String? = nil, source: String) {
         screens.removeAll { $0.source == source }
-        screens.append((source, menus, press))
-        if topSource != source { topSource = source }
+        screens.append((source, menus, press, pressTitle))
         apply()
     }
 
     func clearMenus(source: String) {
         screens.removeAll { $0.source == source }
-        if topSource != screens.last?.source { topSource = screens.last?.source }
         apply()
     }
 
@@ -160,37 +184,98 @@ final class PaveCameraControl {
             clearHighlight()
         }
         if let active, applied.indices.contains(active.menu), let onPress = applied[active.menu].onPress {
+            let menu = applied[active.menu]
+            lastEvent = PaveTranslator.format("Ingedrukt: %@ › %@", PaveTranslator.translate(menu.title), PaveTranslator.translate(menu.items.indices.contains(active.item) ? menu.items[active.item] : ""))
             onPress(active.item)
-        } else if let press = screens.last?.press {
+            return
+        }
+        if let press = screens.last?.press {
+            lastEvent = PaveTranslator.format("Ingedrukt: %@", PaveTranslator.translate(screens.last?.pressTitle ?? "kiezen"))
             press()
         } else {
-            onAyla(.talk)
+            lastEvent = PaveTranslator.format("Ingedrukt: %@", PaveTranslator.translate(settings.fullPress.title))
+            onAyla(settings.fullPress)
         }
+    }
+
+    /// What the hint at the top says, in parts: the menu and the item the swipe rests on (left out when the item lights up
+    /// on the screen itself), and what a full press does now.
+    struct Hint: Equatable {
+        var menu: String?
+        var item: String?
+        var press: String?
+
+        /// As one line, for VoiceOver.
+        var line: String {
+            var what = item
+            if let menu, let item { what = PaveTranslator.format("%@: %@", menu, item) }
+            return [what, press].compactMap { $0 }.joined(separator: " · ")
+        }
+    }
+
+    /// The hint at the top: what the swipe rests on and what a full press does now. Nil when hints are off.
+    var hint: Hint? {
+        guard settings.showsHints, isOn else { return nil }
+        if let highlight {
+            let menu = applied.first { $0.id == highlight.menu }
+            let isLit = CameraMenu.litOnScreen.contains(highlight.menu)
+            let hint = Hint(
+                menu: isLit ? nil : PaveTranslator.translate(highlight.menuTitle),
+                item: isLit ? nil : PaveTranslator.translate(highlight.title),
+                press: menu?.pressTitle.map { Self.pressLine($0) }
+            )
+            return hint.line.isEmpty ? nil : hint
+        }
+        guard isMenuOpen else { return nil }
+        return Hint(press: Self.pressLine(screens.last?.press != nil ? (screens.last?.pressTitle ?? "kiezen") : settings.fullPress.title))
+    }
+
+    /// "Druk in: openen", in the chosen language.
+    private static func pressLine(_ action: String) -> String {
+        PaveTranslator.format("Druk in: %@", PaveTranslator.translate(action))
+    }
+
+    /// The choices in Instellingen changed: the menus next to the button follow at once.
+    func settingsChanged() {
+        apply(force: true)
     }
 
     /// The page changed by a tap: "Ga naar" shows it the next time.
     func show(_ destination: MainDestination) {
         self.destination = destination
-        guard isOn, let menu = applied.firstIndex(where: { $0.id == "goTo" }), let item = Self.destinations.firstIndex(of: destination) else { return }
+        guard isOn, let menu = applied.firstIndex(where: { $0.id == "goTo" }), let item = destinations.firstIndex(of: destination) else { return }
         applied[menu].selected = item
         camera.select(menu: menu, item: item)
     }
 
+    /// The screen's own menus first, then "Ga naar" and "Ayla". Those two keep their place: iOS allows only a few menus,
+    /// and the screen's menus get what is left, instead of pushing them out without a word.
     private var allMenus: [CameraMenu] {
-        var menus = (screens.last?.menus ?? []).filter { !$0.items.isEmpty }
-        menus.append(CameraMenu(
-            id: "goTo", title: "Ga naar", symbol: "arrow.triangle.turn.up.right.circle",
-            items: Self.destinations.map(\.title), selected: Self.destinations.firstIndex(of: destination) ?? 0,
-            onSwipe: { [weak self] item in self?.onGoTo(Self.destinations[item]) }
-        ))
-        menus.append(CameraMenu(
-            id: "ayla", title: "Ayla", symbol: "waveform", items: AylaAction.allCases.map(\.title), keys: AylaAction.allCases.map { String($0.rawValue) },
-            onPress: { [weak self] item in
-                guard let action = AylaAction(rawValue: item) else { return }
-                self?.onAyla(action)
-            }
-        ))
-        return Array(menus.prefix(camera.maximumMenus))
+        let pages = destinations
+        var fixed: [CameraMenu] = []
+        if settings.showsGoTo, !pages.isEmpty {
+            let opensAtOnce = settings.swipeOpensAtOnce
+            fixed.append(CameraMenu(
+                id: "goTo", title: "Ga naar", symbol: "arrow.triangle.turn.up.right.circle",
+                items: pages.map(\.title), keys: pages.map(\.rawValue), selected: pages.firstIndex(of: destination) ?? 0,
+                // Swiping only points; a full press opens it, so the pages in between do not flash by.
+                onSwipe: opensAtOnce ? { [weak self] item in self?.onGoTo(pages[item]) } : nil,
+                onPress: opensAtOnce ? nil : { [weak self] item in if pages.indices.contains(item) { self?.onGoTo(pages[item]) } },
+                pressTitle: opensAtOnce ? nil : "openen"
+            ))
+        }
+        if settings.showsAyla {
+            fixed.append(CameraMenu(
+                id: "ayla", title: "Ayla", symbol: "waveform", items: AylaAction.allCases.map(\.title), keys: AylaAction.allCases.map { String($0.rawValue) },
+                onPress: { [weak self] item in
+                    guard let action = AylaAction(rawValue: item) else { return }
+                    self?.onAyla(action)
+                },
+                pressTitle: "doen"
+            ))
+        }
+        let own = (screens.last?.menus ?? []).filter { $0.isUsable && (settings.usesSliders || $0.slider == nil) }
+        return Array(own.prefix(max(0, camera.maximumMenus - fixed.count))) + fixed
     }
 
     private func apply(force: Bool = false) {
@@ -205,15 +290,19 @@ final class PaveCameraControl {
         guard changed else { return }
         active = nil
         clearHighlight()
-        camera.apply(menus.map { .init(title: $0.title, symbol: $0.symbol, items: $0.items, selected: $0.selected) }) { [weak self] menu, item in
-            Task { @MainActor in self?.swiped(menu: menu, item: item) }
-        }
+        camera.apply(
+            // iOS draws these menus itself, past the app's translation: they go in the chosen language.
+            menus.map { .init(title: PaveTranslator.translate($0.title), symbol: $0.symbol, items: $0.items.map(PaveTranslator.translate), selected: $0.selected, slider: $0.slider.map { .init(range: $0.range, value: $0.value, step: $0.step) }) },
+            onSwipe: { [weak self] menu, item in Task { @MainActor in self?.swiped(menu: menu, item: item) } },
+            onSlide: { [weak self] menu, value in Task { @MainActor in self?.slid(menu: menu, value: value) } }
+        )
     }
 
     private func swiped(menu: Int, item: Int) {
         guard isOn, applied.indices.contains(menu), applied[menu].items.indices.contains(item) else { return }
         active = (menu, item)
         applied[menu].selected = item
+        lastEvent = PaveTranslator.format("Geveegd: %@ › %@", PaveTranslator.translate(applied[menu].title), PaveTranslator.translate(applied[menu].items[item]))
         guard let onSwipe = applied[menu].onSwipe else {
             let chosen = applied[menu]
             highlight = Highlight(
@@ -240,6 +329,16 @@ final class PaveCameraControl {
             guard !Task.isCancelled else { return }
             onSwipe(item)
         }
+    }
+
+    private func slid(menu: Int, value: Float) {
+        guard isOn, applied.indices.contains(menu), let slider = applied[menu].slider else { return }
+        active = nil
+        clearHighlight()
+        applied[menu].slider?.value = value
+        let share = (value - slider.range.lowerBound) / max(slider.range.upperBound - slider.range.lowerBound, 0.0001)
+        lastEvent = PaveTranslator.format("Geschoven: %@ %@", PaveTranslator.translate(applied[menu].title), "\(Int((share * 100).rounded())) %")
+        slider.onChange(value)
     }
 
     private func menuVisibilityChanged(_ isOpen: Bool) {
@@ -273,15 +372,21 @@ nonisolated final class CameraControlSession: NSObject, AVCaptureSessionControls
     }
 
     struct Menu: Sendable {
+        struct Slider: Sendable {
+            let range: ClosedRange<Float>
+            let value: Float
+            let step: Float?
+        }
         let title: String
         let symbol: String
         let items: [String]
         let selected: Int
+        var slider: Slider?
     }
 
     private let session = AVCaptureSession()
     private let queue = DispatchQueue(label: "nl.fontys.pave.camera-control")
-    private var pickers: [AVCaptureIndexPicker] = []
+    private var pickers: [AVCaptureControl] = []
     private let lock = NSLock()
     private var maximum = 7
     private var onMenuVisibility: (@Sendable (Bool) -> Void)?
@@ -318,18 +423,28 @@ nonisolated final class CameraControlSession: NSObject, AVCaptureSessionControls
     }
 
     /// Puts these menus next to the button, in this order. `onSwipe` hears which menu and item a swipe rests on.
-    func apply(_ menus: [Menu], onSwipe: @escaping @Sendable (Int, Int) -> Void) {
+    func apply(_ menus: [Menu], onSwipe: @escaping @Sendable (Int, Int) -> Void, onSlide: @escaping @Sendable (Int, Float) -> Void) {
         queue.async { [self] in
             session.beginConfiguration()
             session.controls.forEach(session.removeControl)
             pickers = []
-            for (index, menu) in menus.enumerated() where !menu.items.isEmpty {
-                let picker = AVCaptureIndexPicker(menu.title, symbolName: menu.symbol, localizedIndexTitles: menu.items)
-                picker.selectedIndex = min(max(menu.selected, 0), menu.items.count - 1)
-                picker.setActionQueue(queue) { item in onSwipe(index, item) }
-                guard session.canAddControl(picker) else { continue }
-                session.addControl(picker)
-                pickers.append(picker)
+            for (index, menu) in menus.enumerated() {
+                let control: AVCaptureControl
+                if let slider = menu.slider {
+                    let made = AVCaptureSlider(menu.title, symbolName: menu.symbol, in: slider.range)
+                    made.value = min(max(slider.value, slider.range.lowerBound), slider.range.upperBound)
+                    made.setActionQueue(queue) { value in onSlide(index, value) }
+                    control = made
+                } else {
+                    guard !menu.items.isEmpty else { continue }
+                    let picker = AVCaptureIndexPicker(menu.title, symbolName: menu.symbol, localizedIndexTitles: menu.items)
+                    picker.selectedIndex = min(max(menu.selected, 0), menu.items.count - 1)
+                    picker.setActionQueue(queue) { item in onSwipe(index, item) }
+                    control = picker
+                }
+                guard session.canAddControl(control) else { continue }
+                session.addControl(control)
+                pickers.append(control)
             }
             session.commitConfiguration()
         }
@@ -338,9 +453,9 @@ nonisolated final class CameraControlSession: NSObject, AVCaptureSessionControls
     /// The item a menu shows, when it changed elsewhere (a page opened by a tap).
     func select(menu: Int, item: Int) {
         queue.async { [self] in
-            guard pickers.indices.contains(menu), pickers[menu].selectedIndex != item,
-                  pickers[menu].localizedIndexTitles.indices.contains(item) else { return }
-            pickers[menu].selectedIndex = item
+            guard pickers.indices.contains(menu), let picker = pickers[menu] as? AVCaptureIndexPicker, picker.selectedIndex != item,
+                  picker.localizedIndexTitles.indices.contains(item) else { return }
+            picker.selectedIndex = item
         }
     }
 
@@ -370,8 +485,8 @@ nonisolated final class CameraControlSession: NSObject, AVCaptureSessionControls
 
 extension View {
     /// The Camera Control menus of this screen while it is in front, and what a full press does here.
-    func cameraControlMenus(_ source: String, menus: [CameraMenu], press: (() -> Void)? = nil) -> some View {
-        modifier(CameraControlMenus(source: source, menus: menus, press: press))
+    func cameraControlMenus(_ source: String, menus: [CameraMenu], press: (() -> Void)? = nil, pressTitle: String? = nil) -> some View {
+        modifier(CameraControlMenus(source: source, menus: menus, press: press, pressTitle: pressTitle))
     }
 }
 
@@ -379,25 +494,16 @@ private struct CameraControlMenus: ViewModifier {
     let source: String
     let menus: [CameraMenu]
     let press: (() -> Void)?
+    var pressTitle: String?
     @Environment(PaveCameraControl.self) private var control: PaveCameraControl?
 
     func body(content: Content) -> some View {
         content
-            // What the button rests on, when it does not light up on the screen itself.
-            .overlay(alignment: .top) {
-                if let control, control.topSource == source, let highlight = control.highlight, !CameraMenu.litOnScreen.contains(highlight.menu) {
-                    AylaHeadHint(text: "\(highlight.menuTitle): \(highlight.title)", isAnswer: true)
-                        .padding(.top, 8)
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                        .allowsHitTesting(false)
-                }
-            }
-            .animation(.spring(duration: 0.3, bounce: 0.2), value: control?.highlight)
-            .onChange(of: menus.map(\.signature) + [press == nil ? "" : "press"], initial: true) {
-                control?.setMenus(menus, press: press, source: source)
+            .onChange(of: menus.map(\.signature) + [press == nil ? "" : "press", pressTitle ?? ""], initial: true) {
+                control?.setMenus(menus, press: press, pressTitle: pressTitle, source: source)
             }
             // The newest closures each time the screen updates, without rebuilding the menus.
-            .onChange(of: control?.isOn) { control?.setMenus(menus, press: press, source: source) }
+            .onChange(of: control?.isOn) { control?.setMenus(menus, press: press, pressTitle: pressTitle, source: source) }
             .onDisappear { control?.clearMenus(source: source) }
     }
 }

@@ -10,6 +10,8 @@ struct AylaPlanShelf: View {
     let onLeave: (@escaping () -> Void) -> Void
     /// Opens another page over the chat.
     let onOpen: (AylaShelf) -> Void
+    /// Berichten has no page over the chat: a contact step leaves the chat for it.
+    @Environment(\.openDestination) private var openDestination
 
     var body: some View {
         PlanScreen(
@@ -35,6 +37,7 @@ struct AylaPlanShelf: View {
                     case .vault: onOpen(.vault)
                     case .profile: onOpen(.profile)
                     case .notifications: onOpen(.notifications)
+                    case .messages: onLeave { openDestination?(.messages) }
                     default: break
                     }
                 },
@@ -101,7 +104,7 @@ struct PlanPickerSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Annuleren") { dismiss() }
+                    Button(ApplyMessages.cancel) { dismiss() }
                 }
                 if currentPlanID != nil {
                     ToolbarItem(placement: .destructiveAction) {

@@ -72,6 +72,38 @@ export function createDraft(): VaultItemDraft {
 }
 
 /** Whether the draft has a period (start and end) or one date: what you chose, or else what fits its kind. */
+const AYLA_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Ayla's changes to evidence, as "veld: waarde" separated by semicolons (iOS VaultItemDraft.apply(aylaChanges:)):
+ * titel, omschrijving, organisatie, plaats, start, eind and uitgegeven, days as 2026-06-30. What she cannot name stays.
+ */
+export function withAylaChanges(draft: VaultItemDraft, changes: string): VaultItemDraft {
+  const next: VaultItemDraft = { ...draft, days: { start: null, end: null, issued: null, ...draft.days } };
+  for (const part of changes.split(';')) {
+    const [field = '', ...rest] = part.split(':');
+    const value = rest.join(':').trim();
+    if (!value) continue;
+    const isDay = AYLA_DAY.test(value);
+    switch (field.trim().toLowerCase()) {
+      case 'titel': case 'title': next.title = value; break;
+      case 'omschrijving': case 'beschrijving': case 'description': next.description = value; break;
+      case 'organisatie': case 'organisation': case 'organization': next.organisationName = value; break;
+      case 'plaats': case 'locatie': case 'location': next.organisationLocation = value; break;
+      case 'start': case 'begin':
+        if (isDay) Object.assign(next, { startMonth: value.slice(0, 7), usesPeriod: true, days: { ...next.days, start: value } });
+        break;
+      case 'eind': case 'einde': case 'end':
+        if (isDay) Object.assign(next, { endMonth: value.slice(0, 7), usesPeriod: true, days: { ...next.days, end: value } });
+        break;
+      case 'uitgegeven': case 'issued':
+        if (isDay) Object.assign(next, { issuedMonth: value.slice(0, 7), days: { ...next.days, issued: value } });
+        break;
+    }
+  }
+  return next;
+}
+
 export function draftHasPeriod(draft: VaultItemDraft) {
   return draft.usesPeriod ?? hasPeriod(draft.category);
 }
@@ -98,8 +130,10 @@ export function checkDraft(draft: VaultItemDraft): Partial<Record<DraftField, st
   return problems;
 }
 
-function toDate(month: string) {
-  return month ? `${month}-01` : null;
+/** The first of the month, or the known day when it falls in that month. */
+function toDate(month: string, knownDay: string | null | undefined) {
+  if (!month) return null;
+  return knownDay && knownDay.slice(0, 7) === month && /^\d{4}-\d{2}-\d{2}/.test(knownDay) ? knownDay.slice(0, 10) : `${month}-01`;
 }
 
 /** The columns for vault_items, like VaultItemDraft.row on iOS: only the dates that fit the category are sent. */
@@ -110,9 +144,10 @@ export function toVaultItemRow(draft: VaultItemDraft) {
     title: draft.title.trim(),
     description: draft.description.trim() || null,
     organisation_name: draft.organisationName.trim() || null,
-    start_date: withPeriod ? toDate(draft.startMonth) : null,
-    end_date: withPeriod ? toDate(draft.endMonth) : null,
-    issued_on: withPeriod ? null : toDate(draft.issuedMonth),
+    ...(draft.organisationLocation === undefined ? {} : { organisation_location: draft.organisationLocation.trim() || null }),
+    start_date: withPeriod ? toDate(draft.startMonth, draft.days?.start) : null,
+    end_date: withPeriod ? toDate(draft.endMonth, draft.days?.end) : null,
+    issued_on: withPeriod ? null : toDate(draft.issuedMonth, draft.days?.issued),
     // Started and not ended: something you still do ("nov 2025 - nu").
     is_current: withPeriod && Boolean(draft.startMonth) && !draft.endMonth,
   };

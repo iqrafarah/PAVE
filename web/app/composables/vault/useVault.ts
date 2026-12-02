@@ -10,6 +10,7 @@ import type {
   VaultShelf,
   VaultSkillSuggestion,
 } from '~/types/vault';
+import type { VaultValidationRequest } from '~/types/verification';
 
 const BUCKET = 'pave-vault';
 // A link to a logo or cover lasts an hour; the vault is read again after every change and on every visit.
@@ -19,6 +20,8 @@ const EXAMPLE_FOLDERS_KEY = 'pave-vault-example-folders-made';
 // Pinned folders while the database cannot keep them yet (before migration 20261119120000): folder id → when pinned.
 const PINNED_FOLDERS_KEY = 'pave-vault-pinned-folders';
 const ITEM_SELECT = '*,vault_item_skills(name,status),vault_item_files(*)';
+const REQUEST_SELECT = 'vault_validation_requests(status,organization_id,location_id,organisation_name,requested_at,response)';
+const REQUEST_STATUSES: VaultValidationRequest['status'][] = ['pending', 'verified', 'rejected', 'cancelled'];
 
 export type VaultLoadStatus = 'loading' | 'ready' | 'failed';
 
@@ -62,6 +65,18 @@ interface ItemRow {
   vault_item_skills: { name: string; status: string }[] | null;
   vault_item_files: { id: string; file_name: string; mime_type: string; storage_path: string; role?: string | null }[] | null;
   vault_item_folders?: { folder_id: string }[] | null;
+  // The requests to confirm it (migration 20261117180000); left out when that query fails.
+  vault_validation_requests?: RequestRow[] | null;
+}
+
+interface RequestRow {
+  status: string;
+  organization_id: string | null;
+  // Added by migration 20261124150000.
+  location_id?: string | null;
+  organisation_name: string;
+  requested_at: string;
+  response: string | null;
 }
 
 interface FolderRow {
@@ -79,6 +94,21 @@ interface ErrorLike {
   code?: string;
   message?: string;
   status?: number;
+}
+
+/** The newest request to confirm the item, as the learner may read it back (iOS VaultService.lastRequest). */
+function toLastRequest(rows: RequestRow[] | null | undefined): VaultValidationRequest | null {
+  const known = (rows ?? []).filter((row) => (REQUEST_STATUSES as string[]).includes(row.status));
+  const newest = known.sort((a, b) => b.requested_at.localeCompare(a.requested_at))[0];
+  if (!newest) return null;
+  return {
+    status: newest.status as VaultValidationRequest['status'],
+    organizationId: newest.organization_id,
+    locationId: newest.location_id ?? null,
+    organisationName: newest.organisation_name,
+    requestedAt: newest.requested_at,
+    response: newest.response,
+  };
 }
 
 /** Null for a category or status this version of the app does not know yet, as on iOS. */
@@ -101,6 +131,7 @@ function toItem(row: ItemRow): VaultItem | null {
     category: row.category as VaultItem['category'],
     title: row.title,
     description: row.description,
+    organizationId: row.organization_id ?? null,
     organisationName: row.organisation_name,
     organisationLocation: row.organisation_location,
     startDate: row.start_date,
@@ -121,6 +152,7 @@ function toItem(row: ItemRow): VaultItem | null {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     position: row.position ?? null,
+    lastRequest: toLastRequest(row.vault_validation_requests),
   };
 }
 
@@ -183,6 +215,14 @@ export function useVault() {
 
   /** The items with their folder links; before migration 20261112130000 folder_id is the only folder. */
   async function readItems() {
+    // With the requests to confirm each item; without them the vault still loads, only "Wordt geverifieerd" is missing.
+    const withRequests = await supabase
+      .from('vault_items')
+      .select(`${ITEM_SELECT},vault_item_folders(folder_id),${REQUEST_SELECT}`)
+      .order('updated_at', { ascending: false });
+    // Only a database without the requests is asked again: without a connection the next try fails the same way, and
+    // waiting for its retries only keeps the loading shapes on screen longer.
+    if (!withRequests.error || !isNotThereYet(withRequests.error)) return withRequests;
     const withFolders = await supabase
       .from('vault_items')
       .select(`${ITEM_SELECT},vault_item_folders(folder_id)`)
@@ -248,8 +288,10 @@ export function useVault() {
    * folders once, and its items go into the folder of their kind, as they showed before (iOS does the same).
    */
   async function makeExampleFoldersIfNeeded() {
-    if (state.value.folders.length || readFlag(EXAMPLE_FOLDERS_KEY)) return;
-    writeFlag(EXAMPLE_FOLDERS_KEY);
+    // Per account, as on iOS (PaveAccount.key): another account in this browser still gets its own.
+    const madeKey = `${EXAMPLE_FOLDERS_KEY}:${signedIn.value?.sub ?? ''}`;
+    if (state.value.folders.length || readFlag(madeKey) || readFlag(EXAMPLE_FOLDERS_KEY)) return;
+    writeFlag(madeKey);
     const made: VaultFolder[] = [];
     for (const example of EXAMPLE_FOLDERS) {
       const { data } = await supabase
@@ -380,7 +422,7 @@ export function useVault() {
     return id;
   }
 
-  /** The details and folders of an item. Changing a confirmed one sets it back to "Niet bevestigd" (the database does). */
+  /** The details and folders of an item. Changing a confirmed one sets it back to "Niet geverifieerd" (the database does). */
   async function saveDetails(itemId: string, draft: VaultItemDraft, folderIds: string[]) {
     const { error } = await supabase
       .from('vault_items')
@@ -409,6 +451,7 @@ export function useVault() {
       file_name: file.name.slice(0, 255),
       mime_type: mimeType,
       file_size_bytes: file.size,
+      checksum_sha256: await checksum(file),
     };
     let record = await supabase.from('vault_item_files').insert({ ...row, role });
     if (isNotThereYet(record.error)) record = await supabase.from('vault_item_files').insert(row);
@@ -428,7 +471,7 @@ export function useVault() {
 
   /** Skills you add yourself are accepted straight away; names already on the item are skipped. */
   async function addSkills(itemId: string, names: string[]) {
-    const rows = names.map((name) => ({ item_id: itemId, name: name.trim() })).filter((row) => row.name);
+    const rows = cleanedSkills(names).map((name) => ({ item_id: itemId, name }));
     if (!rows.length) return;
     const { error } = await supabase.from('vault_item_skills').upsert(rows, { ignoreDuplicates: true });
     if (error && error.code !== '23505') fail(error);
@@ -720,6 +763,29 @@ export function useVault() {
     downloadFile,
     readFile,
   };
+}
+
+/** Skills as iOS adds them (VaultSkills.cleaned): spaces tidied, at most 120 characters, each name once regardless of capitals. */
+function cleanedSkills(names: string[]) {
+  const seen = new Set<string>();
+  return names
+    .map((name) => name.split(/\s+/).filter(Boolean).join(' '))
+    .filter((name) => {
+      const key = name.toLowerCase();
+      if (!name || name.length > 120 || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
+
+/** The SHA-256 of the file in hex, as iOS records it (VaultUpload.checksum); null where the browser cannot make one. */
+async function checksum(file: File) {
+  try {
+    const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+    return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  } catch {
+    return null;
+  }
 }
 
 function readFlag(key: string) {

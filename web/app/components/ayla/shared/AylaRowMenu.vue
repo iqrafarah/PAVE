@@ -183,7 +183,7 @@ function handleFocusOut(event: FocusEvent) {
       class="flex size-7 items-center justify-center rounded-lg text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
       @click="isOpen ? close(false) : open()"
     >
-      <LayoutPaveIcon name="ellipsis" class="size-4" />
+      <PaveAssetIcon name="IconEllipsis" class="size-4" />
       <span class="sr-only">{{ label }}</span>
     </button>
     <Teleport to="body" :disabled="!floats">
@@ -211,7 +211,7 @@ function handleFocusOut(event: FocusEvent) {
             @click="choose(item, $event)"
           >
             {{ item.label }}
-            <LayoutPaveIcon v-if="item.hasSubmenu" name="chevronRight" class="size-2 text-subtle" />
+            <PaveAssetIcon v-if="item.hasSubmenu" name="IconChevronRight" class="size-2 text-subtle" />
           </button>
           <div
             v-if="item.hasSubmenu && submenuFor === item.id"

@@ -34,6 +34,9 @@ final class AylaChatModel {
     private(set) var context: AylaRequest.Context?
     /// A practice interview for this vacancy is going on: every question goes along with it until it stops.
     private(set) var practice: Vacancy?
+    /// A practice that just ended, from which entry it began: its report can be made.
+    private(set) var finishedPractice: (vacancy: Vacancy, from: Int)?
+    @ObservationIgnored private var practiceStart = 0
     /// A button on a vacancy: the next question goes along with this, once.
     @ObservationIgnored private var nextTask: AylaRequest.Context?
     /// The question that ends the practice is still sent as part of it, so Ayla sums it up.
@@ -261,6 +264,11 @@ final class AylaChatModel {
     }
 
     /// The user's question that an answer is about.
+    /// Whether one of your last few messages says this, such as wanting to start over with a new plan.
+    func asked(matching words: Regex<Substring>) -> Bool {
+        entries.reversed().filter { $0.role == .user }.prefix(3).contains { $0.text.firstMatch(of: words) != nil }
+    }
+
     private func askedText(before entry: Entry) -> String {
         guard let index = entries.firstIndex(where: { $0.id == entry.id }), index > 0, entries[index - 1].role == .user else { return "" }
         return entries[index - 1].text
@@ -406,6 +414,9 @@ final class AylaChatModel {
     /// The answer while it is written. The words grow in a message of their own, which becomes the real answer once
     /// it is complete.
     private func stream(_ turn: Turn) async {
+        // Leaving PAVE while she answers: iOS gives some time, enough for most answers and searches to finish.
+        let time = BackgroundTime()
+        defer { time.end() }
         if let removal {
             self.removal = nil
             guard await removal.value else {
@@ -549,6 +560,17 @@ final class AylaChatModel {
     /// conversation starts it (so she says her answer) by asking with `followUpText`.
     /// `otherwise`: what the app says itself when she cannot be reached for that round, so a step that failed is
     /// never left unsaid.
+    /// The files of evidence you let her read, for her next round only; they are not kept.
+    private var evidenceFiles: [AylaAttachment] = []
+    /// Evidence whose files you let her read in this conversation, by title, so she does not ask again.
+    private(set) var readFileTitles: [String] = []
+
+    /// You said Ja to her reading the files of this evidence: they go along with her next round.
+    func letRead(_ files: [AylaAttachment], of title: String) {
+        evidenceFiles = Array(files.prefix(AylaAttachment.maxCount))
+        if !readFileTitles.contains(title) { readFileTitles.append(title) }
+    }
+
     func continueAfter(_ results: [AylaRequest.ActionResult], spoken: Bool, otherwise: String?) {
         guard canContinue, !results.isEmpty, !isAnswering else {
             if let otherwise { say(otherwise) }
@@ -570,15 +592,24 @@ final class AylaChatModel {
         followUpRounds += 1
         phase = .thinking
         activity = .continuing
+        let files = evidenceFiles
+        evidenceFiles = []
         let request = AylaRequest(
             conversationId: conversationID, text: Self.followUpText, device: .phone, input: input, context: context,
-            app: appState?(), results: results
+            attachments: files, app: appState?(), results: results
         )
         return Turn(service: service, request: request, text: Self.followUpText, files: [], isFollowUp: true)
     }
     /// The actions of her newest answer, for the screen to carry out. What needs your Ja first is not in here.
     private(set) var actionRequest: ActionRequest?
     private var confirmedActionReplies: Set<String> = []
+
+    /// The actions to carry out now, handed over once: coming back to the chat later never runs them again (it opened
+    /// a plan over and over when "Verder met Ayla" brought you back to the chat that opened it).
+    func takeActionRequest() -> ActionRequest? {
+        defer { actionRequest = nil }
+        return actionRequest
+    }
 
     private func requestActions(of reply: AylaReply) {
         guard let actions = reply.actions, !actions.isEmpty, !actions.contains(where: \.needsConfirmation) else { return }
@@ -798,6 +829,8 @@ final class AylaChatModel {
             return task == .gaps ? AylaMessages.vacancyGapsQuestion(first) : AylaMessages.vacancyPrepareQuestion(first)
         case .interview:
             practice = first
+            practiceStart = entries.count
+            finishedPractice = nil
             endsPractice = false
             return AylaMessages.vacancyPracticeQuestion(first)
         }
@@ -810,9 +843,18 @@ final class AylaChatModel {
         return AylaMessages.practiceStopQuestion
     }
 
+    /// The practice that ended, as turns for its report.
+    func finishedPracticeTurns() -> [(fromUser: Bool, text: String)] {
+        guard let start = finishedPractice?.from, start < entries.count else { return [] }
+        return entries[start...].map { ($0.role == .user, $0.text) }.filter { !$0.text.isEmpty }
+    }
+
+    func forgetFinishedPractice() { finishedPractice = nil }
+
     /// Ends the practice at once, such as when the conversation changes.
     func endPractice() {
         practice = nil
+        finishedPractice = nil
         endsPractice = false
         nextTask = nil
     }
@@ -826,6 +868,7 @@ final class AylaChatModel {
         guard let practice else { return context }
         let sent = AylaRequest.Context(screen: .vacancies, itemIds: context?.itemIds, vacancy: .init(practice), task: .interview)
         if endsPractice || AylaMessages.endsPractice(text) {
+            finishedPractice = (practice, practiceStart)
             self.practice = nil
             endsPractice = false
         }
@@ -872,6 +915,8 @@ final class AylaChatModel {
         openProject = nil
         newChatProject = project
         newChatPlan = planID.map { ($0, stepID) }
+        readFileTitles = []
+        evidenceFiles = []
         clearContext()
         endPractice()
         entries = []
@@ -894,9 +939,20 @@ final class AylaChatModel {
         pendingFiles.save(sentUploads, for: conversationID)
     }
 
+    /// Back in PAVE after her answer broke off in the background: what the server kept takes the place of the error.
+    func reloadIfInterrupted() async {
+        guard case .failed = phase, !isAnswering, let id = conversationID, entries.last?.role == .user, let service else { return }
+        guard let stored = try? await service.messages(in: id), stored.last?.role == .ayla else { return }
+        let conversation = currentConversation ?? AylaConversation(id: id, title: "", updatedAt: .now)
+        phase = .idle
+        await open(conversation)
+    }
+
     func open(_ conversation: AylaConversation) async {
         openProject = nil
         newChatPlan = nil
+        readFileTitles = []
+        evidenceFiles = []
         guard let service, !isAnswering else { return }
         clearContext()
         endPractice()
@@ -1472,5 +1528,23 @@ final class AylaChatModel {
         case .conversationNotFound: AylaMessages.conversationGone
         case .unavailable, .notSetUp: AylaMessages.unavailable
         }
+    }
+}
+
+/// A little time from iOS after you leave PAVE, so an answer that is still coming in can finish.
+@MainActor
+private final class BackgroundTime {
+    private var id = UIBackgroundTaskIdentifier.invalid
+
+    init() {
+        id = UIApplication.shared.beginBackgroundTask(withName: "Ayla antwoordt") { [weak self] in
+            MainActor.assumeIsolated { self?.end() }
+        }
+    }
+
+    func end() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
     }
 }

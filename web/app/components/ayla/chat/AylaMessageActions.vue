@@ -55,7 +55,7 @@ onBeforeUnmount(() => clearTimeout(copiedTimer));
       :title="isCopied ? AYLA_COPIED : AYLA_COPY_LABEL"
       @click="copyText"
     >
-      <LayoutIcon :name="isCopied ? 'check' : 'copy'" class="size-4" />
+      <PaveAssetIcon :name="isCopied ? 'IconCheckCircleSolid' : 'IconDocumentDuplicate'" class="size-4" />
       <span class="sr-only">{{ isCopied ? AYLA_COPIED : AYLA_COPY_LABEL }}</span>
     </button>
     <button
@@ -66,7 +66,7 @@ onBeforeUnmount(() => clearTimeout(copiedTimer));
       :title="isReading ? READ_ALOUD_STOP : READ_ALOUD"
       @click="readAloud.toggle(readAloudId, text)"
     >
-      <LayoutPaveIcon :name="isReading ? 'stop' : 'speakerWave'" class="size-4" />
+      <PaveAssetIcon :name="isReading ? 'IconStop' : 'IconSpeakerWave'" class="size-4" />
       <span class="sr-only">{{ isReading ? READ_ALOUD_STOP : READ_ALOUD }}</span>
     </button>
     <button
@@ -76,7 +76,7 @@ onBeforeUnmount(() => clearTimeout(copiedTimer));
       :title="AYLA_NEW_ANSWER_LABEL"
       @click="emit('answerAgain')"
     >
-      <LayoutIcon name="redo" class="size-4" />
+      <PaveAssetIcon name="IconArrowPath" class="size-4" />
       <span class="sr-only">{{ AYLA_NEW_ANSWER_LABEL }}</span>
     </button>
     <button
@@ -86,7 +86,7 @@ onBeforeUnmount(() => clearTimeout(copiedTimer));
       :title="AYLA_EDIT_QUESTION_LABEL"
       @click="emit('editQuestion')"
     >
-      <LayoutIcon name="pencil" class="size-4" />
+      <PaveAssetIcon name="IconPencil" class="size-4" />
       <span class="sr-only">{{ AYLA_EDIT_QUESTION_LABEL }}</span>
     </button>
     <span v-if="isCopied" role="status" class="sr-only">{{ AYLA_COPIED }}</span>

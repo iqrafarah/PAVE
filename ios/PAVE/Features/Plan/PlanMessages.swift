@@ -1,7 +1,28 @@
+import Foundation
 import PAVECore
 
 /// The words of the plans, the same as in docs/ui-teksten.md.
 enum PlanMessages {
+    static let folded = "Ingeklapt"
+    static let unfolded = "Uitgeklapt"
+    /// Under a step: its deadline and the evidence that shows it, such as "Voor 15 dec. · 1 bewijsstuk".
+    static func stepExtras(_ step: PavePlanStep) -> String? {
+        var parts: [String] = []
+        if let due = step.due.flatMap(VaultDay.init), let date = Calendar.current.date(from: DateComponents(year: due.year, month: due.month, day: due.day)) {
+            parts.append("Voor \(date.formatted(.dateTime.day().month(.abbreviated).locale(PaveLanguageStore.current.locale)))".translated)
+        }
+        let count = step.evidenceIDs.count
+        if count > 0 { parts.append((count == 1 ? "1 bewijsstuk" : "\(count) bewijsstukken").translated) }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// A deadline that passed on a step that is not done.
+    static func isOverdue(_ step: PavePlanStep, now: Date = .now) -> Bool {
+        guard step.status != .done, step.status != .skipped, let due = step.due.flatMap(VaultDay.init),
+              let date = Calendar.current.date(from: DateComponents(year: due.year, month: due.month, day: due.day + 1)) else { return false }
+        return date < now
+    }
+
     static let title = "Plan"
     static let emptyTitle = "Je hebt nog geen plan"
     static let emptyMessage = "Maak een plan voor een doel waar je naartoe wilt werken. Ayla helpt je stap voor stap."
@@ -62,6 +83,25 @@ enum PlanMessages {
     static let openApplication = "Open cv en brief"
     static let practiseTalk = "Oefen het gesprek met Ayla"
     static let project = "Project"
+    static let compassTitle = "Wat werkgevers vragen"
+    static func compassIntro(_ count: Int) -> String { "Over \(count == 1 ? "de vacature" : "de \(count) vacatures") die je vond, bewaarde of waarop je solliciteert: wat ze vragen, wat je al kunt laten zien en wat je nog mist." }
+    static let compassNext = "Hier haal je het meest uit"
+    static func compassAskedIn(_ count: Int, of total: Int) -> String { "Gevraagd in \(count) van de \(total) vacatures, en nog niet in je kluis." }
+    static func compassCount(_ count: Int, of total: Int) -> String { "\(count) van \(total)" }
+    static let compassMissing = "Wat je nog mist"
+    static let compassHave = "Wat je al kunt laten zien"
+    static let compassMatchedOnly = "Past volgens de vacature; zet er bewijs van in je kluis."
+    static func compassProof(_ titles: [String], verified: Bool) -> String { (verified ? "Geverifieerd: " : "Bewijs: ") + titles.prefix(2).joined(separator: ", ") }
+    static let compassToPlan = "Zet in een plan"
+    static let compassAdded = "In je plan"
+    static let compassNewPlan = "Nieuw plan"
+    static let compassAsk = "Vraag Ayla"
+    static func compassStep(_ skill: String) -> String { String("Werk aan \(skill)".prefix(80)) }
+    static func compassStepSummary(_ count: Int) -> String { count == 1 ? "Een vacature die je bekeek vraagt hierom." : "\(count) vacatures die je bekeek vragen hierom." }
+    static let compassEmptyTitle = "Nog geen vacatures"
+    static let compassEmpty = "Zoek of bewaar vacatures met Ayla. Dan zie je hier wat ze vragen en wat je nog mist."
+    static func compassCardHint(_ skill: String, count: Int, of total: Int) -> String { "Meest gevraagd wat je mist: \(skill) (\(count) van \(total))" }
+    static let compassCardAllSet = "Wat de vacatures vragen en wat je al kunt laten zien"
     static let noProject = "Geen project"
     static let linkProject = "Koppel aan een project"
     static let linkProjectHint = "De gesprekken van dit plan komen dan in dat project en gebruiken de instructies en bronnen ervan."
@@ -93,10 +133,24 @@ enum PlanMessages {
     static let noPlanForChat = "Geen plan"
 
     static func inPlan(_ name: String) -> String {
-        "Nu: \(name)"
+        PaveTranslator.format("Nu: %@", name)
     }
     static let finished = "Klaar! Je hebt alle stappen afgerond."
     static let stepFinished = "Stap afgerond"
+    static let suggestionTitle = "Klaar met deze stap?"
+    static let notYet = "Nog niet"
+    static let editTitle = "Zo haal je je doel beter"
+    static let editApply = "Pas plan aan"
+    static let editDone = "Plan aangepast"
+    static let editAdd = "Nieuwe stap"
+    static let editRemove = "Kan weg"
+    static let editMove = "Verplaatsen"
+    static let editAtStart = "aan het begin"
+    static func editAfter(_ title: String) -> String { PaveTranslator.format("na %@", title) }
+    static let reviewPlan = "Laat Ayla nakijken"
+    static let reviewPrompt = "Kijk mijn plan na: haal ik zo mijn doel? Stel voor wat erbij moet of weg kan."
+    static func nextStepIs(_ title: String) -> String { "Volgende stap: \(title)" }
+    static func fromPlan(_ name: String) -> String { "Uit je plan \(name)" }
 
     static let conversations = "Gesprekken met Ayla"
     static let noConversations = "Nog geen gesprekken in dit plan."

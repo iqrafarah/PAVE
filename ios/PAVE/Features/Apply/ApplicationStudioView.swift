@@ -87,6 +87,8 @@ struct ApplicationStudioView: View {
             }
         }
         .background(Color.canvas)
+        // Knopmodus: CV or letter as you swipe, the application's actions; a press shares it.
+        .cameraControlMenus("application", menus: cameraMenus, press: shares == nil || !(model.stage == .hub || model.stage == .editor) ? nil : { share(model.hasLetter ? [.cv, .letter] : [.cv]) }, pressTitle: ApplyMessages.share.lowercased())
         .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: model.stage)
         .sheet(item: $exported) { VaultShareSheet(urls: [$0.url]) }
         .sheet(item: $sharing, onDismiss: sharingClosed) { request in
@@ -399,6 +401,32 @@ struct ApplicationStudioView: View {
         }
         .presentationDetents([.medium, .large])
         .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+    }
+
+    private var cameraMenus: [CameraMenu] {
+        guard model.stage == .hub || model.stage == .editor else { return [] }
+        var menus: [CameraMenu] = []
+        if model.stage == .editor {
+            let kinds = ApplicationDocumentKind.allCases
+            menus.append(CameraMenu(
+                id: "application-document", title: "Document", symbol: "doc.richtext",
+                items: kinds.map { $0 == .cv ? ApplyMessages.cv : ApplyMessages.letter }, selected: kinds.firstIndex(of: model.document) ?? 0,
+                onSwipe: { index in if kinds.indices.contains(index) { model.document = kinds[index] } }
+            ))
+        }
+        var actions: [(String, () -> Void)] = []
+        if shares != nil { actions.append((ApplyMessages.share, { share(model.hasLetter ? [.cv, .letter] : [.cv]) })) }
+        if model.stage == .editor {
+            actions.append((ApplyMessages.design, { showsDesign = true }))
+            actions.append(("Overzicht", { model.showOverview() }))
+        }
+        actions.append((ApplyMessages.markSent, { asksSent = true }))
+        menus.append(CameraMenu(
+            id: "application-actions", title: model.draft.vacancy.company, symbol: "briefcase", items: actions.map(\.0),
+            onPress: { index in if actions.indices.contains(index) { actions[index].1() } },
+            pressTitle: "doen"
+        ))
+        return menus
     }
 
     /// Where a new application is: the same steps as adding evidence to the vault.

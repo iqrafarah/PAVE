@@ -56,6 +56,9 @@ onMounted(async () => {
   if (lock.state.value.status === 'idle') await lock.load();
   load();
 });
+
+// A locked chat counts as on screen once it is unlocked.
+useOpenChatPresence(() => (isGated.value ? null : conversationId.value));
 </script>
 
 <template>
@@ -68,7 +71,7 @@ onMounted(async () => {
           class="flex items-center gap-2 rounded-pill border border-line px-4 py-2 text-sm font-medium text-heading hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand"
           @click="unlock"
         >
-          <LayoutPaveIcon name="lockOpen" class="size-4 text-brand" />
+          <PaveAssetIcon name="IconLockOpenSolid" class="size-4 text-brand" />
           {{ AYLA_UNLOCK_CHAT }}
         </button>
       </template>

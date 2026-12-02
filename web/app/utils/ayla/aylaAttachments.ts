@@ -2,12 +2,13 @@ import { toRaw } from 'vue';
 import type { AylaAttachment } from '~/types/ayla';
 import { AYLA_FILE_EMPTY, AYLA_FILE_TOO_LONG, AYLA_FILE_TYPE_UNSUPPORTED } from './aylaMessages';
 import { isPdf, readPdf, readPhoto } from '~/utils/vault/vaultSkillsMaterial';
+import { isWord, wordText } from '~/utils/vault/vaultWordText';
 
 export const MAX_ATTACHMENTS = 5;
 export const MAX_ATTACHMENT_IMAGES = 4;
 export const MAX_ATTACHMENT_LENGTH = 20000;
 export const MAX_ATTACHMENT_NAME_LENGTH = 200;
-export const READABLE_FILE_EXTENSIONS = ['.txt', '.md', '.csv', '.pdf'];
+export const READABLE_FILE_EXTENSIONS = ['.txt', '.md', '.csv', '.pdf', '.docx'];
 export const IMAGE_FILE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
 export const ATTACHMENT_ACCEPT = [...READABLE_FILE_EXTENSIONS, ...IMAGE_FILE_EXTENSIONS].join(',');
 export const PHOTO_ACCEPT = 'image/*';
@@ -58,6 +59,8 @@ export async function readAttachment(
     if (!photo) return { attachment: null, error: AYLA_FILE_TYPE_UNSUPPORTED };
     image = photo;
     text = PHOTO_WITHOUT_TEXT;
+  } else if (isWord(file)) {
+    text = (await wordText(await file.arrayBuffer()))?.trim() ?? '';
   } else if (hasExtension(file.name, READABLE_FILE_EXTENSIONS) || file.type.startsWith('text/')) {
     text = (await file.text()).trim();
   } else {

@@ -196,7 +196,8 @@ public struct ProfileShare: Identifiable, Equatable, Sendable {
 
     /// "Sanne de Vries (Kade Consultancy)".
     public var recipient: String {
-        guard let organisation = recipientOrganisation, !organisation.isEmpty else { return recipientName }
+        guard let organisation = recipientOrganisation, !organisation.isEmpty,
+              organisation.caseInsensitiveCompare(recipientName) != .orderedSame else { return recipientName }
         return "\(recipientName) (\(organisation))"
     }
 
