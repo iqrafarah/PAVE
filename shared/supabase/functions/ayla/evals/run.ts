@@ -1,7 +1,8 @@
 // Runs Ayla's real brain against the real models for a set of everyday situations and checks what comes back.
 // The unit tests use made-up model answers; this shows what the model really does with the prompt.
 //
-//   OPENROUTER_API_KEY=... node evals/run.ts            (or put the key in shared/supabase/functions/.env)
+//   OPENROUTER_API_KEY=... node evals/run.ts            (or put the key in shared/supabase/functions/.env, with
+//                                                      FONTYS_API_KEY and FONTYS_BASE_URL for the school's models)
 //   node evals/run.ts --only vacatures --verbose      (--raw also shows what each model call wrote)
 //
 // Nothing here touches Supabase, Jooble or a real account: the vault, the memory and the vacancies are made up.
@@ -13,15 +14,23 @@ import { MODEL_OUTPUT_SCHEMA } from '../prompt.ts'
 import type { AllowedVault } from '../vault.ts'
 import type { FoundVacancy } from '../vacancies.ts'
 
-function key(): string | undefined {
-  if (process.env.OPENROUTER_API_KEY) return process.env.OPENROUTER_API_KEY
+/** A setting from the environment, or else from shared/supabase/functions/.env (not in git). */
+function fromEnv(name: string): string | undefined {
+  if (process.env[name]) return process.env[name]
   for (const path of [new URL('../../.env', import.meta.url), new URL('./.env', import.meta.url)]) {
     try {
-      const line = readFileSync(path, 'utf8').split('\n').find((l) => l.startsWith('OPENROUTER_API_KEY='))
-      if (line) return line.slice('OPENROUTER_API_KEY='.length).trim().replace(/^["']|["']$/g, '')
+      const line = readFileSync(path, 'utf8').split('\n').find((l) => l.startsWith(`${name}=`))
+      if (line) return line.slice(name.length + 1).trim().replace(/^["']|["']$/g, '')
     } catch { /* no such file */ }
   }
   return undefined
+}
+
+const key = () => fromEnv('OPENROUTER_API_KEY')
+// The school's gateway for Mistral Large and Medium, when its key is there; openrouter.ts reads these from the environment.
+for (const name of ['FONTYS_API_KEY', 'FONTYS_BASE_URL']) {
+  const value = fromEnv(name)
+  if (value) process.env[name] = value
 }
 
 const vault: AllowedVault = {

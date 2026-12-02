@@ -332,6 +332,9 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
   if (goOnWith) {
     const others = Array.isArray(output.actions) ? (output.actions as Record<string, unknown>[]).filter((action) => !['openPlan', 'workOnPlan'].includes(String(action?.do))) : []
     output = { ...output, vacancySearch: null, educationSearch: null, webLookup: null, newPlan: null, actions: [...others, { do: 'workOnPlan', target: goOnWith }] }
+    // She names the step of now, which some models leave out.
+    const step = planForWish(goOnWith, request.app?.plans)?.step
+    if (step && !String(output.text ?? '').toLocaleLowerCase('nl').includes(step.toLocaleLowerCase('nl'))) output = { ...output, text: goOnText(goOnWith, step) }
   }
   // The answer to that question, yes, no or items picked: she offers the ways on and does not search yet.
   const answersLook = !wish && (saysYes(request.text) || saysNo(request.text) || !!request.context?.itemIds?.length)
@@ -1607,6 +1610,11 @@ export function wishPlanText(plan: { name: string; step: string | null }): strin
   return plan.step
     ? `Wat mooi. Je hebt daar al een plan voor: ${plan.name}. De stap van nu is "${plan.step}". Zullen we daarmee verder, of eerst opleidingen of vacatures zoeken?`
     : `Wat mooi. Je hebt daar al een plan voor: ${plan.name}. Zullen we daarmee verder, of eerst opleidingen of vacatures zoeken?`
+}
+
+/** Her answer when the user goes on with that plan: the plan joins the chat, and the step of now. */
+export function goOnText(plan: string, step: string): string {
+  return `Goed, we gaan verder met ${plan}. De stap van nu is "${step}".`
 }
 
 /** The plan she offered to go on with, when the user chose "Verder met mijn plan" right after that offer. */
