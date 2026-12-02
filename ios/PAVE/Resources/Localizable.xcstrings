@@ -474,6 +474,23 @@
         }
       }
     },
+    "%@ doet mee aan het gesprek": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ joined the conversation"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a drenta e kombersashon"
+          }
+        }
+      }
+    },
     "%@ door %@": {
       "extractionState": "manual",
       "localizations": {
@@ -623,6 +640,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ verifiká"
+          }
+        }
+      }
+    },
+    "%@ heeft %@ toegevoegd": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ added %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a agregá %@"
           }
         }
       }
@@ -1082,6 +1116,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ ku archivo"
+          }
+        }
+      }
+    },
+    "%@ niet toevoegen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't add %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No agregá %@"
           }
         }
       }
@@ -2098,6 +2149,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "(sigui)"
+          }
+        }
+      }
+    },
+    "+ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ %@"
           }
         }
       }
@@ -6878,6 +6946,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kargando mensahe"
+          }
+        }
+      }
+    },
+    "Berichten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messages"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensahenan"
           }
         }
       }
@@ -13563,6 +13648,23 @@
         }
       }
     },
+    "E-mails van mensen die je kent staan hier. Begin een gesprek met de plus.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emails from people you know appear here. Start a conversation with the plus."
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-mailnan di hende ku bo konosé ta aki. Kuminsá un kòmbersashon ku e plus."
+          }
+        }
+      }
+    },
     "E-mails van mensen die je kent staan hier. Begin een gesprek via ⋯ › Nieuw bericht.": {
       "extractionState": "manual",
       "localizations": {
@@ -14209,6 +14311,23 @@
         }
       }
     },
+    "Eerdere berichten meesturen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include earlier messages"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manda mensahenan anterior huntu"
+          }
+        }
+      }
+    },
     "Eerste keer instellen": {
       "extractionState": "manual",
       "localizations": {
@@ -14532,19 +14651,19 @@
         }
       }
     },
-    "Er is nog geen e-mail gekoppeld. Dat doe je bij Meldingen, onder de drie puntjes.": {
+    "Er is nog geen e-mail gekoppeld. Dat doe je bij Berichten in het menu.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No email is connected yet. You do that in Notifications, under the three dots."
+            "value": "No email is connected yet. You can do that under Messages in the menu."
           }
         },
         "pap": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ainda no tin e-mail konektá. Bo ta hasi esei na Notifikashonnan, bou di e tres puntonan."
+            "value": "Ainda no tin e-mail konektá. Bo ta hasi esei na Mensahenan den e menu."
           }
         }
       }
@@ -15922,6 +16041,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "No tin aparato den e demo"
+          }
+        }
+      }
+    },
+    "Geen berichten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No messages"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No tin mensahe"
           }
         }
       }
@@ -18579,6 +18715,23 @@
         }
       }
     },
+    "Iemand toevoegen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add someone"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agregá un hende"
+          }
+        }
+      }
+    },
     "Iets in de app doen": {
       "extractionState": "manual",
       "localizations": {
@@ -21163,6 +21316,23 @@
         }
       }
     },
+    "Je e-mail in PAVE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your email in PAVE"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bo e-mail den PAVE"
+          }
+        }
+      }
+    },
     "Je e-mail kon niet worden opgehaald. Controleer je internetverbinding en probeer opnieuw.": {
       "extractionState": "manual",
       "localizations": {
@@ -23288,6 +23458,23 @@
         }
       }
     },
+    "Jij hebt %@ toegevoegd": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You added %@"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bo a agregá %@"
+          }
+        }
+      }
+    },
     "Jij: %@": {
       "extractionState": "manual",
       "localizations": {
@@ -24866,6 +25053,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Konektá promé un Apple Watch ku e iPhone aki den e app di Watch."
+          }
+        }
+      }
+    },
+    "Koppel iCloud Mail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect iCloud Mail"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konektá iCloud Mail"
           }
         }
       }
@@ -31139,6 +31343,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Habri %@"
+          }
+        }
+      }
+    },
+    "Open Berichten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Messages"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habri Mensahenan"
           }
         }
       }
@@ -44812,6 +45033,23 @@
         }
       }
     },
+    "Ze krijgen je volgende antwoord in Cc en zitten daarna in het gesprek.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They get your next reply in Cc and are part of the conversation from then on."
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nan ta risibí bo siguiente kontesta den Cc i despues nan ta den e kòmbersashon."
+          }
+        }
+      }
+    },
     "Ze kunnen je %@ bewijsstukken en de bestanden inzien, twee weken lang. Stoppen kan altijd bij Profiel.": {
       "extractionState": "manual",
       "localizations": {
@@ -45543,6 +45781,23 @@
         }
       }
     },
+    "Zo kunnen de mensen die je toevoegt teruglezen waar het over ging.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So the people you add can read back what it was about."
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asina e hendenan ku bo agregá por lesa di kiko e tabata trata."
+          }
+        }
+      }
+    },
     "Zo opent je kluis. In de kluis kun je even wisselen; de volgende keer opent hij weer zo.": {
       "extractionState": "manual",
       "localizations": {
@@ -45760,6 +46015,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Buska algun direkshon ku ta atraé bo."
+          }
+        }
+      }
+    },
+    "Zoek in berichten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search messages"
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buska den mensahenan"
           }
         }
       }
@@ -46695,6 +46967,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "iCloud Mail ta funshoná solamente ku un adrès @icloud.com, @me.com òf @mac.com. Bo adrès normal di drenta na Apple no ta funshoná aki si e ta di un otro proveedor."
+          }
+        }
+      }
+    },
+    "iCloud kan je bericht nu even niet versturen. Probeer het over een paar minuten opnieuw.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud can't send your message right now. Try again in a few minutes."
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud no por manda bo mensahe awor aki. Purba di nobo den un par di minüt."
+          }
+        }
+      }
+    },
+    "iCloud kon je bericht niet versturen: er is te weinig opslag. Kijk of je iCloud vol is (Instellingen › je naam › iCloud). Is er genoeg ruimte, probeer het dan over een paar minuten opnieuw.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud couldn't send your message: there isn't enough storage. Check whether your iCloud is full (Settings › your name › iCloud). If there's enough space, try again in a few minutes."
+          }
+        },
+        "pap": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud no por a manda bo mensahe: no tin sufisiente espasio. Wak si bo iCloud ta yen (Konfigurashon › bo nòmber › iCloud). Si tin sufisiente espasio, purba di nobo den un par di minüt."
           }
         }
       }

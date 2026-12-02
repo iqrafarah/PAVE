@@ -76,9 +76,14 @@ struct MainView: View {
         _plans = State(initialValue: PlanModel(service: planService, liveActivity: PlanActivityController()))
     }
 
-    /// Meldingen, e-mail conversations and invitations you have not read: the bell and the app icon.
+    /// Meldingen, e-mail conversations and invitations you have not read: the app icon.
     private var unreadCount: Int {
-        notificationsModel.unreadCount + emailModel.unreadCount
+        unreadMeldingen + emailModel.unreadCount
+    }
+
+    /// Meldingen and invitations you have not read: the bell. Unread e-mail shows at Berichten in the menu.
+    private var unreadMeldingen: Int {
+        notificationsModel.unreadCount
             + invitations.filter { $0.progress.invitation?.isRead == false }.count
             // Invitations from the fair wait for an answer in Meldingen too.
             + (sharing.fairApplications?.filter(\.awaitsAnswer).count ?? 0)
@@ -86,11 +91,14 @@ struct MainView: View {
 
     private var currentBanner: PaveNotification? { notificationsModel.banner ?? emailModel.banner }
 
-    /// The banner that may show here: in Meldingen the list shows what is new; inside an e-mail conversation, mail for
-    /// another one still gets its banner, as in Messages.
+    /// The banner that may show here: in Meldingen and Berichten the list shows what is new; inside an e-mail
+    /// conversation, mail for another one still gets its banner, as in Messages.
     private var visibleBanner: PaveNotification? {
         guard let banner = currentBanner else { return nil }
-        return destination != .notifications || (banner.kind == .email && emailModel.openThreadID != nil) ? banner : nil
+        if banner.kind == .email {
+            return destination != .messages || emailModel.openThreadID != nil ? banner : nil
+        }
+        return destination != .notifications ? banner : nil
     }
 
     private var topSlot: PaveTopSlot { .shared }
@@ -107,7 +115,7 @@ struct MainView: View {
                 // A message opens its conversation, not just the list.
                 emailModel.threadToOpen = banner.emailThreadID
                 dismissBanners()
-                open(.notifications)
+                open(banner.kind == .email ? .messages : .notifications)
                 isMenuOpen = false
             } onDismiss: {
                 dismissBanners()
@@ -189,7 +197,8 @@ struct MainView: View {
         .environment(memory)
         .environment(plans)
         .environment(cameraControl)
-        .environment(\.unreadNotifications, unreadCount)
+        .environment(\.unreadNotifications, unreadMeldingen)
+        .environment(\.unreadMessages, emailModel.unreadCount)
         .environment(emailModel)
         .task(id: destination) { invitations = Self.arrivedInvitations() }
         // A container that is always there, so the card's insertion and removal have something to animate in.
@@ -409,12 +418,14 @@ struct MainView: View {
         }
         if appState.opensNotifications {
             appState.opensNotifications = false
+            isMenuOpen = false
             if let threadID = appState.emailThreadToOpen {
                 appState.emailThreadToOpen = nil
                 emailModel.threadToOpen = threadID
+                open(.messages)
+            } else {
+                open(.notifications)
             }
-            isMenuOpen = false
-            open(.notifications)
         }
     }
 
@@ -620,33 +631,17 @@ struct MainView: View {
             NotificationsScreen(
                 onShowMenu: onShowMenu,
                 audience: notificationsModel.audience,
-                notifications: notificationsModel.notifications + emailModel.notifications + emailModel.deletedNotifications,
+                notifications: notificationsModel.notifications,
                 loadError: notificationsModel.problem,
-                onRefresh: {
-                    async let meldingen: Void = notificationsModel.refresh()
-                    async let mail: Void = emailModel.refresh()
-                    _ = await (meldingen, mail)
-                },
-                onMarkRead: { id in
-                    if let thread = EmailModel.threadID(fromNotification: id) {
-                        await emailModel.markRead(thread)
-                    } else {
-                        await notificationsModel.markRead(id)
-                    }
-                },
-                onMarkAllRead: {
-                    await notificationsModel.markAllRead()
-                    await emailModel.markAllRead()
-                },
+                onRefresh: { await notificationsModel.refresh() },
+                onMarkRead: { await notificationsModel.markRead($0) },
+                onMarkAllRead: { await notificationsModel.markAllRead() },
                 onOpenConversation: openNotificationConversation,
                 onOpenVerifiedEvidence: openNotificationEvidence,
                 onLoadReview: { await notificationsModel.review($0) },
                 onResolveRequest: { await notificationsModel.resolve($0, action: $1, response: $2) },
                 onDelete: { await notificationsModel.delete($0) },
-                onRestore: { id in
-                    if let thread = EmailModel.threadID(fromNotification: id) { return await emailModel.restore(thread) }
-                    return await notificationsModel.restore(id)
-                },
+                onRestore: { await notificationsModel.restore($0) },
                 invitations: invitations,
                 onOpenApplication: { vacancy in
                     model.request(.application(vacancy))
@@ -654,8 +649,11 @@ struct MainView: View {
                 }
             )
             .environment(vault)
-            // The PIN for locked e-mail, and Ayla's help with a mail.
-            .environment(model)
+        case .messages:
+            MessagesScreen(onShowMenu: onShowMenu)
+                .environment(vault)
+                // The PIN for locked e-mail, and Ayla's help with a mail.
+                .environment(model)
         }
     }
 

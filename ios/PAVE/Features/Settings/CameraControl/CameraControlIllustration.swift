@@ -25,6 +25,7 @@ extension MainDestination {
         case .vacancies: .iconBriefcaseSolid
         case .plan: .iconMapSolid
         case .profile: .iconUserSolid
+        case .messages: .iconEnvelopeSolid
         case .notifications: .iconBellSolid
         case .settings: .iconSettings
         }
@@ -437,6 +438,7 @@ private struct CameraControlDrawing {
         case .profile: profile(&canvas, left: left, top: top, width: width)
         case .ayla: ayla(&canvas, left: left, top: top, width: width)
         case .vacancies: vacancies(&canvas, left: left, top: top, width: width)
+        case .messages: messages(&canvas, left: left, top: top, width: width)
         case .notifications: notifications(&canvas, left: left, top: top, width: width)
         case .settings: settings(&canvas, left: left, top: top, width: width)
         }
@@ -562,6 +564,19 @@ private struct CameraControlDrawing {
             bar(&canvas, x: rect.minX + 29, y: rect.minY + 10, width: 48, strong: true)
             bar(&canvas, x: rect.minX + 29, y: rect.minY + 19, width: 34)
             canvas.fill(Path(roundedRect: CGRect(x: rect.minX + 29, y: rect.minY + 27, width: 26, height: 7), cornerRadius: 3.5), with: .color(Color.paveAccent.opacity(0.25)))
+        }
+    }
+
+    /// The inbox: mails in cards, the unread ones with a sender in the accent colour.
+    private func messages(_ canvas: inout GraphicsContext, left: CGFloat, top: CGFloat, width: CGFloat) {
+        for index in 0..<4 {
+            let rect = CGRect(x: left, y: top + CGFloat(index) * 36, width: width, height: 31)
+            card(&canvas, rect, radius: 8)
+            let unread = index < 2
+            canvas.fill(Path(ellipseIn: CGRect(x: rect.minX + 6, y: rect.minY + 7, width: 17, height: 17)), with: .color(unread ? Color.paveAccent.opacity(0.25) : .inkMuted.opacity(0.14)))
+            bar(&canvas, x: rect.minX + 29, y: rect.minY + 10, width: [50, 58, 44, 52][index], strong: unread)
+            bar(&canvas, x: rect.minX + 29, y: rect.minY + 19, width: [64, 48, 56, 40][index])
+            if unread { canvas.fill(Path(ellipseIn: CGRect(x: rect.maxX - 11, y: rect.minY + 13, width: 5, height: 5)), with: .color(.paveAccent)) }
         }
     }
 

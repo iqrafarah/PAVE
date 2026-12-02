@@ -565,9 +565,12 @@ final class EmailModel {
 
     /// Answers `message`, or else the newest message of the conversation: to everyone on it, or with `onlySender` only
     /// to the person who wrote it. Shown at once; the next refresh brings the copy from the mailbox.
+    /// `adding` puts new people in Cc; with `withHistory` the earlier messages go along under the reply, so they can
+    /// read what the conversation was about. After that they are on it, as in a group chat.
     func reply(
         in threadID: String, text: String, attachments: [EmailOutgoingAttachment],
-        to message: EmailMessage? = nil, onlySender: Bool = false
+        to message: EmailMessage? = nil, onlySender: Bool = false,
+        adding people: [EmailAddress] = [], withHistory: Bool = false
     ) async throws {
         guard let thread = thread(threadID), let mailbox = mailboxes[thread.provider],
               let latest = message ?? thread.messages.last(where: { !$0.isFromMe }) ?? thread.latest else { return }
@@ -575,11 +578,19 @@ final class EmailModel {
         if total > EmailOutgoingAttachment.maxTotalSize, let last = attachments.last { throw EmailError.attachmentTooLarge(last.name) }
         let original = loaded[latest.id] ?? latest
         let account = mailbox.account
-        let recipients = onlySender
+        var recipients = onlySender
             ? EmailReplyRecipients(onlySenderOf: original, as: account.address)
             : EmailReplyRecipients(replyingTo: original, as: account.address)
+        // Someone you added has not answered yet, so they are only on your own last message: keep them on the reply.
+        if !onlySender, message == nil, let mine = thread.messages.last(where: \.isFromMe), mine.date > original.date {
+            recipients = recipients.adding(mine.to + mine.cc, as: account.address)
+        }
+        recipients = recipients.adding(people, as: account.address)
         guard !recipients.everyone.isEmpty else { throw EmailError.server("Er is niemand om aan te antwoorden.") }
-        let result = try await mailbox.reply(to: original, recipients: recipients, text: text, attachments: attachments)
+        let history = withHistory && !people.isEmpty ? thread.messages.map { loaded[$0.id] ?? $0 } : []
+        let result = try await mailbox.reply(
+            to: original, recipients: recipients, text: text, attachments: attachments, history: history
+        )
         let messageID = result.messageID
 
         let sent = EmailMessage(
@@ -606,6 +617,7 @@ final class EmailModel {
         update(threadID) { $0.messages.append(sent) }
         if let messageID { pendingSent[messageID] = (threadID, sent) }
         threads.sort { $0.date > $1.date }
+        knownPeople.formUnion(people.map { $0.address.lowercased() })
     }
 
     /// Starts a new conversation and returns its id, so the screen can open it.

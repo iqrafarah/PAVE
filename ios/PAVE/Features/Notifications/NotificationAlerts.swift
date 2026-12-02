@@ -24,7 +24,7 @@ enum NotificationAlerts {
     private static let seenKey = "notificationSeenIDs"
 
     /// Set by `AppState`: someone tapped a banner, so PAVE opens on Meldingen once it is unlocked; for e-mail, with the
-    /// conversation's id so it opens that conversation.
+    /// conversation's id, so it opens that conversation in Berichten.
     static var onTap: ((_ emailThreadID: String?) -> Void)?
     static let emailThreadKey = "emailThreadID"
 

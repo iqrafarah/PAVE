@@ -8,9 +8,11 @@ enum MainDestination: String, CaseIterable, Identifiable {
     case profile
     case settings
     case notifications
+    /// Your e-mail conversations with people: its own place, apart from Ayla's chats and from Meldingen.
+    case messages
 
     /// At the top of the menu. Settings open from your account, notifications from the bell.
-    static let main: [MainDestination] = [.ayla, .vault, .vacancies, .plan, .profile]
+    static let main: [MainDestination] = [.ayla, .vault, .vacancies, .plan, .messages, .profile]
 
     var id: String { rawValue }
 
@@ -23,6 +25,7 @@ enum MainDestination: String, CaseIterable, Identifiable {
         case .profile: "Profiel"
         case .settings: "Instellingen"
         case .notifications: "Meldingen"
+        case .messages: "Berichten"
         }
     }
 
@@ -35,6 +38,8 @@ enum MainDestination: String, CaseIterable, Identifiable {
         case .profile: .image(.iconPerson)
         case .settings: .image(.iconSettings)
         case .notifications: .bell
+        // A filled envelope: mail, never a speech bubble, so it is not mistaken for Ayla's chats.
+        case .messages: .image(.iconEnvelopeSolid)
         }
     }
 }

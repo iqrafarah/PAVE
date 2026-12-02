@@ -2,14 +2,14 @@ import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// "Nieuw bericht": the first e-mail to someone. After sending, the conversation opens in Meldingen like any other.
+/// "Nieuw bericht": the first e-mail to someone. After sending, the conversation opens in Berichten like any other.
 /// With `forwarding` it is "Doorsturen": the message, or the whole conversation, and its files go along under what
 /// you write.
 struct EmailComposeSheet: View {
     var forwarding: EmailForwarding?
     /// Written by Ayla ("schrijf een mail aan de school"): you read it, change it and send it yourself.
     var draft: EmailDraft?
-    /// Gets the new conversation's id, so Meldingen can open it.
+    /// Gets the new conversation's id, so Berichten can open it.
     var onSent: (String) -> Void = { _ in }
 
     @Environment(EmailModel.self) private var email

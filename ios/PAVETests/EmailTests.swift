@@ -90,6 +90,46 @@ struct EmailTests {
         #expect(parsed.attachments.first?.data == Data("PDF".utf8))
     }
 
+    @Test func aReplyToSomeoneAddedQuotesTheWholeConversationNewestFirst() {
+        var first = message(id: "1", from: "renee@fontys.nl", subject: "Stage", messageID: "<a@x>", date: 1)
+        first.body = "Wanneer begin je?"
+        var mine = message(id: "2", from: "ravi@icloud.com", subject: "Re: Stage", messageID: "<b@x>", date: 2, isFromMe: true)
+        mine.body = "In februari."
+        var last = message(id: "3", from: "renee@fontys.nl", subject: "Re: Stage", messageID: "<c@x>", date: 3)
+        last.body = "Top, ik vraag het na."
+        let (data, _) = MIMEBuilder.reply(
+            from: EmailAddress(name: "Ravi", address: "ravi@icloud.com"),
+            to: [last.from], cc: [EmailAddress(name: nil, address: "mentor@fontys.nl")], subject: "Re: Stage",
+            text: "Ik zet mijn mentor erbij.", quoting: last, history: [first, mine, last], attachments: []
+        )
+        let parsed = MIMEMessage(data: data)
+        let body = parsed.bodyText
+        #expect(EmailThreading.stripQuotedText(body) == "Ik zet mijn mentor erbij.")
+        // Every message once, newest first.
+        let order = ["Top, ik vraag het na.", "In februari.", "Wanneer begin je?"].compactMap { body.range(of: "> \($0)")?.lowerBound }
+        #expect(order.count == 3)
+        #expect(order == order.sorted())
+        #expect(body.components(separatedBy: "> Top, ik vraag het na.").count == 2)
+    }
+
+    @Test func aPassingRefusalFromICloudSaysToTryAgainNotTheServerText() {
+        #expect(EmailError(smtpCode: 452, text: "452 4.3.1 Insufficient system storage") == .noStorage)
+        #expect(EmailError(smtpCode: 421, text: "421 try later") == .tryLater)
+        #expect(EmailError(smtpCode: 550, text: "550 no such user") == .server("550 no such user"))
+    }
+
+    @Test func someoneAddedGoesInCcOnceAndNeverYourself() {
+        let original = message(id: "1", from: "renee@fontys.nl", subject: "Stage")
+        let recipients = EmailReplyRecipients(replyingTo: original, as: "ravi@icloud.com").adding([
+            EmailAddress(name: nil, address: "mentor@fontys.nl"),
+            EmailAddress(name: nil, address: "Renee@fontys.nl"),
+            EmailAddress(name: nil, address: "ravi@icloud.com"),
+            EmailAddress(name: nil, address: "mentor@fontys.nl"),
+        ], as: "ravi@icloud.com")
+        #expect(recipients.to.map(\.address) == ["renee@fontys.nl"])
+        #expect(recipients.cc.map(\.address) == ["mentor@fontys.nl"])
+    }
+
     // MARK: Threads
 
     @Test func groupsByReferencesAndKeepsOtherConversationsApart() {
@@ -212,6 +252,22 @@ struct EmailTests {
         #expect(layout.map(\.showsTime) == [true, false, false, true])
         #expect(layout.map(\.isFirstOfRun) == [true, false, true, true])
         #expect(layout.map(\.isLastOfRun) == [false, true, true, true])
+    }
+
+    @Test func showsWhoWasAddedLikeAGroupChat() {
+        let a = message(id: "1", from: "renee@fontys.nl", subject: "S", date: 0)
+        var b = message(id: "2", from: "ravi@icloud.com", subject: "S", date: 60, isFromMe: true, to: ["renee@fontys.nl"])
+        b.cc = [EmailAddress(name: "Lisa", address: "lisa@x.nl")]
+        let c = message(id: "3", from: "renee@fontys.nl", subject: "S", date: 120, to: ["ravi@icloud.com", "sam@x.nl"])
+        let d = message(id: "4", from: "joost@x.nl", subject: "S", date: 180)
+        let e = message(id: "5", from: "lisa@x.nl", subject: "S", date: 240)
+        let events = EmailJoinEvent.make([a, b, c, d, e], me: "ravi@icloud.com")
+        #expect(events["1"] == nil)
+        #expect(events["2"]?.lines(by: b) == ["Jij hebt Lisa toegevoegd"])
+        #expect(events["3"]?.lines(by: c) == ["renee heeft sam toegevoegd"])
+        #expect(events["4"]?.lines(by: d) == ["joost doet mee aan het gesprek"])
+        // Someone already added is not announced again when they write.
+        #expect(events["5"] == nil)
     }
 
     @Test func textIsSentAsReadableQuotedPrintable() {

@@ -19,7 +19,7 @@ final class CameraControlSettings {
     /// Sliders next to the button, such as scrolling through the conversation.
     var usesSliders = true { didSet { save() } }
 
-    static let allPages: [MainDestination] = [.ayla, .vault, .vacancies, .plan, .profile, .notifications, .settings]
+    static let allPages: [MainDestination] = [.ayla, .vault, .vacancies, .plan, .profile, .messages, .notifications, .settings]
 
     private let defaults: UserDefaults
     private var isLoading = false

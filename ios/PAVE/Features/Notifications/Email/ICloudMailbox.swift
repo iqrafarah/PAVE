@@ -283,11 +283,18 @@ final class ICloudMailbox: EmailMailbox {
     func reply(
         to message: EmailMessage, recipients: EmailReplyRecipients, text: String, attachments: [EmailOutgoingAttachment]
     ) async throws -> EmailSent {
+        try await reply(to: message, recipients: recipients, text: text, attachments: attachments, history: [])
+    }
+
+    func reply(
+        to message: EmailMessage, recipients: EmailReplyRecipients, text: String, attachments: [EmailOutgoingAttachment],
+        history: [EmailMessage]
+    ) async throws -> EmailSent {
         let me = EmailAddress(name: senderName, address: account.address)
         let subject = EmailReplyRecipients.replySubject(message.subject)
         let (data, messageID) = MIMEBuilder.reply(
             from: me, to: recipients.to, cc: recipients.cc, subject: subject, text: text,
-            quoting: message, attachments: attachments
+            quoting: message, history: history, attachments: attachments
         )
         let problem = try await deliver(data, messageID: messageID, to: recipients.to + recipients.cc)
         return EmailSent(messageID: messageID, isInSent: problem == nil, sentProblem: problem)
@@ -302,7 +309,7 @@ final class ICloudMailbox: EmailMailbox {
             )
         } catch let error as SMTPClient.ReplyError {
             EmailLog.logger.error("SMTP refused the message: \(error.code) \(error.text, privacy: .public)")
-            throw EmailError.server(error.text)
+            throw EmailError(smtpCode: error.code, text: error.text)
         }
         EmailLog.logger.info("SMTP accepted the message \(messageID, privacy: .private)")
         // Mail on the Mac puts a copy in Verzonden itself; over SMTP that is up to the app. Not worth failing the send over.
@@ -426,6 +433,14 @@ nonisolated struct EmailReplyRecipients: Equatable, Sendable {
             to = unique([message.from] + message.to, excluding: mine)
             cc = unique(message.cc, excluding: mine.union(to.map { $0.address.lowercased() }))
         }
+    }
+
+    /// Someone added to the conversation goes in Cc, as in Mail; nobody twice, and never yourself.
+    func adding(_ people: [EmailAddress], as me: String) -> EmailReplyRecipients {
+        var copy = self
+        var seen = Set(everyone.map { $0.address.lowercased() } + [me.lowercased()])
+        copy.cc += people.filter { seen.insert($0.address.lowercased()).inserted }
+        return copy
     }
 
     static func replySubject(_ subject: String) -> String {

@@ -63,7 +63,7 @@ extension PavePlanStep.Kind {
         switch self {
         case .evidence, .verification: .vault
         case .profile: .profile
-        case .contact: .notifications
+        case .contact: .messages
         // Looking for work and writing an application both happen under Vacatures.
         case .research, .document: .vacancies
         default: nil
@@ -78,6 +78,7 @@ extension MainDestination {
         case .vault: "Open je kluis"
         case .profile: "Open je profiel"
         case .notifications: "Open Meldingen"
+        case .messages: "Open Berichten"
         case .vacancies: "Open Vacatures en sollicitaties"
         default: "Open \(title)"
         }
