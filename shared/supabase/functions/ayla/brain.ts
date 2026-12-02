@@ -232,6 +232,10 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
     || !!request.context?.itemIds?.length || grantsWholeVault(request.text))
   const noSearch = aboutShown || !searchWanted
   const hasFiles = !!request.attachments?.length || input.history.some((turn) => turn.role === 'user' && turn.text.includes('(bijlagen: '))
+  // She asked to look in the vault for a wish, and the user asks something else instead of answering: that is a "not
+  // now". She does what is asked without the vault and does not ask again.
+  const answersVault = saysYes(request.text) || saysNo(request.text) || !!request.context?.itemIds?.length
+  const passedLook = !answersVault && !request.results?.length ? wishLookAnswered(lastAyla) : null
   const messages: ChatMessage[] = [
     {
       role: 'system',
@@ -241,6 +245,7 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
       }),
     },
     ...pastMessages(input.history.slice(-HISTORY_LIMIT)),
+    ...(passedLook ? [{ role: 'system' as const, content: passedLookNote(passedLook) }] : []),
     // What came of her actions is the app speaking, not the user: it is said so, and she goes on from there.
     // What came of her actions can carry files: the ones of evidence she was let into.
     { role: 'user', content: request.results?.length ? withFiles(resultsMessage(request.results, !!request.attachments?.length), request.attachments) : withAttachments(request, contextNote(request.context, vault)) },
@@ -336,8 +341,21 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
     const step = planForWish(goOnWith, request.app?.plans)?.step
     if (step && !String(output.text ?? '').toLocaleLowerCase('nl').includes(step.toLocaleLowerCase('nl'))) output = { ...output, text: goOnText(goOnWith, step) }
   }
+  // Passed by: no new question for the vault, and what the user asked for happens. A search the model left out comes
+  // from the goal of the wish.
+  if (passedLook) {
+    output = { ...output, askVault: null, text: withoutConsentAsk(output.text ?? ''), question: output.question && consentAskIn(output.question.text) ? null : output.question }
+    if (asksForStudies(request.text) && !output.educationSearch) output = { ...output, intent: 'search', educationSearch: { what: `opleiding ${passedLook}`, where: '' }, vacancySearch: null }
+    else if (asksForWork(request.text) && !output.vacancySearch && !output.educationSearch) output = { ...output, intent: 'search', vacancySearch: { what: passedLook, where: '', also: null } }
+    else if (!output.text.trim() && !output.vacancySearch && !output.educationSearch && !output.webLookup && !output.newPlan) output = { ...output, intent: 'askUser', text: wishText(passedLook), question: WISH_QUESTION }
+  }
+  // "Opleidingen zoeken" or "Vacatures zoeken" chosen after a wish: the search happens, also when the model only asks
+  // whether it should.
+  const way = !wish && !passedLook && !request.results?.length ? wishWayChosen(request.text, input.history) : null
+  if (way?.kind === 'educations' && !output.educationSearch) output = { ...output, intent: 'search', educationSearch: { what: `opleiding ${way.goal}`, where: '' }, vacancySearch: null, question: null, askVault: null }
+  if (way?.kind === 'vacancies' && !output.vacancySearch) output = { ...output, intent: 'search', vacancySearch: { what: way.goal, where: '', also: null }, educationSearch: null, question: null }
   // The answer to that question, yes, no or items picked: she offers the ways on and does not search yet.
-  const answersLook = !wish && (saysYes(request.text) || saysNo(request.text) || !!request.context?.itemIds?.length)
+  const answersLook = !wish && answersVault
   const lookedFor = answersLook ? wishLookAnswered(lastAyla) : null
   if (lookedFor) {
     const searched = !!(output.vacancySearch || output.educationSearch || output.webLookup)
@@ -472,7 +490,7 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
   // say, the question is the whole answer.
   // A model that asked it in words instead ("Mag ik in je kluis kijken om …?", as its question or in its text) asked
   // for the vault all the same.
-  const asked = mayAsk && !application ? cleanPurpose(output.askVault) ?? consentAskIn(output.question?.text) ?? consentAskIn(output.text) : null
+  const asked = mayAsk && !application && !passedLook ? cleanPurpose(output.askVault) ?? consentAskIn(output.question?.text) ?? consentAskIn(output.text) : null
   // About vacancies already on the cards, she asks to see how they fit, not to search: the model often keeps the words
   // of the search ("vacatures te zoeken die bij je passen") when the user asks about one of them.
   const purpose = asked && aboutShown && LOOKS_FOR_VACANCIES.test(asked)
@@ -486,6 +504,12 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
     reply.text = lead || question
     reply.question = { text: lead ? question : '', choices: consentChoices(request.device) }
     delete reply.navigation
+  }
+  // Passed by once, her answer does not ask for the vault in words either, also not after the search.
+  if (passedLook) {
+    const without = withoutConsentAsk(reply.text)
+    if (without) reply.text = without
+    if (reply.question && consentAskIn(reply.question.text)) delete reply.question
   }
   // What she does in the app herself, as the first answer decided it. What cannot be undone waits for a Ja to a
   // question with fixed words that names it, so a model that says "gedaan" too soon changes nothing.
@@ -1625,6 +1649,29 @@ export function wishPlanChosen(text: string, lastAyla: string): string | null {
 
 export function wishLookPurpose(goal: string): string {
   return `te zien wat je al hebt om ${goal} te worden`
+}
+
+/** One of the ways on, chosen right after a wish (within the last few turns), with the goal of that wish. */
+export function wishWayChosen(text: string, history: PastMessage[]): { kind: 'educations' | 'vacancies'; goal: string } | null {
+  const kind = sameWords(text, 'Opleidingen zoeken') ? 'educations' : sameWords(text, 'Vacatures zoeken') ? 'vacancies' : null
+  if (!kind) return null
+  for (const message of history.slice(-6).reverse()) {
+    const goal = message.role === 'user' ? wishIn(message.text) : null
+    if (goal) return { kind, goal }
+  }
+  return null
+}
+
+/** What the model is told when the user went past her question for the vault. */
+export function passedLookNote(goal: string): string {
+  return `De gebruiker gaf geen antwoord op je vraag om in de kluis te kijken, maar vraagt iets anders. Dat is een nee voor nu: vraag niet opnieuw om de kluis (askVault null) en doe meteen wat de gebruiker nu vraagt, zonder de kluis. Het doel van de gebruiker is ${goal} worden. Vraagt de gebruiker om opleidingen, vul dan educationSearch; om vacatures, vul vacancySearch; om een plan, vul newPlan.`
+}
+
+const STUDIES = /\b(opleiding\w*|studie\w*|studeren|cursus\w*|training\w*|scholen|school)\b/i
+
+/** Asks for studies, courses or schools. */
+export function asksForStudies(text: string): boolean {
+  return STUDIES.test(text)
 }
 
 /** The goal she asked to look in the vault for, when her last turn ended with that question. */
