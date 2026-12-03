@@ -77,14 +77,15 @@ nonisolated enum EmailThreading {
         Set(messages.filter(\.isFromMe).flatMap { $0.to + $0.cc }.map { $0.address.lowercased() })
     }
 
-    /// A real conversation: you wrote in it, or someone you know (from your sent mail or your contacts) did, or it was
-    /// written to one of your other addresses (a Gmail that forwards to iCloud), and it is not only newsletters and
-    /// automatic notices.
-    static func isConversation(_ thread: EmailThread, known: Set<String>, otherAddresses: Set<String> = []) -> Bool {
+    /// A real conversation: you wrote in it, someone you know (from your sent mail or your contacts) did, or someone
+    /// wrote to you yourself (one of `myAddresses` in To or Cc: your iCloud address, or a Gmail that forwards to it), so a
+    /// first mail from a classmate shows too. Not when it is only newsletters and automatic notices, or mail you only got
+    /// in Bcc.
+    static func isConversation(_ thread: EmailThread, known: Set<String>, myAddresses: Set<String> = []) -> Bool {
         if thread.messages.contains(where: \.isFromMe) { return true }
         return thread.messages.contains { message in
             !message.isAutomated && (known.contains(message.from.address.lowercased())
-                || (message.to + message.cc).contains { otherAddresses.contains($0.address.lowercased()) })
+                || (message.to + message.cc).contains { myAddresses.contains($0.address.lowercased()) })
         }
     }
 

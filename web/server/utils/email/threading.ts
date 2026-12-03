@@ -141,15 +141,16 @@ export function knownPeople(messages: EmailMessage[], me: string): EmailAddress[
 }
 
 /**
- * A real conversation (iOS EmailThreading.isConversation): you wrote in it, someone you wrote to did, or it was written
- * to one of your other addresses (a Gmail that forwards to iCloud); not only newsletters and automatic notices.
+ * A real conversation (iOS EmailThreading.isConversation): you wrote in it, someone you wrote to did, or someone wrote
+ * to you yourself (one of `myAddresses` in To or Cc: the iCloud address, or a Gmail that forwards to it), so a first
+ * mail from a classmate shows too. Not when it is only newsletters and automatic notices, or mail you only got in Bcc.
  */
-export function isConversation(thread: EmailThread, known: Set<string>, otherAddresses: Set<string> = new Set()) {
+export function isConversation(thread: EmailThread, known: Set<string>, myAddresses: Set<string> = new Set()) {
   if (thread.messages.some((message) => message.isFromMe)) return true;
   return thread.messages.some(
     (message) =>
       !message.isAutomated &&
-      (known.has(message.from.address.toLowerCase()) || [...message.to, ...message.cc].some((person) => otherAddresses.has(person.address.toLowerCase()))),
+      (known.has(message.from.address.toLowerCase()) || [...message.to, ...message.cc].some((person) => myAddresses.has(person.address.toLowerCase()))),
   );
 }
 

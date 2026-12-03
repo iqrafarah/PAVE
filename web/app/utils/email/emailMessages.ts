@@ -34,7 +34,7 @@ export const EMAIL_CONNECT_TITLE = 'iCloud Mail koppelen';
 export const EMAIL_CONNECT_HEADER = 'Je iCloud-e-mailadres en een app-specifiek wachtwoord';
 export const EMAIL_WHICH_TITLE = 'Welke e-mails zie je?';
 export const EMAIL_WHICH_MESSAGE =
-  'Je ziet alleen gesprekken met mensen die je eerder mailde. Nieuwsbrieven en automatische berichten komen er niet in.';
+  'Je ziet mail die aan jou is gestuurd en gesprekken met mensen die je kent. Nieuwsbrieven en automatische berichten komen er niet in.';
 export const EMAIL_PRIVACY =
   'PAVE haalt je e-mail live op bij iCloud en bewaart je e-mails niet. Je app-specifieke wachtwoord wordt versleuteld opgeslagen, zodat PAVE je e-mail ook in de browser kan ophalen. Als je ontkoppelt, wordt het gewist.';
 export const EMAIL_PROVIDER = 'iCloud Mail';
@@ -68,6 +68,8 @@ export const EMAIL_OTHER_REMOVE = 'Verwijder';
 export const EMAIL_OTHER_INVALID = 'Dit is geen geldig e-mailadres.';
 export const EMAIL_OTHER_IS_ICLOUD = 'Dit is je iCloud-adres zelf.';
 export const EMAIL_OTHER_TOO_MANY = 'Je kunt maximaal vijf andere adressen toevoegen.';
+export const EMAIL_SENT_NOT_SAVED =
+  'Je bericht is verstuurd, maar iCloud heeft het niet in Verzonden gezet. Daarom zie je het hier straks niet meer.';
 export const EMAIL_NOT_ICLOUD = 'PAVE werkt alleen met iCloud Mail: een @icloud.com-, @me.com- of @mac.com-adres.';
 
 // A conversation.

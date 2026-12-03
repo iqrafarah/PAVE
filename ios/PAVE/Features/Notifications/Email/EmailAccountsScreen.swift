@@ -85,7 +85,7 @@ struct EmailAccountsScreen: View {
                 } header: {
                     sectionTitle("Welke e-mails zie je?")
                 } footer: {
-                    Text("Je ziet alleen gesprekken met mensen die je eerder mailde of die in je contacten staan. Nieuwsbrieven en automatische berichten komen er niet in.")
+                    Text("Je ziet mail die aan jou is gestuurd en gesprekken met mensen die je kent. Nieuwsbrieven en automatische berichten komen er niet in.")
                         .textStyle(.caption)
                 }
             }

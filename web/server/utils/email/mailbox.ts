@@ -374,14 +374,6 @@ export async function send(credentials: MailCredentials, mail: OutgoingMail) {
   const raw = built.message as Buffer;
   const messageId = built.messageId;
 
-  // Logs in at IMAP while SMTP sends, so the copy for Verzonden does not wait for a second handshake afterwards.
-  const imap = client(credentials.loginName, credentials.password);
-  imap.on('error', () => {});
-  const connecting = imap.connect().then(
-    () => null,
-    (error: unknown) => toMailError(error, 'expired'),
-  );
-
   const transport = nodemailer.createTransport({
     host: SMTP_HOST,
     port: 587,
@@ -396,24 +388,26 @@ export async function send(credentials: MailCredentials, mail: OutgoingMail) {
       raw,
     });
   } catch (error) {
-    if (!(await connecting)) await imap.logout().catch(() => imap.close());
     throw toMailError(error, 'expired');
   } finally {
     transport.close();
   }
 
-  let sentProblem: string | null = null;
-  try {
-    const refused = await connecting;
-    if (refused) throw refused;
-    const sent = await folderOf(imap, '\\Sent', SENT_NAMES, true);
-    if (sent) await imap.append(sent, raw, ['\\Seen']);
-    else sentProblem = 'geen map Verzonden gevonden';
-  } catch (error) {
-    const mailError = toMailError(error, 'server');
-    sentProblem = mailError.detail ?? mailError.code;
-  } finally {
-    await imap.logout().catch(() => imap.close());
+  // The copy for Verzonden, in its own session after sending; once more when iCloud refuses it (busy, too many
+  // connections), because PAVE's list of your mail is read from Verzonden.
+  const copy = () =>
+    session(credentials, async (imap) => {
+      const sent = await folderOf(imap, '\\Sent', SENT_NAMES, true);
+      if (!sent) return 'geen map Verzonden gevonden';
+      await imap.append(sent, raw, ['\\Seen']);
+      return null;
+    }).catch((error: MailError) => error.detail ?? error.code);
+  let sentProblem = await copy();
+  if (sentProblem) {
+    console.error(`[email] Copy to Verzonden failed, trying again: ${sentProblem}`);
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    sentProblem = await copy();
+    if (sentProblem) console.error(`[email] Copy to Verzonden failed again: ${sentProblem}`);
   }
   return { messageId, sentProblem };
 }
