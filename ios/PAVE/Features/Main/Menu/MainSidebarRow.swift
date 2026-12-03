@@ -32,6 +32,7 @@ struct MainSidebarRow: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(destination.title)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .onboardingTarget(destination)
     }
 
     @ViewBuilder

@@ -10,8 +10,9 @@ This repository contains the website, iOS app and shared backend code. Both apps
 - **Kluis:** a personal vault for documents, projects, certificates and other evidence, with folders and skill suggestions.
 - **Settings:** account, appearance, personalisation, privacy and signed-in device settings.
 - **Authentication:** email and password sign-in, password recovery and two-step verification.
+- **Onboarding:** AYLA asks once per device in a small question above the chat bar, using the same message bubble and Yes/No buttons as other chat questions. Yes starts eight optional steps on web and iOS, ending with example questions to prepare a first chat with AYLA. The invitation is remembered locally as soon as it appears, including when you leave without answering; tour progress stays on that device, per account. Settings → General → “Uitleg opnieuw bekijken” restarts the eight steps after confirmation.
 
-The project is still in development. Onboarding, evidence verification, the complete job-search and CV flows, and planning are on the roadmap. On the web, Plan and Profiel currently show empty-state screens; the full planning and profile-sharing features are not implemented yet.
+The project is still in development. Evidence verification, the complete job-search and CV flows, and planning are on the roadmap. On the web, Plan and Profiel currently show empty-state screens; the full planning and profile-sharing features are not implemented yet.
 
 ## Repository
 
@@ -73,6 +74,7 @@ Run these commands from `web/`:
 | `npm ci` | Install the exact dependencies from the lockfile; also prepares Nuxt's generated files. |
 | `npm run dev` | Start the development server with live updates. |
 | `npm run typecheck` | Check TypeScript and Vue types. |
+| `npm run test:onboarding` | Check the device-specific invitation, choices and tour progress. |
 | `npm run build` | Create the production build in `.output/`. |
 | `npm run preview` | Run a local preview of the production build. |
 | `npm run generate` | Generate a prerendered build; requires the configured backend and is not the default preview workflow. |
@@ -85,7 +87,7 @@ npm run build
 npm run preview
 ```
 
-The web app currently has no automated test suite. Check affected flows in the browser as well, including sign-in, loading, empty and error states.
+Onboarding has automated behavior tests using Node's built-in test runner. Check affected flows in the browser as well, including sign-in, loading, empty and error states.
 
 ## Run the iOS app
 

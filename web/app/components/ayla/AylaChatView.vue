@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useAylaOnboarding } from '~/composables/ayla/useAylaOnboarding';
+import AylaOnboardingPrompt from './shared/AylaOnboardingPrompt.vue';
 import type { AylaAttachment, AylaErrorCode, AylaScreen, AylaVaultItemProposal } from '~/types/ayla';
 import type { PaveAssetIconName } from '~/utils/icons/paveAssetIcons';
 import type { VaultItem } from '~/types/vault';
@@ -32,6 +34,7 @@ const ERROR_ACTIONS: Partial<Record<AylaErrorCode, ErrorAction>> = {
 };
 
 const conversation = useAylaConversation();
+const onboarding = useAylaOnboarding();
 // What Ayla does in the app herself: carried out here, one step after the other, with a line per step.
 const aylaActions = useAylaActions();
 const voice = useAylaVoice();
@@ -108,6 +111,11 @@ const state = computed(() => conversation.state.value);
 const itemContext = computed(() => conversation.itemContext.value);
 const conversationId = computed(() => state.value.conversationId);
 const hasMessages = computed(() => state.value.messages.length > 0);
+const showsOnboardingPrompt = computed(() =>
+  (onboarding.canInvite.value || onboarding.isInvited.value) && !hasMessages.value
+  && state.value.loadStatus === 'ready' && !state.value.isWriting
+  && !isReadingFiles.value && !voice.isActive.value,
+);
 const latestAnswer = computed(() => {
   const last = state.value.messages.at(-1);
   return last?.role === 'ayla' ? last : null;
@@ -740,8 +748,9 @@ defineExpose({ openFilePicker });
         @clear="clearItemContext"
       />
       <Transition name="tray-swap" mode="out-in">
+      <AylaOnboardingPrompt v-if="showsOnboardingPrompt" key="onboarding" class="relative" />
       <AylaChoiceBar
-        v-if="trayQuestion && !voice.isActive.value"
+        v-else-if="trayQuestion && !voice.isActive.value"
         :key="`choices-${latestAnswer?.id ?? ''}-${trayQuestion.choices.map((choice) => choice.id).join('-')}-${trayQuestion.caption ? 'c' : ''}`"
         class="relative"
         :question="trayQuestion.text"

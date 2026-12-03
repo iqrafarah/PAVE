@@ -80,6 +80,7 @@
     --radius-modal: 1.2rem;
     --radius-done: 2.5rem;
     --shadow-modal: 0 0 4px 0 rgb(114 114 114 / 0.25);
+    --shadow-onboarding: 0 0 70px 20px rgb(255 255 255 / 0.55);
     --color-danger: #b42318;
     /* iOS CriticalInk: Ayla's blocks and message when something went wrong */
     --color-critical: #5d3535;
@@ -237,6 +238,17 @@
 }
 :root[data-display-mode="dark"] dialog::backdrop {
     background: rgb(0 0 0 / 0.75);
+}
+
+dialog.onboarding-dialog,
+dialog.onboarding-dialog[open] {
+    transform: none;
+    transition: none;
+}
+
+dialog.onboarding-dialog::backdrop,
+:root[data-display-mode="dark"] dialog.onboarding-dialog::backdrop {
+    background: transparent;
 }
 /*
  * Everything you can click shows the hand cursor (Tailwind v4 gives buttons the arrow). Something that cannot be used

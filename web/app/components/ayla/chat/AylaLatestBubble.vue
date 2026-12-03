@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AylaQuestionBubble from './AylaQuestionBubble.vue';
 import type { ChatMessage } from '~/types/ayla';
 
 // Ayla's newest message, just above the composer (Figma "Kluis doorzoeken" and "Geen resultaat").
@@ -33,12 +34,6 @@ const emit = defineEmits<{
       is-always-visible
       @answer-again="emit('answerAgain')"
     />
-    <div class="flex max-h-40 gap-2 overflow-y-auto rounded-bubble bg-tint px-4.5 py-3">
-      <AylaSlashIcon :blocks="4" class="mt-0.5 h-4 w-2.5" />
-      <p class="min-w-0 flex-1 whitespace-pre-wrap break-words text-xs font-semibold text-brand">
-        <span class="sr-only">{{ AYLA_NAME }}:</span>
-        <span translate="no">{{ shownText }}</span>
-      </p>
-    </div>
+    <AylaQuestionBubble :text="shownText" />
   </div>
 </template>

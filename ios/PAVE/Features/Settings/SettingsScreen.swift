@@ -11,6 +11,8 @@ struct SettingsScreen: View {
     @AppStorage(AppState.lockAfterKey) private var lockAfter = AppState.defaultLockAfter
     @Environment(AylaMemoryModel.self) private var memory
     @Environment(ProfileModel.self) private var profile
+    @Environment(OnboardingModel.self) private var onboarding: OnboardingModel?
+    @State private var confirmsRestart = false
     @State private var path: [SettingsDestination] = []
     @Environment(AylaPageDriver.self) private var driver: AylaPageDriver?
 
@@ -62,6 +64,14 @@ struct SettingsScreen: View {
                         SettingsRow(icon: .iconBellSolid, title: "Meldingen", opens: .notifications)
                         SettingsRow(icon: .iconDevicePhoneMobileSolid, title: DevicesMessages.title, opens: .devices)
                         SettingsRow(icon: .iconDevicePhoneSolid, title: "Cameraknop", value: cameraControlSummary, opens: .cameraControl)
+                        SettingsRow(icon: .iconArrowPathSolid, title: OnboardingMessages.restart, action: { confirmsRestart = true })
+                            .disabled(onboarding?.isReady != true)
+                            .confirmationDialog(OnboardingMessages.restartQuestion, isPresented: $confirmsRestart, titleVisibility: .visible) {
+                                Button(OnboardingMessages.restartConfirm) { onboarding?.restart() }
+                                Button("Annuleren", role: .cancel) {}
+                            } message: {
+                                Text(OnboardingMessages.restartExplanation)
+                            }
                     }
 
                     SettingsSectionTitle(title: SettingsMessages.aylaAndPrivacy)

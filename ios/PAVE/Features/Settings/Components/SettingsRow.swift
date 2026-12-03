@@ -22,19 +22,21 @@ struct SettingsGroup<Content: View>: View {
     }
 }
 
-/// A row that opens a page in Instellingen: an icon in a tile of the accent colour, a title, the current value, and an
-/// arrow.
+/// A row in Instellingen that opens a page or performs an action, with an icon, a title and an arrow.
 struct SettingsRow<Destination: View>: View {
     let icon: ImageResource
     let title: String
     var value: String?
     /// The page as a place in the stack, so Ayla and the cameraknop can go there and back too.
     var opens: SettingsScreen.SettingsDestination?
+    var action: (() -> Void)?
     @ViewBuilder let destination: Destination
 
     var body: some View {
         Group {
-            if let opens {
+            if let action {
+                Button(action: action) { label }
+            } else if let opens {
                 NavigationLink(value: opens) { label }
             } else {
                 NavigationLink {
@@ -85,6 +87,10 @@ struct SettingsRow<Destination: View>: View {
 }
 
 extension SettingsRow where Destination == EmptyView {
+    init(icon: ImageResource, title: String, action: @escaping () -> Void) {
+        self.init(icon: icon, title: title, action: action) { EmptyView() }
+    }
+
     init(icon: ImageResource, title: String, value: String? = nil, opens: SettingsScreen.SettingsDestination) {
         self.init(icon: icon, title: title, value: value, opens: opens) { EmptyView() }
     }
