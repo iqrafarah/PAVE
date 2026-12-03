@@ -6,6 +6,8 @@ struct MessagesScreen: View {
     let onShowMenu: (() -> Void)?
 
     @Environment(EmailModel.self) private var email
+    @Environment(\.toolbarIsBeside) private var toolbarIsBeside
+    @Environment(\.hidesScreenButtons) private var hidesScreenButtons
     @State private var searchText = ""
     @State private var showsAccounts = false
     @State private var composes = false
@@ -73,7 +75,7 @@ struct MessagesScreen: View {
             .refreshable { await email.refresh() }
             .safeAreaInset(edge: .bottom, spacing: 12) {
                 VStack(alignment: .trailing, spacing: 12) {
-                    if email.hasAccounts {
+                    if email.hasAccounts, !toolbarIsBeside {
                         // Clear of the rounded bottom corner of the screen (it sat in it on iPhone Duo), not just
                         // the home indicator.
                         newMessageButton
@@ -93,6 +95,10 @@ struct MessagesScreen: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .overlay {
+                // Outer display of iPhone Duo: in the bar along the side, under the menu buttons.
+                if email.hasAccounts, toolbarIsBeside, !hidesScreenButtons { sideNewMessageButton }
             }
             .animation(.snappy, value: undoThreadID)
             .task(id: undoThreadID) {
@@ -173,8 +179,23 @@ struct MessagesScreen: View {
         }
     }
 
+    /// On the outer display of iPhone Duo the plus sits at the bottom of the bar along the side, in line with the
+    /// menu buttons above it and where the open menu shows the bell and your account.
+    private var sideNewMessageButton: some View {
+        GeometryReader { proxy in
+            let insets = proxy.safeAreaInsets
+            newMessageButton(size: 48)
+                .position(
+                    x: proxy.size.width + insets.trailing / 2,
+                    y: proxy.size.height + insets.bottom - max(16, insets.bottom) - 26
+                )
+        }
+    }
+
     /// A new conversation, as in WhatsApp: a round green button at the bottom right, within reach of your thumb.
-    private var newMessageButton: some View {
+    private var newMessageButton: some View { newMessageButton(size: 56) }
+
+    private func newMessageButton(size: CGFloat) -> some View {
         Button {
             PaveHaptics.tap(.light)
             composes = true
@@ -185,7 +206,7 @@ struct MessagesScreen: View {
                 .scaledToFit()
                 .frame(width: 22, height: 22)
                 .foregroundStyle(Color.white)
-                .frame(width: 56, height: 56)
+                .frame(width: size, height: size)
                 .contentShape(.circle)
         }
         .buttonStyle(.pave)
