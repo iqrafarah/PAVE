@@ -78,70 +78,104 @@
         }
       }
     },
-    "Dit is een Gmail-adres. PAVE werkt alleen met iCloud Mail: vul je iCloud-adres in. Je Gmail kun je daarheen laten doorsturen, zie ‘Gebruik je Gmail?’." : {
+    "Dit is een Gmail-adres. PAVE werkt alleen met iCloud Mail: vul je iCloud-adres in en stuur je Gmail daarheen door." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This is a Gmail address. PAVE only works with iCloud Mail: enter your iCloud address. You can have your Gmail forwarded there, see ‘Do you use Gmail?’."
+            "value" : "This is a Gmail address. PAVE only works with iCloud Mail: enter your iCloud address and forward your Gmail there."
           }
         },
         "pap" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esaki ta un adrès di Gmail. PAVE ta traha djis ku iCloud Mail: yena bo adrès di iCloud. Bo por laga bo Gmail reenviá pa ayá, mira ‘Bo ta usa Gmail?’."
+            "value" : "Esaki ta un adrès di Gmail. PAVE ta traha djis ku iCloud Mail: yena bo adrès di iCloud i reenviá bo Gmail pa ayá."
           }
         }
       }
     },
-    "Gebruik je Gmail?" : {
+    "Dit is een Hotmail- of Outlook-adres. PAVE werkt alleen met iCloud Mail: vul je iCloud-adres in en stuur je Outlook daarheen door." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Do you use Gmail?"
+            "value" : "This is a Hotmail or Outlook address. PAVE only works with iCloud Mail: enter your iCloud address and forward your Outlook there."
           }
         },
         "pap" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bo ta usa Gmail?"
+            "value" : "Esaki ta un adrès di Hotmail of Outlook. PAVE ta traha djis ku iCloud Mail: yena bo adrès di iCloud i reenviá bo Outlook pa ayá."
           }
         }
       }
     },
-    "Laat Gmail je e-mail doorsturen naar je iCloud-adres, dan zie je die ook hier. Open Gmail op een computer › Instellingen › Doorsturen en POP/IMAP › Een doorstuuradres toevoegen. Vul je iCloud-adres in en bevestig met de code die Gmail naar iCloud stuurt. Kies daarna ‘Een kopie van inkomende e-mail doorsturen naar’ en sla op. Je antwoorden vanuit PAVE komen van je iCloud-adres." : {
+    "Doorsturen in Gmail" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Let Gmail forward your email to your iCloud address, and you'll see it here too. Open Gmail on a computer › Settings › Forwarding and POP/IMAP › Add a forwarding address. Enter your iCloud address and confirm with the code Gmail sends to iCloud. Then choose ‘Forward a copy of incoming mail to’ and save. Your replies from PAVE come from your iCloud address."
+            "value" : "Forwarding in Gmail"
           }
         },
         "pap" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laga Gmail manda bo e-mail pa bo adrès di iCloud, anto bo ta mir'é aki tambe. Habri Gmail riba un kòmpiuter › Konfigurashon › Reenviá i POP/IMAP › Agregá un adrès pa reenviá. Yena bo adrès di iCloud i konfirmá ku e kòdigo ku Gmail ta manda na iCloud. Despues skohe ‘Reenviá un kopia di e-mail ku ta drenta na’ i warda. Bo kontestanan for di PAVE ta bin di bo adrès di iCloud."
+            "value" : "Reenviá den Gmail"
           }
         }
       }
     },
-    "Open Gmail-instellingen" : {
+    "Doorsturen in Outlook" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Gmail settings"
+            "value" : "Forwarding in Outlook"
           }
         },
         "pap" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Habri konfigurashon di Gmail"
+            "value" : "Reenviá den Outlook"
+          }
+        }
+      }
+    },
+    "Gebruik je Gmail of Outlook?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you use Gmail or Outlook?"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo ta usa Gmail of Outlook?"
+          }
+        }
+      }
+    },
+    "PAVE leest alleen iCloud Mail. Laat Gmail of Outlook je e-mail doorsturen naar je iCloud-adres, dan zie je die ook hier. Gmail stuurt eerst een code naar iCloud ter bevestiging." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAVE only reads iCloud Mail. Let Gmail or Outlook forward your email to your iCloud address, and you'll see it here too. Gmail first sends a code to iCloud to confirm."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAVE ta lesa djis iCloud Mail. Laga Gmail of Outlook manda bo e-mail pa bo adrès di iCloud, anto bo ta mir'é aki tambe. Gmail ta manda promé un kòdigo na iCloud pa konfirmá."
           }
         }
       }
@@ -13120,23 +13154,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esaki ta un demo: e wallet i e kontrol ta imitá, ku prueba inventá. Nada no ta bai na of sali for di un wallet real."
-          }
-        }
-      }
-    },
-    "Dit is een Hotmail- of Outlook-adres. PAVE werkt alleen met iCloud Mail: een @icloud.com-, @me.com- of @mac.com-adres." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This is a Hotmail or Outlook address. PAVE only works with iCloud Mail: an @icloud.com, @me.com or @mac.com address."
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esaki ta un adrès di Hotmail òf Outlook. PAVE ta funshoná solamente ku iCloud Mail: un adrès @icloud.com, @me.com òf @mac.com."
           }
         }
       }
