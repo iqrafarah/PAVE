@@ -162,7 +162,7 @@ final class EmailModel {
         if muted != mutedIDs { mutedIDs = muted }
         if locked != lockedIDs { lockedIDs = locked }
         let others = UserDefaults.standard.stringArray(forKey: Self.otherAddressesKey) ?? []
-        if others != otherAddresses { otherAddresses = others }
+        if others != learnedAddresses { learnedAddresses = others }
     }
 
     // MARK: Other addresses
@@ -170,26 +170,29 @@ final class EmailModel {
     static var otherAddressesKey: String { PaveAccount.key("emailOtherAddresses") }
     static let maxOtherAddresses = 5
 
-    /// Your other addresses that forward to iCloud (a Gmail, an Outlook): mail to them shows, and replies leave them out.
-    private(set) var otherAddresses: [String] = UserDefaults.standard.stringArray(forKey: EmailModel.otherAddressesKey) ?? [] {
-        didSet { UserDefaults.standard.set(otherAddresses, forKey: Self.otherAddressesKey) }
+    /// The addresses that forward to iCloud as the mail itself told (ICloudMailbox: Gmail's X-Forwarded-For), kept and
+    /// synced with the account, so they still count once that mail is no longer among the newest.
+    private var learnedAddresses: [String] = UserDefaults.standard.stringArray(forKey: EmailModel.otherAddressesKey) ?? [] {
+        didSet { UserDefaults.standard.set(learnedAddresses, forKey: Self.otherAddressesKey) }
     }
 
-    /// Why this address cannot be added, or nil once it is added.
-    @discardableResult
-    func addOtherAddress(_ typed: String) -> String? {
-        let address = typed.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard address.wholeMatch(of: /[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+/) != nil else { return "Dit is geen geldig e-mailadres." }
-        if accounts.contains(where: { $0.address.lowercased() == address }) { return "Dit is je iCloud-adres zelf." }
-        guard !otherAddresses.contains(address) else { return nil }
-        guard otherAddresses.count < Self.maxOtherAddresses else { return "Je kunt maximaal vijf andere adressen toevoegen." }
-        otherAddresses.append(address)
-        return nil
+    /// The address you sign in to PAVE with (often the Gmail that forwards to iCloud).
+    var loginAddress: String?
+
+    /// Your addresses besides iCloud: mail to them shows, and replies leave them out. Nothing to set up: PAVE finds them.
+    var otherAddresses: [String] {
+        let icloud = Set(accounts.map { $0.address.lowercased() })
+        var seen = Set<String>()
+        return (learnedAddresses + [loginAddress?.lowercased()].compactMap { $0 })
+            .filter { !$0.isEmpty && !icloud.contains($0) && seen.insert($0).inserted }
     }
 
-    func removeOtherAddress(_ address: String) {
-        otherAddresses.removeAll { $0 == address }
+    private func learn(_ addresses: [String]) {
+        let fresh = Set(addresses.map { $0.lowercased() }).subtracting(learnedAddresses).sorted()
+        guard !fresh.isEmpty else { return }
+        learnedAddresses = Array((learnedAddresses + fresh).suffix(Self.maxOtherAddresses))
     }
+
 
     static var pinnedKey: String { PaveAccount.key("emailPinnedThreads") }
     /// As in Messages: at most nine conversations at the top.
@@ -469,6 +472,7 @@ final class EmailModel {
         for (provider, mailbox) in mailboxes.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
             do {
                 let messages = try await mailbox.recentMessages().map(merged)
+                learn(messages.flatMap(\.forwardedFor))
                 all += EmailThreading.threads(from: messages + pendingMessages(notIn: messages))
             } catch {
                 // Keep what was there, so a hiccup does not empty the list.

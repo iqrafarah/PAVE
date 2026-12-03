@@ -34,7 +34,7 @@ interface MarksState {
   pinned: string[];
   muted: string[];
   locked: string[];
-  /** Your other addresses that forward to iCloud (a Gmail, an Outlook): mail to them shows, replies leave them out. */
+  /** Your other addresses that forward to iCloud (a Gmail, an Outlook), as found in the mail: mail to them shows, replies leave them out. */
   otherAddresses: string[];
   deleted: EmailDeletedThread[];
 }
@@ -151,19 +151,11 @@ export function useEmailMarks() {
     if (isOn) set('pinned', without(state.value.pinned, thread));
   }
 
-  /** Why this address cannot be added, or null once it is added. */
-  function addOtherAddress(typed: string, icloudAddress: string | null) {
-    const address = typed.trim().toLowerCase();
-    if (!/^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/.test(address)) return EMAIL_OTHER_INVALID;
-    if (address === icloudAddress?.toLowerCase()) return EMAIL_OTHER_IS_ICLOUD;
-    if (state.value.otherAddresses.includes(address)) return null;
-    if (state.value.otherAddresses.length >= EMAIL_MAX_OTHER_ADDRESSES) return EMAIL_OTHER_TOO_MANY;
-    set('otherAddresses', [...state.value.otherAddresses, address]);
-    return null;
-  }
-
-  function removeOtherAddress(address: string) {
-    set('otherAddresses', state.value.otherAddresses.filter((entry) => entry !== address));
+  /** Your addresses the server found (a Gmail that forwards to iCloud): kept, the newest last, at most a few. */
+  function learnAddresses(addresses: string[]) {
+    const fresh = addresses.map((address) => address.toLowerCase()).filter((address) => !state.value.otherAddresses.includes(address));
+    if (!fresh.length) return;
+    set('otherAddresses', [...state.value.otherAddresses, ...fresh].slice(-EMAIL_MAX_OTHER_ADDRESSES));
   }
 
   function remember(thread: EmailThread) {
@@ -191,5 +183,5 @@ export function useEmailMarks() {
     return Math.max(1, Math.ceil((new Date(entry.deletedAt).getTime() + RESTORABLE_MS - now) / 86_400_000));
   }
 
-  return { state, load, isPinned, isMuted, isLocked, togglePin, toggleMute, setLocked, addOtherAddress, removeOtherAddress, remember, forget, daysLeftOf };
+  return { state, load, isPinned, isMuted, isLocked, togglePin, toggleMute, setLocked, learnAddresses, remember, forget, daysLeftOf };
 }

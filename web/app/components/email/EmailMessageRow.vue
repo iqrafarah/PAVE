@@ -61,8 +61,13 @@ function choose(id: string) {
   else if (id === 'copy') navigator.clipboard?.writeText(props.body?.text ?? '').catch(() => {});
 }
 
+/** Where a file is: your own copy in this browser while it is still being sent, otherwise the mailbox. */
+function urlOf(file: EmailAttachment) {
+  return file.localUrl ?? props.attachmentUrl(file.index);
+}
+
 function chooseForFile(id: string, file: EmailAttachment) {
-  if (id === 'open') window.open(props.attachmentUrl(file.index), '_blank', 'noopener');
+  if (id === 'open') window.open(urlOf(file), '_blank', 'noopener');
   else if (id === 'vault') emit('saveToVault', file);
   else choose(id);
 }
@@ -93,8 +98,8 @@ const bubbleShape = computed(() => {
         <!-- Photos sent together as one block, as in Messages. -->
         <div v-if="photos.length" :class="photos.length > 1 ? 'grid grid-cols-2' : ''" class="gap-0.5 overflow-hidden rounded-2xl">
           <div v-for="photo in photos" :key="photo.index" class="group/file relative">
-            <a :href="attachmentUrl(photo.index)" target="_blank" rel="noopener" class="block focus-visible:outline-2 focus-visible:outline-brand">
-              <img :src="attachmentUrl(photo.index)" :alt="EMAIL_PHOTO(photo.name)" loading="lazy" class="max-h-72 w-full min-w-24 bg-surface object-cover" />
+            <a :href="urlOf(photo)" target="_blank" rel="noopener" class="block focus-visible:outline-2 focus-visible:outline-brand">
+              <img :src="urlOf(photo)" :alt="EMAIL_PHOTO(photo.name)" loading="lazy" class="max-h-72 w-full min-w-24 bg-surface object-cover" />
             </a>
             <PaveMenu
               :items="fileItems()"
@@ -111,7 +116,7 @@ const bubbleShape = computed(() => {
 
         <div v-for="file in files" :key="file.index" class="group/file flex items-center gap-1">
           <a
-            :href="attachmentUrl(file.index)"
+            :href="urlOf(file)"
             :download="file.name"
             :aria-label="EMAIL_ATTACHMENT_OPEN(file.name)"
             :class="mine ? 'bg-brand text-white' : 'bg-surface text-heading'"

@@ -4,8 +4,6 @@ import SwiftUI
 struct EmailAccountsScreen: View {
     @Environment(EmailModel.self) private var email
     @State private var showsICloud = false
-    @State private var newAddress = ""
-    @State private var addressError: String?
     @State private var errorMessage: String?
     @State private var disconnecting: EmailAccount?
 
@@ -67,9 +65,6 @@ struct EmailAccountsScreen: View {
                     }
                 } header: {
                     sectionTitle("E-mailaccount koppelen")
-                } footer: {
-                    Text("Je e-mails verschijnen bij je meldingen. Je kunt ze daar lezen en beantwoorden.")
-                        .textStyle(.caption)
                 }
             }
 
@@ -82,28 +77,38 @@ struct EmailAccountsScreen: View {
                 Section {
                     contactsRow
                         .listRowBackground(Color.panel)
+                }
+            }
+
+            if email.hasAccounts {
+                // How to forward Gmail to iCloud: Google only lets the owner turn it on, so PAVE can only say how.
+                Section {
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(Array(Self.gmailSteps.enumerated()), id: \.offset) { index, step in
+                            HStack(alignment: .top, spacing: 12) {
+                                Text(verbatim: "\(index + 1)")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 24, height: 24)
+                                    .background(Color.paveAccent, in: .circle)
+                                    .accessibilityHidden(true)
+                                Text(step)
+                                    .textStyle(.caption)
+                                    .foregroundStyle(Color.ink)
+                                    .padding(.top, 3)
+                            }
+                        }
+                    }
+                    .padding(.vertical, 4)
+                    .listRowBackground(Color.panel)
                 } header: {
-                    sectionTitle("Welke e-mails zie je?")
-                } footer: {
-                    Text("Je ziet mail die aan jou is gestuurd en gesprekken met mensen die je kent. Nieuwsbrieven en automatische berichten komen er niet in.")
-                        .textStyle(.caption)
+                    sectionTitle("Gebruik je Gmail?")
                 }
             }
 
             Section {
-                EmailForwardingHelp()
-                    .listRowBackground(Color.panel)
-            } header: {
-                sectionTitle("Gebruik je Gmail of Outlook?")
-            }
-
-            if email.hasAccounts {
-                otherAddressesSection
-            }
-
-            Section {
                 Label {
-                    Text("PAVE haalt je e-mail live op bij je provider en bewaart die niet op een server. Je inloggegevens staan alleen in de sleutelhanger van deze iPhone en blijven daar tot je ontkoppelt.")
+                    Text("Je e-mail blijft in iCloud. PAVE bewaart die niet.")
                         .textStyle(.caption)
                         .foregroundStyle(Color.inkMuted)
                 } icon: {
@@ -140,62 +145,12 @@ struct EmailAccountsScreen: View {
         }
     }
 
-    /// Addresses that forward to iCloud: their mail shows here, and replies do not go back to them.
-    private var otherAddressesSection: some View {
-        Section {
-            ForEach(email.otherAddresses, id: \.self) { address in
-                HStack(spacing: 12) {
-                    Text(address)
-                        .textStyle(.bodyMedium)
-                        .foregroundStyle(Color.ink)
-                        .lineLimit(1)
-                    Spacer(minLength: 8)
-                    Button("Verwijder", role: .destructive) { email.removeOtherAddress(address) }
-                        .textStyle(.caption)
-                        .buttonStyle(.pave)
-                }
-                .listRowBackground(Color.panel)
-            }
-            if email.otherAddresses.count < EmailModel.maxOtherAddresses {
-                HStack(spacing: 12) {
-                    TextField("naam@gmail.com", text: $newAddress)
-                        .textStyle(.bodyMedium)
-                        .textContentType(.emailAddress)
-                        .keyboardType(.emailAddress)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .submitLabel(.done)
-                        .onSubmit(addAddress)
-                        .accessibilityLabel("Ander e-mailadres")
-                    Button("Voeg toe", action: addAddress)
-                        .textStyle(.caption)
-                        .foregroundStyle(Color.paveAccent)
-                        .buttonStyle(.pave)
-                        .disabled(newAddress.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
-                .listRowBackground(Color.panel)
-            }
-            if let addressError {
-                PaveInlineError(message: addressError)
-                    .listRowBackground(Color.clear)
-            }
-        } header: {
-            sectionTitle("Je andere adressen")
-        } footer: {
-            Text("Stuur je Gmail of Outlook door naar iCloud? Zet dat adres hier. Dan zie je alle mail die daar binnenkomt, en gaan je antwoorden niet naar jezelf.")
-                .textStyle(.caption)
-        }
-    }
-
-    private func addAddress() {
-        addressError = email.addOtherAddress(newAddress)
-        if addressError == nil {
-            newAddress = ""
-            PaveHaptics.success()
-        } else {
-            PaveHaptics.error()
-        }
-    }
+    /// How to forward Gmail to iCloud (web EMAIL_GMAIL_STEPS).
+    private static let gmailSteps: [LocalizedStringKey] = [
+        "Open Gmail › Instellingen › Doorsturen en POP/IMAP.",
+        "Voeg je iCloud-adres toe en open de bevestigingsmail hier in PAVE.",
+        "Kies ‘Een kopie doorsturen’ en klik op Opslaan.",
+    ]
 
     @ViewBuilder
     private var contactsRow: some View {
@@ -220,26 +175,6 @@ struct EmailAccountsScreen: View {
             .textStyle(.caption)
             .foregroundStyle(Color.inkMuted)
             .textCase(nil)
-    }
-}
-
-/// PAVE only reads iCloud Mail: mail to a Gmail or Outlook address gets there when that mailbox forwards it.
-struct EmailForwardingHelp: View {
-    static let gmailURL = URL(string: "https://mail.google.com/mail/u/0/#settings/fwdandpop")!
-    static let outlookURL = URL(string: "https://outlook.live.com/mail/0/options/mail/forwarding")!
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("PAVE leest alleen iCloud Mail. Laat Gmail of Outlook je e-mail doorsturen naar je iCloud-adres, dan zie je die ook hier. Gmail stuurt eerst een code naar iCloud ter bevestiging.")
-                .textStyle(.caption)
-                .foregroundStyle(Color.inkMuted)
-            Link("Doorsturen in Gmail", destination: Self.gmailURL)
-                .textStyle(.caption)
-                .foregroundStyle(Color.paveAccent)
-            Link("Doorsturen in Outlook", destination: Self.outlookURL)
-                .textStyle(.caption)
-                .foregroundStyle(Color.paveAccent)
-        }
     }
 }
 
@@ -335,13 +270,6 @@ struct EmailICloudSheet: View {
                 }
                 if let errorMessage {
                     Section { PaveInlineError(message: errorMessage) }
-                }
-                Section {
-                    EmailForwardingHelp()
-                } header: {
-                    Text("Gebruik je Gmail of Outlook?")
-                        .textStyle(.caption)
-                        .textCase(nil)
                 }
             }
             .tint(.paveAccent)

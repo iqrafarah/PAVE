@@ -72,6 +72,33 @@ nonisolated enum EmailThreading {
         .sorted { $0.date > $1.date }
     }
 
+    /// One message per Message-ID (web withoutDuplicates). The same mail can be in the mailbox twice: in Verzonden, and
+    /// back in the inbox when you sent it to yourself or to an address that forwards to iCloud. The copy in Verzonden
+    /// stays; the others go into its `copies`, so deleting it removes them too.
+    static func withoutDuplicates(_ messages: [EmailMessage]) -> [EmailMessage] {
+        var kept: [EmailMessage] = []
+        var byID: [String: Int] = [:]
+        func rank(_ message: EmailMessage) -> Int {
+            let isInbox = if case let .imap(folder, _) = message.location { folder == "INBOX" } else { false }
+            return (message.isFromMe ? 2 : 0) + (isInbox ? 0 : 1)
+        }
+        for message in messages {
+            let id = message.messageID.map(normalizedID) ?? ""
+            guard !id.isEmpty, let index = byID[id] else {
+                if !id.isEmpty { byID[id] = kept.count }
+                kept.append(message)
+                continue
+            }
+            let other = kept[index]
+            // The one you wrote, from Verzonden, wins over its copy in the inbox.
+            var (keep, drop) = rank(message) > rank(other) ? (message, other) : (other, message)
+            keep.isRead = keep.isRead && drop.isRead
+            keep.copies += [drop.location] + drop.copies
+            kept[index] = keep
+        }
+        return kept
+    }
+
     /// The people you have written to: everyone on the mail you sent.
     static func knownAddresses(in messages: [EmailMessage]) -> Set<String> {
         Set(messages.filter(\.isFromMe).flatMap { $0.to + $0.cc }.map { $0.address.lowercased() })

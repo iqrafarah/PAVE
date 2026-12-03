@@ -23,6 +23,11 @@ export interface EmailAttachment {
   name: string;
   mimeType: string;
   size: number;
+  /**
+   * Only on a message you just sent that the mailbox does not have yet: a link to your own file in this browser, so
+   * the bubble shows the photo or file at once instead of an empty bubble.
+   */
+  localUrl?: string;
 }
 
 export interface EmailMessage {
@@ -42,6 +47,11 @@ export interface EmailMessage {
   isFromMe: boolean;
   hasAttachments: boolean;
   isAutomated: boolean;
+  /**
+   * Other copies of this same message in the mailbox (same Message-ID), left out of the list: mail you sent yourself
+   * that came back into the inbox. Deleting or reading the message does the same to these.
+   */
+  copies?: EmailRef[];
 }
 
 /** A message with its text: only the new part, without the quoted history, so it reads like a chat bubble. */
@@ -77,6 +87,11 @@ export interface EmailOverview {
   threads: EmailThread[];
   /** Everyone you have written to, for the suggestions in "Aan". */
   people: EmailAddress[];
+  /**
+   * Your addresses besides iCloud: the one you sign in to PAVE with and those that forward to iCloud (a Gmail). Mail to
+   * them is yours, and a reply never goes back to them.
+   */
+  myAddresses: string[];
 }
 
 /** Why the server could not do it; the browser turns it into Dutch (iOS EmailError). */

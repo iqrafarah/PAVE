@@ -147,6 +147,32 @@ struct EmailTests {
         #expect(stage?.participants.map(\.address) == ["renee@fontys.nl"])
     }
 
+    @MainActor @Test func findsTheAddressesThatForwardToICloud() {
+        let gmail = MIMEMessage(data: Data("X-Forwarded-For: Ravi@gmail.com ravi@icloud.com\r\nSubject: Hoi\r\n\r\n".utf8))
+        #expect(ICloudMailbox.forwardingAddresses(gmail.root, me: "ravi@icloud.com") == ["ravi@gmail.com"])
+        let outlook = MIMEMessage(data: Data("X-MS-Exchange-Inbox-Rules-Loop: ravi@outlook.com\r\n\r\n".utf8))
+        #expect(ICloudMailbox.forwardingAddresses(outlook.root, me: "ravi@icloud.com") == ["ravi@outlook.com"])
+        let plain = MIMEMessage(data: Data("Subject: Hoi\r\n\r\n".utf8))
+        #expect(ICloudMailbox.forwardingAddresses(plain.root, me: "ravi@icloud.com").isEmpty)
+    }
+
+    @Test func mailThatCameBackIntoTheInboxShowsOnce() {
+        // Sent to yourself: in Verzonden and in the inbox, with the same Message-ID.
+        let inbox = message(id: "7", from: "ravi@icloud.com", subject: "Test", messageID: "<s@icloud.com>", date: 1, isFromMe: true)
+        let sent = EmailMessage(
+            id: "icloud:Sent Messages:3", provider: .icloud, location: .imap(folder: "Sent Messages", uid: 3),
+            messageID: "<S@icloud.com>", from: EmailAddress(name: nil, address: "ravi@icloud.com"),
+            to: [EmailAddress(name: nil, address: "ravi@icloud.com")], subject: "Test",
+            date: Date(timeIntervalSince1970: 1), isRead: true, isFromMe: true
+        )
+        let other = message(id: "8", from: "renee@fontys.nl", subject: "Stage", messageID: "<a@x>", date: 2)
+
+        let kept = EmailThreading.withoutDuplicates([inbox, other, sent])
+        #expect(kept.map(\.id) == ["icloud:Sent Messages:3", "8"])
+        #expect(kept.first?.copies == [.imap(folder: "INBOX", uid: 7)])
+        #expect(EmailThreading.threads(from: kept).first { $0.subject == "Test" }?.messages.count == 1)
+    }
+
     @Test func messagesWithoutHeadersJoinBySubjectAndPerson() {
         let a = message(id: "1", from: "x@y.nl", subject: "Vraag", date: 1)
         let b = message(id: "2", from: "x@y.nl", subject: "Re: Vraag", date: 2)

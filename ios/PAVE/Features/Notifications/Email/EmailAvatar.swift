@@ -2,7 +2,7 @@ import Contacts
 import SwiftUI
 
 /// Someone's photo: your own PAVE photo when it is the address of your PAVE account, otherwise the photo from your
-/// contacts, otherwise their initials in PAVE's colours.
+/// contacts, otherwise their initials on a colour of their own.
 struct EmailAvatar: View {
     let person: EmailAddress
     var size: CGFloat = 36
@@ -30,7 +30,7 @@ struct EmailAvatar: View {
                     .resizable()
                     .scaledToFill()
             } else {
-                Color.paveSurfaceTint
+                Self.colour(for: person.address)
                     .overlay {
                         if initials.isEmpty {
                             Image(.iconUserSolid)
@@ -38,11 +38,11 @@ struct EmailAvatar: View {
                                 .resizable()
                                 .scaledToFit()
                                 .frame(width: size * 0.46, height: size * 0.46)
-                                .foregroundStyle(Color.paveAccent)
+                                .foregroundStyle(.white)
                         } else {
                             Text(initials)
                                 .font(.custom("Sora-Regular_SemiBold", size: size * 0.38))
-                                .foregroundStyle(Color.paveAccent)
+                                .foregroundStyle(.white)
                         }
                     }
             }
@@ -55,6 +55,17 @@ struct EmailAvatar: View {
         .onChange(of: photo, initial: true) { _, photo in
             if let photo { EmailPhotoStore.save(photo, for: person.address) }
         }
+    }
+
+    /// Without a photo: a colour of its own per person, the same on the web (EmailAvatar.vue), so a list of people is
+    /// easy to tell apart. Each is dark enough for white letters (contrast at least 4.5:1).
+    private static let colours: [UInt32] = [0xB4532A, 0x2F6DB5, 0x2E7D5B, 0x7B4FB8, 0xB23A6E, 0x8A6A0E, 0x0E7A85, 0x5B6573]
+
+    static func colour(for address: String) -> Color {
+        var hash: UInt32 = 0
+        for byte in address.lowercased().utf8 { hash = hash &* 31 &+ UInt32(byte) }
+        let value = colours[Int(hash % UInt32(colours.count))]
+        return Color(red: Double((value >> 16) & 0xFF) / 255, green: Double((value >> 8) & 0xFF) / 255, blue: Double(value & 0xFF) / 255)
     }
 
     private var initials: String {
