@@ -1,6 +1,74 @@
 {
   "sourceLanguage" : "nl",
   "strings" : {
+    "Gebruik je Gmail?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you use Gmail?"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo ta usa Gmail?"
+          }
+        }
+      }
+    },
+    "Open Gmail › Instellingen › Doorsturen en POP/IMAP." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Gmail › Settings › Forwarding and POP/IMAP."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habri Gmail › Configurashon › Reenviá i POP/IMAP."
+          }
+        }
+      }
+    },
+    "Voeg je iCloud-adres toe en open de bevestigingsmail hier in PAVE." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your iCloud address and open the confirmation email here in PAVE."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadí bo adrès di iCloud i habri e e-mail di konfirmashon aki den PAVE."
+          }
+        }
+      }
+    },
+    "Kies ‘Een kopie doorsturen’ en klik op Opslaan." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose ‘Forward a copy’ and click Save."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skohe ‘Reenviá un kopia’ i klek riba Warda."
+          }
+        }
+      }
+    },
     "" : {
 
     },
@@ -34234,6 +34302,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pousa"
+          }
+        }
+      }
+    },
+    "Je e-mail blijft in iCloud. PAVE bewaart die niet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your email stays in iCloud. PAVE doesn't keep it."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo e-mail ta keda den iCloud. PAVE no ta warda e."
           }
         }
       }

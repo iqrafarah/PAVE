@@ -108,12 +108,12 @@ final class ICloudMailbox: EmailMailbox {
                 let first = max(1, count - (folder == sent ? Self.recentSentCount : Self.recentInboxCount) + 1)
                 let rows = try await client.fetch(
                     "\(first):\(count)",
-                    items: "(UID FLAGS INTERNALDATE RFC822.SIZE BODY.PEEK[HEADER.FIELDS (FROM TO CC SUBJECT DATE MESSAGE-ID IN-REPLY-TO REFERENCES CONTENT-TYPE LIST-UNSUBSCRIBE LIST-ID PRECEDENCE AUTO-SUBMITTED)])",
+                    items: "(UID FLAGS INTERNALDATE RFC822.SIZE BODY.PEEK[HEADER.FIELDS (FROM TO CC SUBJECT DATE MESSAGE-ID IN-REPLY-TO REFERENCES CONTENT-TYPE LIST-UNSUBSCRIBE LIST-ID PRECEDENCE AUTO-SUBMITTED X-FORWARDED-FOR X-MS-EXCHANGE-INBOX-RULES-LOOP)])",
                     byUID: false
                 )
                 messages += rows.compactMap { message(from: $0, folder: folder, isSentFolder: folder == sent) }
             }
-            return messages
+            return EmailThreading.withoutDuplicates(messages)
         }
     }
 
@@ -177,9 +177,8 @@ final class ICloudMailbox: EmailMailbox {
         let unread = messages.filter { !$0.isRead }
         guard !unread.isEmpty else { return }
         try await session { client in
-            for (folder, items) in Dictionary(grouping: unread, by: { Self.folder(of: $0) ?? "" }) where !folder.isEmpty {
+            for (folder, uids) in Self.places(of: unread) {
                 try await client.open(folder, readOnly: false)
-                let uids = items.compactMap(Self.uid).map(String.init).joined(separator: ",")
                 try await client.command("UID STORE \(uids) +FLAGS.SILENT (\\Seen)")
             }
         }
@@ -198,9 +197,8 @@ final class ICloudMailbox: EmailMailbox {
             if bin == nil, await Self.create(Self.trashFolderNames[0], with: client) { bin = Self.trashFolderNames[0] }
             guard let bin else { throw EmailError.server("Er is geen prullenmand in je mailbox gevonden.") }
             EmailLog.logger.info("Moving \(onServer.count) messages to \(bin, privacy: .public)")
-            for (folder, items) in Dictionary(grouping: onServer, by: { Self.folder(of: $0) ?? "" }) where !folder.isEmpty && folder != bin {
+            for (folder, uids) in Self.places(of: onServer) where folder != bin {
                 try await client.open(folder, readOnly: false)
-                let uids = items.compactMap(Self.uid).map(String.init).joined(separator: ",")
                 // MOVE where the server has it; otherwise copy, mark deleted and clear only these messages.
                 if (try? await client.command("UID MOVE \(uids) \(IMAPClient.quote(bin))")) == nil {
                     try await client.command("UID COPY \(uids) \(IMAPClient.quote(bin))")
@@ -406,8 +404,31 @@ final class ICloudMailbox: EmailMailbox {
             isFromMe: isFromMe,
             hasAttachments: contentType.type == "multipart" && contentType.subtype == "mixed",
             isAutomated: !isFromMe && mime.isAutomated,
-            size: row["RFC822.SIZE"]?.text.flatMap(Int.init) ?? 0
+            size: row["RFC822.SIZE"]?.text.flatMap(Int.init) ?? 0,
+            forwardedFor: isSentFolder ? [] : Self.forwardingAddresses(mime.root, me: account.address)
         )
+    }
+
+    /// Your other addresses that forward to iCloud, as the forwarding mailbox wrote it into the mail (web
+    /// forwardingAddresses): Gmail adds "X-Forwarded-For: you@gmail.com you@icloud.com", Outlook
+    /// "X-MS-Exchange-Inbox-Rules-Loop: you@outlook.com".
+    static func forwardingAddresses(_ headers: MIMEMessage.Part, me: String) -> [String] {
+        let values = ["X-Forwarded-For", "X-MS-Exchange-Inbox-Rules-Loop"].compactMap { headers.header($0) }
+        let me = me.lowercased()
+        return values.flatMap { value in
+            value.matches(of: /[^\s<>,;"]+@[^\s<>,;"]+\.[^\s<>,;"]+/).map { String(value[$0.range]).lowercased() }
+        }
+        .filter { $0 != me }
+    }
+
+    /// The UIDs per folder of these messages and their hidden copies, as "12,15" for UID STORE and UID MOVE.
+    private static func places(of messages: [EmailMessage]) -> [(folder: String, uids: String)] {
+        var byFolder: [String: [UInt32]] = [:]
+        for location in messages.flatMap({ [$0.location] + $0.copies }) {
+            guard case let .imap(folder, uid) = location, !folder.isEmpty, uid != 0 else { continue }
+            byFolder[folder, default: []].append(uid)
+        }
+        return byFolder.sorted { $0.key < $1.key }.map { ($0.key, $0.value.map(String.init).joined(separator: ",")) }
     }
 
     private static func folder(of message: EmailMessage) -> String? {

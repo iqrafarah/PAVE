@@ -87,7 +87,7 @@ function remove(threadId: string) {
   clearTimeout(undoTimer);
   undoThreadId.value = threadId;
   undoTimer = setTimeout(() => (undoThreadId.value = null), UNDO_MS);
-  email.deleteThread(threadId, () => (problem.value = EMAIL_DELETE_FAILED));
+  email.deleteThread(threadId, (message) => (problem.value = message));
 }
 
 function undo() {
@@ -166,7 +166,7 @@ onBeforeUnmount(() => clearTimeout(undoTimer));
             </template>
           </header>
 
-          <div class="mx-auto flex min-h-0 w-full max-w-300 flex-1 gap-5 px-4 pb-[max(9rem,var(--ayla-float-height,9rem))] pt-5 sm:px-13.25">
+          <div class="flex min-h-0 w-full max-w-300 flex-1 gap-5 px-4 pb-[max(9rem,var(--ayla-float-height,9rem))] pt-5 sm:px-13.25">
             <LayoutEmptyState
               v-if="!email.state.value.isAvailable"
               icon="IconEnvelopeSolid"
