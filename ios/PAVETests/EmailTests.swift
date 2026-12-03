@@ -215,7 +215,7 @@ struct EmailTests {
         #expect(EmailICloudSheet.addressProblem("ravi@icloud.com") == nil)
         #expect(EmailICloudSheet.addressProblem("Ravi@Me.com") == nil)
         #expect(EmailICloudSheet.addressProblem("ravi@hotmail.com")?.contains("Hotmail") == true)
-        #expect(EmailICloudSheet.addressProblem("ravi@gmail.com") != nil)
+        #expect(EmailICloudSheet.addressProblem("ravi@gmail.com")?.contains("Gmail") == true)
     }
 
     @Test func onlyConversationsWithPeopleYouKnowShowUp() {

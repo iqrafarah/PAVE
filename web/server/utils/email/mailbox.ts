@@ -374,6 +374,14 @@ export async function send(credentials: MailCredentials, mail: OutgoingMail) {
   const raw = built.message as Buffer;
   const messageId = built.messageId;
 
+  // Logs in at IMAP while SMTP sends, so the copy for Verzonden does not wait for a second handshake afterwards.
+  const imap = client(credentials.loginName, credentials.password);
+  imap.on('error', () => {});
+  const connecting = imap.connect().then(
+    () => null,
+    (error: unknown) => toMailError(error, 'expired'),
+  );
+
   const transport = nodemailer.createTransport({
     host: SMTP_HOST,
     port: 587,
@@ -388,16 +396,52 @@ export async function send(credentials: MailCredentials, mail: OutgoingMail) {
       raw,
     });
   } catch (error) {
+    if (!(await connecting)) await imap.logout().catch(() => imap.close());
     throw toMailError(error, 'expired');
   } finally {
     transport.close();
   }
 
-  const sentProblem = await session(credentials, async (imap) => {
+  let sentProblem: string | null = null;
+  try {
+    const refused = await connecting;
+    if (refused) throw refused;
     const sent = await folderOf(imap, '\\Sent', SENT_NAMES, true);
-    if (!sent) return 'geen map Verzonden gevonden';
-    await imap.append(sent, raw, ['\\Seen']);
-    return null;
-  }).catch((error: MailError) => error.detail ?? error.code);
+    if (sent) await imap.append(sent, raw, ['\\Seen']);
+    else sentProblem = 'geen map Verzonden gevonden';
+  } catch (error) {
+    const mailError = toMailError(error, 'server');
+    sentProblem = mailError.detail ?? mailError.code;
+  } finally {
+    await imap.logout().catch(() => imap.close());
+  }
   return { messageId, sentProblem };
+}
+
+/**
+ * Waits at most `ms` for new mail in the inbox, with IMAP IDLE (iOS ICloudMailbox.waitForNewMail): answers the moment
+ * iCloud has it. `since` is the inbox's UIDNEXT from the last answer, so mail that came in between two waits is not
+ * missed. Short, because a request on the host may not run much longer than ten seconds: the browser asks again.
+ */
+export function waitForMail(credentials: MailCredentials, since: number | null, ms: number) {
+  return session(credentials, async (imap) => {
+    const lock = await imap.getMailboxLock(INBOX, { readOnly: true });
+    try {
+      const uidNext = imap.mailbox ? imap.mailbox.uidNext : 0;
+      if (since !== null && uidNext > since) return { uidNext, arrived: true };
+      const arrived = await new Promise<boolean>((resolve) => {
+        const timer = setTimeout(() => resolve(false), ms);
+        imap.once('exists', () => {
+          clearTimeout(timer);
+          resolve(true);
+        });
+        imap.idle().catch(() => resolve(false));
+      });
+      if (!arrived) return { uidNext, arrived };
+      const newest = await imap.fetchOne('*', { uid: true }).catch(() => false as const);
+      return { uidNext: newest ? newest.uid + 1 : uidNext, arrived };
+    } finally {
+      lock.release();
+    }
+  });
 }

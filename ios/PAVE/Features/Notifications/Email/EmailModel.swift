@@ -417,7 +417,9 @@ final class EmailModel {
                 if try await mailbox.waitForNewMail() { await refreshAfterChange() }
             } catch {
                 guard !Task.isCancelled else { return }
-                // Offline, or iCloud closed the connection: try again in a bit; the regular look still runs.
+                // Offline, or iCloud closed the connection: look once anyway, so nothing waits for the two-minute
+                // look, then listen again in a bit.
+                await refreshAfterChange()
                 try? await Task.sleep(for: .seconds(30))
             }
         }

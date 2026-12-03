@@ -17,6 +17,8 @@ final class ICloudMailbox: EmailMailbox {
     /// The user name that worked: the whole address, or the part before the @.
     private var loginName: String
     private var sentFolder: String?
+    /// How many messages the inbox had at the last look, so mail that came in before the next wait is not missed.
+    private var inboxCount: Int?
     private var senderName: String?
 
     func setSenderName(_ name: String?) {
@@ -101,6 +103,7 @@ final class ICloudMailbox: EmailMailbox {
             let sent = try await findSentFolder(client)
             for folder in [Self.inbox, sent].compactMap({ $0 }) {
                 let count = try await client.open(folder, readOnly: true)
+                if folder == Self.inbox { inboxCount = count }
                 guard count > 0 else { continue }
                 let first = max(1, count - (folder == sent ? Self.recentSentCount : Self.recentInboxCount) + 1)
                 let rows = try await client.fetch(
@@ -312,7 +315,15 @@ final class ICloudMailbox: EmailMailbox {
             throw EmailError(smtpCode: error.code, text: error.text)
         }
         EmailLog.logger.info("SMTP accepted the message \(messageID, privacy: .private)")
-        // Mail on the Mac puts a copy in Verzonden itself; over SMTP that is up to the app. Not worth failing the send over.
+        // The mail is on its way now: the bubble shows at once, and the copy for Verzonden follows in the background
+        // (EmailModel keeps the local bubble in pendingSent until Verzonden has it).
+        Task { _ = await copyToSent(data) }
+        return nil
+    }
+
+    /// Mail on the Mac puts a copy in Verzonden itself; over SMTP that is up to the app. Not worth failing the send over.
+    /// Returns why the copy failed, or nil when it worked.
+    private func copyToSent(_ data: Data) async -> String? {
         do {
             return try await session { client in
                 var sent = try await findSentFolder(client)
@@ -350,7 +361,12 @@ final class ICloudMailbox: EmailMailbox {
         return try await withTaskCancellationHandler {
             try await client.open()
             try await client.login(user: loginName, password: password)
-            try await client.open(Self.inbox, readOnly: true)
+            let count = try await client.open(Self.inbox, readOnly: true)
+            // Mail that came while PAVE was still logging in: no need to wait for it.
+            if let known = inboxCount, count > known {
+                await client.logout()
+                return true
+            }
             let arrived = try await client.idle(for: 20 * 60)
             await client.logout()
             return arrived
