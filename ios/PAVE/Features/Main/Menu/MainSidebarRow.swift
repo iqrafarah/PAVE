@@ -46,6 +46,7 @@ struct MainSidebarRow: View {
         .accessibilityLabel(destination.title)
         .accessibilityValue(unread > 0 ? "\(unread) ongelezen" : "")
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .onboardingTarget(destination)
     }
 
     @ViewBuilder

@@ -1,5 +1,40 @@
 # UI-teksten
 
+## Onboarding via AYLA (web en iOS)
+
+| Onderdeel | Tekst |
+| --- | --- |
+| Uitnodiging | Wil je een korte uitleg over PAVE? Ik laat je zien waar je alles kunt vinden. |
+| Keuzes | Ja, graag / Nee, bedankt |
+| Instellingen › Algemeen | Uitleg opnieuw bekijken |
+| Bevestiging herstarten | Wil je de uitleg opnieuw bekijken? |
+| Uitleg bij bevestiging | AYLA laat je in acht stappen zien waar je alles kunt vinden in PAVE en helpt je met je eerste vraag. |
+| Keuzes bij herstarten | Annuleren / Start uitleg |
+| Knoppen | Vorige / Volgende / Overslaan |
+| Laatste knop | Naar AYLA |
+| Stap | {stap}/8 |
+| Ophalen mislukt | Je keuze voor de uitleg kon niet worden opgehaald. Probeer het opnieuw. |
+| Opslaan mislukt | Je keuze kon niet worden bewaard. Probeer het opnieuw. |
+| Opnieuw proberen | Opnieuw proberen |
+| Melding sluiten | Sluiten (toegankelijke naam: Melding sluiten) |
+
+| Stap | Titel | Tekst |
+| --- | --- | --- |
+| 1 | Welkom bij PAVE | In PAVE verzamel je jouw ontwikkelgegevens, maak je plannen en ontdek je kansen voor studie en werk. We laten je kort zien waar je alles kunt vinden. |
+| 2 | Dit is AYLA | AYLA is je AI-assistent binnen PAVE. Ze helpt je met vragen, inspiratie en persoonlijke suggesties op basis van jouw doelen en gegevens. |
+| 3 | Dit is je Kluis | Hier bewaar je certificaten, bewijsstukken en andere ontwikkelgegevens. Zo heb je alles op één plek en kun je snel terugvinden wat je nodig hebt. |
+| 4 | Dit zijn je vacatures | Hier vind je vacatures die bij je passen. Bewaar interessante vacatures en houd je sollicitaties bij. Zo zie je welke kansen je wilt volgen en hoe je sollicitaties ervoor staan. |
+| 5 | Dit is je Plan | In Plan werk je gericht toe naar een doel, zoals een opleiding of sollicitatie. Je kunt hier stappen aanmaken en je voortgang bijhouden. |
+| 6 | Dit is je Profiel | In je profiel beheer je welke informatie je over jezelf laat zien. Zo bepaal je zelf wat je deelt en hoe je jezelf presenteert. |
+| 7 | Dit zijn je instellingen | Via de instellingen kun je jouw PAVE-omgeving personaliseren. Denk aan voorkeuren, meldingen en hoe jouw dashboard eruitziet. |
+| 8 | Beginnen met AYLA | AYLA helpt je op weg met je volgende stap. Kies een voorbeeldvraag om klaar te zetten in de chat. Je kunt de vraag daar aanpassen en versturen, of zelf iets vragen. |
+
+Voorbeeldvragen bij de laatste stap:
+
+- Help me ontdekken welke opleiding of welk werk bij me past.
+- Hoe maak ik een plan voor mijn volgende stap?
+- Wat kan ik in mijn kluis bewaren om te laten zien wat ik kan?
+
 ## Statussen van bewijs (web en iOS)
 
 Na een testronde (november 2026) vond een docent de statussen onduidelijk: de app gebruikte "bevestigen" en "verifiëren" door elkaar, en nergens stond wat een status betekent of hoe je verder komt. Daarom gebruiken we voor bewijs **overal één werkwoord: verifiëren**. "Bevestigen" blijft alleen voor inloggen en codes ("Code bevestigen").

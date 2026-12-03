@@ -21,6 +21,7 @@ struct AylaChatScreen: View {
     @Environment(NotificationsModel.self) private var notifications: NotificationsModel?
     @Environment(ProfileModel.self) private var profile: ProfileModel?
     @Environment(PlanModel.self) private var plans: PlanModel?
+    @Environment(OnboardingModel.self) private var onboarding: OnboardingModel?
     @Environment(\.openURL) private var openURL
     @Environment(SharingModel.self) private var sharing: SharingModel?
     @Environment(EmailModel.self) private var email: EmailModel?
@@ -1459,6 +1460,10 @@ struct AylaChatScreen: View {
                     insertion: .move(edge: .bottom).combined(with: .opacity),
                     removal: .opacity
                 ))
+            } else if let onboarding, model.entries.isEmpty, model.phase == .idle,
+                      onboarding.canInvite || onboarding.isInvited {
+                OnboardingPrompt(model: onboarding)
+                    .padding(.bottom, -11)
             } else {
                 if let title = model.contextTitle, !isVoiceActive {
                     AylaContextChip(title: title) { model.clearContext() }

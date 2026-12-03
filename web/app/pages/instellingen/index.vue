@@ -1,9 +1,14 @@
 <script setup lang="ts">
+import { useAylaOnboarding } from '~/composables/ayla/useAylaOnboarding';
+import { ONBOARDING_MESSAGES } from '~/utils/ayla/aylaOnboarding';
+
 definePageMeta({ showsChats: true });
 useScreenChat();
 useHead({ title: `${SETTINGS_TITLE} - PAVE` });
 
 const account = useAccount();
+const onboarding = useAylaOnboarding();
+const restartConfirm = useTemplateRef<{ open: () => void }>('restartConfirm');
 const personal = usePersonalisation();
 const memory = useAylaMemory();
 const retention = useAylaChatRetention();
@@ -57,6 +62,7 @@ onMounted(() => {
                 <SettingsRow :to="SETTINGS_LANGUAGE_PATH" :title="LANGUAGE_TITLE" icon="IconGlobeEuropeAfricaSolid" :value="languageName" is-value-name />
                 <SettingsRow :to="SETTINGS_NOTIFICATIONS_PATH" :title="ALERTS_SETTINGS_TITLE" icon="IconBellSolid" :value="alertsSummary" />
                 <SettingsRow :to="DEVICES_PATH" :title="DEVICES_TITLE" icon="IconDevicePhoneMobileSolid" />
+                <SettingsRow :title="ONBOARDING_MESSAGES.restart" icon="IconArrowPathSolid" :disabled="!onboarding.state.value.isReady" aria-haspopup="dialog" @click="restartConfirm?.open()" />
               </SettingsGroup>
             </section>
             <section :aria-labelledby="aylaHeadingId" class="flex flex-col gap-3 pt-2">
@@ -77,5 +83,13 @@ onMounted(() => {
         </div>
       </template>
     </AylaChatView>
+    <LayoutConfirmSheet
+      ref="restartConfirm"
+      :title="ONBOARDING_MESSAGES.restartQuestion"
+      :message="ONBOARDING_MESSAGES.restartExplanation"
+      :confirm-label="ONBOARDING_MESSAGES.restartConfirm"
+      is-calm
+      @confirm="onboarding.restart()"
+    />
   </div>
 </template>

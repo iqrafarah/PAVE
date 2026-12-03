@@ -120,6 +120,7 @@ watch(() => route.fullPath, closeMenu);
           <NuxtLink
             v-if="hasPage(place.path)"
             :to="place.path"
+            :data-onboarding="({ '/': 'ayla', '/kluis': 'vault', '/vacatures': 'vacancies', '/plan': 'plan', '/profiel': 'profile' } as Record<string, string>)[place.path]"
             :aria-current="isPlaceActive(place, route.path) ? 'page' : undefined"
             :class="isPlaceActive(place, route.path) ? 'bg-tint text-brand' : 'text-heading hover:bg-tile'"
             class="flex min-h-12 items-center gap-3.5 rounded-xl px-3 text-base font-semibold focus-visible:outline-2 focus-visible:outline-brand"
@@ -174,7 +175,7 @@ watch(() => route.fullPath, closeMenu);
           <PaveAssetIcon name="IconCompose" class="size-5" />
           {{ MENU_NEW_CONVERSATION }}
         </button>
-        <LayoutAccountMenu align="end" />
+        <div data-onboarding="settings"><LayoutAccountMenu align="end" /></div>
       </div>
     </nav>
   </div>

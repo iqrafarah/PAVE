@@ -1,0 +1,30 @@
+<script setup lang="ts">
+import { ONBOARDING_MESSAGES, ONBOARDING_STARTER_QUESTIONS, ONBOARDING_STEPS } from '~/utils/ayla/aylaOnboarding';
+
+defineProps<{ step: number }>();
+const emit = defineEmits<{ previous: []; next: []; skip: []; choose: [question: string] }>();
+</script>
+
+<template>
+  <section class="rounded-xl bg-panel px-6 py-6 text-heading shadow-onboarding sm:px-12 sm:py-8">
+    <div class="flex items-center justify-between gap-4">
+      <p class="text-sm text-subtle">{{ step + 1 }}/{{ ONBOARDING_STEPS.length }}</p>
+      <button type="button" class="min-h-11 rounded-lg px-2 text-sm text-brand hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand" @click="emit('skip')">{{ ONBOARDING_MESSAGES.skip }}</button>
+    </div>
+    <h2 id="onboarding-title" tabindex="-1" class="mt-1 text-2xl font-semibold outline-none">{{ ONBOARDING_STEPS[step]!.title }}</h2>
+    <p id="onboarding-description" class="mt-3 max-w-105.25 text-sm leading-relaxed text-subtle">{{ ONBOARDING_STEPS[step]!.text }}</p>
+    <ul v-if="step === ONBOARDING_STEPS.length - 1" class="mt-5 flex flex-col gap-2">
+      <li v-for="question in ONBOARDING_STARTER_QUESTIONS" :key="question">
+        <button type="button" class="min-h-11 w-full rounded-lg border border-line bg-tint px-4 py-3 text-left text-sm font-medium text-brand hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" @click="emit('choose', question)">{{ question }}</button>
+      </li>
+    </ul>
+    <div class="mt-8 flex flex-wrap items-center justify-end gap-3 sm:mt-12">
+      <button v-if="step > 0" type="button" class="mr-auto min-h-11 rounded-lg px-2 text-sm text-brand hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand" @click="emit('previous')">
+        {{ ONBOARDING_MESSAGES.previous }}
+      </button>
+      <button type="button" class="min-h-11 rounded-lg bg-brand px-5 py-3 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" @click="emit('next')">
+        {{ step === ONBOARDING_STEPS.length - 1 ? ONBOARDING_MESSAGES.finish : ONBOARDING_MESSAGES.next }}
+      </button>
+    </div>
+  </section>
+</template>
