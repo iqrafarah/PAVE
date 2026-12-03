@@ -59,6 +59,15 @@ export const EMAIL_FORWARD_HELP =
   'PAVE leest alleen iCloud Mail. Laat Gmail of Outlook je e-mail doorsturen naar je iCloud-adres, dan zie je die ook hier. Gmail stuurt eerst een code naar iCloud ter bevestiging.';
 export const EMAIL_FORWARD_GMAIL = 'Doorsturen in Gmail';
 export const EMAIL_FORWARD_OUTLOOK = 'Doorsturen in Outlook';
+export const EMAIL_OTHER_TITLE = 'Je andere adressen';
+export const EMAIL_OTHER_HELP =
+  'Stuur je Gmail of Outlook door naar iCloud? Zet dat adres hier. Dan zie je alle mail die daar binnenkomt, en gaan je antwoorden niet naar jezelf.';
+export const EMAIL_OTHER_LABEL = 'Ander e-mailadres';
+export const EMAIL_OTHER_ADD = 'Voeg toe';
+export const EMAIL_OTHER_REMOVE = 'Verwijder';
+export const EMAIL_OTHER_INVALID = 'Dit is geen geldig e-mailadres.';
+export const EMAIL_OTHER_IS_ICLOUD = 'Dit is je iCloud-adres zelf.';
+export const EMAIL_OTHER_TOO_MANY = 'Je kunt maximaal vijf andere adressen toevoegen.';
 export const EMAIL_NOT_ICLOUD = 'PAVE werkt alleen met iCloud Mail: een @icloud.com-, @me.com- of @mac.com-adres.';
 
 // A conversation.

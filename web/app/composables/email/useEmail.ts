@@ -69,7 +69,9 @@ export function useEmail() {
 
   async function fetchOverview() {
     try {
-      const overview = await $fetch<EmailOverview>('/api/email');
+      marks.load();
+      const others = marks.state.value.otherAddresses;
+      const overview = await $fetch<EmailOverview>('/api/email', { query: others.length ? { others: others.join(',') } : {} });
       state.value.account = overview.account;
       state.value.threads = overview.threads;
       state.value.people = overview.people;
@@ -344,6 +346,13 @@ export function useEmail() {
   function start() {
     if (refreshTimer) return;
     load().then(listen);
+    // Other addresses added here or on another device change which conversations count: read the list again.
+    watch(
+      () => marks.state.value.otherAddresses.join(','),
+      (now, before) => {
+        if (now !== before && state.value.account) load();
+      },
+    );
     refreshTimer = setInterval(refreshWhenVisible, REFRESH_MS);
     document.addEventListener('visibilitychange', becameVisible);
   }

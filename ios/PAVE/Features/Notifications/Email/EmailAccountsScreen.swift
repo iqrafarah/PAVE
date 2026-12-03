@@ -4,6 +4,8 @@ import SwiftUI
 struct EmailAccountsScreen: View {
     @Environment(EmailModel.self) private var email
     @State private var showsICloud = false
+    @State private var newAddress = ""
+    @State private var addressError: String?
     @State private var errorMessage: String?
     @State private var disconnecting: EmailAccount?
 
@@ -95,6 +97,10 @@ struct EmailAccountsScreen: View {
                 sectionTitle("Gebruik je Gmail of Outlook?")
             }
 
+            if email.hasAccounts {
+                otherAddressesSection
+            }
+
             Section {
                 Label {
                     Text("PAVE haalt je e-mail live op bij je provider en bewaart die niet op een server. Je inloggegevens staan alleen in de sleutelhanger van deze iPhone en blijven daar tot je ontkoppelt.")
@@ -131,6 +137,63 @@ struct EmailAccountsScreen: View {
             Button(ApplyMessages.cancel, role: .cancel) {}
         } message: { account in
             Text("PAVE vergeet je wachtwoord. Je e-mails blijven gewoon in je mailbox. Trek het app-specifieke wachtwoord ook in bij account.apple.com als je het niet meer gebruikt.")
+        }
+    }
+
+    /// Addresses that forward to iCloud: their mail shows here, and replies do not go back to them.
+    private var otherAddressesSection: some View {
+        Section {
+            ForEach(email.otherAddresses, id: \.self) { address in
+                HStack(spacing: 12) {
+                    Text(address)
+                        .textStyle(.bodyMedium)
+                        .foregroundStyle(Color.ink)
+                        .lineLimit(1)
+                    Spacer(minLength: 8)
+                    Button("Verwijder", role: .destructive) { email.removeOtherAddress(address) }
+                        .textStyle(.caption)
+                        .buttonStyle(.pave)
+                }
+                .listRowBackground(Color.panel)
+            }
+            if email.otherAddresses.count < EmailModel.maxOtherAddresses {
+                HStack(spacing: 12) {
+                    TextField("naam@gmail.com", text: $newAddress)
+                        .textStyle(.bodyMedium)
+                        .textContentType(.emailAddress)
+                        .keyboardType(.emailAddress)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .submitLabel(.done)
+                        .onSubmit(addAddress)
+                        .accessibilityLabel("Ander e-mailadres")
+                    Button("Voeg toe", action: addAddress)
+                        .textStyle(.caption)
+                        .foregroundStyle(Color.paveAccent)
+                        .buttonStyle(.pave)
+                        .disabled(newAddress.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+                .listRowBackground(Color.panel)
+            }
+            if let addressError {
+                PaveInlineError(message: addressError)
+                    .listRowBackground(Color.clear)
+            }
+        } header: {
+            sectionTitle("Je andere adressen")
+        } footer: {
+            Text("Stuur je Gmail of Outlook door naar iCloud? Zet dat adres hier. Dan zie je alle mail die daar binnenkomt, en gaan je antwoorden niet naar jezelf.")
+                .textStyle(.caption)
+        }
+    }
+
+    private func addAddress() {
+        addressError = email.addOtherAddress(newAddress)
+        if addressError == nil {
+            newAddress = ""
+            PaveHaptics.success()
+        } else {
+            PaveHaptics.error()
         }
     }
 

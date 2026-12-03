@@ -66,6 +66,8 @@ const dictation = useSpeechDictation((transcript) => {
 
 const thread = computed(() => email.threadById(props.threadId));
 const me = computed(() => email.state.value.account?.address ?? '');
+/** You, with your other addresses (a Gmail that forwards to iCloud): a reply never goes back to them. */
+const myAddresses = computed(() => [me.value, ...marks.state.value.otherAddresses]);
 const people = computed(() => (thread.value ? participants(thread.value) : []));
 const names = computed(() => (thread.value ? participantNames(thread.value) : ''));
 const subject = computed(() => (thread.value ? threadSubject(thread.value) : ''));
@@ -75,7 +77,7 @@ const isLocked = computed(() => (thread.value ? marks.isLocked(thread.value) : f
 const isHidden = computed(() => isLocked.value && !chatLock.state.value.isUnlocked);
 const messages = computed(() => thread.value?.messages ?? []);
 const layouts = computed(() => bubbleLayout(messages.value));
-const joins = computed(() => joinLines(messages.value, me.value));
+const joins = computed(() => joinLines(messages.value, myAddresses.value));
 const lastSentId = computed(() => {
   const last = messages.value.at(-1);
   return last?.isFromMe ? last.id : null;
@@ -87,7 +89,7 @@ const original = computed(() => replyTarget.value?.message ?? [...messages.value
 const recipients = computed(() => {
   const message = original.value;
   if (!message) return { to: [] as EmailAddress[], cc: [] as EmailAddress[] };
-  let base = replyRecipients(message, me.value, !replyTarget.value?.onlySender);
+  let base = replyRecipients(message, myAddresses.value, !replyTarget.value?.onlySender);
   // Someone you added has not answered yet, so they are only on your own last message: keep them on the reply.
   const mine = [...messages.value].reverse().find((entry) => entry.isFromMe);
   if (!replyTarget.value && mine && mine.date > message.date) base = withPeople(base, [...mine.to, ...mine.cc]);
@@ -108,7 +110,7 @@ const canSend = computed(() => Boolean((text.value.trim() || files.value.length)
 
 /** Someone added goes in Cc, as in Mail; nobody twice, and never yourself. */
 function withPeople(base: { to: EmailAddress[]; cc: EmailAddress[] }, extra: EmailAddress[]) {
-  const seen = new Set([...base.to, ...base.cc].map((person) => person.address.toLowerCase()).concat(me.value.toLowerCase()));
+  const seen = new Set([...base.to, ...base.cc].map((person) => person.address.toLowerCase()).concat(myAddresses.value.map((address) => address.toLowerCase())));
   return { to: base.to, cc: [...base.cc, ...extra.filter((person) => !seen.has(person.address.toLowerCase()) && seen.add(person.address.toLowerCase()))] };
 }
 

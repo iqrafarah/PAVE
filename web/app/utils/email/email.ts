@@ -49,14 +49,22 @@ export function participantNames(thread: EmailThread) {
   return labels.length ? labels.join(', ') : EMAIL_YOU;
 }
 
-/** Who a reply goes to: everyone who was on the message, minus yourself, or only the person who wrote it. */
-export function replyRecipients(message: EmailMessage, me: string, everyone: boolean) {
-  const mine = me.toLowerCase();
+/** Your addresses, lowercased: the iCloud one and the ones that forward to it (iOS EmailReplyRecipients "also"). */
+export function ownAddresses(me: string | string[]) {
+  return new Set((Array.isArray(me) ? me : [me]).map((address) => address.toLowerCase()));
+}
+
+/**
+ * Who a reply goes to: everyone who was on the message, minus yourself, or only the person who wrote it. `me` may hold
+ * your other addresses too (a Gmail that forwards to iCloud), so a reply never goes back to you.
+ */
+export function replyRecipients(message: EmailMessage, me: string | string[], everyone: boolean) {
+  const mine = ownAddresses(me);
   if (!everyone) {
-    const person = message.isFromMe ? message.to.find((entry) => entry.address.toLowerCase() !== mine) : message.from;
+    const person = message.isFromMe ? message.to.find((entry) => !mine.has(entry.address.toLowerCase())) : message.from;
     return { to: person ? [person] : [], cc: [] as EmailAddress[] };
   }
-  const seen = new Set([mine]);
+  const seen = new Set(mine);
   const unique = (people: EmailAddress[]) =>
     people.filter((person) => {
       const key = person.address.toLowerCase();
