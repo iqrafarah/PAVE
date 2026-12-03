@@ -22,6 +22,13 @@ const heading = computed(() => getHomeHeading(account.state.value.fullName));
 
 onMounted(async () => {
   conversation.startNew();
+  watch(conversation.questionForNewChat, (question) => {
+    if (question === null) return;
+    conversation.startNew();
+    conversation.questionToEdit.value = question;
+    conversation.questionForNewChat.value = null;
+    conversation.focusComposer();
+  }, { immediate: true });
   await account.load();
   // Also when the account could not be read: the greeting then shows without a name.
   hasAskedAccount.value = true;

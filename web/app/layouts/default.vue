@@ -54,5 +54,6 @@ const showsChats = computed(() => route.meta.showsChats === true);
     <VaultFilePreview />
     <AylaSearchDialog :open="search.isOpen.value" @close="search.close()" />
     <NotificationCenter />
+    <ClientOnly><AylaOnboarding /></ClientOnly>
   </div>
 </template>

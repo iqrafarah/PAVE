@@ -32,6 +32,10 @@ struct MainView: View {
     @State private var fairEmployer: FairEmployerSlug?
     @State private var draftSync: ApplicationDraftSyncer?
     @State private var accountSync: AccountStateSync?
+    @State private var onboarding = OnboardingModel()
+    @State private var onboardingMenuWasOpen = false
+    @State private var onboardingSidebarWasHidden = false
+    @State private var onboardingChatsWereShown = false
     /// The employer's inbox of the demo, opened from its key's code.
     @State private var employerInbox: EmployerInboxKey?
     /// Applications whose demo invitation has arrived, for Meldingen and the bell; read again when you move around.
@@ -242,9 +246,40 @@ struct MainView: View {
         }
     }
 
+    private var onboardingLayout: some View {
+        framedLayout
+        .environment(onboarding)
+        .allowsHitTesting(!onboarding.isShowing)
+        .accessibilityHidden(onboarding.isShowing)
+        .overlayPreferenceValue(OnboardingTargetKey.self) { anchors in
+            GeometryReader { proxy in
+                OnboardingOverlay(model: onboarding, targets: anchors.mapValues { proxy[$0] }) { question in
+                    onboardingMenuWasOpen = false
+                    onboardingChatsWereShown = false
+                    startNewConversation()
+                    model.draft = question ?? ""
+                }
+            }
+        }
+        .task { onboarding.load() }
+        .onChange(of: onboarding.isShowing) { _, isShowing in
+            if isShowing {
+                onboardingMenuWasOpen = isMenuOpen
+                onboardingSidebarWasHidden = isSidebarHidden
+                onboardingChatsWereShown = showsChats
+            } else {
+                isMenuOpen = onboardingMenuWasOpen
+                isSidebarHidden = onboardingSidebarWasHidden
+                showsChats = onboardingChatsWereShown
+            }
+        }
+        .onChange(of: onboarding.target) { updateOnboardingMenu() }
+        .onChange(of: isFolded) { updateOnboardingMenu() }
+    }
+
     // Split from `body`, which became too long for the compiler to type-check in one piece.
     var body: some View {
-        framedLayout
+        onboardingLayout
         .onAppear {
             // The button's choices of the account that just signed in.
             CameraControlSettings.shared.reload()
@@ -273,7 +308,9 @@ struct MainView: View {
         .keepsOpenChat(destination == .ayla && scenePhase == .active && appState.isOpen ? model.conversationID : nil, in: notificationsModel)
         .task { await memory.load() }
         .task { await model.followConversationChanges() }
-        .onChange(of: hasSidebar) { isMenuOpen = false }
+        .onChange(of: hasSidebar) {
+            if onboarding.isActive { updateOnboardingMenu() } else { isMenuOpen = false }
+        }
         // What changes on this iPhone goes to the account a moment later, for the laptop and the other devices.
         .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in accountSync?.localChanged() }
         .onReceive(NotificationCenter.default.publisher(for: AccountStateSync.didPull)) { _ in
@@ -685,6 +722,13 @@ struct MainView: View {
 
     private func open(_ destination: MainDestination) {
         self.destination = destination
+    }
+
+    private func updateOnboardingMenu() {
+        guard onboarding.isActive else { return }
+        showsChats = false
+        isSidebarHidden = false
+        isMenuOpen = onboarding.target != nil && !hasSidebar && !isFolded
     }
 
     /// Where Ayla points to: the vault, one item in it (it opens once the vault is there) or the settings.

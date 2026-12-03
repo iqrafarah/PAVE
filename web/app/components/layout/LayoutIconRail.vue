@@ -60,6 +60,7 @@ function hasPage(path: string) {
       <li>
         <NuxtLink
           to="/"
+          data-onboarding="ayla"
           :aria-current="isAylaActive ? 'page' : undefined"
           title="Ayla"
           :class="isAylaActive ? 'border-brand bg-brand text-white' : 'border-tile bg-tile text-brand'"
@@ -73,6 +74,7 @@ function hasPage(path: string) {
         <NuxtLink
           v-if="hasPage(place.path)"
           :to="place.path"
+          :data-onboarding="({ '/kluis': 'vault', '/vacatures': 'vacancies', '/plan': 'plan', '/profiel': 'profile' } as Record<string, string>)[place.path]"
           :title="place.label"
           :aria-current="isPlaceActive(place, route.path) ? 'page' : undefined"
           :class="isPlaceActive(place, route.path) ? 'bg-brand text-white' : 'bg-tile text-brand'"
@@ -98,6 +100,7 @@ function hasPage(path: string) {
     <div class="mt-auto flex flex-col items-center gap-3.5">
       <NuxtLink
         :to="SETTINGS_PATH"
+        data-onboarding="settings"
         :aria-current="isSettingsActive ? 'page' : undefined"
         :class="isSettingsActive ? 'bg-brand text-white' : 'bg-tile text-brand'"
         class="flex size-9 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"

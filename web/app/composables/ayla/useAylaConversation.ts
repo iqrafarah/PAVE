@@ -84,6 +84,8 @@ export function useAylaConversation() {
   const state = useState<ConversationState>('ayla-conversation', createEmptyState);
   // A question taken back with "Aanpassen", waiting for the composer to pick it up.
   const questionToEdit = useState<string | null>('ayla-question-to-edit', () => null);
+  // A starter chosen during onboarding, picked up when the home chat has mounted.
+  const questionForNewChat = useState<string | null>('ayla-question-for-new-chat', () => null);
   const redoError = useState<string | null>('ayla-redo-error', () => null);
   const itemContext = useState<AylaItemContext | null>('ayla-item-context', () => null);
   // Counts up for every new chat, so the chatbox on the screen takes the cursor ("Nieuwe chat" visibly does something).
@@ -367,6 +369,7 @@ export function useAylaConversation() {
   return {
     state,
     questionToEdit,
+    questionForNewChat,
     redoError,
     itemContext,
     newChatCount,
