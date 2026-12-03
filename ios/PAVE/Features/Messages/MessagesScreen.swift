@@ -74,8 +74,11 @@ struct MessagesScreen: View {
             .safeAreaInset(edge: .bottom, spacing: 12) {
                 VStack(alignment: .trailing, spacing: 12) {
                     if email.hasAccounts {
+                        // Clear of the rounded bottom corner of the screen (it sat in it on iPhone Duo), not just
+                        // the home indicator.
                         newMessageButton
-                            .padding(.trailing, 20)
+                            .padding(.trailing, 24)
+                            .padding(.bottom, undoThreadID == nil ? 16 : 0)
                     }
                     if let id = undoThreadID {
                         AylaUndoBar(message: "Gesprek verwijderd") {
