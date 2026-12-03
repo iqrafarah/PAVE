@@ -92,9 +92,13 @@ export function fileSize(bytes: number) {
 }
 
 /** Why this address cannot be an iCloud Mail address, or null when it can. */
+/** Gmail: PAVE cannot read it, but Gmail can forward to iCloud (EmailAccountDialog says how). */
+const GMAIL_DOMAINS = ['gmail.com', 'googlemail.com'];
+
 export function addressProblem(address: string) {
   const domain = address.trim().toLowerCase().split('@')[1];
   if (!domain) return null;
+  if (GMAIL_DOMAINS.includes(domain)) return 'gmail' as const;
   if (MICROSOFT_DOMAINS.includes(domain)) return 'outlook' as const;
   return ICLOUD_DOMAINS.includes(domain) ? null : ('other' as const);
 }

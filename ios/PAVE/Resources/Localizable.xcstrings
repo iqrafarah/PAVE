@@ -78,6 +78,74 @@
         }
       }
     },
+    "Dit is een Gmail-adres. PAVE werkt alleen met iCloud Mail: vul je iCloud-adres in. Je Gmail kun je daarheen laten doorsturen, zie ‘Gebruik je Gmail?’." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is a Gmail address. PAVE only works with iCloud Mail: enter your iCloud address. You can have your Gmail forwarded there, see ‘Do you use Gmail?’."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esaki ta un adrès di Gmail. PAVE ta traha djis ku iCloud Mail: yena bo adrès di iCloud. Bo por laga bo Gmail reenviá pa ayá, mira ‘Bo ta usa Gmail?’."
+          }
+        }
+      }
+    },
+    "Gebruik je Gmail?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you use Gmail?"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo ta usa Gmail?"
+          }
+        }
+      }
+    },
+    "Laat Gmail je e-mail doorsturen naar je iCloud-adres, dan zie je die ook hier. Open Gmail op een computer › Instellingen › Doorsturen en POP/IMAP › Een doorstuuradres toevoegen. Vul je iCloud-adres in en bevestig met de code die Gmail naar iCloud stuurt. Kies daarna ‘Een kopie van inkomende e-mail doorsturen naar’ en sla op. Je antwoorden vanuit PAVE komen van je iCloud-adres." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let Gmail forward your email to your iCloud address, and you'll see it here too. Open Gmail on a computer › Settings › Forwarding and POP/IMAP › Add a forwarding address. Enter your iCloud address and confirm with the code Gmail sends to iCloud. Then choose ‘Forward a copy of incoming mail to’ and save. Your replies from PAVE come from your iCloud address."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laga Gmail manda bo e-mail pa bo adrès di iCloud, anto bo ta mir'é aki tambe. Habri Gmail riba un kòmpiuter › Konfigurashon › Reenviá i POP/IMAP › Agregá un adrès pa reenviá. Yena bo adrès di iCloud i konfirmá ku e kòdigo ku Gmail ta manda na iCloud. Despues skohe ‘Reenviá un kopia di e-mail ku ta drenta na’ i warda. Bo kontestanan for di PAVE ta bin di bo adrès di iCloud."
+          }
+        }
+      }
+    },
+    "Open Gmail-instellingen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Gmail settings"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habri konfigurashon di Gmail"
+          }
+        }
+      }
+    },
     "·" : {
 
     },

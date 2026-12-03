@@ -4,8 +4,18 @@ import type { EmailDeletedThread } from './useEmailMarks';
 // The connected mailbox and its conversations, for Berichten (iOS EmailModel). The web server logs in at iCloud for
 // the learner (server/api/email); the mail itself is only kept in this tab, nothing of it is stored.
 
-/** How often the list looks for new mail while PAVE is open and visible (iOS waits with IMAP IDLE). */
+/**
+ * A full look now and then besides listening (mail sent from Mail on the Mac, read elsewhere): new mail itself comes
+ * the moment iCloud has it, through /api/email/wait (iOS waits with IMAP IDLE the same way).
+ */
 const REFRESH_MS = 2 * 60 * 1000;
+/** After a failed wait (offline, iCloud busy): try again after this. */
+const RETRY_MS = 5000;
+
+function normalizedId(id: string | null | undefined) {
+  return id?.replace(/^<|>$/g, '').toLowerCase() ?? null;
+}
+
 /** How long "Ongedaan maken" stays before a deleted conversation really goes to the bin. */
 export const EMAIL_UNDO_MS = 5000;
 
@@ -26,6 +36,9 @@ interface EmailState {
 }
 
 let refreshTimer: ReturnType<typeof setInterval> | undefined;
+/** Bumped by stop(), so a listen loop of an earlier start ends. */
+let listenRound = 0;
+let isListening = false;
 let loading: Promise<void> | null = null;
 const deleteTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -91,6 +104,7 @@ export function useEmail() {
     try {
       state.value.account = await $fetch<EmailAccount>('/api/email/account', { method: 'POST', body: { address, password } });
       await load();
+      listen();
       return { error: null };
     } catch (error) {
       return { error: emailErrorMessage(error, EMAIL_ERRORS.server) };
@@ -203,8 +217,19 @@ export function useEmail() {
     state.value.hiddenIds = state.value.hiddenIds.filter((id) => id !== threadId);
   }
 
+  /** Your own message as you wrote it, so its text is there without asking the mailbox for it again. */
+  function keepBody(messageId: string, text: string) {
+    const id = normalizedId(messageId);
+    const message = state.value.threads.flatMap((thread) => thread.messages).find((entry) => normalizedId(entry.messageId) === id);
+    if (message && !state.value.bodies[message.id]) {
+      state.value.bodies = { ...state.value.bodies, [message.id]: { id: message.id, text, html: null, attachments: [] } };
+    }
+    return message ?? null;
+  }
+
   /**
-   * Sends a new message or a reply, then reads the list again: the server has put the copy in Verzonden by then.
+   * Sends a new message or a reply. A reply shows in its conversation at once and the list is read again in the
+   * background (the server has put the copy in Verzonden by then); a new conversation waits for that, to know its id.
    * Returns the conversation it ended up in.
    */
   async function send(mail: {
@@ -212,6 +237,8 @@ export function useEmail() {
     cc: EmailAddress[];
     subject: string;
     text: string;
+    /** What the bubble shows when that differs from `text` (the earlier messages sent along under it). */
+    shownText?: string;
     files: File[];
     replyTo: EmailMessage | null;
     /** Files of messages already in the mailbox (forwarding): the server fetches and attaches them. */
@@ -234,12 +261,43 @@ export function useEmail() {
     for (const file of mail.files) form.append('file', file, file.name);
     try {
       const sent = await $fetch<{ messageId: string }>('/api/email/send', { method: 'POST', body: form });
-      await load();
-      const id = sent.messageId.replace(/^<|>$/g, '').toLowerCase();
-      const thread = state.value.threads.find((entry) =>
-        entry.messages.some((message) => message.messageId?.replace(/^<|>$/g, '').toLowerCase() === id),
-      );
-      return { error: null, threadId: thread?.id ?? null };
+      const shown = mail.shownText ?? mail.text;
+      // With files the copy in Verzonden is read for them; without, what you typed is the whole message.
+      const settle = async () => {
+        await load();
+        const message = !replyTo || mail.files.length || mail.forward?.length ? null : keepBody(sent.messageId, shown);
+        if (!message) {
+          const thread = state.value.threads.find((entry) => entry.messages.some((m) => normalizedId(m.messageId) === normalizedId(sent.messageId)));
+          if (thread) await loadBodies(thread);
+        }
+      };
+      const thread = replyTo ? state.value.threads.find((entry) => entry.messages.some((message) => message.id === replyTo.id)) : null;
+      if (thread && state.value.account) {
+        const local: EmailMessage = {
+          id: `local:${normalizedId(sent.messageId)}`,
+          ref: { folder: '', uid: 0 },
+          messageId: sent.messageId,
+          inReplyTo: replyTo?.messageId ?? null,
+          references: replyTo ? [...replyTo.references, ...(replyTo.messageId ? [replyTo.messageId] : [])] : [],
+          from: { name: null, address: state.value.account.address },
+          to: mail.to,
+          cc: mail.cc,
+          subject: mail.subject,
+          date: new Date().toISOString(),
+          isRead: true,
+          isFromMe: true,
+          hasAttachments: mail.files.length > 0,
+          isAutomated: false,
+        };
+        state.value.bodies = { ...state.value.bodies, [local.id]: { id: local.id, text: shown, html: null, attachments: [] } };
+        state.value.threads = state.value.threads.map((entry) => (entry.id === thread.id ? { ...entry, messages: [...entry.messages, local] } : entry));
+        settle().catch(() => {});
+        return { error: null, threadId: thread.id };
+      }
+      await settle();
+      const id = normalizedId(sent.messageId);
+      const found = state.value.threads.find((entry) => entry.messages.some((message) => normalizedId(message.messageId) === id));
+      return { error: null, threadId: found?.id ?? null };
     } catch (error) {
       return { error: emailErrorMessage(error, ''), threadId: null };
     }
@@ -254,18 +312,47 @@ export function useEmail() {
     if (document.visibilityState === 'visible' && state.value.account) load();
   }
 
+  function becameVisible() {
+    refreshWhenVisible();
+    listen();
+  }
+
+  /** Asks the server to wait for new mail, again and again while the tab is visible; reads the list when some came. */
+  async function listen() {
+    if (isListening) return;
+    isListening = true;
+    const round = listenRound;
+    let since: number | null = null;
+    try {
+      while (round === listenRound && document.visibilityState === 'visible' && state.value.account) {
+        try {
+          const answer: { uidNext: number; arrived: boolean } = await $fetch('/api/email/wait', { query: since ? { since } : {} });
+          since = answer.uidNext || since;
+          if (answer.arrived && round === listenRound) await load();
+        } catch {
+          await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
+        }
+      }
+    } finally {
+      isListening = false;
+      // Stopped and started again while this one was still waiting: the new start listens now.
+      if (round !== listenRound && refreshTimer) listen();
+    }
+  }
+
   /** Keeps the list fresh while signed in, so the bell counts new mail too. */
   function start() {
     if (refreshTimer) return;
-    load();
+    load().then(listen);
     refreshTimer = setInterval(refreshWhenVisible, REFRESH_MS);
-    document.addEventListener('visibilitychange', refreshWhenVisible);
+    document.addEventListener('visibilitychange', becameVisible);
   }
 
   function stop() {
+    listenRound += 1;
     clearInterval(refreshTimer);
     refreshTimer = undefined;
-    document.removeEventListener('visibilitychange', refreshWhenVisible);
+    document.removeEventListener('visibilitychange', becameVisible);
     state.value = { status: 'idle', isAvailable: true, account: null, threads: [], people: [], problem: null, bodies: {}, hiddenIds: [] };
   }
 

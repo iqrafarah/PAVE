@@ -4,6 +4,8 @@
 // to get that password under it. With an account it is EmailAccountsScreen: the account with Ontkoppelen, which
 // e-mails you see, and what PAVE keeps.
 const APPLE_SECURITY_URL = 'https://account.apple.com/account/manage/section/security';
+/** Gmail's own page for forwarding: PAVE only reads iCloud Mail, so mail to a Gmail address gets there this way. */
+const GMAIL_FORWARDING_URL = 'https://mail.google.com/mail/u/0/#settings/fwdandpop';
 /** Apple's app-specific passwords are 16 letters, shown as xxxx-xxxx-xxxx-xxxx. */
 const PASSWORD_LENGTH = 16;
 
@@ -20,6 +22,7 @@ const disconnectRef = useTemplateRef<{ open: () => void }>('disconnectSheet');
 const account = computed(() => email.state.value.account);
 const domainProblem = computed(() => {
   const kind = addressProblem(address.value);
+  if (kind === 'gmail') return EMAIL_NOT_ICLOUD_GMAIL;
   if (kind === 'outlook') return EMAIL_NOT_ICLOUD_OUTLOOK;
   return kind === 'other' ? EMAIL_NOT_ICLOUD : null;
 });
@@ -141,6 +144,21 @@ const primaryButton =
           </a>
         </div>
       </form>
+
+      <section class="flex flex-col gap-1.5">
+        <h3 :class="sectionTitle">{{ EMAIL_GMAIL_TITLE }}</h3>
+        <div class="flex flex-col items-start gap-2">
+          <p :class="caption">{{ EMAIL_GMAIL_HELP }}</p>
+          <a
+            :href="GMAIL_FORWARDING_URL"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-1 text-[0.8125rem] font-medium text-brand hover:underline focus-visible:outline-2 focus-visible:outline-brand"
+          >
+            {{ EMAIL_GMAIL_LINK }}
+          </a>
+        </div>
+      </section>
 
       <p v-if="problem" role="alert" class="rounded-xl bg-status-rejected-surface p-3 text-sm text-status-rejected">{{ problem }}</p>
     </div>

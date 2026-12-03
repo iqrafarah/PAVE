@@ -217,6 +217,7 @@ async function send() {
     cc: recipients.value.cc,
     subject: replySubject(message.subject),
     text: text.value + history,
+    shownText: text.value,
     files: files.value,
     replyTo: message,
   });

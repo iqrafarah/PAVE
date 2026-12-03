@@ -3,7 +3,11 @@ import SwiftUI
 /// Meldingen › E-mail: the connected iCloud Mail account, connecting it, and disconnecting.
 struct EmailAccountsScreen: View {
     @Environment(EmailModel.self) private var email
+    @Environment(\.openURL) private var openURL
     @State private var showsICloud = false
+
+    /// Gmail's own page for forwarding: PAVE only reads iCloud Mail, so mail to a Gmail address gets there this way.
+    static let gmailForwardingURL = URL(string: "https://mail.google.com/mail/u/0/#settings/fwdandpop")!
     @State private var errorMessage: String?
     @State private var disconnecting: EmailAccount?
 
@@ -86,6 +90,21 @@ struct EmailAccountsScreen: View {
                     Text("Je ziet alleen gesprekken met mensen die je eerder mailde of die in je contacten staan. Nieuwsbrieven en automatische berichten komen er niet in.")
                         .textStyle(.caption)
                 }
+            }
+
+            Section {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Laat Gmail je e-mail doorsturen naar je iCloud-adres, dan zie je die ook hier. Open Gmail op een computer › Instellingen › Doorsturen en POP/IMAP › Een doorstuuradres toevoegen. Vul je iCloud-adres in en bevestig met de code die Gmail naar iCloud stuurt. Kies daarna ‘Een kopie van inkomende e-mail doorsturen naar’ en sla op. Je antwoorden vanuit PAVE komen van je iCloud-adres.")
+                        .textStyle(.caption)
+                        .foregroundStyle(Color.inkMuted)
+                    Button("Open Gmail-instellingen") { openURL(Self.gmailForwardingURL) }
+                        .textStyle(.caption)
+                        .foregroundStyle(Color.paveAccent)
+                        .buttonStyle(.pave)
+                }
+                .listRowBackground(Color.panel)
+            } header: {
+                sectionTitle("Gebruik je Gmail?")
             }
 
             Section {
@@ -186,12 +205,16 @@ struct EmailICloudSheet: View {
     }
 
     static let icloudDomains: Set<String> = ["icloud.com", "me.com", "mac.com"]
+    static let gmailDomains: Set<String> = ["gmail.com", "googlemail.com"]
     private static let outlookDomains: Set<String> = ["hotmail.com", "hotmail.nl", "outlook.com", "outlook.nl", "live.com", "live.nl", "msn.com"]
 
     /// Why this address cannot be an iCloud Mail address, or nil when it can.
     static func addressProblem(_ address: String) -> String? {
         let domain = address.split(separator: "@").last.map { $0.lowercased().trimmingCharacters(in: .whitespaces) } ?? ""
         if icloudDomains.contains(domain) { return nil }
+        if gmailDomains.contains(domain) {
+            return "Dit is een Gmail-adres. PAVE werkt alleen met iCloud Mail: vul je iCloud-adres in. Je Gmail kun je daarheen laten doorsturen, zie ‘Gebruik je Gmail?’."
+        }
         if outlookDomains.contains(domain) {
             return "Dit is een Hotmail- of Outlook-adres. PAVE werkt alleen met iCloud Mail: een @icloud.com-, @me.com- of @mac.com-adres."
         }
