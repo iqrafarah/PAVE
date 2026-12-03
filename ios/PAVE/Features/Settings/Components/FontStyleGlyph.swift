@@ -3,11 +3,12 @@ import SwiftUI
 /// "Aa" in one of the typefaces, so you see what you choose before you choose it.
 struct FontStyleGlyph: View {
     let style: PaveFontStyle
+    var isSelected = false
 
     var body: some View {
         Text("Aa")
             .font(font)
-            .foregroundStyle(Color.ink)
+            .foregroundStyle(isSelected ? Color.paveAccent : Color.ink)
             .frame(width: 30, height: 24)
             .accessibilityHidden(true)
     }
