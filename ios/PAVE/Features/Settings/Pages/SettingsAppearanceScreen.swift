@@ -42,7 +42,7 @@ struct SettingsAppearanceScreen: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 132), spacing: 10)], spacing: 10) {
                     ForEach(PaveFontStyle.allCases) { style in
                         SettingsOptionCard(title: SettingsMessages.title(style), isSelected: PaveFontStore.shared.style == style) {
-                            FontStyleGlyph(style: style)
+                            FontStyleGlyph(style: style, isSelected: PaveFontStore.shared.style == style)
                         } action: {
                             PaveFontStore.shared.style = style
                         }
@@ -158,7 +158,7 @@ struct SettingsAppearanceScreen: View {
 
     private func textSizeOption(_ size: PaveTextSize) -> some View {
         SettingsOptionCard(title: SettingsMessages.title(size), isSelected: profile.textSize == size) {
-            TextSizeGlyph(size: size)
+            TextSizeGlyph(size: size, isSelected: profile.textSize == size)
         } action: {
             Task { await profile.setTextSize(size) }
         }

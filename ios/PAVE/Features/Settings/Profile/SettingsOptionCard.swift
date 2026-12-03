@@ -1,8 +1,8 @@
 import PAVECore
 import SwiftUI
 
-/// One choice in Weergave kluis or Tekstgrootte (Figma 1393:5359): an icon and a name; the chosen one has a tint and a
-/// border in the accent colour.
+/// One choice in Weergave kluis or Tekstgrootte (Figma 1393:5359): an icon and a name. The chosen one is filled with a
+/// soft accent tint and its icon turns accent, like the web; the others keep a thin border.
 struct SettingsOptionCard<Icon: View>: View {
     let title: String
     let isSelected: Bool
@@ -16,7 +16,7 @@ struct SettingsOptionCard<Icon: View>: View {
         } label: {
             HStack(spacing: 12) {
                 icon
-                    .foregroundStyle(Color.ink)
+                    .foregroundStyle(isSelected ? Color.paveAccent : Color.ink)
                     .paveIconFrame(24)
                     .accessibilityHidden(true)
                 Text(title)
@@ -28,10 +28,10 @@ struct SettingsOptionCard<Icon: View>: View {
             }
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 54)
-            .background(isSelected ? Color.paveAccent.opacity(0.1) : Color.panel, in: .rect(cornerRadius: 14))
+            .background(isSelected ? Color.paveAccent.opacity(0.14) : Color.panel, in: .rect(cornerRadius: 14))
             .overlay {
                 RoundedRectangle(cornerRadius: 14)
-                    .strokeBorder(isSelected ? Color.paveAccent : Color.cardBorder, lineWidth: isSelected ? 1.5 : 1)
+                    .strokeBorder(isSelected ? Color.clear : Color.cardBorder, lineWidth: 1)
             }
             .contentShape(.rect(cornerRadius: 14))
         }
@@ -127,9 +127,10 @@ struct ThemeColorPicker: View {
 /// Ayla's pixel A for a text size: smaller for Klein, larger for Groot.
 struct TextSizeGlyph: View {
     let size: PaveTextSize
+    var isSelected = false
 
     var body: some View {
-        AylaLetter(color: .ink)
+        AylaLetter(color: isSelected ? .paveAccent : .ink)
             .paveIconScale()
             .scaleEffect(size == .small ? 0.7 : size == .standard ? 1 : 1.35)
             .paveIconFrame(24)
