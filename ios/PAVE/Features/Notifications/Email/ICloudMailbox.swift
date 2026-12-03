@@ -422,26 +422,32 @@ final class ICloudMailbox: EmailMailbox {
     }
 }
 
-/// Who a reply goes to: everyone who was on the message, minus yourself, or only the person who wrote it.
+/// Who a reply goes to: everyone who was on the message, minus yourself, or only the person who wrote it. "Yourself" is
+/// the iCloud address and your other addresses (a Gmail that forwards to iCloud), so a reply never goes back to you.
 nonisolated struct EmailReplyRecipients: Equatable, Sendable {
     var to: [EmailAddress]
     var cc: [EmailAddress]
 
     var everyone: [EmailAddress] { to + cc }
 
+    private static func mine(_ me: String, _ others: [String]) -> Set<String> {
+        Set(([me] + others).map { $0.lowercased() })
+    }
+
     /// "Antwoord": only the sender. Your own message goes back to the first person you wrote to.
-    init(onlySenderOf message: EmailMessage, as me: String) {
-        let person = message.isFromMe ? message.to.first { !$0.matches(me) } : message.from
+    init(onlySenderOf message: EmailMessage, as me: String, also others: [String] = []) {
+        let mine = Self.mine(me, others)
+        let person = message.isFromMe ? message.to.first { !mine.contains($0.address.lowercased()) } : message.from
         to = person.map { [$0] } ?? []
         cc = []
     }
 
-    init(replyingTo message: EmailMessage, as me: String) {
+    init(replyingTo message: EmailMessage, as me: String, also others: [String] = []) {
         func unique(_ people: [EmailAddress], excluding: Set<String>) -> [EmailAddress] {
             var seen = excluding
             return people.filter { seen.insert($0.address.lowercased()).inserted }
         }
-        let mine: Set<String> = [me.lowercased()]
+        let mine = Self.mine(me, others)
         if message.isFromMe {
             to = unique(message.to, excluding: mine)
             cc = unique(message.cc, excluding: mine.union(to.map { $0.address.lowercased() }))
@@ -452,9 +458,9 @@ nonisolated struct EmailReplyRecipients: Equatable, Sendable {
     }
 
     /// Someone added to the conversation goes in Cc, as in Mail; nobody twice, and never yourself.
-    func adding(_ people: [EmailAddress], as me: String) -> EmailReplyRecipients {
+    func adding(_ people: [EmailAddress], as me: String, also others: [String] = []) -> EmailReplyRecipients {
         var copy = self
-        var seen = Set(everyone.map { $0.address.lowercased() } + [me.lowercased()])
+        var seen = Set(everyone.map { $0.address.lowercased() }).union(Self.mine(me, others))
         copy.cc += people.filter { seen.insert($0.address.lowercased()).inserted }
         return copy
     }

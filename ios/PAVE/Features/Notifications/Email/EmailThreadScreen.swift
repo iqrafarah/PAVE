@@ -244,7 +244,7 @@ struct EmailThreadScreen: View {
         let layouts = EmailBubbleLayout.make(thread.messages)
         let lastSentID = thread.messages.last(where: \.isFromMe)?.id
         let me = email.account(for: thread.provider)?.address ?? ""
-        let joins = EmailJoinEvent.make(thread.messages, me: me)
+        let joins = EmailJoinEvent.make(thread.messages, me: me, also: email.otherAddresses)
         return ScrollView {
             LazyVStack(spacing: 2) {
                 if !thread.subject.isEmpty {
@@ -264,7 +264,7 @@ struct EmailThreadScreen: View {
                     PaveInlineError(message: problem)
                 }
                 ForEach(Array(zip(thread.messages, layouts)), id: \.0.id) { message, layout in
-                    let hasOthers = EmailReplyRecipients(replyingTo: message, as: me).everyone.count > 1
+                    let hasOthers = EmailReplyRecipients(replyingTo: message, as: me, also: email.otherAddresses).everyone.count > 1
                     EmailMessageRow(
                         message: message,
                         layout: layout,
@@ -371,7 +371,7 @@ struct EmailThreadScreen: View {
         let added = addedPeople.map(\.displayName)
         guard let replyTarget else { return ([thread.participantNames] + added).joined(separator: ", ") }
         let me = email.account(for: thread.provider)?.address ?? ""
-        let people = replyTarget.recipients(as: me).everyone.map(\.displayName)
+        let people = replyTarget.recipients(as: me, also: email.otherAddresses).everyone.map(\.displayName)
         return ((people.isEmpty ? [thread.participantNames] : people) + added).joined(separator: ", ")
     }
 
@@ -711,8 +711,10 @@ nonisolated struct EmailReplyTarget: Equatable, Sendable {
     let message: EmailMessage
     let onlySender: Bool
 
-    func recipients(as me: String) -> EmailReplyRecipients {
-        onlySender ? EmailReplyRecipients(onlySenderOf: message, as: me) : EmailReplyRecipients(replyingTo: message, as: me)
+    func recipients(as me: String, also others: [String] = []) -> EmailReplyRecipients {
+        onlySender
+            ? EmailReplyRecipients(onlySenderOf: message, as: me, also: others)
+            : EmailReplyRecipients(replyingTo: message, as: me, also: others)
     }
 
     /// The newest message of each person who wrote in the conversation, for "Alleen aan …".

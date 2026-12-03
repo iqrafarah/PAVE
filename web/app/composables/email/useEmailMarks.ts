@@ -9,7 +9,15 @@ import type { EmailAddress, EmailThread, EmailTrashedMessage } from '#shared/typ
 export const EMAIL_MAX_PINNED = 9;
 /** A week, as for meldingen. */
 const RESTORABLE_MS = 7 * 86_400_000;
-const KEYS = { pinned: 'pave-email-pinned', muted: 'pave-email-muted', locked: 'pave-email-locked', deleted: 'pave-email-deleted' } as const;
+const KEYS = {
+  pinned: 'pave-email-pinned',
+  muted: 'pave-email-muted',
+  locked: 'pave-email-locked',
+  otherAddresses: 'pave-email-other-addresses',
+  deleted: 'pave-email-deleted',
+} as const;
+/** As on iOS (EmailModel.maxOtherAddresses). */
+export const EMAIL_MAX_OTHER_ADDRESSES = 5;
 
 /** A conversation you deleted, for "Recent verwijderd": enough to show it and to put it back for a week. */
 export interface EmailDeletedThread {
@@ -26,6 +34,8 @@ interface MarksState {
   pinned: string[];
   muted: string[];
   locked: string[];
+  /** Your other addresses that forward to iCloud (a Gmail, an Outlook): mail to them shows, replies leave them out. */
+  otherAddresses: string[];
   deleted: EmailDeletedThread[];
 }
 
@@ -66,12 +76,12 @@ function without(ids: string[], thread: EmailThread) {
   return ids.filter((id) => !keys.includes(id));
 }
 
-const SYNCED = ['pinned', 'muted', 'locked'] as const;
+const SYNCED = ['pinned', 'muted', 'locked', 'otherAddresses'] as const;
 type Synced = (typeof SYNCED)[number];
 
 export function useEmailMarks() {
   const supabase = useUntypedSupabase();
-  const state = useState<MarksState>('pave-email-marks', () => ({ isLoaded: false, pinned: [], muted: [], locked: [], deleted: [] }));
+  const state = useState<MarksState>('pave-email-marks', () => ({ isLoaded: false, pinned: [], muted: [], locked: [], otherAddresses: [], deleted: [] }));
   /** False once account_state turned out to be missing: then only this browser keeps them. */
   const isSynced = useState('pave-email-marks-synced', () => true);
 
@@ -110,6 +120,7 @@ export function useEmailMarks() {
       pinned: read<string[]>(KEYS.pinned, []),
       muted: read<string[]>(KEYS.muted, []),
       locked: read<string[]>(KEYS.locked, []),
+      otherAddresses: read<string[]>(KEYS.otherAddresses, []),
       deleted: read<EmailDeletedThread[]>(KEYS.deleted, []).filter((entry) => new Date(entry.deletedAt).getTime() > limit),
     };
     loadFromAccount();
@@ -140,6 +151,21 @@ export function useEmailMarks() {
     if (isOn) set('pinned', without(state.value.pinned, thread));
   }
 
+  /** Why this address cannot be added, or null once it is added. */
+  function addOtherAddress(typed: string, icloudAddress: string | null) {
+    const address = typed.trim().toLowerCase();
+    if (!/^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/.test(address)) return EMAIL_OTHER_INVALID;
+    if (address === icloudAddress?.toLowerCase()) return EMAIL_OTHER_IS_ICLOUD;
+    if (state.value.otherAddresses.includes(address)) return null;
+    if (state.value.otherAddresses.length >= EMAIL_MAX_OTHER_ADDRESSES) return EMAIL_OTHER_TOO_MANY;
+    set('otherAddresses', [...state.value.otherAddresses, address]);
+    return null;
+  }
+
+  function removeOtherAddress(address: string) {
+    set('otherAddresses', state.value.otherAddresses.filter((entry) => entry !== address));
+  }
+
   function remember(thread: EmailThread) {
     const messages = thread.messages.flatMap((message) => (message.messageId ? [{ messageId: message.messageId, folder: message.ref.folder }] : []));
     if (!messages.length) return;
@@ -165,5 +191,5 @@ export function useEmailMarks() {
     return Math.max(1, Math.ceil((new Date(entry.deletedAt).getTime() + RESTORABLE_MS - now) / 86_400_000));
   }
 
-  return { state, load, isPinned, isMuted, isLocked, togglePin, toggleMute, setLocked, remember, forget, daysLeftOf };
+  return { state, load, isPinned, isMuted, isLocked, togglePin, toggleMute, setLocked, addOtherAddress, removeOtherAddress, remember, forget, daysLeftOf };
 }

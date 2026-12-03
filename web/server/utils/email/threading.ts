@@ -140,10 +140,17 @@ export function knownPeople(messages: EmailMessage[], me: string): EmailAddress[
   return people;
 }
 
-/** A real conversation: you wrote in it, or someone you wrote to did, and it is not only newsletters and automatic notices. */
-export function isConversation(thread: EmailThread, known: Set<string>) {
+/**
+ * A real conversation (iOS EmailThreading.isConversation): you wrote in it, someone you wrote to did, or it was written
+ * to one of your other addresses (a Gmail that forwards to iCloud); not only newsletters and automatic notices.
+ */
+export function isConversation(thread: EmailThread, known: Set<string>, otherAddresses: Set<string> = new Set()) {
   if (thread.messages.some((message) => message.isFromMe)) return true;
-  return thread.messages.some((message) => !message.isAutomated && known.has(message.from.address.toLowerCase()));
+  return thread.messages.some(
+    (message) =>
+      !message.isAutomated &&
+      (known.has(message.from.address.toLowerCase()) || [...message.to, ...message.cc].some((person) => otherAddresses.has(person.address.toLowerCase()))),
+  );
 }
 
 const ATTRIBUTION_PATTERNS = [

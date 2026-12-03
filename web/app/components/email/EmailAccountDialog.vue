@@ -17,11 +17,15 @@ const PASSWORD_LENGTH = 16;
 const isOpen = defineModel<boolean>('open', { required: true });
 
 const email = useEmail();
+const marks = useEmailMarks();
+const newAddress = ref('');
+const otherProblem = ref<string | null>(null);
+const otherAddresses = computed(() => marks.state.value.otherAddresses);
 const address = ref('');
 const password = ref('');
 const isBusy = ref(false);
 const problem = ref<string | null>(null);
-const ids = { address: useId(), password: useId(), help: useId(), problem: useId() };
+const ids = { address: useId(), password: useId(), help: useId(), problem: useId(), other: useId(), otherProblem: useId() };
 const disconnectRef = useTemplateRef<{ open: () => void }>('disconnectSheet');
 
 const account = computed(() => email.state.value.account);
@@ -58,6 +62,11 @@ async function connect() {
   }
   password.value = '';
   isOpen.value = false;
+}
+
+function addAddress() {
+  otherProblem.value = marks.addOtherAddress(newAddress.value, account.value?.address ?? null);
+  if (!otherProblem.value) newAddress.value = '';
 }
 
 async function disconnect() {
@@ -102,6 +111,46 @@ const primaryButton =
         <section class="flex flex-col gap-1.5">
           <h3 :class="sectionTitle">{{ EMAIL_WHICH_TITLE }}</h3>
           <p :class="caption">{{ EMAIL_WHICH_MESSAGE }}</p>
+        </section>
+
+        <section class="flex flex-col gap-1.5">
+          <h3 :class="sectionTitle">{{ EMAIL_OTHER_TITLE }}</h3>
+          <div :class="card" class="divide-y divide-card-line">
+            <div v-for="other in otherAddresses" :key="other" class="flex items-center gap-3 px-4 py-3">
+              <span class="min-w-0 flex-1 truncate text-base text-heading">{{ other }}</span>
+              <button
+                type="button"
+                class="shrink-0 rounded-lg px-2 py-1 text-[0.8125rem] font-medium text-danger hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand"
+                @click="marks.removeOtherAddress(other)"
+              >
+                {{ EMAIL_OTHER_REMOVE }}
+              </button>
+            </div>
+            <form v-if="otherAddresses.length < EMAIL_MAX_OTHER_ADDRESSES" class="flex items-center gap-2 pr-3" @submit.prevent="addAddress">
+              <label :for="ids.other" class="sr-only">{{ EMAIL_OTHER_LABEL }}</label>
+              <input
+                :id="ids.other"
+                v-model="newAddress"
+                type="email"
+                autocomplete="off"
+                inputmode="email"
+                placeholder="naam@gmail.com"
+                :aria-invalid="Boolean(otherProblem)"
+                :aria-describedby="otherProblem ? ids.otherProblem : undefined"
+                :class="field"
+                class="min-w-0 flex-1"
+              />
+              <button
+                type="submit"
+                class="shrink-0 rounded-lg px-2 py-1 text-[0.8125rem] font-medium text-brand hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50"
+                :disabled="!newAddress.trim()"
+              >
+                {{ EMAIL_OTHER_ADD }}
+              </button>
+            </form>
+          </div>
+          <p v-if="otherProblem" :id="ids.otherProblem" class="px-1 text-[0.8125rem] text-danger">{{ otherProblem }}</p>
+          <p :class="caption">{{ EMAIL_OTHER_HELP }}</p>
         </section>
 
         <div :class="card" class="flex items-start gap-3 p-3.5">

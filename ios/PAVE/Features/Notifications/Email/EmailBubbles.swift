@@ -57,8 +57,8 @@ nonisolated struct EmailJoinEvent: Equatable {
     var added: [EmailAddress] = []
 
     /// By message id; the first message has none, its people started the conversation.
-    static func make(_ messages: [EmailMessage], me: String) -> [String: EmailJoinEvent] {
-        let mine = Set(messages.filter(\.isFromMe).map { $0.from.address.lowercased() } + [me.lowercased()])
+    static func make(_ messages: [EmailMessage], me: String, also others: [String] = []) -> [String: EmailJoinEvent] {
+        let mine = Set(messages.filter(\.isFromMe).map { $0.from.address.lowercased() } + ([me] + others).map { $0.lowercased() })
         var seen = mine
         var events: [String: EmailJoinEvent] = [:]
         for (index, message) in messages.enumerated() {

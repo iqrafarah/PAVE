@@ -211,6 +211,29 @@ struct EmailTests {
         #expect(EmailReplyRecipients.replySubject("RE: Stage") == "Re: Stage")
     }
 
+    @Test func aReplyToForwardedMailDoesNotGoBackToYourOtherAddress() {
+        let forwarded = message(id: "1", from: "renee@fontys.nl", subject: "Stage", to: ["Ravi@Gmail.com", "noor@x.nl"])
+        let all = EmailReplyRecipients(replyingTo: forwarded, as: "ravi@icloud.com", also: ["ravi@gmail.com"])
+        #expect(all.to.map(\.address) == ["renee@fontys.nl", "noor@x.nl"])
+        let added = all.adding([EmailAddress(name: nil, address: "ravi@gmail.com"), EmailAddress(name: nil, address: "docent@x.nl")], as: "ravi@icloud.com", also: ["ravi@gmail.com"])
+        #expect(added.cc.map(\.address) == ["docent@x.nl"])
+
+        let mine = message(id: "2", from: "ravi@icloud.com", subject: "Stage", isFromMe: true, to: ["ravi@gmail.com", "renee@fontys.nl"])
+        #expect(EmailReplyRecipients(onlySenderOf: mine, as: "ravi@icloud.com", also: ["ravi@gmail.com"]).to.map(\.address) == ["renee@fontys.nl"])
+    }
+
+    @Test func mailToYourOtherAddressShowsUpFromAnyone() {
+        let forwarded = message(id: "1", from: "recruiter@bedrijf.nl", subject: "Vacature", to: ["ravi@gmail.com"])
+        var newsletter = message(id: "2", from: "nieuws@winkel.nl", subject: "Aanbieding", to: ["ravi@gmail.com"])
+        newsletter.isAutomated = true
+        func shows(_ item: EmailMessage, others: Set<String>) -> Bool {
+            EmailThreading.isConversation(EmailThread(id: item.id, provider: .icloud, messages: [item]), known: [], otherAddresses: others)
+        }
+        #expect(shows(forwarded, others: ["ravi@gmail.com"]))
+        #expect(!shows(forwarded, others: []))
+        #expect(!shows(newsletter, others: ["ravi@gmail.com"]))
+    }
+
     @Test func onlyApplesOwnAddressesCanUseICloudMail() {
         #expect(EmailICloudSheet.addressProblem("ravi@icloud.com") == nil)
         #expect(EmailICloudSheet.addressProblem("Ravi@Me.com") == nil)

@@ -42,7 +42,10 @@ final class EmailModel {
     /// The conversations Meldingen shows: only with people you know, without newsletters and automatic mail, and not
     /// the ones you are deleting right now.
     var visibleThreads: [EmailThread] {
-        threads.filter { !deletingThreadIDs.contains($0.id) && EmailThreading.isConversation($0, known: knownPeople) }
+        let others = Set(otherAddresses)
+        return threads.filter {
+            !deletingThreadIDs.contains($0.id) && EmailThreading.isConversation($0, known: knownPeople, otherAddresses: others)
+        }
     }
 
     // MARK: Deleting
@@ -158,6 +161,34 @@ final class EmailModel {
         if pinned != pinnedIDs { pinnedIDs = pinned }
         if muted != mutedIDs { mutedIDs = muted }
         if locked != lockedIDs { lockedIDs = locked }
+        let others = UserDefaults.standard.stringArray(forKey: Self.otherAddressesKey) ?? []
+        if others != otherAddresses { otherAddresses = others }
+    }
+
+    // MARK: Other addresses
+
+    static var otherAddressesKey: String { PaveAccount.key("emailOtherAddresses") }
+    static let maxOtherAddresses = 5
+
+    /// Your other addresses that forward to iCloud (a Gmail, an Outlook): mail to them shows, and replies leave them out.
+    private(set) var otherAddresses: [String] = UserDefaults.standard.stringArray(forKey: EmailModel.otherAddressesKey) ?? [] {
+        didSet { UserDefaults.standard.set(otherAddresses, forKey: Self.otherAddressesKey) }
+    }
+
+    /// Why this address cannot be added, or nil once it is added.
+    @discardableResult
+    func addOtherAddress(_ typed: String) -> String? {
+        let address = typed.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard address.wholeMatch(of: /[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+/) != nil else { return "Dit is geen geldig e-mailadres." }
+        if accounts.contains(where: { $0.address.lowercased() == address }) { return "Dit is je iCloud-adres zelf." }
+        guard !otherAddresses.contains(address) else { return nil }
+        guard otherAddresses.count < Self.maxOtherAddresses else { return "Je kunt maximaal vijf andere adressen toevoegen." }
+        otherAddresses.append(address)
+        return nil
+    }
+
+    func removeOtherAddress(_ address: String) {
+        otherAddresses.removeAll { $0 == address }
     }
 
     static var pinnedKey: String { PaveAccount.key("emailPinnedThreads") }
@@ -581,13 +612,13 @@ final class EmailModel {
         let original = loaded[latest.id] ?? latest
         let account = mailbox.account
         var recipients = onlySender
-            ? EmailReplyRecipients(onlySenderOf: original, as: account.address)
-            : EmailReplyRecipients(replyingTo: original, as: account.address)
+            ? EmailReplyRecipients(onlySenderOf: original, as: account.address, also: otherAddresses)
+            : EmailReplyRecipients(replyingTo: original, as: account.address, also: otherAddresses)
         // Someone you added has not answered yet, so they are only on your own last message: keep them on the reply.
         if !onlySender, message == nil, let mine = thread.messages.last(where: \.isFromMe), mine.date > original.date {
-            recipients = recipients.adding(mine.to + mine.cc, as: account.address)
+            recipients = recipients.adding(mine.to + mine.cc, as: account.address, also: otherAddresses)
         }
-        recipients = recipients.adding(people, as: account.address)
+        recipients = recipients.adding(people, as: account.address, also: otherAddresses)
         guard !recipients.everyone.isEmpty else { throw EmailError.server("Er is niemand om aan te antwoorden.") }
         let history = withHistory && !people.isEmpty ? thread.messages.map { loaded[$0.id] ?? $0 } : []
         let result = try await mailbox.reply(

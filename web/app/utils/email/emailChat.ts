@@ -1,4 +1,5 @@
 import type { EmailAddress, EmailAttachment, EmailMessage, EmailMessageBody, EmailThread } from '#shared/types/email';
+import { ownAddresses } from './email';
 import { EMAIL_JOINED, EMAIL_SOMEONE_ADDED, EMAIL_YOU_ADDED } from './emailMessages';
 
 // A conversation read like Messages, as on iOS (EmailBubbleLayout, EmailJoinEvent, EmailForward, EmailAylaTask and the
@@ -50,8 +51,8 @@ export function bubbleLayout(messages: EmailMessage[]): EmailBubbleLayout[] {
  * Someone new on the conversation, as WhatsApp shows it in a group: "Jij hebt Lisa toegevoegd" above the message that
  * first had them in To or Cc, by message id. Read from the mails themselves, so both sides see it.
  */
-export function joinLines(messages: EmailMessage[], me: string): Record<string, string[]> {
-  const seen = new Set([me.toLowerCase(), ...messages.filter((message) => message.isFromMe).map((message) => message.from.address.toLowerCase())]);
+export function joinLines(messages: EmailMessage[], me: string | string[]): Record<string, string[]> {
+  const seen = new Set([...ownAddresses(me), ...messages.filter((message) => message.isFromMe).map((message) => message.from.address.toLowerCase())]);
   const result: Record<string, string[]> = {};
   messages.forEach((message, index) => {
     const fresh: EmailAddress[] = [];
