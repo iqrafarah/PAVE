@@ -317,7 +317,12 @@ final class ICloudMailbox: EmailMailbox {
         EmailLog.logger.info("SMTP accepted the message \(messageID, privacy: .private)")
         // The mail is on its way now: the bubble shows at once, and the copy for Verzonden follows in the background
         // (EmailModel keeps the local bubble in pendingSent until Verzonden has it).
-        Task { _ = await copyToSent(data) }
+        // Once more when iCloud refuses it (busy, too many connections): PAVE's list of your mail is read from Verzonden.
+        Task {
+            guard await copyToSent(data) != nil else { return }
+            try? await Task.sleep(for: .seconds(2))
+            _ = await copyToSent(data)
+        }
         return nil
     }
 

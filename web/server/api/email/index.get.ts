@@ -20,7 +20,8 @@ export default defineEventHandler(async (event): Promise<EmailOverview> => {
     const messages = await recentMessages(credentials);
     const people = knownPeople(messages, credentials.address).filter((person) => !others.has(person.address.toLowerCase()));
     const known = new Set(people.map((person) => person.address));
-    const threads = threadsOf(messages).filter((thread) => isConversation(thread, known, others));
+    const mine = new Set([...others, credentials.address.toLowerCase()]);
+    const threads = threadsOf(messages).filter((thread) => isConversation(thread, known, mine));
     return { account: { address: row.address }, threads, people };
   } catch (error) {
     throw asEmailError(error);

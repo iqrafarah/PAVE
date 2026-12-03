@@ -227,11 +227,17 @@ struct EmailTests {
         var newsletter = message(id: "2", from: "nieuws@winkel.nl", subject: "Aanbieding", to: ["ravi@gmail.com"])
         newsletter.isAutomated = true
         func shows(_ item: EmailMessage, others: Set<String>) -> Bool {
-            EmailThreading.isConversation(EmailThread(id: item.id, provider: .icloud, messages: [item]), known: [], otherAddresses: others)
+            EmailThreading.isConversation(EmailThread(id: item.id, provider: .icloud, messages: [item]), known: [], myAddresses: others)
         }
         #expect(shows(forwarded, others: ["ravi@gmail.com"]))
         #expect(!shows(forwarded, others: []))
         #expect(!shows(newsletter, others: ["ravi@gmail.com"]))
+
+        // A first mail from a classmate, straight to your iCloud address; not when you only got it in Bcc.
+        let classmate = message(id: "3", from: "noor@icloud.com", subject: "Project", to: ["Ravi@iCloud.com"])
+        let bcc = message(id: "4", from: "iemand@x.nl", subject: "Hoi", to: ["lijst@x.nl"])
+        #expect(shows(classmate, others: ["ravi@icloud.com"]))
+        #expect(!shows(bcc, others: ["ravi@icloud.com"]))
     }
 
     @Test func onlyApplesOwnAddressesCanUseICloudMail() {

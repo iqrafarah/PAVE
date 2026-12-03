@@ -262,11 +262,16 @@ export function useEmail() {
     );
     for (const file of mail.files) form.append('file', file, file.name);
     try {
-      const sent = await $fetch<{ messageId: string }>('/api/email/send', { method: 'POST', body: form });
+      const sent = await $fetch<{ messageId: string; sentProblem: string | null }>('/api/email/send', { method: 'POST', body: form });
       const shown = mail.shownText ?? mail.text;
       // With files the copy in Verzonden is read for them; without, what you typed is the whole message.
       const settle = async () => {
         await load();
+        // Sent, but without its copy in Verzonden it drops out of the list: say so instead of hiding it.
+        if (sent.sentProblem) {
+          console.warn('[email] Not in Verzonden:', sent.sentProblem);
+          state.value.problem = EMAIL_SENT_NOT_SAVED;
+        }
         const message = !replyTo || mail.files.length || mail.forward?.length ? null : keepBody(sent.messageId, shown);
         if (!message) {
           const thread = state.value.threads.find((entry) => entry.messages.some((m) => normalizedId(m.messageId) === normalizedId(sent.messageId)));

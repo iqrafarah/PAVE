@@ -42,9 +42,9 @@ final class EmailModel {
     /// The conversations Meldingen shows: only with people you know, without newsletters and automatic mail, and not
     /// the ones you are deleting right now.
     var visibleThreads: [EmailThread] {
-        let others = Set(otherAddresses)
+        let mine = Set(otherAddresses + accounts.map { $0.address.lowercased() })
         return threads.filter {
-            !deletingThreadIDs.contains($0.id) && EmailThreading.isConversation($0, known: knownPeople, otherAddresses: others)
+            !deletingThreadIDs.contains($0.id) && EmailThreading.isConversation($0, known: knownPeople, myAddresses: mine)
         }
     }
 

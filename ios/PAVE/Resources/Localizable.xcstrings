@@ -163,6 +163,23 @@
         }
       }
     },
+    "Je ziet mail die aan jou is gestuurd en gesprekken met mensen die je kent. Nieuwsbrieven en automatische berichten komen er niet in." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You see mail sent to you and conversations with people you know. Newsletters and automatic messages are left out."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo ta mira e-mail ku a manda pa bo i kombersashon ku hende ku bo konosé. Boletin i mensahe outomátiko no ta drenta."
+          }
+        }
+      }
+    },
     "naam@gmail.com" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -24102,23 +24119,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bo mes ta pon'é den bo kluis."
-          }
-        }
-      }
-    },
-    "Je ziet alleen gesprekken met mensen die je eerder mailde of die in je contacten staan. Nieuwsbrieven en automatische berichten komen er niet in." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You only see conversations with people you've emailed before or who are in your contacts. Newsletters and automated messages aren't included."
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bo ta mira solamente kombersashonnan ku hende ku bo a manda e-mail promé òf ku ta den bo kontaktonan. Nieuwsbrief i mensahenan outomátiko no ta drenta."
           }
         }
       }
