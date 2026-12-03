@@ -174,7 +174,7 @@ onBeforeUnmount(() => clearTimeout(undoTimer));
               :message="MESSAGES_UNAVAILABLE"
               class="flex-1 py-16"
             />
-            <p v-else-if="status === 'idle' || status === 'loading'" role="status" class="p-4 text-sm text-subtle">{{ EMAIL_LOADING }}</p>
+            <EmailListSkeleton v-else-if="status === 'idle' || status === 'loading'" />
 
             <!-- No mailbox yet: what Berichten is for, and connecting one. -->
             <div v-else-if="!email.hasAccount.value" class="flex flex-1 flex-col items-center gap-4 py-16">
