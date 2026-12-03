@@ -4,8 +4,13 @@
 // to get that password under it. With an account it is EmailAccountsScreen: the account with Ontkoppelen, which
 // e-mails you see, and what PAVE keeps.
 const APPLE_SECURITY_URL = 'https://account.apple.com/account/manage/section/security';
-/** Gmail's own page for forwarding: PAVE only reads iCloud Mail, so mail to a Gmail address gets there this way. */
+/** The forwarding pages of Gmail and Outlook: PAVE only reads iCloud Mail, so other mail gets there this way. */
 const GMAIL_FORWARDING_URL = 'https://mail.google.com/mail/u/0/#settings/fwdandpop';
+const OUTLOOK_FORWARDING_URL = 'https://outlook.live.com/mail/0/options/mail/forwarding';
+const forwardLinks = [
+  { href: GMAIL_FORWARDING_URL, label: EMAIL_FORWARD_GMAIL },
+  { href: OUTLOOK_FORWARDING_URL, label: EMAIL_FORWARD_OUTLOOK },
+];
 /** Apple's app-specific passwords are 16 letters, shown as xxxx-xxxx-xxxx-xxxx. */
 const PASSWORD_LENGTH = 16;
 
@@ -146,16 +151,18 @@ const primaryButton =
       </form>
 
       <section class="flex flex-col gap-1.5">
-        <h3 :class="sectionTitle">{{ EMAIL_GMAIL_TITLE }}</h3>
+        <h3 :class="sectionTitle">{{ EMAIL_FORWARD_TITLE }}</h3>
         <div class="flex flex-col items-start gap-2">
-          <p :class="caption">{{ EMAIL_GMAIL_HELP }}</p>
+          <p :class="caption">{{ EMAIL_FORWARD_HELP }}</p>
           <a
-            :href="GMAIL_FORWARDING_URL"
+            v-for="link in forwardLinks"
+            :key="link.href"
+            :href="link.href"
             target="_blank"
             rel="noopener noreferrer"
             class="px-1 text-[0.8125rem] font-medium text-brand hover:underline focus-visible:outline-2 focus-visible:outline-brand"
           >
-            {{ EMAIL_GMAIL_LINK }}
+            {{ link.label }}
           </a>
         </div>
       </section>

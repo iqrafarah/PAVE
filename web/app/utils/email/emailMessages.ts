@@ -51,13 +51,14 @@ export const EMAIL_DISCONNECT_TITLE = 'Ontkoppelen?';
 export const EMAIL_DISCONNECT_MESSAGE =
   'PAVE wist je wachtwoord. Je e-mails blijven gewoon in je mailbox. Trek het app-specifieke wachtwoord ook in bij account.apple.com als je het niet meer gebruikt.';
 export const EMAIL_NOT_ICLOUD_OUTLOOK =
-  'Dit is een Hotmail- of Outlook-adres. PAVE werkt alleen met iCloud Mail: een @icloud.com-, @me.com- of @mac.com-adres.';
+  'Dit is een Hotmail- of Outlook-adres. PAVE werkt alleen met iCloud Mail: vul je iCloud-adres in en stuur je Outlook daarheen door.';
 export const EMAIL_NOT_ICLOUD_GMAIL =
-  'Dit is een Gmail-adres. PAVE werkt alleen met iCloud Mail: vul je iCloud-adres in. Je Gmail kun je daarheen laten doorsturen, zie ‘Gebruik je Gmail?’.';
-export const EMAIL_GMAIL_TITLE = 'Gebruik je Gmail?';
-export const EMAIL_GMAIL_HELP =
-  'Laat Gmail je e-mail doorsturen naar je iCloud-adres, dan zie je die ook hier. Open Gmail op een computer › Instellingen › Doorsturen en POP/IMAP › Een doorstuuradres toevoegen. Vul je iCloud-adres in en bevestig met de code die Gmail naar iCloud stuurt. Kies daarna ‘Een kopie van inkomende e-mail doorsturen naar’ en sla op. Je antwoorden vanuit PAVE komen van je iCloud-adres.';
-export const EMAIL_GMAIL_LINK = 'Open Gmail-instellingen';
+  'Dit is een Gmail-adres. PAVE werkt alleen met iCloud Mail: vul je iCloud-adres in en stuur je Gmail daarheen door.';
+export const EMAIL_FORWARD_TITLE = 'Gebruik je Gmail of Outlook?';
+export const EMAIL_FORWARD_HELP =
+  'PAVE leest alleen iCloud Mail. Laat Gmail of Outlook je e-mail doorsturen naar je iCloud-adres, dan zie je die ook hier. Gmail stuurt eerst een code naar iCloud ter bevestiging.';
+export const EMAIL_FORWARD_GMAIL = 'Doorsturen in Gmail';
+export const EMAIL_FORWARD_OUTLOOK = 'Doorsturen in Outlook';
 export const EMAIL_NOT_ICLOUD = 'PAVE werkt alleen met iCloud Mail: een @icloud.com-, @me.com- of @mac.com-adres.';
 
 // A conversation.

@@ -3,11 +3,7 @@ import SwiftUI
 /// Meldingen › E-mail: the connected iCloud Mail account, connecting it, and disconnecting.
 struct EmailAccountsScreen: View {
     @Environment(EmailModel.self) private var email
-    @Environment(\.openURL) private var openURL
     @State private var showsICloud = false
-
-    /// Gmail's own page for forwarding: PAVE only reads iCloud Mail, so mail to a Gmail address gets there this way.
-    static let gmailForwardingURL = URL(string: "https://mail.google.com/mail/u/0/#settings/fwdandpop")!
     @State private var errorMessage: String?
     @State private var disconnecting: EmailAccount?
 
@@ -93,18 +89,10 @@ struct EmailAccountsScreen: View {
             }
 
             Section {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Laat Gmail je e-mail doorsturen naar je iCloud-adres, dan zie je die ook hier. Open Gmail op een computer › Instellingen › Doorsturen en POP/IMAP › Een doorstuuradres toevoegen. Vul je iCloud-adres in en bevestig met de code die Gmail naar iCloud stuurt. Kies daarna ‘Een kopie van inkomende e-mail doorsturen naar’ en sla op. Je antwoorden vanuit PAVE komen van je iCloud-adres.")
-                        .textStyle(.caption)
-                        .foregroundStyle(Color.inkMuted)
-                    Button("Open Gmail-instellingen") { openURL(Self.gmailForwardingURL) }
-                        .textStyle(.caption)
-                        .foregroundStyle(Color.paveAccent)
-                        .buttonStyle(.pave)
-                }
-                .listRowBackground(Color.panel)
+                EmailForwardingHelp()
+                    .listRowBackground(Color.panel)
             } header: {
-                sectionTitle("Gebruik je Gmail?")
+                sectionTitle("Gebruik je Gmail of Outlook?")
             }
 
             Section {
@@ -172,6 +160,26 @@ struct EmailAccountsScreen: View {
     }
 }
 
+/// PAVE only reads iCloud Mail: mail to a Gmail or Outlook address gets there when that mailbox forwards it.
+struct EmailForwardingHelp: View {
+    static let gmailURL = URL(string: "https://mail.google.com/mail/u/0/#settings/fwdandpop")!
+    static let outlookURL = URL(string: "https://outlook.live.com/mail/0/options/mail/forwarding")!
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("PAVE leest alleen iCloud Mail. Laat Gmail of Outlook je e-mail doorsturen naar je iCloud-adres, dan zie je die ook hier. Gmail stuurt eerst een code naar iCloud ter bevestiging.")
+                .textStyle(.caption)
+                .foregroundStyle(Color.inkMuted)
+            Link("Doorsturen in Gmail", destination: Self.gmailURL)
+                .textStyle(.caption)
+                .foregroundStyle(Color.paveAccent)
+            Link("Doorsturen in Outlook", destination: Self.outlookURL)
+                .textStyle(.caption)
+                .foregroundStyle(Color.paveAccent)
+        }
+    }
+}
+
 struct EmailProviderIcon: View {
     let provider: EmailProvider
 
@@ -213,10 +221,10 @@ struct EmailICloudSheet: View {
         let domain = address.split(separator: "@").last.map { $0.lowercased().trimmingCharacters(in: .whitespaces) } ?? ""
         if icloudDomains.contains(domain) { return nil }
         if gmailDomains.contains(domain) {
-            return "Dit is een Gmail-adres. PAVE werkt alleen met iCloud Mail: vul je iCloud-adres in. Je Gmail kun je daarheen laten doorsturen, zie ‘Gebruik je Gmail?’."
+            return "Dit is een Gmail-adres. PAVE werkt alleen met iCloud Mail: vul je iCloud-adres in en stuur je Gmail daarheen door."
         }
         if outlookDomains.contains(domain) {
-            return "Dit is een Hotmail- of Outlook-adres. PAVE werkt alleen met iCloud Mail: een @icloud.com-, @me.com- of @mac.com-adres."
+            return "Dit is een Hotmail- of Outlook-adres. PAVE werkt alleen met iCloud Mail: vul je iCloud-adres in en stuur je Outlook daarheen door."
         }
         return "iCloud Mail werkt alleen met een @icloud.com-, @me.com- of @mac.com-adres. Je gewone Apple-inlogadres werkt hier niet als het van een andere provider is."
     }
@@ -264,6 +272,13 @@ struct EmailICloudSheet: View {
                 }
                 if let errorMessage {
                     Section { PaveInlineError(message: errorMessage) }
+                }
+                Section {
+                    EmailForwardingHelp()
+                } header: {
+                    Text("Gebruik je Gmail of Outlook?")
+                        .textStyle(.caption)
+                        .textCase(nil)
                 }
             }
             .tint(.paveAccent)
