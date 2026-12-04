@@ -253,11 +253,14 @@ struct MainView: View {
     private var onboardingLayout: some View {
         framedLayout
         .environment(onboarding)
+        .environment(\.onboardingFocus, onboarding.isShowing ? onboarding.target : pageOnboarding.target)
         .allowsHitTesting(!onboarding.isShowing && !pageOnboarding.isShowing)
         .accessibilityHidden(onboarding.isShowing || pageOnboarding.isShowing)
         .overlayPreferenceValue(OnboardingTargetKey.self) { anchors in
             GeometryReader { proxy in
-                OnboardingOverlay(model: onboarding, pageModel: pageOnboarding, targets: anchors.mapValues { proxy[$0] }) { question in
+                OnboardingOverlay(model: onboarding, pageModel: pageOnboarding, targets: anchors.mapValues { proxy[$0] }, safeInsets: proxy.safeAreaInsets,
+                    trailingReserve: MainMenuDrawer.isButtonBeside(menuButtonFrame) ? max(0, proxy.size.width - menuButtonFrame.minX + 8) : 0
+                ) { question in
                     onboardingMenuWasOpen = false
                     onboardingChatsWereShown = false
                     startNewConversation()
@@ -268,6 +271,7 @@ struct MainView: View {
                     pageOnboarding.startIfReady(on: destination, targets: Set(anchors.keys), allowed: onboarding.allowsPageOnboarding)
                 }
             }
+            .ignoresSafeArea()
         }
         .task { onboarding.load() }
         .onChange(of: onboarding.isShowing) { _, isShowing in

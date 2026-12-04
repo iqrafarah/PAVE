@@ -217,6 +217,7 @@ struct VaultLibraryPage: View {
                 .frame(maxWidth: .infinity)
             }
             .scrollDismissesKeyboard(.immediately)
+            .scrollsToOnboardingTarget()
             .refreshable { await model.load() }
         } else {
             VStack(spacing: 0) {

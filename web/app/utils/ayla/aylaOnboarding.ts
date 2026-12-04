@@ -14,29 +14,29 @@ export interface OnboardingStep {
 }
 
 export const AYLA_CHAT_ONBOARDING_STEPS: readonly OnboardingStep[] = [
-  { title: 'Je gesprek met AYLA', text: 'Vertel waar je hulp bij wilt, bijvoorbeeld een opleiding kiezen, werk zoeken of een plan maken. Je hoeft je vraag niet perfect te formuleren.', target: null },
-  { title: 'Stel je vraag', text: 'Typ hier je vraag en verstuur hem met de verzendknop. Je kunt doorvragen op het antwoord van AYLA. Met de paperclip voeg je een bestand toe. Via de knoppen bij de chat kun je ook bewijs uit je Kluis of een plan toevoegen.', target: 'ayla-composer' },
-  { title: 'De snelkoppelingen', text: 'Met deze snelkoppelingen open je direct je Kluis, Plan of Profiel. In je Kluis bewaar je bewijs, in Plan werk je aan je doelen en via Profiel kies je wat je deelt.', target: 'ayla-shortcuts' },
-  { title: 'Je eerdere gesprekken', text: 'Via de knoppen bovenaan open je het menu of de chatgeschiedenis. Zo vind je eerdere gesprekken terug en kun je een nieuw gesprek beginnen.', target: 'ayla-history' },
+  { title: 'Je gesprek met Ayla', text: 'Vertel waar je hulp bij wilt, bijvoorbeeld werk zoeken of een plan maken. Je hoeft het niet perfect te zeggen.', target: null },
+  { title: 'Stel je vraag', text: 'Typ hier je vraag. Met de paperclip voeg je een bestand toe.', target: 'ayla-composer' },
+  { title: 'De snelkoppelingen', text: 'Hiermee open je snel je Kluis, Plan of Profiel.', target: 'ayla-shortcuts' },
+  { title: 'Menu en gesprekken', text: 'Hier open je het menu en je eerdere gesprekken.', target: 'ayla-history' },
 ];
 
 export const ONBOARDING_OVERVIEW_STEPS = [
-  { title: 'Welkom bij PAVE', text: 'In PAVE verzamel je jouw ontwikkelgegevens, maak je plannen en ontdek je kansen voor studie en werk. We laten je kort zien waar je alles kunt vinden.', target: null },
-  { title: 'Dit is AYLA', text: 'AYLA is je AI-assistent binnen PAVE. Ze helpt je met vragen, inspiratie en persoonlijke suggesties op basis van jouw doelen en gegevens.', target: 'ayla' },
-  { title: 'Dit is je Kluis', text: 'Hier bewaar je certificaten, bewijsstukken en andere ontwikkelgegevens. Zo heb je alles op één plek en kun je snel terugvinden wat je nodig hebt.', target: 'vault' },
-  { title: 'Dit zijn je vacatures', text: 'Hier vind je vacatures die bij je passen. Bewaar interessante vacatures en houd je sollicitaties bij. Zo zie je welke kansen je wilt volgen en hoe je sollicitaties ervoor staan.', target: 'vacancies' },
-  { title: 'Dit is je Plan', text: 'In Plan werk je gericht toe naar een doel, zoals een opleiding of sollicitatie. Je kunt hier stappen aanmaken en je voortgang bijhouden.', target: 'plan' },
-  { title: 'Dit zijn je berichten', text: 'Hier kun je e-mails sturen naar en ontvangen van werkgevers en sollicitanten. Zo houd je contact en vind je gesprekken over sollicitaties op één plek terug.', target: 'messages' },
-  { title: 'Dit is je Profiel', text: 'In je profiel beheer je welke informatie je over jezelf laat zien. Zo bepaal je zelf wat je deelt en hoe je jezelf presenteert.', target: 'profile' },
-  { title: 'Dit zijn je instellingen', text: 'Via de instellingen kun je jouw PAVE-omgeving personaliseren. Denk aan voorkeuren, meldingen en hoe jouw dashboard eruitziet.', target: 'settings' },
-  { title: 'Beginnen met AYLA', text: 'AYLA helpt je op weg met je volgende stap. Kies een voorbeeldvraag om klaar te zetten in de chat. Je kunt de vraag daar aanpassen en versturen, of zelf iets vragen.', target: null },
+  { title: 'Welkom bij PAVE', text: 'Hier bewaar je wat je hebt geleerd, maak je plannen en vind je werk. We laten je kort zien waar alles staat.', target: null },
+  { title: 'Dit is Ayla', text: 'Ayla is je assistent in PAVE. Ze denkt met je mee over vragen, werk en plannen.', target: 'ayla' },
+  { title: 'Dit is je Kluis', text: 'In je Kluis bewaar je je bewijs, zoals diploma’s en certificaten.', target: 'vault' },
+  { title: 'Dit zijn je vacatures', text: 'Hier vind je vacatures die bij je passen en volg je je sollicitaties.', target: 'vacancies' },
+  { title: 'Dit is je Plan', text: 'Hier maak je een plan voor je volgende stap en vink je af wat klaar is.', target: 'plan' },
+  { title: 'Dit zijn je berichten', text: 'Hier lees en stuur je e-mails over je sollicitaties.', target: 'messages' },
+  { title: 'Dit is je Profiel', text: 'Hier kies je wat je met wie deelt.', target: 'profile' },
+  { title: 'Dit zijn je instellingen', text: 'Hier pas je je gegevens, kleur en meldingen aan.', target: 'settings' },
+  { title: 'Beginnen met Ayla', text: 'Kies een voorbeeldvraag om te beginnen, of stel zelf een vraag.', target: null },
 ] as const;
 
 export const ONBOARDING_STEPS: readonly OnboardingStep[] = [
   ...ONBOARDING_OVERVIEW_STEPS.slice(0, 2),
   ...AYLA_CHAT_ONBOARDING_STEPS.map((step) => ({ ...step, page: '/' })),
   ...ONBOARDING_OVERVIEW_STEPS.slice(2, -1),
-  { title: 'Dit zijn je meldingen', text: 'Hier vind je updates over je gesprekken, werk en bewijs. Open een melding om te lezen wat er is gebeurd of welke actie je kunt uitvoeren. Het cijfer bij de bel laat zien hoeveel meldingen je nog niet hebt gelezen.', target: 'notifications' },
+  { title: 'Dit zijn je meldingen', text: 'Hier zie je wat er nieuw is. Het cijfer bij de bel laat zien hoeveel je nog niet hebt gelezen.', target: 'notifications' },
   ...ONBOARDING_OVERVIEW_STEPS.slice(-1),
 ];
 
@@ -52,12 +52,12 @@ export const ONBOARDING_MESSAGES = {
   no: 'Nee, bedankt',
   restart: 'Uitleg opnieuw bekijken',
   restartQuestion: 'Wil je de uitleg opnieuw bekijken?',
-  restartExplanation: 'AYLA laat je in veertien stappen zien waar je alles kunt vinden in PAVE, hoe de chat werkt en hoe je je eerste vraag stelt.',
+  restartExplanation: 'Ayla laat je in veertien korte stappen zien waar je alles vindt in PAVE.',
   restartConfirm: 'Start uitleg',
   previous: 'Vorige',
   next: 'Volgende',
   skip: 'Overslaan',
-  finish: 'Naar AYLA',
+  finish: 'Naar Ayla',
   retry: 'Opnieuw proberen',
   loadFailed: 'Je keuze voor de uitleg kon niet worden opgehaald. Probeer het opnieuw.',
   saveFailed: 'Je keuze kon niet worden bewaard. Probeer het opnieuw.',

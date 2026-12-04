@@ -19,6 +19,7 @@ final class OnboardingModel {
     var isActive: Bool { isReady && isCurrent && progress?.isActive == true }
     var isShowing: Bool { isActive }
     var target: String? { isActive ? OnboardingMessages.targets[progress!.step] : nil }
+    var extraTargets: [String] { isActive ? OnboardingMessages.extraTargets[progress!.step] ?? [] : [] }
     var menuTarget: MainDestination? { target.flatMap(MainDestination.init(rawValue:)) }
     var showsAylaPage: Bool { isActive && (2...5).contains(progress!.step) }
     var allowsPageOnboarding: Bool { isReady && isCurrent && !isShowing && progress?.status != .declined }

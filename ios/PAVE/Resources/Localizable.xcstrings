@@ -28521,7 +28521,7 @@
         "pap" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menu i kombersashonnan"
+            "value" : "Menu i konversashonnan"
           }
         }
       }
@@ -47953,6 +47953,1468 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pretu i blanku"
+          }
+        }
+      }
+    },
+    "Wil je een korte uitleg over PAVE? Ik laat je zien waar je alles kunt vinden." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Would you like a short introduction to PAVE? I'll show you where to find everything."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo ke un splikashon kortiku di PAVE? Mi ta mustra bo unda bo por haña tur kos."
+          }
+        }
+      }
+    },
+    "Ja, graag" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes, please"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si, por fabor"
+          }
+        }
+      }
+    },
+    "Nee, bedankt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No, thanks"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No, danki"
+          }
+        }
+      }
+    },
+    "Uitleg opnieuw bekijken" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View the introduction again"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wak e splikashon atrobe"
+          }
+        }
+      }
+    },
+    "Wil je de uitleg opnieuw bekijken?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you want to view the introduction again?"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo ke wak e splikashon atrobe?"
+          }
+        }
+      }
+    },
+    "Ayla laat je in veertien korte stappen zien waar je alles vindt in PAVE." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In fourteen short steps, Ayla shows you where to find everything in PAVE."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den katorse pasu kortiku, Ayla ta mustra bo unda bo ta haña tur kos den PAVE."
+          }
+        }
+      }
+    },
+    "Start uitleg" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start introduction"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuminsá splikashon"
+          }
+        }
+      }
+    },
+    "Vorige" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anterior"
+          }
+        }
+      }
+    },
+    "Naar Ayla" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to Ayla"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bai pa Ayla"
+          }
+        }
+      }
+    },
+    "Je keuze voor de uitleg kon niet worden opgehaald. Probeer het opnieuw." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your choice for the introduction could not be loaded. Try again."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nos no por a karga bo kuenta pa e splikashon. Purba atrobe."
+          }
+        }
+      }
+    },
+    "Je keuze kon niet worden bewaard. Probeer het opnieuw." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your choice could not be saved. Try again."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nos no por a warda bo kuenta. Purba atrobe."
+          }
+        }
+      }
+    },
+    "Dit is Ayla" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is Ayla"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esaki ta Ayla"
+          }
+        }
+      }
+    },
+    "Je gesprek met Ayla" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your conversation with Ayla"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo konversashon ku Ayla"
+          }
+        }
+      }
+    },
+    "Stel je vraag" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask your question"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasi bo pregunta"
+          }
+        }
+      }
+    },
+    "De snelkoppelingen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The shortcuts"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E atahonan"
+          }
+        }
+      }
+    },
+    "Dit is je Kluis" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is your Vault"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esaki ta bo Kaha fuerte"
+          }
+        }
+      }
+    },
+    "Dit zijn je vacatures" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These are your vacancies"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esakinan ta bo vakaturanan"
+          }
+        }
+      }
+    },
+    "Dit is je Plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is your Plan"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esaki ta bo Plan"
+          }
+        }
+      }
+    },
+    "Dit zijn je berichten" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These are your messages"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esakinan ta bo mensahenan"
+          }
+        }
+      }
+    },
+    "Dit is je Profiel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is your Profile"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esaki ta bo Perfil"
+          }
+        }
+      }
+    },
+    "Dit zijn je instellingen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These are your settings"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esakinan ta bo konfigurashon"
+          }
+        }
+      }
+    },
+    "Dit zijn je meldingen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These are your notifications"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esakinan ta bo notifikashonnan"
+          }
+        }
+      }
+    },
+    "Beginnen met Ayla" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getting started with Ayla"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuminsá ku Ayla"
+          }
+        }
+      }
+    },
+    "Hier bewaar je wat je hebt geleerd, maak je plannen en vind je werk. We laten je kort zien waar alles staat." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here you keep what you have learned, make plans and find work. We'll quickly show you where everything is."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aki bo ta warda loke bo a siña, traha plannan i haña trabou. Nos ta mustra bo ligeramente unda tur kos ta."
+          }
+        }
+      }
+    },
+    "Ayla is je assistent in PAVE. Ze denkt met je mee over vragen, werk en plannen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayla is your assistant in PAVE. She thinks along with you about questions, work and plans."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayla ta bo asistente den PAVE. E ta pensa huntu ku bo tokante pregunta, trabou i plan."
+          }
+        }
+      }
+    },
+    "Vertel waar je hulp bij wilt, bijvoorbeeld werk zoeken of een plan maken. Je hoeft het niet perfect te zeggen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say what you need help with, for example finding work or making a plan. You don't have to say it perfectly."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bisa ku kiko bo ke yuda, por ehèmpel buska trabou of traha un plan. Bo no tin ku bisa'é perfekto."
+          }
+        }
+      }
+    },
+    "Typ hier je vraag. Met de paperclip voeg je een bestand toe." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type your question here. Use the paperclip to add a file."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tektea bo pregunta aki. Ku e klip di papel bo ta añadí un archivo."
+          }
+        }
+      }
+    },
+    "Hiermee open je snel je Kluis, Plan of Profiel." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use these to quickly open your Vault, Plan or Profile."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ku esakinan bo ta habri ligeramente bo Kaha fuerte, Plan of Perfil."
+          }
+        }
+      }
+    },
+    "In je Kluis bewaar je je bewijs, zoals diploma’s en certificaten." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In your Vault you keep your evidence, such as diplomas and certificates."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den bo Kaha fuerte bo ta warda bo prueba, manera diploma i sertifikado."
+          }
+        }
+      }
+    },
+    "Hier vind je vacatures die bij je passen en volg je je sollicitaties." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here you find vacancies that suit you and follow your applications."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aki bo ta haña vakaturanan ku ta kuadra ku bo i sigi bo solisitutnan."
+          }
+        }
+      }
+    },
+    "Hier maak je een plan voor je volgende stap en vink je af wat klaar is." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here you make a plan for your next step and tick off what is done."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aki bo ta traha un plan pa bo siguiente pasu i marka loke ta kla."
+          }
+        }
+      }
+    },
+    "Hier lees en stuur je e-mails over je sollicitaties." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here you read and send emails about your applications."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aki bo ta lesa i manda e-mail tokante bo solisitutnan."
+          }
+        }
+      }
+    },
+    "Hier kies je wat je met wie deelt." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here you choose what you share with whom."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aki bo ta skohe kiko bo ta kompartí ku ken."
+          }
+        }
+      }
+    },
+    "Hier pas je je gegevens, kleur en meldingen aan." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here you change your details, colour and notifications."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aki bo ta kambia bo datonan, koló i notifikashonnan."
+          }
+        }
+      }
+    },
+    "Hier zie je wat er nieuw is. Het cijfer bij de bel laat zien hoeveel je nog niet hebt gelezen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here you see what is new. The number on the bell shows how many you haven't read yet."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aki bo ta mira kiko ta nobo. E number na e klòk ta mustra kuantu bo no a lesa ainda."
+          }
+        }
+      }
+    },
+    "Kies een voorbeeldvraag om te beginnen, of stel zelf een vraag." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an example question to start, or ask your own."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skohe un pregunta di ehèmpel pa kuminsá, of hasi bo mes pregunta."
+          }
+        }
+      }
+    },
+    "Help me ontdekken welke opleiding of welk werk bij me past." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help me find out which study or work suits me."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yuda mi deskubri kua estudio of trabou ta kuadra ku mi."
+          }
+        }
+      }
+    },
+    "Hoe maak ik een plan voor mijn volgende stap?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do I make a plan for my next step?"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kon mi ta traha un plan pa mi siguiente pasu?"
+          }
+        }
+      }
+    },
+    "Wat kan ik in mijn kluis bewaren om te laten zien wat ik kan?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What can I keep in my vault to show what I can do?"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiko mi por warda den mi kaha fuerte pa mustra kiko mi por?"
+          }
+        }
+      }
+    },
+    "Ook de uitleg bij elke pagina wordt opnieuw beschikbaar." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The introduction on each page becomes available again too."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E splikashon na kada página tambe ta bira disponibel atrobe."
+          }
+        }
+      }
+    },
+    "Je Kluis" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Vault"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo Kaha fuerte"
+          }
+        }
+      }
+    },
+    "De Kluis is je eigen plek voor bewijs: diploma’s, certificaten, projecten en werkervaring. Open een bewijsstuk om het te bekijken." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Vault is your own place for evidence: diplomas, certificates, projects and work experience. Open an item to view it."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E Kaha fuerte ta bo mes lugá pa prueba: diploma, sertifikado, proyekto i eksperensia di trabou. Habri un ítem pa wak'é."
+          }
+        }
+      }
+    },
+    "Met mappen houd je overzicht. Open een map om alleen dat bewijs te zien. Een bewijsstuk verplaats je naar een andere map." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folders keep things tidy. Open a folder to see only that evidence. You can move an item to another folder."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fòldernan ta yuda bo tin bista general. Habri un fòlder pa mira solamente e prueba ei. Bo por move un ítem pa un otro fòlder."
+          }
+        }
+      }
+    },
+    "Tik op Toevoegen voor een nieuw bewijsstuk. Ayla kan de gegevens voor je invullen. Kies Map aanmaken voor een nieuwe map." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap Add for a new item. Ayla can fill in the details for you. Choose Create folder for a new folder."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primi Añadí pa un ítem nobo. Ayla por yena e datonan pa bo. Skohe Traha fòlder pa un fòlder nobo."
+          }
+        }
+      }
+    },
+    "Terugvinden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finding things again"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haña bo kosnan atrobe"
+          }
+        }
+      }
+    },
+    "Filter op Status en Bron, kies de volgorde, zoek met het vergrootglas of wissel tussen tegels en lijst." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter by Status and Source, choose the order, search with the magnifying glass or switch between tiles and list."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtrá segun Status i Fuente, skohe e orden, buska ku e lupa of kambia entre rooster i lista."
+          }
+        }
+      }
+    },
+    "Hier staan gevonden vacatures, je bewaarde vacatures en je sollicitaties. Ayla helpt je zoeken." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here you see vacancies found, your saved vacancies and your applications. Ayla helps you search."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aki bo ta mira vakaturanan hañá, bo vakaturanan wardá i bo solisitutnan. Ayla ta yuda bo buska."
+          }
+        }
+      }
+    },
+    "Drie lijsten" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Three lists"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tres lista"
+          }
+        }
+      }
+    },
+    "Wissel tussen Gevonden, Bewaard en Sollicitaties." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch between Found, Saved and Applications."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kambia entre Hañá, Wardá i Solisitutnan."
+          }
+        }
+      }
+    },
+    "Zoeken met Ayla" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching with Ayla"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buska ku Ayla"
+          }
+        }
+      }
+    },
+    "Vertel Ayla welk werk je zoekt. De resultaten komen bij Gevonden." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tell Ayla what work you are looking for. The results appear under Found."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bisa Ayla kua trabou bo ta buska. E resultadonan ta aparesé bou di Hañá."
+          }
+        }
+      }
+    },
+    "Open een vacature" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a vacancy"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habri un vakatura"
+          }
+        }
+      }
+    },
+    "Bekijk de functie, bewaar hem of begin met solliciteren." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View the job, save it or start applying."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wak e funshon, warda'é of kuminsá solisitá."
+          }
+        }
+      }
+    },
+    "Je Plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Plan"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo Plan"
+          }
+        }
+      }
+    },
+    "Een plan is een doel met stappen, zoals solliciteren of een opleiding starten." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A plan is a goal with steps, such as applying for a job or starting a study."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un plan ta un meta ku pasunan, manera solisitá of kuminsá un estudio."
+          }
+        }
+      }
+    },
+    "Geef je doel een naam. Voeg zelf stappen toe of vraag Ayla om voorstellen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give your goal a name. Add steps yourself or ask Ayla for suggestions."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duna bo meta un nòmber. Añadí pasunan bo mes of puntra Ayla pa sugerensianan."
+          }
+        }
+      }
+    },
+    "Je plannen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plans"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo plannan"
+          }
+        }
+      }
+    },
+    "Open een plan en vink stappen af. Afgeronde plannen staan onder Voltooid." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a plan and tick off steps. Finished plans are under Completed."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habri un plan i marka pasunan. Plannan kaba ta bou di Kompletá."
+          }
+        }
+      }
+    },
+    "Hulp van Ayla" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help from Ayla"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yudansa di Ayla"
+          }
+        }
+      }
+    },
+    "Loop je vast? Vraag Ayla om je doel kleiner te maken of een stap voor te stellen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuck? Ask Ayla to make your goal smaller or to suggest a step."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo ta stak? Puntra Ayla pa hasi bo meta mas chikí of sugerí un pasu."
+          }
+        }
+      }
+    },
+    "Je berichten" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your messages"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo mensahenan"
+          }
+        }
+      }
+    },
+    "Hier staan je e-mailgesprekken met werkgevers bij elkaar." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your email conversations with employers are together here."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aki bo konversashonnan di e-mail ku patronnan ta huntu."
+          }
+        }
+      }
+    },
+    "E-mail koppelen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect email"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konektá e-mail"
+          }
+        }
+      }
+    },
+    "Koppel eerst je e-mailaccount om te kunnen lezen en sturen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First connect your email account so you can read and send."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konektá promé bo kuenta di e-mail pa por lesa i manda."
+          }
+        }
+      }
+    },
+    "Tik op de plus om een e-mail te schrijven." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the plus to write an email."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primi e plus pa skirbi un e-mail."
+          }
+        }
+      }
+    },
+    "Zoek in je gesprekken. Zet belangrijke gesprekken vast." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search your conversations. Pin important conversations."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buska den bo konversashonnan. Fiha konversashonnan importante."
+          }
+        }
+      }
+    },
+    "Hier markeer je alles als gelezen, vind je verwijderde berichten en beheer je je account." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here you mark everything as read, find deleted messages and manage your account."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aki bo ta marka tur kos komo lesá, haña mensahe kitá i manehá bo kuenta."
+          }
+        }
+      }
+    },
+    "Je Profiel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Profile"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo Perfil"
+          }
+        }
+      }
+    },
+    "Jij kiest wat je met wie deelt, bijvoorbeeld met een werkgever." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You choose what you share with whom, for example with an employer."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo ta skohe kiko bo ta kompartí ku ken, por ehèmpel ku un patron."
+          }
+        }
+      }
+    },
+    "Tik op delen om te kiezen wat je meestuurt en met wie." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap share to choose what you send along and with whom."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primi kompartí pa skohe kiko bo ta manda huntu i ku ken."
+          }
+        }
+      }
+    },
+    "Selectie bewaren" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save a selection"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warda un seleksion"
+          }
+        }
+      }
+    },
+    "Bewaar een selectie voor een ontvanger, zodat je niet steeds opnieuw kiest." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save a selection for a recipient, so you don't have to choose again each time."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warda un seleksion pa un risibidó, pa bo no tin ku skohe kada biaha di nobo."
+          }
+        }
+      }
+    },
+    "Wat je deelt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you share"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loke bo ta kompartí"
+          }
+        }
+      }
+    },
+    "Zie wat nog toegankelijk is en wie je gegevens heeft bekeken." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See what is still accessible and who has viewed your details."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wak kiko ainda ta aksesibel i ken a wak bo datonan."
+          }
+        }
+      }
+    },
+    "Hier maak je PAVE passend voor jou." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here you make PAVE suit you."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aki bo ta hasi PAVE kuadra ku bo."
+          }
+        }
+      }
+    },
+    "Pas je naam of foto aan, of log uit." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change your name or photo, or sign out."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kambia bo nòmber of potrèt, of sali."
+          }
+        }
+      }
+    },
+    "Voorkeuren" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferences"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferensianan"
+          }
+        }
+      }
+    },
+    "Kies kleur, weergave, taal en meldingen. Hier start je de uitleg opnieuw." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose colour, display, language and notifications. This is where you restart the introduction."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skohe koló, vista, idioma i notifikashonnan. Aki bo ta kuminsá e splikashon atrobe."
+          }
+        }
+      }
+    },
+    "Bekijk wat Ayla onthoudt en hoe lang je chats bewaard blijven." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See what Ayla remembers and how long your chats are kept."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wak kiko Ayla ta kòrda i kuantu tempu bo chatnan ta keda wardá."
+          }
+        }
+      }
+    },
+    "Je meldingen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your notifications"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo notifikashonnan"
+          }
+        }
+      }
+    },
+    "Hier zie je wat er nieuw is over gesprekken, werk en bewijs." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here you see what is new about conversations, work and evidence."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aki bo ta mira kiko ta nobo tokante konversashon, trabou i prueba."
+          }
+        }
+      }
+    },
+    "Zoek, of kies Alles, Werk of Bewijs." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search, or choose All, Work or Evidence."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buska, of skohe Tur, Trabou of Prueba."
+          }
+        }
+      }
+    },
+    "Open een melding" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a notification"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habri un notifikashon"
+          }
+        }
+      }
+    },
+    "Tik op een melding om te lezen wat er is gebeurd of om te reageren." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a notification to read what happened or to respond."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primi riba un notifikashon pa lesa kiko a pasa of pa reakshoná."
+          }
+        }
+      }
+    },
+    "Markeer alles als gelezen of vind verwijderde meldingen terug." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark everything as read or find deleted notifications."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marka tur kos komo lesá of haña notifikashonnan kitá."
+          }
+        }
+      }
+    },
+    "Hier open je het menu en je eerdere gesprekken." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here you open the menu and your earlier conversations."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aki bo ta habri e menu i bo konversashonnan anterior."
           }
         }
       }
