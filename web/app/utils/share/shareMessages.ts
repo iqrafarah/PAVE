@@ -5,7 +5,6 @@ import type { ShareSelectionProblem } from '~/utils/share/share';
 // "Profiel en delen".
 
 export const SHARE_PAGE_TITLE = 'Profiel';
-export const SHARE_INTRO = 'Jij bepaalt wat je deelt, met wie en hoe lang. Je kunt het altijd pauzeren of intrekken.';
 export const SHARE_LIVE = 'Nu gedeeld';
 export const SHARE_EARLIER = 'Eerder gedeeld';
 export const SHARE_MORE = 'Meer';
@@ -101,8 +100,6 @@ export const SHARE_NAME_MISSING = 'Nog niet ingevuld bij Instellingen › Accoun
 
 // Selecties
 export const SHARE_SELECTIONS = 'Selecties';
-export const SHARE_SELECTIONS_HINT =
-  'Een selectie is wat je één keer kiest voor een soort ontvanger. Klik op een rij om hem samen te stellen of aan te passen, met Delen deel je hem.';
 export const SHARE_SELECTION_NEW = 'Nieuwe selectie';
 export const SHARE_SELECTION_EDIT = 'Selectie aanpassen';
 export const SHARE_SELECTION_NAME = 'Naam van de selectie';

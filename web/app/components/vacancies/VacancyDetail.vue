@@ -43,9 +43,13 @@ const notes = computed(() =>
 
     <div class="-mt-3 flex flex-col gap-2">
       <header
-        :class="tint ?? VACANCY_TINTS[0]"
-        class="relative flex flex-col gap-3.5 rounded-2xl border border-card-line bg-white bg-linear-to-bl to-transparent to-60% p-4 pr-12"
+        class="relative isolate flex flex-col gap-3.5 rounded-2xl border border-card-line bg-white p-4 pr-12"
       >
+        <span
+          :class="tint ?? VACANCY_TINTS[0]"
+          class="pointer-events-none absolute inset-y-0 left-0 -z-10 w-full max-w-80 rounded-2xl bg-linear-to-br to-transparent to-45% opacity-75"
+          aria-hidden="true"
+        />
         <VacancyHeader :vacancy="vacancy" is-detail />
         <VacancyAskButton class="self-start" @ask="emit('ask')" />
         <VacancySaveButton :vacancy="vacancy" class="absolute right-2 top-2" />

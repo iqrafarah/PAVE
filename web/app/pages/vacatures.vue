@@ -90,13 +90,7 @@ onMounted(() => {
     <AylaChatView screen="vacancies">
       <template #empty>
   <div class="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface pb-[max(10rem,var(--ayla-float-height,10rem))]">
-    <header class="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pt-7.5 sm:px-13.25">
-      <div class="justify-self-start"><LayoutMenuLogo /></div>
-      <div class="flex items-center justify-center gap-2">
-        <AylaSlashIcon class="h-7.5 w-4.5" />
-        <h1 class="text-3xl font-semibold text-brand max-sm:text-2xl">{{ VACANCIES_TITLE }}</h1>
-      </div>
-    </header>
+    <LayoutPageHeader :title="VACANCIES_TITLE" />
 
     <div class="mx-auto flex w-full max-w-270 flex-1 flex-col gap-4 px-4 pb-10 pt-8 sm:px-6">
       <p v-if="saved.state.value.problem" role="alert" class="rounded-xl bg-status-rejected-surface p-3 text-sm text-status-rejected">
@@ -134,7 +128,6 @@ onMounted(() => {
 
       <!-- Kept while a vacancy is open, so its colour and the filter are still there on the way back. -->
       <div v-show="!showsCompass && !openId" class="flex flex-col gap-4">
-        <p class="text-sm font-medium text-subtle">{{ VACANCIES_PAGE_HINT }}</p>
         <VacancySkillCompassCard v-if="compass.vacancyCount > 0" :compass="compass" @open="showCompass(true)" />
         <VacancyTabs v-model="tab" :found="foundVacancies.length" :saved="saved.state.value.saved.length" :applications="applications.state.value.drafts.length" />
 

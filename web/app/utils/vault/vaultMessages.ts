@@ -180,7 +180,6 @@ export const VAULT_ADD_BUTTON = 'Toevoegen';
 export const VAULT_ADD_ITEM = 'Bewijs toevoegen';
 export const VAULT_SHOW_MORE = 'Meer tonen';
 export const VAULT_BACK_TO_VAULT = 'Terug naar je kluis';
-export const VAULT_BACK_TO_ALL_FOLDERS = 'Terug naar alle mappen';
 export const VAULT_FOLDERS = 'Mappen';
 
 // One verb for evidence everywhere: verifiëren (docs/ui-teksten.md, iOS VaultMessages).

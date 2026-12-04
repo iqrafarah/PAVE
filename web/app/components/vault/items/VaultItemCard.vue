@@ -2,7 +2,7 @@
 import type { VaultItem } from '~/types/vault';
 
 // An item in the vault as a tile in the grid or a row in the list, like iOS VaultLibraryCard. The round image is the
-// logo (or else the cover), and its strongest colour tints the card: the band in the grid, a fade from the top left in
+// logo (or else the cover), and its strongest colour tints the card: the band in the grid, a short fade from the left in
 // the list (Figma 1348:9). A cover photo shows only in the band of the grid. Clicking the card opens everything about
 // the item; the … button is the web version of the long press on iOS.
 const props = defineProps<{
@@ -43,7 +43,7 @@ watch(
   <div class="group relative flex w-full">
     <button
       type="button"
-      :style="isGrid ? undefined : { background: `linear-gradient(to bottom right, ${surfaceTint} 0%, var(--color-panel) 55%)` }"
+      :style="isGrid ? undefined : { background: `linear-gradient(to right, ${surfaceTint} 0%, var(--color-panel) 28%)` }"
       class="relative flex w-full overflow-hidden rounded-2xl border border-card-line bg-white text-left transition-shadow hover:shadow-[0_2px_10px_rgb(0_0_0/0.07)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       :class="isGrid ? 'flex-col' : 'items-center gap-3.5 p-3.5 pr-12'"
       @click="emit('open')"

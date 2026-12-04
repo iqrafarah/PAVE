@@ -2,9 +2,9 @@
 import type { ShareSelection, ShareStart, ShareTemplate } from '~/types/share';
 
 // Profiel en delen (iOS ProfileScreen): who you are as others see you, what you share now and with whom, your
-// selections, who looked, and what sharing means. In the web's shape: the list on the left and what you opened on the
-// right (on a small screen one at a time). What is open is in the address (?deel= for a share, ?toon= for a page), so
-// the back button and a link from elsewhere work.
+// selections, who looked, and what sharing means. As wide as the vault: an overview in two columns, and what you open
+// takes its place with a way back. What is open is in the address (?deel= for a share, ?toon= for a page), so the back
+// button and a link from elsewhere work.
 useHead({ title: `${SHARE_PAGE_TITLE} - PAVE` });
 definePageMeta({ showsChats: true });
 useScreenChat();
@@ -36,7 +36,7 @@ const endingSoon = computed(() => sharesEndingSoon(state.value.shares));
 const shareId = computed(() => (typeof route.query.deel === 'string' ? route.query.deel : null));
 const pane = computed<Pane | null>(() => PANES.find((name) => name === route.query.toon) ?? null);
 const opened = computed(() => sharing.find(shareId.value));
-/** Something is open beside the list; on a small screen it takes the place of the list. */
+/** Something is open in place of the overview. */
 const hasDetail = computed(() => Boolean(shareId.value || pane.value));
 
 function show(query: { deel?: string; toon?: Pane }) {
@@ -93,27 +93,34 @@ const moreRows = computed(() => [
 
 const listRow =
   'flex w-full items-center gap-3 px-3 py-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand';
+const shareButton =
+  'min-h-9 shrink-0 rounded-full bg-brand px-3.5 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50';
 </script>
 
 <template>
   <div class="relative flex min-h-0 flex-1 flex-col">
     <AylaChatView screen="profile">
       <template #empty>
-  <main class="quiet-scroll flex min-h-0 flex-1 flex-col bg-surface pb-[var(--ayla-float-height,10rem)]">
-    <header class="flex shrink-0 items-center gap-2 px-4 pt-7.5 sm:px-13.25">
-      <LayoutMenuLogo />
-      <AylaSlashIcon class="h-7.5 w-4.5" />
-      <h1 class="text-3xl font-semibold text-brand">{{ SHARE_PAGE_TITLE }}</h1>
-    </header>
+  <main class="quiet-scroll flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface pb-[max(10rem,var(--ayla-float-height,10rem))]">
+    <LayoutPageHeader :title="SHARE_PAGE_TITLE" />
 
-    <div class="mx-auto flex min-h-0 w-full max-w-300 flex-1 flex-col px-4 pb-6 pt-6 sm:px-13.25">
-      <div class="flex min-h-0 flex-1 overflow-hidden rounded-2xl border border-card-line bg-white">
-        <div
-          :class="hasDetail ? 'max-lg:hidden' : ''"
-          class="flex w-full min-w-0 flex-col gap-5 overflow-y-auto border-card-line bg-surface p-4 lg:w-104 lg:shrink-0 lg:border-r"
-        >
+    <div class="flex flex-1 flex-col px-4 sm:px-13.25">
+      <div class="mx-auto flex w-full max-w-240 flex-1 flex-col pb-6 pt-8">
+        <div v-if="hasDetail" class="overflow-hidden rounded-2xl border border-card-line bg-white">
+          <ShareDetail v-if="opened" :key="opened.id" :share="opened" :asks-to-stop="stopShareId === opened.id" @back="show({})" />
+          <SharePaneHeader
+            v-else-if="shareId"
+            :title="state.status === 'loading' ? SHARE_LOADING : SHARE_GONE_TITLE"
+            :subtitle="state.status === 'loading' ? undefined : SHARE_GONE"
+            @back="show({})"
+          />
+          <ShareFairDay v-else-if="pane === 'beursdag'" @back="show({})" />
+          <SharePrivacy v-else-if="pane === 'uitleg'" @back="show({})" />
+          <ShareReport v-else @back="show({})" @open="show({ deel: $event })" />
+        </div>
+
+        <div v-else class="flex flex-col gap-6">
           <ShareProfileCard :can-share="canShare" @quick-share="openShare({ kind: 'profile' })" />
-          <p class="px-1 text-xs text-subtle">{{ SHARE_INTRO }}</p>
 
           <p v-if="state.status === 'loading'" role="status" class="px-1 text-sm text-subtle">{{ SHARE_LOADING }}</p>
           <p v-else-if="state.status === 'notSetUp'" class="rounded-xl bg-white p-3 text-sm text-subtle">{{ SHARE_NOT_SET_UP }}</p>
@@ -136,119 +143,93 @@ const listRow =
               </span>
             </button>
 
-            <SharePanel v-if="sharing.live.value.length" :title="SHARE_LIVE">
-              <ShareRow
-                v-for="share in sharing.live.value"
-                :key="share.id"
-                :share="share"
-                :is-selected="share.id === shareId"
-                @open="show({ deel: share.id })"
-              />
+            <!-- Always there, so what you share has its place; empty it says so. -->
+            <SharePanel :title="SHARE_LIVE">
+              <ShareRow v-for="share in sharing.live.value" :key="share.id" :share="share" @open="show({ deel: share.id })" />
+              <div v-if="!sharing.live.value.length" class="flex flex-col items-center gap-1 px-4 py-8 text-center">
+                <h3 class="text-sm font-semibold text-heading">{{ SHARE_NOTHING_SHARED }}</h3>
+                <p class="text-xs text-subtle">{{ SHARE_NOTHING_SHARED_HINT }}</p>
+              </div>
             </SharePanel>
-            <div v-else class="flex flex-col gap-1 px-1">
-              <h2 class="text-sm font-semibold text-heading">{{ SHARE_NOTHING_SHARED }}</h2>
-              <p class="text-xs text-subtle">{{ SHARE_NOTHING_SHARED_HINT }}</p>
-            </div>
-
-            <div class="flex flex-col gap-1.5">
-              <SharePanel :title="SHARE_SELECTIONS">
-                <div v-for="selection in selections" :key="selection.id" class="flex items-center gap-2 pr-3">
-                  <button type="button" :class="listRow" class="min-w-0 flex-1 hover:bg-surface" :title="SHARE_SELECTION_EDIT" @click="editSelection(selection)">
-                    <ShareTileIcon :name="SHARE_TEMPLATE_ICONS[selection.template]" />
-                    <span class="flex min-w-0 flex-col gap-0.5">
-                      <span class="line-clamp-2 text-sm font-semibold text-heading">{{ selection.name }}</span>
-                      <span class="text-xs text-subtle">{{ shareSelectionSummary(selection) }}</span>
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    :disabled="!canShare"
-                    :aria-label="SHARE_SELECTION_SHARE_LABEL(selection.name)"
-                    class="min-h-9 shrink-0 rounded-full bg-brand px-3.5 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50"
-                    @click="openShare({ kind: 'selection', id: selection.id })"
-                  >
-                    {{ SHARE_SELECTION_SHARE }}
-                  </button>
-                </div>
-                <div v-for="template in openTemplates" :key="template" class="flex items-center gap-2 pr-3">
-                  <button
-                    type="button"
-                    :disabled="!canShare"
-                    :class="listRow"
-                    class="min-w-0 flex-1 hover:bg-surface"
-                    :title="SHARE_SELECTION_NEW"
-                    @click="makeSelection(template)"
-                  >
-                    <ShareTileIcon :name="SHARE_TEMPLATE_ICONS[template]" />
-                    <span class="flex min-w-0 flex-col gap-0.5">
-                      <span class="text-sm font-semibold text-heading">{{ SHARE_TEMPLATE_TITLES[template] }}</span>
-                      <span class="text-xs text-subtle">{{ SHARE_TEMPLATE_HINTS[template] }}</span>
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    :disabled="!canShare"
-                    :aria-label="SHARE_SELECTION_SHARE_LABEL(SHARE_TEMPLATE_TITLES[template])"
-                    class="min-h-9 shrink-0 rounded-full bg-brand px-3.5 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50"
-                    @click="openShare({ kind: 'template', template })"
-                  >
-                    {{ SHARE_SELECTION_SHARE }}
-                  </button>
-                </div>
-              </SharePanel>
-              <p class="px-1 text-xs text-subtle">{{ SHARE_SELECTIONS_HINT }}</p>
-            </div>
           </template>
 
-          <SharePanel :title="SHARE_MORE">
-            <button
-              v-for="row in moreRows"
-              :key="row.pane"
-              type="button"
-              :aria-current="pane === row.pane ? 'true' : undefined"
-              :class="[listRow, pane === row.pane ? 'bg-surface shadow-[inset_3px_0_0_var(--color-brand)]' : 'hover:bg-surface']"
-              @click="show({ toon: row.pane })"
-            >
-              <ShareTileIcon :name="row.icon" />
-              <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span class="text-sm font-semibold text-heading">{{ row.title }}</span>
-                <span v-if="row.detail" class="text-xs text-subtle">{{ row.detail }}</span>
-              </span>
-              <PaveAssetIcon name="IconChevronRightSolid" class="size-4.5 shrink-0 text-subtle" />
-            </button>
-          </SharePanel>
-
-          <section v-if="sharing.ended.value.length" class="flex flex-col gap-2">
-            <button
-              type="button"
-              :aria-expanded="showsEarlier"
-              :aria-controls="earlierId"
-              class="flex min-h-10 items-center justify-between rounded-md px-1 text-sm font-semibold text-subtle focus-visible:outline-2 focus-visible:outline-brand"
-              @click="showsEarlier = !showsEarlier"
-            >
-              {{ SHARE_EARLIER }} · {{ sharing.ended.value.length }}
-              <PaveAssetIcon name="IconChevronDown" :class="showsEarlier ? 'rotate-180' : ''" class="size-3" />
-            </button>
-            <SharePanel v-if="showsEarlier" :id="earlierId">
-              <ShareRow
-                v-for="share in sharing.ended.value"
-                :key="share.id"
-                :share="share"
-                :is-selected="share.id === shareId"
-                @open="show({ deel: share.id })"
-              />
+          <!-- Selecties and Meer side by side, their titles on one line. -->
+          <div class="grid items-start gap-6 lg:grid-cols-2">
+            <SharePanel v-if="state.status === 'ready'" :title="SHARE_SELECTIONS">
+              <div v-for="selection in selections" :key="selection.id" class="flex items-center gap-2 pr-3">
+                <button type="button" :class="listRow" class="min-w-0 flex-1 hover:bg-surface" :title="SHARE_SELECTION_EDIT" @click="editSelection(selection)">
+                  <ShareTileIcon :name="SHARE_TEMPLATE_ICONS[selection.template]" />
+                  <span class="flex min-w-0 flex-col gap-0.5">
+                    <span class="line-clamp-2 text-sm font-semibold text-heading">{{ selection.name }}</span>
+                    <span class="text-xs text-subtle">{{ shareSelectionSummary(selection) }}</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  :disabled="!canShare"
+                  :aria-label="SHARE_SELECTION_SHARE_LABEL(selection.name)"
+                  :class="shareButton"
+                  @click="openShare({ kind: 'selection', id: selection.id })"
+                >
+                  {{ SHARE_SELECTION_SHARE }}
+                </button>
+              </div>
+              <div v-for="template in openTemplates" :key="template" class="flex items-center gap-2 pr-3">
+                <button
+                  type="button"
+                  :disabled="!canShare"
+                  :class="listRow"
+                  class="min-w-0 flex-1 hover:bg-surface"
+                  :title="SHARE_SELECTION_NEW"
+                  @click="makeSelection(template)"
+                >
+                  <ShareTileIcon :name="SHARE_TEMPLATE_ICONS[template]" />
+                  <span class="flex min-w-0 flex-col gap-0.5">
+                    <span class="text-sm font-semibold text-heading">{{ SHARE_TEMPLATE_TITLES[template] }}</span>
+                    <span class="text-xs text-subtle">{{ SHARE_TEMPLATE_HINTS[template] }}</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  :disabled="!canShare"
+                  :aria-label="SHARE_SELECTION_SHARE_LABEL(SHARE_TEMPLATE_TITLES[template])"
+                  :class="shareButton"
+                  @click="openShare({ kind: 'template', template })"
+                >
+                  {{ SHARE_SELECTION_SHARE }}
+                </button>
+              </div>
             </SharePanel>
-          </section>
-        </div>
 
-        <div :class="hasDetail ? '' : 'max-lg:hidden'" class="min-w-0 flex-1 overflow-y-auto">
-          <ShareDetail v-if="opened" :key="opened.id" :share="opened" :asks-to-stop="stopShareId === opened.id" @back="show({})" />
-          <div v-else-if="shareId" class="flex h-full flex-col">
-            <SharePaneHeader :title="state.status === 'loading' ? SHARE_LOADING : SHARE_GONE_TITLE" :subtitle="state.status === 'loading' ? undefined : SHARE_GONE" @back="show({})" />
+            <div class="flex flex-col gap-5 lg:col-start-2">
+              <SharePanel :title="SHARE_MORE">
+                <button v-for="row in moreRows" :key="row.pane" type="button" :class="listRow" class="hover:bg-surface" @click="show({ toon: row.pane })">
+                  <ShareTileIcon :name="row.icon" />
+                  <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span class="text-sm font-semibold text-heading">{{ row.title }}</span>
+                    <span v-if="row.detail" class="text-xs text-subtle">{{ row.detail }}</span>
+                  </span>
+                  <PaveAssetIcon name="IconChevronRightSolid" class="size-4.5 shrink-0 text-subtle" />
+                </button>
+              </SharePanel>
+
+              <section v-if="sharing.ended.value.length" class="flex flex-col gap-2">
+                <button
+                  type="button"
+                  :aria-expanded="showsEarlier"
+                  :aria-controls="earlierId"
+                  class="flex min-h-10 items-center justify-between rounded-md px-1 text-sm font-semibold text-subtle focus-visible:outline-2 focus-visible:outline-brand"
+                  @click="showsEarlier = !showsEarlier"
+                >
+                  {{ SHARE_EARLIER }} · {{ sharing.ended.value.length }}
+                  <PaveAssetIcon name="IconChevronDown" :class="showsEarlier ? 'rotate-180' : ''" class="size-3" />
+                </button>
+                <SharePanel v-if="showsEarlier" :id="earlierId">
+                  <ShareRow v-for="share in sharing.ended.value" :key="share.id" :share="share" @open="show({ deel: share.id })" />
+                </SharePanel>
+              </section>
+            </div>
           </div>
-          <ShareFairDay v-else-if="pane === 'beursdag'" @back="show({})" />
-          <SharePrivacy v-else-if="pane === 'uitleg'" @back="show({})" />
-          <ShareReport v-else @back="show({})" @open="show({ deel: $event })" />
         </div>
       </div>
     </div>

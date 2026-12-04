@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The top of the pane beside the list: its title, and on a small screen the way back to the list.
+// The top of a page opened from Profiel: the way back to the overview and its title.
 defineProps<{ title: string; subtitle?: string }>();
 
 defineEmits<{ back: [] }>();
@@ -9,7 +9,7 @@ defineEmits<{ back: [] }>();
   <header class="flex flex-col gap-3 border-b border-card-line px-6 pb-5 pt-5 max-sm:px-4">
     <button
       type="button"
-      class="-ml-2 flex h-8 items-center gap-2 self-start rounded-lg px-2 text-sm font-medium text-subtle hover:bg-surface hover:text-heading focus-visible:outline-2 focus-visible:outline-brand lg:hidden"
+      class="-ml-2 flex h-8 items-center gap-2 self-start rounded-lg px-2 text-sm font-medium text-subtle hover:bg-surface hover:text-heading focus-visible:outline-2 focus-visible:outline-brand"
       @click="$emit('back')"
     >
       <PaveAssetIcon name="IconChevronRightSolid" class="size-4 rotate-180" />

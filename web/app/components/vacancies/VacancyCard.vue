@@ -22,9 +22,15 @@ const percent = computed(() => vacancyMatchPercent(props.vacancy));
 
 <template>
   <article
-    :class="[tint ?? VACANCY_TINTS[0], isChosen ? 'border-brand' : 'border-card-line']"
-    class="relative flex h-full flex-col gap-3 rounded-2xl border bg-white bg-linear-to-bl to-transparent to-60% p-4"
+    :class="isChosen ? 'border-brand' : 'border-card-line'"
+    class="relative isolate flex h-full flex-col gap-3 rounded-2xl border bg-white p-4"
   >
+    <!-- Capped in width, so a card as wide as the page keeps its colour in the corner. -->
+    <span
+      :class="tint ?? VACANCY_TINTS[0]"
+      class="pointer-events-none absolute inset-y-0 left-0 -z-10 w-full max-w-80 rounded-2xl bg-linear-to-br to-transparent to-45% opacity-75"
+      aria-hidden="true"
+    />
     <!-- The whole card opens the vacancy; the bookmark and Vraag Ayla sit above this button. -->
     <button
       type="button"
