@@ -1,6 +1,6 @@
 # UI-teksten
 
-## Onboarding via AYLA (web en iOS)
+## Onboarding via Ayla (web en iOS)
 
 | Onderdeel | Tekst |
 | --- | --- |
@@ -8,10 +8,10 @@
 | Keuzes | Ja, graag / Nee, bedankt |
 | Instellingen › Algemeen | Uitleg opnieuw bekijken |
 | Bevestiging herstarten | Wil je de uitleg opnieuw bekijken? |
-| Uitleg bij bevestiging | AYLA laat je in veertien stappen zien waar je alles kunt vinden in PAVE, hoe de chat werkt en hoe je je eerste vraag stelt. |
+| Uitleg bij bevestiging | Ayla laat je in veertien korte stappen zien waar je alles vindt in PAVE. |
 | Keuzes bij herstarten | Annuleren / Start uitleg |
 | Knoppen | Vorige / Volgende / Overslaan |
-| Laatste knop | Naar AYLA |
+| Laatste knop | Naar Ayla |
 | Stap | {stap}/14 |
 | Ophalen mislukt | Je keuze voor de uitleg kon niet worden opgehaald. Probeer het opnieuw. |
 | Opslaan mislukt | Je keuze kon niet worden bewaard. Probeer het opnieuw. |
@@ -20,22 +20,22 @@
 
 | Stap | Titel | Tekst |
 | --- | --- | --- |
-| 1 | Welkom bij PAVE | In PAVE verzamel je jouw ontwikkelgegevens, maak je plannen en ontdek je kansen voor studie en werk. We laten je kort zien waar je alles kunt vinden. |
-| 2 | Dit is AYLA | AYLA is je AI-assistent binnen PAVE. Ze helpt je met vragen, inspiratie en persoonlijke suggesties op basis van jouw doelen en gegevens. |
-| 3 | Je gesprek met AYLA | Vertel waar je hulp bij wilt, bijvoorbeeld een opleiding kiezen, werk zoeken of een plan maken. Je hoeft je vraag niet perfect te formuleren. |
-| 4 | Stel je vraag | Typ hier je vraag en verstuur hem met de verzendknop. Je kunt doorvragen op het antwoord van AYLA. Met de paperclip voeg je een bestand toe. Via de knoppen bij de chat kun je ook bewijs uit je Kluis of een plan toevoegen. |
-| 5 | De snelkoppelingen | Met deze snelkoppelingen open je direct je Kluis, Plan of Profiel. In je Kluis bewaar je bewijs, in Plan werk je aan je doelen en via Profiel kies je wat je deelt. |
-| 6 | Je eerdere gesprekken | Via de knoppen bovenaan open je het menu of de chatgeschiedenis. Zo vind je eerdere gesprekken terug en kun je een nieuw gesprek beginnen. |
-| 7 | Dit is je Kluis | Hier bewaar je certificaten, bewijsstukken en andere ontwikkelgegevens. Zo heb je alles op één plek en kun je snel terugvinden wat je nodig hebt. |
-| 8 | Dit zijn je vacatures | Hier vind je vacatures die bij je passen. Bewaar interessante vacatures en houd je sollicitaties bij. Zo zie je welke kansen je wilt volgen en hoe je sollicitaties ervoor staan. |
-| 9 | Dit is je Plan | In Plan werk je gericht toe naar een doel, zoals een opleiding of sollicitatie. Je kunt hier stappen aanmaken en je voortgang bijhouden. |
-| 10 | Dit zijn je berichten | Hier kun je e-mails sturen naar en ontvangen van werkgevers en sollicitanten. Zo houd je contact en vind je gesprekken over sollicitaties op één plek terug. |
-| 11 | Dit is je Profiel | In je profiel beheer je welke informatie je over jezelf laat zien. Zo bepaal je zelf wat je deelt en hoe je jezelf presenteert. |
-| 12 | Dit zijn je instellingen | Via de instellingen kun je jouw PAVE-omgeving personaliseren. Denk aan voorkeuren, meldingen en hoe jouw dashboard eruitziet. |
-| 13 | Dit zijn je meldingen | Hier vind je updates over je gesprekken, werk en bewijs. Open een melding om te lezen wat er is gebeurd of welke actie je kunt uitvoeren. Het cijfer bij de bel laat zien hoeveel meldingen je nog niet hebt gelezen. |
-| 14 | Beginnen met AYLA | AYLA helpt je op weg met je volgende stap. Kies een voorbeeldvraag om klaar te zetten in de chat. Je kunt de vraag daar aanpassen en versturen, of zelf iets vragen. |
+| 1 | Welkom bij PAVE | Hier bewaar je wat je hebt geleerd, maak je plannen en vind je werk. We laten je kort zien waar alles staat. |
+| 2 | Dit is Ayla | Ayla is je assistent in PAVE. Ze denkt met je mee over vragen, werk en plannen. |
+| 3 | Je gesprek met Ayla | Vertel waar je hulp bij wilt, bijvoorbeeld werk zoeken of een plan maken. Je hoeft het niet perfect te zeggen. |
+| 4 | Stel je vraag | Typ hier je vraag. Met de paperclip voeg je een bestand toe. |
+| 5 | De snelkoppelingen | Hiermee open je snel je Kluis, Plan of Profiel. |
+| 6 | Menu en gesprekken | Hier open je het menu en je eerdere gesprekken. |
+| 7 | Dit is je Kluis | In je Kluis bewaar je je bewijs, zoals diploma’s en certificaten. |
+| 8 | Dit zijn je vacatures | Hier vind je vacatures die bij je passen en volg je je sollicitaties. |
+| 9 | Dit is je Plan | Hier maak je een plan voor je volgende stap en vink je af wat klaar is. |
+| 10 | Dit zijn je berichten | Hier lees en stuur je e-mails over je sollicitaties. |
+| 11 | Dit is je Profiel | Hier kies je wat je met wie deelt. |
+| 12 | Dit zijn je instellingen | Hier pas je je gegevens, kleur en meldingen aan. |
+| 13 | Dit zijn je meldingen | Hier zie je wat er nieuw is. Het cijfer bij de bel laat zien hoeveel je nog niet hebt gelezen. |
+| 14 | Beginnen met Ayla | Kies een voorbeeldvraag om te beginnen, of stel zelf een vraag. |
 
-Web en iOS tonen dezelfde veertien stappen in dezelfde volgorde. De vier chatonderwerpen staan alleen in deze basisrondleiding; de AYLA-tab krijgt geen aparte pagina-uitleg, ook na Uitleg opnieuw bekijken. Stap 4 benoemt de paperclip voor bestanden; op iOS opent deze ook het menu voor bewijs en plannen. Stap 5 heet De snelkoppelingen: deze knoppen zijn niet te personaliseren.
+Web en iOS tonen dezelfde veertien stappen in dezelfde volgorde. De vier chatonderwerpen staan alleen in deze basisrondleiding; de Ayla-tab krijgt geen aparte pagina-uitleg, ook na Uitleg opnieuw bekijken. Stap 4 benoemt de paperclip voor bestanden; op iOS opent deze ook het menu voor bewijs en plannen. Stap 5 heet De snelkoppelingen: deze knoppen zijn niet te personaliseren. Bij stap 6 lichten op iOS de menuknop en de chatknop allebei op; op web het PAVE-logo.
 
 De tekst in de rondleidingsvensters gebruikt de grootte Groot uit de instellingen. Op web is de uitleg minimaal 18 px; grotere browservoorkeuren blijven gelden. Op iOS gebruikt de rondleiding dezelfde Dynamic Type-verschuiving als Groot, zonder de bestaande vergroting dubbel toe te passen.
 
@@ -876,39 +876,39 @@ De pagina Vacatures (`/vacatures`, in het menu onder Kluis) en de vacatures in d
 
 ## Verdiepende pagina-uitleg (web en iOS)
 
-AYLA toont deze uitleg bij het eerste bezoek via het navigatiemenu aan Kluis, Vacatures, Plan, Berichten, Profiel, Instellingen of Meldingen. De AYLA-tab heeft geen aparte pagina-uitleg. Stappen bij ontbrekende knoppen worden overgeslagen.
+Ayla toont deze uitleg bij het eerste bezoek via het navigatiemenu aan Kluis, Vacatures, Plan, Berichten, Profiel, Instellingen of Meldingen. De Ayla-tab heeft geen aparte pagina-uitleg. Stappen bij ontbrekende knoppen worden overgeslagen.
 
 | Pagina · stap | Titel | Uitleg |
 | --- | --- | --- |
-| /kluis · 1 | Je bewijs op één plek | In je Kluis verzamel je wat laat zien wat je kunt: bijvoorbeeld diploma’s, certificaten, projecten en werkervaring. Open een bewijsstuk om de gegevens en bestanden te bekijken. |
-| /kluis · 2 | Orden je bewijs met mappen | Mappen houden je bewijs overzichtelijk. Open een map om alleen het bewijs daarin te zien. Je kunt ook zelf mappen aanmaken en bewijs naar een andere map verplaatsen. |
-| /kluis · 3 | Bewijs toevoegen | Open Toevoegen om een bewijsstuk vast te leggen. Kies Map aanmaken als je eerst een nieuwe map wilt maken. |
-| /kluis · 4 | Vind je bewijs terug | Met Status en Bron beperk je de lijst. Volgorde bepaalt hoe je bewijs wordt gesorteerd. Gebruik het vergrootglas om te zoeken en wissel tussen tegels en een lijst. |
-| /vacatures · 1 | Vind je volgende kans | Op deze pagina komen gevonden vacatures, je bewaarde vacatures en je sollicitaties bij elkaar. AYLA kan helpen zoeken naar werk dat bij je past. |
-| /vacatures · 2 | Gevonden, bewaard en gesolliciteerd | Wissel tussen Gevonden, Bewaard en Sollicitaties. Zo houd je de vacatures die je verkent apart van de kansen die je bewaart en de sollicitaties die je al bent gestart. |
-| /vacatures · 3 | Zoeken met AYLA | Vertel AYLA welk werk je zoekt en waar je wilt werken. De gevonden vacatures verschijnen bij Gevonden. Je kunt je wensen daarna verfijnen in het gesprek. |
-| /vacatures · 4 | Open een vacature | Open een vacature om de functie te bekijken, hem te bewaren of een sollicitatie te beginnen. Bij Sollicitaties volg je de voortgang van je sollicitaties. |
-| /plan · 1 | Van doel naar stappen | Maak een plan voor iets dat je wilt bereiken, zoals een opleiding starten of solliciteren. In een plan verzamel je de stappen die je daarvoor wilt zetten. |
-| /plan · 2 | Een nieuw plan maken | Met Nieuw plan geef je je doel een naam en beschrijf je wat je wilt bereiken. Daarna kun je zelf stappen toevoegen of AYLA om suggesties vragen. |
-| /plan · 3 | Je plannen volgen | Open een plan om de stappen te bekijken en af te vinken. Lopende plannen staan bovenaan. Afgeronde plannen vind je onder Voltooid, zodat je kunt terugzien wat je hebt bereikt. |
-| /plan · 4 | Hulp bij je volgende stap | Vraag AYLA om je doel kleiner te maken, stappen voor te stellen of met je mee te denken als je vastloopt. |
-| /berichten · 1 | Je e-mailgesprekken | Hier stuur en ontvang je e-mails van werkgevers en sollicitanten. Je gesprekken staan bij elkaar, zodat je afspraken en vragen over sollicitaties makkelijk terugvindt. |
-| /berichten · 2 | Koppel je e-mailaccount | Koppel eerst je e-mailaccount om je berichten te ontvangen en te kunnen versturen. De knop begeleidt je bij het koppelen. |
-| /berichten · 3 | Een nieuw bericht sturen | Met de plus schrijf je een nieuwe e-mail. Vul de ontvanger, het onderwerp en je bericht in. Controleer je tekst en eventuele bijlagen voordat je verstuurt. |
-| /berichten · 4 | Zoek een gesprek | Zoek in je gesprekken en open een bericht om verder te lezen en te antwoorden. Belangrijke gesprekken kun je vastzetten zodat je ze snel terugvindt. |
-| /berichten · 5 | Meer opties voor je berichten | Onder de drie puntjes kun je alle berichten als gelezen markeren, recent verwijderde berichten bekijken en je e-mailaccount beheren. |
-| /profiel · 1 | Jij bepaalt wat je deelt | Op je Profiel kies je welke gegevens je aan iemand laat zien. Je deelt alleen wat past bij die ontvanger, bijvoorbeeld een werkgever of een opleiding. |
-| /profiel · 2 | Je profiel delen | Je profielkaart geeft een overzicht van jezelf. Via delen kies je welke informatie je wilt meesturen en met wie je die deelt. |
-| /profiel · 3 | Bewaar een selectie | Stel een selectie samen voor een bepaald doel of een bepaalde ontvanger. Je kunt die later aanpassen en opnieuw delen, zonder steeds alles opnieuw te kiezen. |
-| /profiel · 4 | Houd grip op wat je deelt | Bij je gedeelde gegevens zie je wat nog toegankelijk is. Open een gedeeld profiel om het te beheren. Via Wie keek er zie je wie jouw gedeelde gegevens heeft bekeken. |
-| /instellingen · 1 | Maak PAVE passend voor jou | Hier beheer je je account en je voorkeuren. Open een onderdeel om de bijbehorende instellingen te bekijken en aan te passen. |
-| /instellingen · 2 | Je account | Via je accountkaart bekijk je je gegevens en pas je je naam of foto aan. Je vindt daar ook de knop om uit te loggen. |
-| /instellingen · 3 | Weergave en voorkeuren | Onder Algemeen pas je de weergave en taal aan, beheer je meldingen en bekijk je je ingelogde apparaten. Uitleg opnieuw bekijken start ook de pagina-uitleg opnieuw. |
-| /instellingen · 4 | AYLA en je privacy | Bekijk wat AYLA over je onthoudt en beheer je privacykeuzes. Onder Je gegevens bepaal je hoe lang je chats bewaard blijven en vind je het archief. |
-| /meldingen · 1 | Wat je aandacht nodig heeft | Hier vind je updates over gesprekken, werk en bewijs. Open een melding om te lezen wat er is gebeurd of welke actie je kunt uitvoeren. |
-| /meldingen · 2 | Zoek en filter je meldingen | Gebruik de zoekbalk of kies Alles, Werk of Bewijs. Zo vind je sneller de melding die je zoekt. |
-| /meldingen · 3 | Open een melding | Een melding kan een gesprek openen, informatie over werk tonen of je laten reageren op een verzoek over bewijs. Een geopende melding wordt als gelezen gemarkeerd. |
-| /meldingen · 4 | Je meldingen beheren | Via de drie puntjes kun je alle meldingen als gelezen markeren en recent verwijderde meldingen terugvinden. |
+| /kluis · 1 | Je Kluis | De Kluis is je eigen plek voor bewijs: diploma’s, certificaten, projecten en werkervaring. Open een bewijsstuk om het te bekijken. |
+| /kluis · 2 | Mappen | Met mappen houd je overzicht. Open een map om alleen dat bewijs te zien. Een bewijsstuk verplaats je naar een andere map. |
+| /kluis · 3 | Bewijs toevoegen | Tik op Toevoegen voor een nieuw bewijsstuk. Ayla kan de gegevens voor je invullen. Kies Map aanmaken voor een nieuwe map. |
+| /kluis · 4 | Terugvinden | Filter op Status en Bron, kies de volgorde, zoek met het vergrootglas of wissel tussen tegels en lijst. |
+| /vacatures · 1 | Vacatures | Hier staan gevonden vacatures, je bewaarde vacatures en je sollicitaties. Ayla helpt je zoeken. |
+| /vacatures · 2 | Drie lijsten | Wissel tussen Gevonden, Bewaard en Sollicitaties. |
+| /vacatures · 3 | Zoeken met Ayla | Vertel Ayla welk werk je zoekt. De resultaten komen bij Gevonden. |
+| /vacatures · 4 | Open een vacature | Bekijk de functie, bewaar hem of begin met solliciteren. |
+| /plan · 1 | Je Plan | Een plan is een doel met stappen, zoals solliciteren of een opleiding starten. |
+| /plan · 2 | Nieuw plan | Geef je doel een naam. Voeg zelf stappen toe of vraag Ayla om voorstellen. |
+| /plan · 3 | Je plannen | Open een plan en vink stappen af. Afgeronde plannen staan onder Voltooid. |
+| /plan · 4 | Hulp van Ayla | Loop je vast? Vraag Ayla om je doel kleiner te maken of een stap voor te stellen. |
+| /berichten · 1 | Je berichten | Hier staan je e-mailgesprekken met werkgevers bij elkaar. |
+| /berichten · 2 | E-mail koppelen | Koppel eerst je e-mailaccount om te kunnen lezen en sturen. |
+| /berichten · 3 | Nieuw bericht | Tik op de plus om een e-mail te schrijven. |
+| /berichten · 4 | Zoeken | Zoek in je gesprekken. Zet belangrijke gesprekken vast. |
+| /berichten · 5 | Meer | Hier markeer je alles als gelezen, vind je verwijderde berichten en beheer je je account. |
+| /profiel · 1 | Je Profiel | Jij kiest wat je met wie deelt, bijvoorbeeld met een werkgever. |
+| /profiel · 2 | Delen | Tik op delen om te kiezen wat je meestuurt en met wie. |
+| /profiel · 3 | Selectie bewaren | Bewaar een selectie voor een ontvanger, zodat je niet steeds opnieuw kiest. |
+| /profiel · 4 | Wat je deelt | Zie wat nog toegankelijk is en wie je gegevens heeft bekeken. |
+| /instellingen · 1 | Instellingen | Hier maak je PAVE passend voor jou. |
+| /instellingen · 2 | Je account | Pas je naam of foto aan, of log uit. |
+| /instellingen · 3 | Voorkeuren | Kies kleur, weergave, taal en meldingen. Hier start je de uitleg opnieuw. |
+| /instellingen · 4 | Ayla en privacy | Bekijk wat Ayla onthoudt en hoe lang je chats bewaard blijven. |
+| /meldingen · 1 | Je meldingen | Hier zie je wat er nieuw is over gesprekken, werk en bewijs. |
+| /meldingen · 2 | Filteren | Zoek, of kies Alles, Werk of Bewijs. |
+| /meldingen · 3 | Open een melding | Tik op een melding om te lezen wat er is gebeurd of om te reageren. |
+| /meldingen · 4 | Meer | Markeer alles als gelezen of vind verwijderde meldingen terug. |
 
 | Knop of melding |
 | --- |

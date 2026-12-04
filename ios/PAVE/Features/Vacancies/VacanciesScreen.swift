@@ -53,7 +53,6 @@ struct VacanciesScreen: View {
                         onOpen: { opened = $0 },
                         onAsk: { onRequest(.ask($0)) }
                     )
-                    .onboardingElement("vacancies-results")
                     if tab == .found, latest.vacancies.isEmpty, model.isAvailable {
                         PavePrimaryButton(title: AylaMessages.vacancySearchWithAyla) { onRequest(.search) }
                             .onboardingElement("vacancies-search")
@@ -67,6 +66,7 @@ struct VacanciesScreen: View {
                 .frame(maxWidth: 1080, alignment: .leading)
                 .frame(maxWidth: .infinity)
             }
+            .scrollsToOnboardingTarget()
             .scrollIndicators(.hidden)
             .background(Color.canvas.ignoresSafeArea())
             .mainScreenToolbar(MainDestination.vacancies.title, onShowMenu: onShowMenu)

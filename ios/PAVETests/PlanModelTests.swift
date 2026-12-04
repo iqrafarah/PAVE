@@ -177,7 +177,7 @@ struct PlanModelTests {
         #expect(kinds.isSuperset(of: [.conversation, .evidence, .profile, .contact]))
         #expect(PavePlanStep.Kind.evidence.destination == .vault)
         #expect(PavePlanStep.Kind.profile.destination == .profile)
-        #expect(PavePlanStep.Kind.contact.destination == .notifications)
+        #expect(PavePlanStep.Kind.contact.destination == .messages)
     }
 
     @Test func everyNumberLeavesSkippedStepsOut() {

@@ -90,6 +90,7 @@ struct MainSidebar: View {
         .glassEffect(.regular.interactive(), in: .circle)
         .hoverEffect(.highlight)
         .accessibilityLabel("Menu verbergen")
+        .onboardingElement("ayla-menu")
     }
 }
 

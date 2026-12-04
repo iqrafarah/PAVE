@@ -98,6 +98,7 @@ struct SettingsScreen: View {
                 .frame(maxWidth: 560)
                 .frame(maxWidth: .infinity)
             }
+            .scrollsToOnboardingTarget()
             .background(Color.canvas.ignoresSafeArea())
             .mainScreenToolbar("Instellingen", onShowMenu: onShowMenu)
             .pageOnboardingReady(.settings)

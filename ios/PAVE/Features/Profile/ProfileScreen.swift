@@ -40,12 +40,11 @@ struct ProfileScreen: View {
                             .foregroundStyle(Color.inkMuted)
                             .padding(.horizontal, 8)
                             .fixedSize(horizontal: false, vertical: true)
-                        content
+                        VStack(alignment: .leading, spacing: 22) { content }
                             .onboardingElement("profile-sharing")
                     }
                     VStack(alignment: .leading, spacing: 22) {
                         making
-                            .onboardingElement("profile-selections")
                     }
                 }
                 .padding(.horizontal, 20)
@@ -54,6 +53,7 @@ struct ProfileScreen: View {
                 .frame(maxWidth: 1080)
                 .frame(maxWidth: .infinity)
             }
+            .scrollsToOnboardingTarget()
             .scrollIndicators(.hidden)
             .background(Color.canvas.ignoresSafeArea())
             .refreshable {
@@ -176,6 +176,7 @@ struct ProfileScreen: View {
     @ViewBuilder
     private var making: some View {
         sharingList(model.profiles ?? [])
+            .onboardingElement("profile-selections")
         SharePanel(title: SharingMessages.more) {
             NavigationLink { FairDayView(model: model) } label: {
                 ShareLinkRow.label(icon: .iconQrcode, title: SharingMessages.fairDay, detail: SharingMessages.fairDayHint)

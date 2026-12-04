@@ -231,7 +231,7 @@ test('Notifications follows Settings, resumes after reload and precedes the fina
   reload.onboarding.next();
   reload.onboarding.next();
   assert.equal(reload.onboarding.state.value.progress.step, 13);
-  assert.equal(ONBOARDING_STEPS[13].title, 'Beginnen met AYLA');
+  assert.equal(ONBOARDING_STEPS[13].title, 'Beginnen met Ayla');
 });
 
 test('a manual restart returns every previous tour status to Welcome and survives reload', () => {
