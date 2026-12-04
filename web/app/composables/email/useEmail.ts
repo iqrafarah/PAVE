@@ -109,7 +109,21 @@ export function useEmail() {
    * when the list is read again, until the copy in Verzonden is there (iOS EmailModel.pendingMessages).
    */
   function withLocalMessages(fresh: EmailThread[], before: EmailThread[]) {
-    const onServer = new Set(fresh.flatMap((thread) => thread.messages).map((message) => normalizedId(message.messageId)).filter(Boolean));
+    const serverMessages = new Map(fresh.flatMap((thread) => thread.messages).filter((message) => message.messageId).map((message) => [normalizedId(message.messageId), message]));
+    const onServer = new Set(serverMessages.keys());
+    // The copy in Verzonden takes the place of your bubble with its text and files at once: otherwise it shows as an
+    // empty, loading bubble for the seconds it takes to fetch them, as if the message vanished.
+    const bodies = { ...state.value.bodies };
+    let tookOver = false;
+    for (const message of before.flatMap((thread) => thread.messages)) {
+      const copy = message.id.startsWith('local:') ? serverMessages.get(normalizedId(message.messageId)) : undefined;
+      const body = state.value.bodies[message.id];
+      if (copy && body && !bodies[copy.id]) {
+        bodies[copy.id] = { ...body, id: copy.id };
+        tookOver = true;
+      }
+    }
+    if (tookOver) state.value.bodies = bodies;
     const result = [...fresh];
     for (const thread of before) {
       const local = thread.messages.filter((message) => message.id.startsWith('local:') && !onServer.has(normalizedId(message.messageId)));
