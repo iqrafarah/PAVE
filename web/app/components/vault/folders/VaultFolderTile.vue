@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // A folder above the vault list (Figma "Certificaten, 8 items"), compact like iOS VaultFolderTile: a band in the
-// folder's light colour with the folder over its edge, the name and how many items it holds. Clicking it opens it.
+// folder's light colour with the folder over its edge, the name and how many items it holds. Clicking it filters the
+// vault on it; the folder that is on has a brand-coloured ring.
 withDefaults(
   defineProps<{
     title: string;
@@ -10,8 +11,9 @@ withDefaults(
     surface?: string;
     iconColor?: string;
     isPinned?: boolean;
+    isSelected?: boolean;
   }>(),
-  { color: 'var(--color-brand)', surface: 'var(--color-tint)', iconColor: 'white', isPinned: false },
+  { color: 'var(--color-brand)', surface: 'var(--color-tint)', iconColor: 'white', isPinned: false, isSelected: false },
 );
 
 const emit = defineEmits<{
@@ -23,6 +25,8 @@ const emit = defineEmits<{
   <div class="group relative w-full">
     <button
       type="button"
+      :aria-pressed="isSelected"
+      :class="isSelected ? 'ring-2 ring-brand' : ''"
       class="relative flex w-full flex-col overflow-hidden rounded-2xl bg-white text-left shadow-[0_1px_6px_rgb(0_0_0/0.06)] transition-shadow hover:shadow-[0_2px_10px_rgb(0_0_0/0.1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       @click="emit('open')"
     >

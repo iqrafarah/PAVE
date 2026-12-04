@@ -2,7 +2,7 @@
 import type { ProfileShare } from '~/types/share';
 
 // iOS ShareRow: who it is for, what it is, how long it still runs, and whether it was looked at.
-const props = defineProps<{ share: ProfileShare; isSelected?: boolean }>();
+const props = defineProps<{ share: ProfileShare }>();
 
 defineEmits<{ open: [] }>();
 
@@ -18,9 +18,7 @@ const subtitle = computed(() => {
 <template>
   <button
     type="button"
-    :aria-current="isSelected ? 'true' : undefined"
-    :class="isSelected ? 'bg-surface shadow-[inset_3px_0_0_var(--color-brand)]' : 'hover:bg-surface'"
-    class="flex w-full items-center gap-3 px-3 py-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
+    class="flex w-full items-center gap-3 px-3 py-3 text-left hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
     @click="$emit('open')"
   >
     <ShareTileIcon :name="SHARE_TEMPLATE_ICONS[share.template]" :is-muted="!isLive" />

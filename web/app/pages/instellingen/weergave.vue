@@ -58,7 +58,7 @@ onMounted(personal.load);
 
 <template>
   <!-- The same order as iOS (SettingsAppearanceScreen): colour, light or dark, vault view, typeface, text size, motion. -->
-  <SettingsPage :title="PERSONAL_TITLE" wide>
+  <SettingsPage :title="PERSONAL_TITLE">
     <section :aria-labelledby="ids.theme" :class="section">
       <h2 :id="ids.theme" :class="heading">{{ PERSONAL_THEME }}</h2>
       <SettingsThemePicker v-model="theme" :custom-color="personal.state.value.customColor" @custom="setCustomColor" @commit="personal.saveAccount()" />

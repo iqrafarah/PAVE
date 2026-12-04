@@ -144,28 +144,27 @@ onBeforeUnmount(() => clearTimeout(undoTimer));
       <template #empty>
         <main class="quiet-scroll flex min-h-0 flex-1 flex-col bg-surface">
           <!-- As on iOS: the title, the … for the rest, and a round plus for a new message. -->
-          <header :data-page-onboarding="email.hasAccount.value ? 'messages-more' : undefined" class="flex shrink-0 items-center gap-2 px-4 pt-7.5 sm:px-13.25">
-            <LayoutMenuLogo />
-            <AylaSlashIcon class="h-7.5 w-4.5" />
-            <h1 class="min-w-0 flex-1 truncate text-3xl font-semibold text-brand">{{ MESSAGES_TITLE }}</h1>
-            <template v-if="email.hasAccount.value">
-              <PaveMenu :items="moreItems" :label="EMAIL_MORE" @select="chooseMore">
-                <span class="flex size-10 items-center justify-center rounded-full bg-white text-heading shadow-sm hover:bg-tile">
-                  <PaveAssetIcon name="IconEllipsis" class="size-4.5" />
-                </span>
-              </PaveMenu>
-              <button
-                type="button"
-                :aria-label="EMAIL_NEW_MESSAGE"
-                data-page-onboarding="messages-compose"
-                :title="EMAIL_NEW_MESSAGE"
-                class="flex size-10 items-center justify-center rounded-full bg-brand text-white shadow-sm hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                @click="isComposeOpen = true"
-              >
-                <PaveAssetIcon name="IconPlus" class="size-4.5" />
-              </button>
+          <LayoutPageHeader :title="MESSAGES_TITLE" :data-page-onboarding="email.hasAccount.value ? 'messages-more' : undefined">
+            <template #end>
+              <template v-if="email.hasAccount.value">
+                <PaveMenu :items="moreItems" :label="EMAIL_MORE" @select="chooseMore">
+                  <span class="flex size-10 items-center justify-center rounded-full bg-white text-heading shadow-sm hover:bg-tile">
+                    <PaveAssetIcon name="IconEllipsis" class="size-4.5" />
+                  </span>
+                </PaveMenu>
+                <button
+                  type="button"
+                  :aria-label="EMAIL_NEW_MESSAGE"
+                  data-page-onboarding="messages-compose"
+                  :title="EMAIL_NEW_MESSAGE"
+                  class="flex size-10 items-center justify-center rounded-full bg-brand text-white shadow-sm hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                  @click="isComposeOpen = true"
+                >
+                  <PaveAssetIcon name="IconPlus" class="size-4.5" />
+                </button>
+              </template>
             </template>
-          </header>
+          </LayoutPageHeader>
 
           <div class="flex min-h-0 w-full max-w-300 flex-1 gap-5 px-4 pb-[max(9rem,var(--ayla-float-height,9rem))] pt-5 sm:px-13.25">
             <LayoutEmptyState

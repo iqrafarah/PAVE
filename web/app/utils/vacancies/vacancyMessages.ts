@@ -3,7 +3,6 @@ import type { AylaStatus, Vacancy, VacancySearch } from '~/types/ayla';
 // The words of Vacatures (iOS AylaMessages, EmployerMessages and the compass in PlanMessages). Kept in docs/ui-teksten.md.
 
 export const VACANCIES_TITLE = 'Vacatures';
-export const VACANCIES_PAGE_HINT = 'Wat Ayla laatst vond, wat je bewaarde en je sollicitaties.';
 export const VACANCY_TITLE = 'Vacature';
 export const VACANCY_BACK = 'Terug naar de vacatures';
 export const VACANCIES_LOADING = 'Vacatures laden…';
@@ -73,7 +72,6 @@ export const VACANCY_FILTER_CLEAR = 'Wis filters';
 export const VACANCY_FILTER_NONE = 'Geen vacature past bij deze filters.';
 export const VACANCY_FILTER_NONE_HINT = 'Zet een filter weer op Alle om meer te zien.';
 export const VACANCY_MATCH_HINT = 'Een inschatting uit een stukje van de vacaturetekst';
-export const VACANCY_NO_DATA = 'Zonder je kluis';
 
 export const EMPLOYER_LOOK_UP = 'Laat Ayla opzoeken';
 export const EMPLOYER_TRY_AGAIN = 'Opnieuw opzoeken';

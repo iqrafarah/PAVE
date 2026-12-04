@@ -218,113 +218,118 @@ const panel = 'rounded-2xl border border-card-line bg-white';
       </div>
     </header>
 
-    <section v-if="projects.state.value.projects.length" :aria-labelledby="ids.project" class="flex flex-col gap-2">
-      <h3 :id="ids.project" :class="sectionTitle">{{ PLAN_PROJECT }}</h3>
-      <label class="relative flex h-11 items-center rounded-field border border-field-line bg-white pl-3 pr-8 has-focus-visible:border-brand">
-        <span class="sr-only">{{ PLAN_LINK_PROJECT }}</span>
-        <select v-model="projectChoice" class="w-full cursor-pointer appearance-none bg-transparent text-sm font-medium text-heading outline-none">
-          <option value="">{{ PLAN_NO_PROJECT }}</option>
-          <option v-for="project in projects.state.value.projects" :key="project.id" :value="project.id" translate="no">{{ project.name }}</option>
-        </select>
-        <PaveAssetIcon name="IconChevronDown" class="pointer-events-none absolute right-3 size-3.5 text-subtle" />
-      </label>
-      <p class="text-xs text-subtle">{{ projectId ? PLAN_LINKED_PROJECT_HINT : PLAN_LINK_PROJECT_HINT }}</p>
-    </section>
-
-    <section :aria-labelledby="ids.steps" class="flex flex-col gap-3">
-      <h3 :id="ids.steps" :class="sectionTitle">{{ PLAN_STEPS }}</h3>
-      <p v-if="!plan.steps.length" class="text-sm text-subtle">{{ PLAN_NO_STEPS }}</p>
-      <ol v-else :class="panel" class="flex flex-col divide-y divide-card-line">
-        <li v-for="(step, index) in plan.steps" :key="step.id" class="flex items-start gap-3 px-4 py-3.5">
-          <button
-            type="button"
-            :aria-label="`${step.title}: ${PLAN_STATUS[step.status]}`"
-            :aria-pressed="step.status === 'done'"
-            :class="{
-              'border-brand bg-brand text-white': step.status === 'done',
-              'border-brand bg-tint': step.status === 'active',
-              'border-field-line bg-white': step.status === 'upcoming',
-              'border-dashed border-field-line bg-white': step.status === 'skipped',
-            }"
-            class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-            @click="toggleDone(step)"
-          >
-            <PaveAssetIcon v-if="step.status === 'done'" name="IconCheck" class="size-3.5" />
-            <span v-else-if="step.status === 'active'" class="size-2 rounded-full bg-brand" />
-          </button>
-          <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-            <p
-              translate="no"
-              :class="[step.status === 'skipped' ? 'text-subtle line-through' : 'text-heading', step.status === 'active' ? 'font-semibold' : 'font-medium']"
-              class="text-sm"
+    <!-- On a wide screen the steps take the room on the left; the project and the conversations sit beside them. -->
+    <div class="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <section :aria-labelledby="ids.steps" class="flex flex-col gap-3">
+        <h3 :id="ids.steps" :class="sectionTitle">{{ PLAN_STEPS }}</h3>
+        <p v-if="!plan.steps.length" class="text-sm text-subtle">{{ PLAN_NO_STEPS }}</p>
+        <ol v-else :class="panel" class="flex flex-col divide-y divide-card-line">
+          <li v-for="(step, index) in plan.steps" :key="step.id" class="flex items-start gap-3 px-4 py-3.5">
+            <button
+              type="button"
+              :aria-label="`${step.title}: ${PLAN_STATUS[step.status]}`"
+              :aria-pressed="step.status === 'done'"
+              :class="{
+                'border-brand bg-brand text-white': step.status === 'done',
+                'border-brand bg-tint': step.status === 'active',
+                'border-field-line bg-white': step.status === 'upcoming',
+                'border-dashed border-field-line bg-white': step.status === 'skipped',
+              }"
+              class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              @click="toggleDone(step)"
             >
-              {{ step.title }}
-            </p>
-            <p v-if="step.summary" translate="no" class="text-xs text-subtle">{{ step.summary }}</p>
-            <p v-if="planStepExtras(step)" class="text-xs text-subtle">{{ planStepExtras(step) }}</p>
-            <p class="flex items-center gap-1.5 text-xs text-subtle">
-              <PaveAssetIcon :name="planStepIcon(step.kind)" :class="step.status === 'active' ? 'text-brand' : 'text-subtle'" class="size-3.5" />
-              {{ planKindTitle(step.kind) }}
-              <template v-if="step.status === 'active' || step.status === 'skipped'"> · <span>{{ PLAN_STATUS[step.status] }}</span></template>
-            </p>
-          </div>
-          <VaultMenu
-            :label="PLAN_STEP_ACTIONS(step.title)"
-            align="right"
-            :options="stepOptions(step, index)"
-            toggle-class="flex size-9 shrink-0 items-center justify-center rounded-lg text-subtle hover:bg-surface hover:text-heading focus-visible:outline-2 focus-visible:outline-brand"
-            @select="stepAction(step, $event)"
-          >
-            <template #label>
-              <PaveAssetIcon name="IconEllipsis" class="size-4.5" />
-              <span class="sr-only">{{ PLAN_STEP_ACTIONS(step.title) }}</span>
-            </template>
-          </VaultMenu>
-        </li>
-      </ol>
-      <div class="flex flex-wrap gap-1">
-        <button type="button" :class="linkButton" @click="addStep">
-          <PaveAssetIcon name="IconPlus" class="size-3.5" />
-          {{ PLAN_ADD_STEP }}
-        </button>
-        <button type="button" :class="linkButton" @click="isProposing = true">
-          <AylaSlashIcon :blocks="4" class="h-3.5 w-2" />
-          {{ PLAN_PROPOSE_STEPS }}
-        </button>
-        <button v-if="canReview" type="button" :class="linkButton" @click="review">
-          <AylaSlashIcon :blocks="4" class="h-3.5 w-2" />
-          {{ PLAN_REVIEW }}
-        </button>
-      </div>
-    </section>
-
-    <section :aria-labelledby="ids.chats" class="flex flex-col gap-3">
-      <h3 :id="ids.chats" :class="sectionTitle">{{ PLAN_CONVERSATIONS }}</h3>
-      <p v-if="!planChats.length" class="text-sm text-subtle">{{ PLAN_NO_CONVERSATIONS }}</p>
-      <ul v-else :class="panel" class="flex flex-col divide-y divide-card-line">
-        <li v-for="(chat, index) in planChats" :key="chat.id" class="flex items-center gap-2 pr-2">
-          <NuxtLink
-            :to="`/ayla/${chat.id}`"
-            class="flex min-h-14 min-w-0 flex-1 items-center gap-3 px-4 py-2 hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
-          >
-            <PaveAssetIcon name="IconChat" class="size-4 text-brand" />
-            <span class="flex min-w-0 flex-col">
-              <span translate="no" class="truncate text-sm font-medium text-heading">{{ chat.title || PLAN_UNTITLED_CONVERSATION(planChats.length - index) }}</span>
-              <span v-if="chat.stepId" translate="no" class="truncate text-xs text-subtle">{{ plan.steps.find((step) => step.id === chat.stepId)?.title }}</span>
-            </span>
-          </NuxtLink>
-          <button
-            type="button"
-            :title="PLAN_DETACH_CONVERSATION"
-            class="flex size-9 shrink-0 items-center justify-center rounded-lg text-subtle hover:bg-surface hover:text-danger focus-visible:outline-2 focus-visible:outline-brand"
-            @click="plans.detach(plan.id, chat.id)"
-          >
-            <PaveAssetIcon name="IconMinusCircleSolid" class="size-4" />
-            <span class="sr-only">{{ PLAN_DETACH_CONVERSATION }}: {{ chat.title }}</span>
+              <PaveAssetIcon v-if="step.status === 'done'" name="IconCheck" class="size-3.5" />
+              <span v-else-if="step.status === 'active'" class="size-2 rounded-full bg-brand" />
+            </button>
+            <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+              <p
+                translate="no"
+                :class="[step.status === 'skipped' ? 'text-subtle line-through' : 'text-heading', step.status === 'active' ? 'font-semibold' : 'font-medium']"
+                class="text-sm"
+              >
+                {{ step.title }}
+              </p>
+              <p v-if="step.summary" translate="no" class="text-xs text-subtle">{{ step.summary }}</p>
+              <p v-if="planStepExtras(step)" class="text-xs text-subtle">{{ planStepExtras(step) }}</p>
+              <p class="flex items-center gap-1.5 text-xs text-subtle">
+                <PaveAssetIcon :name="planStepIcon(step.kind)" :class="step.status === 'active' ? 'text-brand' : 'text-subtle'" class="size-3.5" />
+                {{ planKindTitle(step.kind) }}
+                <template v-if="step.status === 'active' || step.status === 'skipped'"> · <span>{{ PLAN_STATUS[step.status] }}</span></template>
+              </p>
+            </div>
+            <VaultMenu
+              :label="PLAN_STEP_ACTIONS(step.title)"
+              align="right"
+              :options="stepOptions(step, index)"
+              toggle-class="flex size-9 shrink-0 items-center justify-center rounded-lg text-subtle hover:bg-surface hover:text-heading focus-visible:outline-2 focus-visible:outline-brand"
+              @select="stepAction(step, $event)"
+            >
+              <template #label>
+                <PaveAssetIcon name="IconEllipsis" class="size-4.5" />
+                <span class="sr-only">{{ PLAN_STEP_ACTIONS(step.title) }}</span>
+              </template>
+            </VaultMenu>
+          </li>
+        </ol>
+        <div class="flex flex-wrap gap-1">
+          <button type="button" :class="linkButton" @click="addStep">
+            <PaveAssetIcon name="IconPlus" class="size-3.5" />
+            {{ PLAN_ADD_STEP }}
           </button>
-        </li>
-      </ul>
-    </section>
+          <button type="button" :class="linkButton" @click="isProposing = true">
+            <AylaSlashIcon :blocks="4" class="h-3.5 w-2" />
+            {{ PLAN_PROPOSE_STEPS }}
+          </button>
+          <button v-if="canReview" type="button" :class="linkButton" @click="review">
+            <AylaSlashIcon :blocks="4" class="h-3.5 w-2" />
+            {{ PLAN_REVIEW }}
+          </button>
+        </div>
+      </section>
+
+      <div class="flex flex-col gap-7">
+        <section v-if="projects.state.value.projects.length" :aria-labelledby="ids.project" class="flex flex-col gap-2">
+          <h3 :id="ids.project" :class="sectionTitle">{{ PLAN_PROJECT }}</h3>
+          <label class="relative flex h-11 items-center rounded-field border border-field-line bg-white pl-3 pr-8 has-focus-visible:border-brand">
+            <span class="sr-only">{{ PLAN_LINK_PROJECT }}</span>
+            <select v-model="projectChoice" class="w-full cursor-pointer appearance-none bg-transparent text-sm font-medium text-heading outline-none">
+              <option value="">{{ PLAN_NO_PROJECT }}</option>
+              <option v-for="project in projects.state.value.projects" :key="project.id" :value="project.id" translate="no">{{ project.name }}</option>
+            </select>
+            <PaveAssetIcon name="IconChevronDown" class="pointer-events-none absolute right-3 size-3.5 text-subtle" />
+          </label>
+          <p class="text-xs text-subtle">{{ projectId ? PLAN_LINKED_PROJECT_HINT : PLAN_LINK_PROJECT_HINT }}</p>
+        </section>
+
+        <section :aria-labelledby="ids.chats" class="flex flex-col gap-3">
+          <h3 :id="ids.chats" :class="sectionTitle">{{ PLAN_CONVERSATIONS }}</h3>
+          <p v-if="!planChats.length" class="text-sm text-subtle">{{ PLAN_NO_CONVERSATIONS }}</p>
+          <ul v-else :class="panel" class="flex flex-col divide-y divide-card-line">
+            <li v-for="(chat, index) in planChats" :key="chat.id" class="flex items-center gap-2 pr-2">
+              <NuxtLink
+                :to="`/ayla/${chat.id}`"
+                class="flex min-h-14 min-w-0 flex-1 items-center gap-3 px-4 py-2 hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
+              >
+                <PaveAssetIcon name="IconChat" class="size-4 text-brand" />
+                <span class="flex min-w-0 flex-col">
+                  <span translate="no" class="truncate text-sm font-medium text-heading">{{ chat.title || PLAN_UNTITLED_CONVERSATION(planChats.length - index) }}</span>
+                  <span v-if="chat.stepId" translate="no" class="truncate text-xs text-subtle">{{ plan.steps.find((step) => step.id === chat.stepId)?.title }}</span>
+                </span>
+              </NuxtLink>
+              <button
+                type="button"
+                :title="PLAN_DETACH_CONVERSATION"
+                class="flex size-9 shrink-0 items-center justify-center rounded-lg text-subtle hover:bg-surface hover:text-danger focus-visible:outline-2 focus-visible:outline-brand"
+                @click="plans.detach(plan.id, chat.id)"
+              >
+                <PaveAssetIcon name="IconMinusCircleSolid" class="size-4" />
+                <span class="sr-only">{{ PLAN_DETACH_CONVERSATION }}: {{ chat.title }}</span>
+              </button>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
 
     <PlanEditorDialog v-model:open="isEditing" :plan="plan" @delete="isEditing = false; deleteRef?.open()" />
     <PlanStepDialog v-model:open="isAddingStep" :step="null" @save="saveStep" />

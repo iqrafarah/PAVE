@@ -23,7 +23,7 @@ const line = computed(() => {
 <template>
   <button
     type="button"
-    class="flex w-full items-center gap-3.5 rounded-2xl border border-card-line bg-white p-4 text-left hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+    class="flex w-full items-center gap-4 rounded-2xl border border-card-line bg-white px-5 py-4 text-left hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
     @click="emit('open')"
   >
     <PlanBadge :template-id="plan.templateId" />
