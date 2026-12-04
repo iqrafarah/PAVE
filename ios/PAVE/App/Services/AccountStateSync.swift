@@ -31,6 +31,7 @@ final class AccountStateSync {
         Item(scope: "mail", key: "pinned", localKey: "emailPinnedThreads", merge: .newest),
         Item(scope: "mail", key: "muted", localKey: "emailMutedThreads", merge: .newest),
         Item(scope: "mail", key: "locked", localKey: "emailLockedThreads", merge: .newest),
+        Item(scope: "mail", key: "otherAddresses", localKey: "emailOtherAddresses", merge: .newest),
         Item(scope: "choices", key: "quickShareProfile", localKey: "quickShare.profileID", merge: .newest),
         Item(scope: "choices", key: "fairAvailability", localKey: "fair.availability", merge: .newest),
     ]

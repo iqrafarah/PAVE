@@ -187,12 +187,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="relative flex min-h-0 flex-1 flex-col">
+  <div data-page-tour="notifications" :data-page-tour-ready="!['idle', 'loading', 'failed'].includes(state.status)" class="relative flex min-h-0 flex-1 flex-col">
     <AylaChatView :seeing="seeing" :pill="{ label: NOTIFICATIONS_TITLE, icon: 'IconBellSolid' }">
       <template #empty>
         <main class="quiet-scroll flex min-h-0 flex-1 flex-col bg-surface">
           <!-- As on iOS: the title with the … for reading them all and the bin. -->
-          <LayoutPageHeader :title="NOTIFICATIONS_TITLE">
+          <LayoutPageHeader :title="NOTIFICATIONS_TITLE" data-page-onboarding="notifications-more">
             <template #end>
               <PaveMenu :items="moreItems" :label="NOTIFICATIONS_MORE" @select="chooseMore">
                 <span class="flex size-10 items-center justify-center rounded-full bg-white text-heading shadow-sm hover:bg-tile">
@@ -207,7 +207,7 @@ onBeforeUnmount(() => {
             <div v-if="isAllCaughtUp" class="flex min-w-0 flex-1 flex-col gap-3">
               <p v-if="problem" role="alert" class="rounded-xl bg-status-rejected-surface p-3 text-sm text-status-rejected">{{ problem }}</p>
               <NotificationAlertsCard />
-              <section class="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto rounded-3xl bg-white px-6 py-16 shadow-sm">
+              <section data-page-onboarding="notifications-list" class="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto rounded-3xl bg-white px-6 py-16 shadow-sm">
                 <LayoutEmptyState icon="IconEnvelopeOpenSolid" :title="NOTIFICATIONS_EMPTY_TITLE" :message="NOTIFICATIONS_EMPTY_MESSAGE[state.audience]" />
               </section>
             </div>
@@ -226,7 +226,7 @@ onBeforeUnmount(() => {
                   {{ state.loadError }}
                 </p>
 
-                <div class="-mx-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 pb-1">
+                <div data-page-onboarding="notifications-list" class="-mx-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 pb-1">
                   <NotificationAlertsCard />
                   <p v-if="state.status === 'idle' || state.status === 'loading'" role="status" class="p-4 text-sm text-subtle">{{ NOTIFICATIONS_LOADING }}</p>
                   <div v-else-if="state.status === 'failed'" role="alert" class="p-4 text-sm text-danger">

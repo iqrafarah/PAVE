@@ -72,16 +72,48 @@ nonisolated enum EmailThreading {
         .sorted { $0.date > $1.date }
     }
 
+    /// One message per Message-ID (web withoutDuplicates). The same mail can be in the mailbox twice: in Verzonden, and
+    /// back in the inbox when you sent it to yourself or to an address that forwards to iCloud. The copy in Verzonden
+    /// stays; the others go into its `copies`, so deleting it removes them too.
+    static func withoutDuplicates(_ messages: [EmailMessage]) -> [EmailMessage] {
+        var kept: [EmailMessage] = []
+        var byID: [String: Int] = [:]
+        func rank(_ message: EmailMessage) -> Int {
+            let isInbox = if case let .imap(folder, _) = message.location { folder == "INBOX" } else { false }
+            return (message.isFromMe ? 2 : 0) + (isInbox ? 0 : 1)
+        }
+        for message in messages {
+            let id = message.messageID.map(normalizedID) ?? ""
+            guard !id.isEmpty, let index = byID[id] else {
+                if !id.isEmpty { byID[id] = kept.count }
+                kept.append(message)
+                continue
+            }
+            let other = kept[index]
+            // The one you wrote, from Verzonden, wins over its copy in the inbox.
+            var (keep, drop) = rank(message) > rank(other) ? (message, other) : (other, message)
+            keep.isRead = keep.isRead && drop.isRead
+            keep.copies += [drop.location] + drop.copies
+            kept[index] = keep
+        }
+        return kept
+    }
+
     /// The people you have written to: everyone on the mail you sent.
     static func knownAddresses(in messages: [EmailMessage]) -> Set<String> {
         Set(messages.filter(\.isFromMe).flatMap { $0.to + $0.cc }.map { $0.address.lowercased() })
     }
 
-    /// A real conversation: you wrote in it, or someone you know (from your sent mail or your contacts) did, and it is
-    /// not only newsletters and automatic notices.
-    static func isConversation(_ thread: EmailThread, known: Set<String>) -> Bool {
+    /// A real conversation: you wrote in it, someone you know (from your sent mail or your contacts) did, or someone
+    /// wrote to you yourself (one of `myAddresses` in To or Cc: your iCloud address, or a Gmail that forwards to it), so a
+    /// first mail from a classmate shows too. Not when it is only newsletters and automatic notices, or mail you only got
+    /// in Bcc.
+    static func isConversation(_ thread: EmailThread, known: Set<String>, myAddresses: Set<String> = []) -> Bool {
         if thread.messages.contains(where: \.isFromMe) { return true }
-        return thread.messages.contains { !$0.isAutomated && known.contains($0.from.address.lowercased()) }
+        return thread.messages.contains { message in
+            !message.isAutomated && (known.contains(message.from.address.lowercased())
+                || (message.to + message.cc).contains { myAddresses.contains($0.address.lowercased()) })
+        }
     }
 
     private static let forwardPrefixes: Set<String> = ["fw", "fwd", "wg", "doorst", "tr"]

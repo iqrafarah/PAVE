@@ -78,7 +78,7 @@ struct OnboardingCard: View {
 }
 
 #Preview {
-    OnboardingCard(progress: OnboardingProgress(step: 7), onPrevious: {}, onNext: {}, onSkip: {}, onChoose: { _ in })
+    OnboardingCard(progress: OnboardingProgress(step: 8), onPrevious: {}, onNext: {}, onSkip: {}, onChoose: { _ in })
         .padding()
         .background(Color.backdrop)
 }

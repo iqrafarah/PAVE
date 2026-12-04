@@ -1,4 +1,10 @@
 {
+"Gebruik je Gmail?": "Do you use Gmail?",
+"Open Gmail › Instellingen › Doorsturen en POP/IMAP.": "Open Gmail › Settings › Forwarding and POP/IMAP.",
+"Voeg je iCloud-adres toe en open de bevestigingsmail hier in PAVE.": "Add your iCloud address and open the confirmation email here in PAVE.",
+"Kies ‘Een kopie doorsturen’ en klik op Opslaan.": "Choose ‘Forward a copy’ and click Save.",
+"Je e-mail blijft in iCloud. PAVE bewaart die niet.": "Your email stays in iCloud. PAVE doesn't keep it.",
+"Je bericht is verstuurd, maar iCloud heeft het niet in Verzonden gezet. Daarom zie je het hier straks niet meer.": "Your message was sent, but iCloud didn't put it in Sent. That's why it will disappear from here.",
 "Niet geverifieerd": "Not verified",
 "Wordt geverifieerd": "Being verified",
 "%@ berichten": "%@ messages",
@@ -132,7 +138,6 @@
 "Je taal kon niet in je account worden bewaard. Hij geldt nu alleen voor deze browser.": "Your language could not be saved in your account. It now only applies to this browser.",
 "Je toestemming kon niet worden opgeslagen. Probeer het opnieuw.": "Your permission could not be saved. Try again.",
 "Je voornaam of de naam die je liever gebruikt": "Your first name or the name you prefer",
-"Je ziet alleen gesprekken met mensen die je eerder mailde. Nieuwsbrieven en automatische berichten komen er niet in.": "You only see conversations with people you emailed before. Newsletters and automatic messages are left out.",
 "Je ziet het ook als PAVE in een ander tabblad staat. Alleen de titel, nooit je bewijs.": "You see it even when PAVE is in another tab. Only the title, never your evidence.",
 "Kennismakingsgesprek, gepland in PAVE. Neem je cv mee.": "Introductory meeting, planned in PAVE. Bring your CV.",
 "Kies een JPG- of PNG-afbeelding van maximaal 5 MB.": "Choose a JPG or PNG image of at most 5 MB.",

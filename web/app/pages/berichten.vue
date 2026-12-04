@@ -87,7 +87,7 @@ function remove(threadId: string) {
   clearTimeout(undoTimer);
   undoThreadId.value = threadId;
   undoTimer = setTimeout(() => (undoThreadId.value = null), UNDO_MS);
-  email.deleteThread(threadId, () => (problem.value = EMAIL_DELETE_FAILED));
+  email.deleteThread(threadId, (message) => (problem.value = message));
 }
 
 function undo() {
@@ -139,12 +139,12 @@ onBeforeUnmount(() => clearTimeout(undoTimer));
 </script>
 
 <template>
-  <div class="relative flex min-h-0 flex-1 flex-col">
+  <div data-page-tour="messages" :data-page-tour-ready="!['idle', 'loading'].includes(status)" class="relative flex min-h-0 flex-1 flex-col">
     <AylaChatView :seeing="seeing" :pill="{ label: MESSAGES_TITLE, icon: 'IconEnvelopeSolid' }">
       <template #empty>
         <main class="quiet-scroll flex min-h-0 flex-1 flex-col bg-surface">
           <!-- As on iOS: the title, the … for the rest, and a round plus for a new message. -->
-          <LayoutPageHeader :title="MESSAGES_TITLE">
+          <LayoutPageHeader :title="MESSAGES_TITLE" :data-page-onboarding="email.hasAccount.value ? 'messages-more' : undefined">
             <template #end>
               <template v-if="email.hasAccount.value">
                 <PaveMenu :items="moreItems" :label="EMAIL_MORE" @select="chooseMore">
@@ -155,6 +155,7 @@ onBeforeUnmount(() => clearTimeout(undoTimer));
                 <button
                   type="button"
                   :aria-label="EMAIL_NEW_MESSAGE"
+                  data-page-onboarding="messages-compose"
                   :title="EMAIL_NEW_MESSAGE"
                   class="flex size-10 items-center justify-center rounded-full bg-brand text-white shadow-sm hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                   @click="isComposeOpen = true"
@@ -165,7 +166,7 @@ onBeforeUnmount(() => clearTimeout(undoTimer));
             </template>
           </LayoutPageHeader>
 
-          <div class="mx-auto flex min-h-0 w-full max-w-300 flex-1 gap-5 px-4 pb-[max(9rem,var(--ayla-float-height,9rem))] pt-5 sm:px-13.25">
+          <div class="flex min-h-0 w-full max-w-300 flex-1 gap-5 px-4 pb-[max(9rem,var(--ayla-float-height,9rem))] pt-5 sm:px-13.25">
             <LayoutEmptyState
               v-if="!email.state.value.isAvailable"
               icon="IconEnvelopeSolid"
@@ -182,6 +183,7 @@ onBeforeUnmount(() => clearTimeout(undoTimer));
                 type="button"
                 class="h-11 rounded-xl bg-brand px-5 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                 @click="isAccountOpen = true"
+                data-page-onboarding="messages-connect"
               >
                 {{ MESSAGES_CONNECT }}
               </button>
@@ -190,7 +192,7 @@ onBeforeUnmount(() => clearTimeout(undoTimer));
             <template v-else>
               <!-- The list: search, the pinned ones as big photos, then every conversation in one panel. -->
               <div :class="selected ? 'max-lg:hidden' : ''" class="flex w-full min-w-0 flex-col gap-3 lg:w-96 lg:shrink-0">
-                <label :for="searchId" class="flex h-10 shrink-0 items-center gap-2 rounded-full bg-white px-3.5 shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-brand">
+                <label :for="searchId" data-page-onboarding="messages-search" class="flex h-10 shrink-0 items-center gap-2 rounded-full bg-white px-3.5 shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-brand">
                   <PaveAssetIcon name="IconSearch" class="size-4 shrink-0 text-subtle" />
                   <span class="sr-only">{{ MESSAGES_SEARCH }}</span>
                   <input :id="searchId" v-model="searchText" type="search" :placeholder="MESSAGES_SEARCH" class="min-w-0 flex-1 bg-transparent text-sm text-heading outline-none placeholder:text-subtle" />

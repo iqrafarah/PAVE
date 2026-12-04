@@ -63,6 +63,35 @@ export function isAutomatedMail(headers: Map<string, unknown>, from: string) {
   return MACHINES.includes(sender) || sender.startsWith('noreply') || sender.startsWith('no-reply');
 }
 
+/**
+ * One message per Message-ID (iOS EmailThreading.withoutDuplicates). The same mail can be in the mailbox twice: in
+ * Verzonden, and back in the inbox when you sent it to yourself or to an address that forwards to iCloud. The copy in
+ * Verzonden stays; the others go into its `copies`, so deleting it removes them too.
+ */
+export function withoutDuplicates(messages: EmailMessage[]): EmailMessage[] {
+  const kept: EmailMessage[] = [];
+  const byId = new Map<string, number>();
+  for (const message of messages) {
+    const id = message.messageId ? normalizedId(message.messageId) : '';
+    const index = id ? byId.get(id) : undefined;
+    if (index === undefined) {
+      if (id) byId.set(id, kept.length);
+      kept.push(message);
+      continue;
+    }
+    const other = kept[index]!;
+    // The one you wrote, from Verzonden, wins over its copy in the inbox.
+    const rank = (entry: EmailMessage) => (entry.isFromMe ? 2 : 0) + (entry.ref.folder !== 'INBOX' ? 1 : 0);
+    const [keep, drop] = rank(message) > rank(other) ? [message, other] : [other, message];
+    kept[index] = {
+      ...keep,
+      isRead: keep.isRead && drop.isRead,
+      copies: [...(keep.copies ?? []), drop.ref, ...(drop.copies ?? [])],
+    };
+  }
+  return kept;
+}
+
 function counterparts(message: EmailMessage) {
   return (message.isFromMe ? [...message.to, ...message.cc] : [message.from]).map((person) => person.address.toLowerCase());
 }
@@ -140,10 +169,18 @@ export function knownPeople(messages: EmailMessage[], me: string): EmailAddress[
   return people;
 }
 
-/** A real conversation: you wrote in it, or someone you wrote to did, and it is not only newsletters and automatic notices. */
-export function isConversation(thread: EmailThread, known: Set<string>) {
+/**
+ * A real conversation (iOS EmailThreading.isConversation): you wrote in it, someone you wrote to did, or someone wrote
+ * to you yourself (one of `myAddresses` in To or Cc: the iCloud address, or a Gmail that forwards to it), so a first
+ * mail from a classmate shows too. Not when it is only newsletters and automatic notices, or mail you only got in Bcc.
+ */
+export function isConversation(thread: EmailThread, known: Set<string>, myAddresses: Set<string> = new Set()) {
   if (thread.messages.some((message) => message.isFromMe)) return true;
-  return thread.messages.some((message) => !message.isAutomated && known.has(message.from.address.toLowerCase()));
+  return thread.messages.some(
+    (message) =>
+      !message.isAutomated &&
+      (known.has(message.from.address.toLowerCase()) || [...message.to, ...message.cc].some((person) => myAddresses.has(person.address.toLowerCase()))),
+  );
 }
 
 const ATTRIBUTION_PATTERNS = [

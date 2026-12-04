@@ -190,6 +190,9 @@ struct MainView: View {
             if let name { model.nameChanged(name) }
             emailModel.senderName = name
         }
+        .onChange(of: profile.profile.email, initial: true) { _, address in
+            emailModel.loginAddress = address
+        }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .environment(\.reportMenuButtonFrame) { menuButtonFrame = $0 }
         .environment(\.hidesScreenButtons, menuReplacesButtons)

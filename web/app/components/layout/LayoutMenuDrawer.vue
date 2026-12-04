@@ -5,6 +5,7 @@ import type { MainPlace } from '~/utils/layout/mainMenu';
 // the dimmed screen. PAVE and the bell at the top, the places, and at the bottom "Nieuw gesprek" and your account.
 // Opened only with the PAVE logo at the top of a screen. Escape, a click next to it or a place closes it.
 const route = useRoute();
+const pageOnboarding = useAylaPageOnboarding();
 const unreadCount = useBellCount();
 const { unreadCount: unreadMessages } = useEmail();
 // "Meldingen, 3 ongelezen" for a screen reader; the badge itself is hidden from it.
@@ -94,6 +95,7 @@ watch(() => route.fullPath, closeMenu);
     <nav
       ref="panel"
       :aria-label="MENU_LABEL"
+      @click.capture="pageOnboarding.requestFromNavigation"
       role="dialog"
       aria-modal="true"
       class="fixed inset-y-0 left-0 z-50 flex w-75 max-w-full flex-col border-r border-rail-line bg-surface px-4 pb-4 pt-1.5 shadow-xl"
@@ -105,6 +107,7 @@ watch(() => route.fullPath, closeMenu);
         <span class="flex-1" />
         <NuxtLink
           to="/meldingen"
+          data-onboarding="notifications"
           :aria-current="route.path === '/meldingen' ? 'page' : undefined"
           :class="route.path === '/meldingen' ? 'ring-2 ring-brand' : ''"
           class="relative flex size-11 items-center justify-center rounded-full bg-tile text-brand focus-visible:outline-2 focus-visible:outline-brand"
@@ -120,7 +123,7 @@ watch(() => route.fullPath, closeMenu);
           <NuxtLink
             v-if="hasPage(place.path)"
             :to="place.path"
-            :data-onboarding="({ '/': 'ayla', '/kluis': 'vault', '/vacatures': 'vacancies', '/plan': 'plan', '/profiel': 'profile' } as Record<string, string>)[place.path]"
+            :data-onboarding="({ '/': 'ayla', '/kluis': 'vault', '/vacatures': 'vacancies', '/plan': 'plan', '/berichten': 'messages', '/profiel': 'profile' } as Record<string, string>)[place.path]"
             :aria-current="isPlaceActive(place, route.path) ? 'page' : undefined"
             :class="isPlaceActive(place, route.path) ? 'bg-tint text-brand' : 'text-heading hover:bg-tile'"
             class="flex min-h-12 items-center gap-3.5 rounded-xl px-3 text-base font-semibold focus-visible:outline-2 focus-visible:outline-brand"

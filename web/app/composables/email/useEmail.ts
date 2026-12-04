@@ -28,6 +28,8 @@ interface EmailState {
   account: EmailAccount | null;
   threads: EmailThread[];
   people: EmailAddress[];
+  /** Your addresses besides iCloud (EmailOverview.myAddresses): a reply never goes back to them. */
+  myAddresses: string[];
   problem: string | null;
   /** Text and files of opened messages, by message id, so a refresh does not throw them away. */
   bodies: Record<string, EmailMessageBody>;
@@ -46,6 +48,40 @@ function refsOf(messages: EmailMessage[]): EmailRef[] {
   return messages.map((message) => message.ref);
 }
 
+/**
+ * With the hidden copies of each message (the same mail back in the inbox), so deleting or reading takes those too.
+ * Only what the mailbox has: a message you just sent that Verzonden has not shown yet (UID 0) lives only here, and one
+ * such ref made the server refuse the whole request.
+ */
+function refsWithCopies(messages: EmailMessage[]): EmailRef[] {
+  return messages.flatMap((message) => [message.ref, ...(message.copies ?? [])]).filter((ref) => ref.folder && ref.uid > 0);
+}
+
+/** Why deleting failed, with what iCloud said, so a refused delete never looks like a done one. */
+function deleteProblem(error: unknown) {
+  const detail = (error as { data?: { data?: { detail?: string | null } } })?.data?.data?.detail;
+  const message = emailErrorMessage(error, EMAIL_DELETE_FAILED);
+  return detail ? `${message} (${detail})` : message;
+}
+
+/** Conversations deleted but still in their "Ongedaan maken" seconds, with what goes to the bin. */
+const pendingDeletes = new Map<string, { thread: EmailThread; refs: EmailRef[] }>();
+/** Conversations just moved to the bin, by when: a list read that started before still has them, and must not bring them back. */
+const justDeleted = new Map<string, number>();
+const JUST_DELETED_MS = 2 * 60 * 1000;
+
+function markDeleted(threadId: string) {
+  justDeleted.set(threadId, Date.now());
+}
+
+function isJustDeleted(threadId: string) {
+  const at = justDeleted.get(threadId);
+  if (at === undefined) return false;
+  if (Date.now() - at < JUST_DELETED_MS) return true;
+  justDeleted.delete(threadId);
+  return false;
+}
+
 export function useEmail() {
   const state = useState<EmailState>('pave-email', () => ({
     status: 'idle',
@@ -53,6 +89,7 @@ export function useEmail() {
     account: null,
     threads: [],
     people: [],
+    myAddresses: [],
     problem: null,
     bodies: {},
     hiddenIds: [],
@@ -67,12 +104,54 @@ export function useEmail() {
     return threads.value.find((thread) => thread.id === id) ?? null;
   }
 
+  /**
+   * What you sent that the mailbox does not show yet (still sending, or not in Verzonden yet) stays in its conversation
+   * when the list is read again, until the copy in Verzonden is there (iOS EmailModel.pendingMessages).
+   */
+  function withLocalMessages(fresh: EmailThread[], before: EmailThread[]) {
+    const serverMessages = new Map(fresh.flatMap((thread) => thread.messages).filter((message) => message.messageId).map((message) => [normalizedId(message.messageId), message]));
+    const onServer = new Set(serverMessages.keys());
+    // The copy in Verzonden takes the place of your bubble with its text and files at once: otherwise it shows as an
+    // empty, loading bubble for the seconds it takes to fetch them, as if the message vanished.
+    const bodies = { ...state.value.bodies };
+    let tookOver = false;
+    for (const message of before.flatMap((thread) => thread.messages)) {
+      const copy = message.id.startsWith('local:') ? serverMessages.get(normalizedId(message.messageId)) : undefined;
+      const body = state.value.bodies[message.id];
+      if (copy && body && !bodies[copy.id]) {
+        bodies[copy.id] = { ...body, id: copy.id };
+        tookOver = true;
+      }
+    }
+    if (tookOver) state.value.bodies = bodies;
+    const result = [...fresh];
+    for (const thread of before) {
+      const local = thread.messages.filter((message) => message.id.startsWith('local:') && !onServer.has(normalizedId(message.messageId)));
+      if (!local.length) continue;
+      const index = result.findIndex((entry) => entry.id === thread.id);
+      if (index >= 0) result[index] = { ...result[index]!, messages: [...result[index]!.messages, ...local] };
+      else if (local.length === thread.messages.length) result.unshift({ ...thread, messages: local });
+    }
+    return result;
+  }
+
   async function fetchOverview() {
     try {
-      const overview = await $fetch<EmailOverview>('/api/email');
+      marks.load();
+      const others = marks.state.value.otherAddresses;
+      const overview = await $fetch<EmailOverview>('/api/email', { query: others.length ? { others: others.join(',') } : {} });
       state.value.account = overview.account;
-      state.value.threads = overview.threads;
+      state.value.threads = withLocalMessages(
+        overview.threads
+          .filter((thread) => !isJustDeleted(thread.id))
+          .map((thread) => ({ ...thread, messages: thread.messages.filter((message) => !isJustDeleted(message.id)) }))
+          .filter((thread) => thread.messages.length > 0),
+        state.value.threads,
+      );
       state.value.people = overview.people;
+      state.value.myAddresses = overview.myAddresses;
+      // Kept for the account (and the iPhone), so they still count once that mail is no longer among the newest.
+      marks.learnAddresses(overview.myAddresses);
       state.value.problem = null;
       state.value.isAvailable = true;
       state.value.status = 'ready';
@@ -100,6 +179,15 @@ export function useEmail() {
     return loading;
   }
 
+  /**
+   * Reads the list again also when a read is running already: that one may have started before the new mail came, and
+   * then the mail would only show at the next look, minutes later (iOS EmailModel.refreshAfterChange).
+   */
+  async function loadAgain() {
+    while (loading) await loading.catch(() => {});
+    return load();
+  }
+
   async function connect(address: string, password: string) {
     try {
       state.value.account = await $fetch<EmailAccount>('/api/email/account', { method: 'POST', body: { address, password } });
@@ -117,6 +205,7 @@ export function useEmail() {
       state.value.account = null;
       state.value.threads = [];
       state.value.people = [];
+      state.value.myAddresses = [];
       state.value.bodies = {};
       state.value.problem = null;
       return { error: null };
@@ -152,25 +241,31 @@ export function useEmail() {
     const unread = thread?.messages.filter((message) => !message.isRead) ?? [];
     if (!unread.length) return;
     setRead(threadId);
-    await $fetch('/api/email/read', { method: 'POST', body: { refs: refsOf(unread) } }).catch(() => load());
+    await $fetch('/api/email/read', { method: 'POST', body: { refs: refsWithCopies(unread) } }).catch(() => load());
   }
 
   /** Hides the conversation at once and moves it to the bin once "Ongedaan maken" is gone. */
-  function deleteThread(threadId: string, onFailed: () => void) {
+  function deleteThread(threadId: string, onFailed: (message: string) => void) {
     const thread = threadById(threadId);
     if (!thread) return;
     state.value.hiddenIds = [...state.value.hiddenIds, threadId];
     clearTimeout(deleteTimers.get(threadId));
+    pendingDeletes.set(threadId, { thread, refs: refsWithCopies(thread.messages) });
+    window.addEventListener('pagehide', deleteBeforeLeaving);
     deleteTimers.set(
       threadId,
       setTimeout(async () => {
         deleteTimers.delete(threadId);
+        const pending = pendingDeletes.get(threadId);
+        pendingDeletes.delete(threadId);
+        if (!pending) return;
         try {
-          await $fetch('/api/email/trash', { method: 'POST', body: { refs: refsOf(thread.messages) } });
+          if (pending.refs.length) await $fetch('/api/email/trash', { method: 'POST', body: { refs: pending.refs } });
           marks.remember(thread);
+          markDeleted(threadId);
           state.value.threads = state.value.threads.filter((entry) => entry.id !== threadId);
-        } catch {
-          onFailed();
+        } catch (error) {
+          onFailed(deleteProblem(error));
         } finally {
           state.value.hiddenIds = state.value.hiddenIds.filter((id) => id !== threadId);
         }
@@ -178,16 +273,39 @@ export function useEmail() {
     );
   }
 
+  /**
+   * Refreshing or closing the tab within the "Ongedaan maken" seconds: the delete happens now, not never. A keepalive
+   * request still goes out while the page unloads.
+   */
+  function deleteBeforeLeaving() {
+    window.removeEventListener('pagehide', deleteBeforeLeaving);
+    for (const [threadId, pending] of pendingDeletes) {
+      clearTimeout(deleteTimers.get(threadId));
+      deleteTimers.delete(threadId);
+      marks.remember(pending.thread);
+      if (!pending.refs.length) continue;
+      fetch('/api/email/trash', {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refs: pending.refs }),
+      }).catch(() => {});
+    }
+    pendingDeletes.clear();
+  }
+
   /** One message to the bin, as "Verwijderen" on a bubble (iOS EmailModel.delete(_:in:)). */
   async function deleteMessage(message: EmailMessage) {
     try {
-      await $fetch('/api/email/trash', { method: 'POST', body: { refs: [message.ref] } });
+      const refs = refsWithCopies([message]);
+      if (refs.length) await $fetch('/api/email/trash', { method: 'POST', body: { refs } });
+      markDeleted(message.id);
       state.value.threads = state.value.threads
         .map((thread) => ({ ...thread, messages: thread.messages.filter((entry) => entry.id !== message.id) }))
         .filter((thread) => thread.messages.length > 0);
       return { error: null };
     } catch (error) {
-      return { error: emailErrorMessage(error, EMAIL_DELETE_FAILED) };
+      return { error: deleteProblem(error) };
     }
   }
 
@@ -196,7 +314,8 @@ export function useEmail() {
     try {
       await $fetch('/api/email/restore', { method: 'POST', body: { messages: entry.messages } });
       marks.forget(entry.id);
-      await load();
+      justDeleted.delete(entry.id);
+      await loadAgain();
       return { error: null };
     } catch (error) {
       // Emptied from the bin: it cannot come back, so it leaves the list too.
@@ -214,6 +333,7 @@ export function useEmail() {
   function undoDelete(threadId: string) {
     clearTimeout(deleteTimers.get(threadId));
     deleteTimers.delete(threadId);
+    pendingDeletes.delete(threadId);
     state.value.hiddenIds = state.value.hiddenIds.filter((id) => id !== threadId);
   }
 
@@ -228,9 +348,9 @@ export function useEmail() {
   }
 
   /**
-   * Sends a new message or a reply. A reply shows in its conversation at once and the list is read again in the
-   * background (the server has put the copy in Verzonden by then); a new conversation waits for that, to know its id.
-   * Returns the conversation it ended up in.
+   * Sends a new message or a reply. A reply shows in its conversation at once, before the server answers; a new
+   * conversation opens as soon as the server sent it. The list is read again in the background (the server has put the
+   * copy in Verzonden by then). Returns the conversation it ended up in.
    */
   async function send(mail: {
     to: EmailAddress[];
@@ -259,46 +379,84 @@ export function useEmail() {
       }),
     );
     for (const file of mail.files) form.append('file', file, file.name);
+    const shown = mail.shownText ?? mail.text;
+    const references = replyTo ? [...replyTo.references, ...(replyTo.messageId ? [replyTo.messageId] : [])] : [];
+    const localMessage = (id: string, messageId: string | null): EmailMessage => ({
+      id,
+      ref: { folder: '', uid: 0 },
+      messageId,
+      inReplyTo: replyTo?.messageId ?? null,
+      references,
+      from: { name: null, address: state.value.account?.address ?? '' },
+      to: mail.to,
+      cc: mail.cc,
+      subject: mail.subject,
+      date: new Date().toISOString(),
+      isRead: true,
+      isFromMe: true,
+      hasAttachments: mail.files.length > 0,
+      isAutomated: false,
+    });
+    const setThreads = (change: (threads: EmailThread[]) => EmailThread[]) => (state.value.threads = change(state.value.threads));
+
+    // An answer shows in its conversation at once, as in Messages: sending takes a few seconds, and the bubble should
+    // not wait for it. When it fails the bubble goes again and the reply field gets its text back.
+    const thread = replyTo ? state.value.threads.find((entry) => entry.messages.some((message) => message.id === replyTo.id)) : null;
+    const pendingId = `local:sending-${crypto.randomUUID()}`;
+    // Your files as the bubble shows them until the copy in Verzonden is there: from this browser, not the mailbox.
+    const localFiles = mail.files.map((file, index) => ({
+      index,
+      name: file.name,
+      mimeType: file.type || 'application/octet-stream',
+      size: file.size,
+      localUrl: URL.createObjectURL(file),
+    }));
+    if (thread && state.value.account) {
+      state.value.bodies = { ...state.value.bodies, [pendingId]: { id: pendingId, text: shown, html: null, attachments: localFiles } };
+      setThreads((threads) => threads.map((entry) => (entry.id === thread.id ? { ...entry, messages: [...entry.messages, localMessage(pendingId, null)] } : entry)));
+    }
+    const dropPending = () => setThreads((threads) => threads.map((entry) => ({ ...entry, messages: entry.messages.filter((message) => message.id !== pendingId) })));
+
     try {
-      const sent = await $fetch<{ messageId: string }>('/api/email/send', { method: 'POST', body: form });
-      const shown = mail.shownText ?? mail.text;
-      // With files the copy in Verzonden is read for them; without, what you typed is the whole message.
+      const sent = await $fetch<{ messageId: string; sentProblem: string | null }>('/api/email/send', { method: 'POST', body: form });
+      const localId = `local:${normalizedId(sent.messageId)}`;
+      // In the background: the list again, so the copy in Verzonden takes the place of the bubble.
       const settle = async () => {
-        await load();
+        await loadAgain();
+        // Sent, but without its copy in Verzonden it drops out of the list: say so instead of hiding it.
+        if (sent.sentProblem) {
+          console.warn('[email] Not in Verzonden:', sent.sentProblem);
+          state.value.problem = EMAIL_SENT_NOT_SAVED;
+        }
         const message = !replyTo || mail.files.length || mail.forward?.length ? null : keepBody(sent.messageId, shown);
         if (!message) {
-          const thread = state.value.threads.find((entry) => entry.messages.some((m) => normalizedId(m.messageId) === normalizedId(sent.messageId)));
-          if (thread) await loadBodies(thread);
+          const found = state.value.threads.find((entry) => entry.messages.some((m) => normalizedId(m.messageId) === normalizedId(sent.messageId)));
+          if (found) await loadBodies(found);
         }
       };
-      const thread = replyTo ? state.value.threads.find((entry) => entry.messages.some((message) => message.id === replyTo.id)) : null;
+      state.value.bodies = { ...state.value.bodies, [localId]: { id: localId, text: shown, html: null, attachments: localFiles } };
+
       if (thread && state.value.account) {
-        const local: EmailMessage = {
-          id: `local:${normalizedId(sent.messageId)}`,
-          ref: { folder: '', uid: 0 },
-          messageId: sent.messageId,
-          inReplyTo: replyTo?.messageId ?? null,
-          references: replyTo ? [...replyTo.references, ...(replyTo.messageId ? [replyTo.messageId] : [])] : [],
-          from: { name: null, address: state.value.account.address },
-          to: mail.to,
-          cc: mail.cc,
-          subject: mail.subject,
-          date: new Date().toISOString(),
-          isRead: true,
-          isFromMe: true,
-          hasAttachments: mail.files.length > 0,
-          isAutomated: false,
-        };
-        state.value.bodies = { ...state.value.bodies, [local.id]: { id: local.id, text: shown, html: null, attachments: [] } };
-        state.value.threads = state.value.threads.map((entry) => (entry.id === thread.id ? { ...entry, messages: [...entry.messages, local] } : entry));
+        // The bubble gets its real Message-ID, so the copy in Verzonden replaces it.
+        setThreads((threads) =>
+          threads.map((entry) => ({
+            ...entry,
+            messages: entry.messages.map((message) => (message.id === pendingId ? localMessage(localId, sent.messageId) : message)),
+          })),
+        );
         settle().catch(() => {});
         return { error: null, threadId: thread.id };
       }
-      await settle();
-      const id = normalizedId(sent.messageId);
-      const found = state.value.threads.find((entry) => entry.messages.some((message) => normalizedId(message.messageId) === id));
-      return { error: null, threadId: found?.id ?? null };
+
+      // A new conversation opens at once, under the id it keeps once Verzonden has it (threadsOf: the first Message-ID).
+      const threadId = `icloud:${normalizedId(sent.messageId)}`;
+      if (state.value.account && !state.value.threads.some((entry) => entry.id === threadId)) {
+        setThreads((threads) => [{ id: threadId, messages: [localMessage(localId, sent.messageId)] }, ...threads]);
+      }
+      settle().catch(() => {});
+      return { error: null, threadId };
     } catch (error) {
+      dropPending();
       return { error: emailErrorMessage(error, ''), threadId: null };
     }
   }
@@ -328,7 +486,7 @@ export function useEmail() {
         try {
           const answer: { uidNext: number; arrived: boolean } = await $fetch('/api/email/wait', { query: since ? { since } : {} });
           since = answer.uidNext || since;
-          if (answer.arrived && round === listenRound) await load();
+          if (answer.arrived && round === listenRound) await loadAgain();
         } catch {
           await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
         }
@@ -353,7 +511,7 @@ export function useEmail() {
     clearInterval(refreshTimer);
     refreshTimer = undefined;
     document.removeEventListener('visibilitychange', becameVisible);
-    state.value = { status: 'idle', isAvailable: true, account: null, threads: [], people: [], problem: null, bodies: {}, hiddenIds: [] };
+    state.value = { status: 'idle', isAvailable: true, account: null, threads: [], people: [], myAddresses: [], problem: null, bodies: {}, hiddenIds: [] };
   }
 
   return {

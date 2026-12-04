@@ -19,6 +19,7 @@ const TRASH_NAMES = ['Deleted Messages', 'Trash', 'Prullenmand', 'Verwijderde be
 const HEADER_FIELDS = [
   'from', 'to', 'cc', 'subject', 'date', 'message-id', 'in-reply-to', 'references',
   'list-unsubscribe', 'list-id', 'precedence', 'auto-submitted', 'content-type',
+  'x-forwarded-for', 'x-ms-exchange-inbox-rules-loop',
 ];
 /** iCloud allows about 20 MB per message, and base64 makes files a third bigger. */
 export const MAX_ATTACHMENTS_SIZE = 15 * 1024 * 1024;
@@ -48,17 +49,50 @@ function toMailError(error: unknown, whenRefused: EmailErrorCode): MailError {
   return new MailError('server', value?.responseText ?? value?.response ?? value?.message);
 }
 
+/**
+ * What iCloud last said was wrong, per connection. imapflow does not throw when a MOVE, COPY or STORE is refused: it
+ * logs a warning and returns false. Without this a refused delete looked like a done one, and the conversation came
+ * back at the next look.
+ */
+const lastProblem = new WeakMap<ImapFlow, { text: string | null }>();
+
+function problemOf(imap: ImapFlow) {
+  return lastProblem.get(imap)?.text ?? 'iCloud gaf geen reden';
+}
+
 function client(user: string, password: string) {
-  return new ImapFlow({
+  const problem = { text: null as string | null };
+  const note = (entry: { err?: { responseText?: string; message?: string }; msg?: string } | undefined) => {
+    problem.text = entry?.err?.responseText ?? entry?.err?.message ?? problem.text;
+  };
+  const quiet = () => {};
+  const imap = new ImapFlow({
     host: IMAP_HOST,
     port: 993,
     secure: true,
     auth: { user, pass: password },
-    logger: false,
+    logger: { debug: quiet, info: quiet, warn: note, error: note },
     connectionTimeout: 20_000,
     greetingTimeout: 15_000,
     socketTimeout: 60_000,
   });
+  lastProblem.set(imap, problem);
+  return imap;
+}
+
+/**
+ * Moves messages and fails loudly when iCloud refuses. Without MOVE (not iCloud, but never risk it) it copies first and
+ * only removes the originals once the copy is there: imapflow's own fallback deletes them even when the copy failed.
+ */
+async function moveMessages(imap: ImapFlow, uids: number[], destination: string) {
+  if (imap.capabilities.has('MOVE')) {
+    const moved = await imap.messageMove(uids, destination, { uid: true });
+    if (!moved) throw new MailError('server', `Verplaatsen naar ${destination} mislukt: ${problemOf(imap)}`);
+    return;
+  }
+  const copied = await imap.messageCopy(uids, destination, { uid: true });
+  if (!copied) throw new MailError('server', `Kopiëren naar ${destination} mislukt: ${problemOf(imap)}`);
+  if (!(await imap.messageDelete(uids, { uid: true }))) throw new MailError('server', `Verwijderen mislukt: ${problemOf(imap)}`);
 }
 
 /** One IMAP session: log in, do the work, log out; a refused login means the password no longer works. */
@@ -132,12 +166,25 @@ function references(parsed: ParsedMail) {
   return Array.isArray(value) ? value : value ? value.split(/\s+/).filter(Boolean) : [];
 }
 
-/** The newest messages of the inbox and of Verzonden, headers only. */
+const ADDRESS = /[^\s<>,;"]+@[^\s<>,;"]+\.[^\s<>,;"]+/g;
+
+/**
+ * Your other addresses that forward to iCloud, as the forwarding mailbox wrote it into the mail itself (iOS
+ * ICloudMailbox.forwardingAddresses): Gmail adds "X-Forwarded-For: you@gmail.com you@icloud.com", Outlook
+ * "X-MS-Exchange-Inbox-Rules-Loop: you@outlook.com". So nobody has to tell PAVE which addresses are theirs.
+ */
+export function forwardingAddresses(headers: Map<string, unknown>, me: string) {
+  const values = [headers.get('x-forwarded-for'), headers.get('x-ms-exchange-inbox-rules-loop')].map((value) => String(value ?? ''));
+  return values.flatMap((value) => value.match(ADDRESS) ?? []).map((address) => address.toLowerCase()).filter((address) => address !== me);
+}
+
+/** The newest messages of the inbox and of Verzonden, headers only; and the addresses that forward to this mailbox. */
 export function recentMessages(credentials: MailCredentials) {
   const me = credentials.address.toLowerCase();
   return session(credentials, async (imap) => {
     const sent = await folderOf(imap, '\\Sent', SENT_NAMES, false);
     const messages: EmailMessage[] = [];
+    const forwarding = new Set<string>();
     for (const folder of [INBOX, sent].filter((name): name is string => Boolean(name))) {
       const isSent = folder === sent;
       const lock = await imap.getMailboxLock(folder, { readOnly: true });
@@ -152,6 +199,7 @@ export function recentMessages(credentials: MailCredentials) {
           const parsed = await simpleParser(row.headers, { skipHtmlToText: true, skipTextToHtml: true, skipImageLinks: true });
           const from = addresses(parsed.from)[0] ?? { name: null, address: me };
           const isFromMe = isSent || from.address === me;
+          if (!isSent) for (const address of forwardingAddresses(parsed.headers, me)) forwarding.add(address);
           const contentType = String(parsed.headers.get('content-type') && (parsed.headers.get('content-type') as { value?: string }).value || '');
           const internal = row.internalDate ? new Date(row.internalDate) : null;
           messages.push({
@@ -175,7 +223,7 @@ export function recentMessages(credentials: MailCredentials) {
         lock.release();
       }
     }
-    return messages;
+    return { messages, forwarding };
   });
 }
 
@@ -265,7 +313,7 @@ export function markRead(credentials: MailCredentials, refs: EmailRef[]) {
     for (const [folder, uids] of byFolder(refs)) {
       const lock = await imap.getMailboxLock(folder);
       try {
-        await imap.messageFlagsAdd(uids, ['\\Seen'], { uid: true });
+        if (!(await imap.messageFlagsAdd(uids, ['\\Seen'], { uid: true }))) throw new MailError('server', `Als gelezen markeren mislukt: ${problemOf(imap)}`);
       } finally {
         lock.release();
       }
@@ -282,7 +330,7 @@ export function trash(credentials: MailCredentials, refs: EmailRef[]) {
       if (folder === bin) continue;
       const lock = await imap.getMailboxLock(folder);
       try {
-        await imap.messageMove(uids, bin, { uid: true });
+        await moveMessages(imap, uids, bin);
       } finally {
         lock.release();
       }
@@ -318,7 +366,7 @@ export function restore(credentials: MailCredentials, messages: EmailTrashedMess
           }
         }
         if (!uids.length) continue;
-        await imap.messageMove([...new Set(uids)], folder, { uid: true });
+        await moveMessages(imap, [...new Set(uids)], folder);
         restored += uids.length;
       } finally {
         lock.release();
@@ -374,13 +422,15 @@ export async function send(credentials: MailCredentials, mail: OutgoingMail) {
   const raw = built.message as Buffer;
   const messageId = built.messageId;
 
-  // Logs in at IMAP while SMTP sends, so the copy for Verzonden does not wait for a second handshake afterwards.
+  // Logging in to iCloud for the copy in Verzonden takes about as long as sending: both at once, so sending does not
+  // wait for one and then the other. The copy is only added once SMTP took the mail.
   const imap = client(credentials.loginName, credentials.password);
   imap.on('error', () => {});
-  const connecting = imap.connect().then(
+  const imapReady = imap.connect().then(
+    () => imap,
     () => null,
-    (error: unknown) => toMailError(error, 'expired'),
   );
+  const closeImap = () => imapReady.then((open) => open && open.logout().catch(() => open.close()));
 
   const transport = nodemailer.createTransport({
     host: SMTP_HOST,
@@ -396,24 +446,31 @@ export async function send(credentials: MailCredentials, mail: OutgoingMail) {
       raw,
     });
   } catch (error) {
-    if (!(await connecting)) await imap.logout().catch(() => imap.close());
+    await closeImap();
     throw toMailError(error, 'expired');
   } finally {
     transport.close();
   }
 
-  let sentProblem: string | null = null;
-  try {
-    const refused = await connecting;
-    if (refused) throw refused;
-    const sent = await folderOf(imap, '\\Sent', SENT_NAMES, true);
-    if (sent) await imap.append(sent, raw, ['\\Seen']);
-    else sentProblem = 'geen map Verzonden gevonden';
-  } catch (error) {
-    const mailError = toMailError(error, 'server');
-    sentProblem = mailError.detail ?? mailError.code;
-  } finally {
-    await imap.logout().catch(() => imap.close());
+  // The copy for Verzonden; once more in a new session when iCloud refuses it (busy, too many connections), because
+  // PAVE's list of your mail is read from Verzonden.
+  const append = async (open: ImapFlow) => {
+    const sent = await folderOf(open, '\\Sent', SENT_NAMES, true);
+    if (!sent) return 'geen map Verzonden gevonden';
+    if (!(await open.append(sent, raw, ['\\Seen']))) return problemOf(open);
+    return null;
+  };
+  const copy = () => session(credentials, append).catch((error: MailError) => error.detail ?? error.code);
+  const ready = await imapReady;
+  let sentProblem = ready
+    ? await append(ready).catch((error: { message?: string }) => error?.message ?? 'onbekend')
+    : 'kon niet inloggen bij iCloud';
+  await closeImap();
+  if (sentProblem) {
+    console.error(`[email] Copy to Verzonden failed, trying again: ${sentProblem}`);
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    sentProblem = await copy();
+    if (sentProblem) console.error(`[email] Copy to Verzonden failed again: ${sentProblem}`);
   }
   return { messageId, sentProblem };
 }

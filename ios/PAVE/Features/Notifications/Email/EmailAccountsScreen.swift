@@ -65,9 +65,6 @@ struct EmailAccountsScreen: View {
                     }
                 } header: {
                     sectionTitle("E-mailaccount koppelen")
-                } footer: {
-                    Text("Je e-mails verschijnen bij je meldingen. Je kunt ze daar lezen en beantwoorden.")
-                        .textStyle(.caption)
                 }
             }
 
@@ -80,24 +77,38 @@ struct EmailAccountsScreen: View {
                 Section {
                     contactsRow
                         .listRowBackground(Color.panel)
+                }
+            }
+
+            if email.hasAccounts {
+                // How to forward Gmail to iCloud: Google only lets the owner turn it on, so PAVE can only say how.
+                Section {
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(Array(Self.gmailSteps.enumerated()), id: \.offset) { index, step in
+                            HStack(alignment: .top, spacing: 12) {
+                                Text(verbatim: "\(index + 1)")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 24, height: 24)
+                                    .background(Color.paveAccent, in: .circle)
+                                    .accessibilityHidden(true)
+                                Text(step)
+                                    .textStyle(.caption)
+                                    .foregroundStyle(Color.ink)
+                                    .padding(.top, 3)
+                            }
+                        }
+                    }
+                    .padding(.vertical, 4)
+                    .listRowBackground(Color.panel)
                 } header: {
-                    sectionTitle("Welke e-mails zie je?")
-                } footer: {
-                    Text("Je ziet alleen gesprekken met mensen die je eerder mailde of die in je contacten staan. Nieuwsbrieven en automatische berichten komen er niet in.")
-                        .textStyle(.caption)
+                    sectionTitle("Gebruik je Gmail?")
                 }
             }
 
             Section {
-                EmailForwardingHelp()
-                    .listRowBackground(Color.panel)
-            } header: {
-                sectionTitle("Gebruik je Gmail of Outlook?")
-            }
-
-            Section {
                 Label {
-                    Text("PAVE haalt je e-mail live op bij je provider en bewaart die niet op een server. Je inloggegevens staan alleen in de sleutelhanger van deze iPhone en blijven daar tot je ontkoppelt.")
+                    Text("Je e-mail blijft in iCloud. PAVE bewaart die niet.")
                         .textStyle(.caption)
                         .foregroundStyle(Color.inkMuted)
                 } icon: {
@@ -134,6 +145,13 @@ struct EmailAccountsScreen: View {
         }
     }
 
+    /// How to forward Gmail to iCloud (web EMAIL_GMAIL_STEPS).
+    private static let gmailSteps: [LocalizedStringKey] = [
+        "Open Gmail › Instellingen › Doorsturen en POP/IMAP.",
+        "Voeg je iCloud-adres toe en open de bevestigingsmail hier in PAVE.",
+        "Kies ‘Een kopie doorsturen’ en klik op Opslaan.",
+    ]
+
     @ViewBuilder
     private var contactsRow: some View {
         if EmailContacts.isAllowed {
@@ -157,26 +175,6 @@ struct EmailAccountsScreen: View {
             .textStyle(.caption)
             .foregroundStyle(Color.inkMuted)
             .textCase(nil)
-    }
-}
-
-/// PAVE only reads iCloud Mail: mail to a Gmail or Outlook address gets there when that mailbox forwards it.
-struct EmailForwardingHelp: View {
-    static let gmailURL = URL(string: "https://mail.google.com/mail/u/0/#settings/fwdandpop")!
-    static let outlookURL = URL(string: "https://outlook.live.com/mail/0/options/mail/forwarding")!
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("PAVE leest alleen iCloud Mail. Laat Gmail of Outlook je e-mail doorsturen naar je iCloud-adres, dan zie je die ook hier. Gmail stuurt eerst een code naar iCloud ter bevestiging.")
-                .textStyle(.caption)
-                .foregroundStyle(Color.inkMuted)
-            Link("Doorsturen in Gmail", destination: Self.gmailURL)
-                .textStyle(.caption)
-                .foregroundStyle(Color.paveAccent)
-            Link("Doorsturen in Outlook", destination: Self.outlookURL)
-                .textStyle(.caption)
-                .foregroundStyle(Color.paveAccent)
-        }
     }
 }
 
@@ -272,13 +270,6 @@ struct EmailICloudSheet: View {
                 }
                 if let errorMessage {
                     Section { PaveInlineError(message: errorMessage) }
-                }
-                Section {
-                    EmailForwardingHelp()
-                } header: {
-                    Text("Gebruik je Gmail of Outlook?")
-                        .textStyle(.caption)
-                        .textCase(nil)
                 }
             }
             .tint(.paveAccent)

@@ -4,13 +4,6 @@
 // to get that password under it. With an account it is EmailAccountsScreen: the account with Ontkoppelen, which
 // e-mails you see, and what PAVE keeps.
 const APPLE_SECURITY_URL = 'https://account.apple.com/account/manage/section/security';
-/** The forwarding pages of Gmail and Outlook: PAVE only reads iCloud Mail, so other mail gets there this way. */
-const GMAIL_FORWARDING_URL = 'https://mail.google.com/mail/u/0/#settings/fwdandpop';
-const OUTLOOK_FORWARDING_URL = 'https://outlook.live.com/mail/0/options/mail/forwarding';
-const forwardLinks = [
-  { href: GMAIL_FORWARDING_URL, label: EMAIL_FORWARD_GMAIL },
-  { href: OUTLOOK_FORWARDING_URL, label: EMAIL_FORWARD_OUTLOOK },
-];
 /** Apple's app-specific passwords are 16 letters, shown as xxxx-xxxx-xxxx-xxxx. */
 const PASSWORD_LENGTH = 16;
 
@@ -78,7 +71,8 @@ const primaryButton =
 
 <template>
   <VaultSheet v-model:open="isOpen" :title="account ? EMAIL_ACCOUNT_TITLE : EMAIL_CONNECT_TITLE" width="narrow">
-    <div class="flex flex-col gap-6 pb-2">
+    <!-- Connected there is no button below, which gave the room under the last line: then it gets that room itself. -->
+    <div :class="account ? 'pb-7 max-sm:pb-5' : 'pb-2'" class="flex flex-col gap-6">
       <template v-if="account">
         <section class="flex flex-col gap-1.5">
           <h3 :class="sectionTitle">{{ EMAIL_CONNECTED }}</h3>
@@ -100,14 +94,21 @@ const primaryButton =
         </section>
 
         <section class="flex flex-col gap-1.5">
-          <h3 :class="sectionTitle">{{ EMAIL_WHICH_TITLE }}</h3>
-          <p :class="caption">{{ EMAIL_WHICH_MESSAGE }}</p>
+          <h3 :class="sectionTitle">{{ EMAIL_GMAIL_TITLE }}</h3>
+          <ol :class="card" class="flex flex-col gap-3 p-3.5">
+            <li v-for="(step, index) in EMAIL_GMAIL_STEPS" :key="step" class="flex items-start gap-3">
+              <span aria-hidden="true" class="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-semibold text-white">
+                {{ index + 1 }}
+              </span>
+              <span class="pt-0.5 text-[0.8125rem] leading-snug text-heading">{{ step }}</span>
+            </li>
+          </ol>
         </section>
 
-        <div :class="card" class="flex items-start gap-3 p-3.5">
-          <PaveAssetIcon name="IconShieldCheckSolid" class="mt-0.5 size-5 shrink-0 text-brand" />
-          <p class="text-[0.8125rem] leading-relaxed text-subtle">{{ EMAIL_PRIVACY }}</p>
-        </div>
+        <p class="flex items-center gap-2 px-1 text-[0.8125rem] text-subtle">
+          <PaveAssetIcon name="IconShieldCheckSolid" class="size-4 shrink-0 text-brand" />
+          {{ EMAIL_PRIVACY }}
+        </p>
       </template>
 
       <form v-else id="email-connect" class="flex flex-col gap-1.5" @submit.prevent="connect">
@@ -149,23 +150,6 @@ const primaryButton =
           </a>
         </div>
       </form>
-
-      <section class="flex flex-col gap-1.5">
-        <h3 :class="sectionTitle">{{ EMAIL_FORWARD_TITLE }}</h3>
-        <div class="flex flex-col items-start gap-2">
-          <p :class="caption">{{ EMAIL_FORWARD_HELP }}</p>
-          <a
-            v-for="link in forwardLinks"
-            :key="link.href"
-            :href="link.href"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="px-1 text-[0.8125rem] font-medium text-brand hover:underline focus-visible:outline-2 focus-visible:outline-brand"
-          >
-            {{ link.label }}
-          </a>
-        </div>
-      </section>
 
       <p v-if="problem" role="alert" class="rounded-xl bg-status-rejected-surface p-3 text-sm text-status-rejected">{{ problem }}</p>
     </div>

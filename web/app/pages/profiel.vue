@@ -98,7 +98,7 @@ const shareButton =
 </script>
 
 <template>
-  <div class="relative flex min-h-0 flex-1 flex-col">
+  <div data-page-tour="profile" :data-page-tour-ready="canShare" class="relative flex min-h-0 flex-1 flex-col">
     <AylaChatView screen="profile">
       <template #empty>
   <main class="quiet-scroll flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface pb-[max(10rem,var(--ayla-float-height,10rem))]">
@@ -120,7 +120,7 @@ const shareButton =
         </div>
 
         <div v-else class="flex flex-col gap-6">
-          <ShareProfileCard :can-share="canShare" @quick-share="openShare({ kind: 'profile' })" />
+          <ShareProfileCard data-page-onboarding="profile-card" :can-share="canShare" @quick-share="openShare({ kind: 'profile' })" />
 
           <p v-if="state.status === 'loading'" role="status" class="px-1 text-sm text-subtle">{{ SHARE_LOADING }}</p>
           <p v-else-if="state.status === 'notSetUp'" class="rounded-xl bg-white p-3 text-sm text-subtle">{{ SHARE_NOT_SET_UP }}</p>
@@ -144,7 +144,7 @@ const shareButton =
             </button>
 
             <!-- Always there, so what you share has its place; empty it says so. -->
-            <SharePanel :title="SHARE_LIVE">
+            <SharePanel data-page-onboarding="profile-sharing" :title="SHARE_LIVE">
               <ShareRow v-for="share in sharing.live.value" :key="share.id" :share="share" @open="show({ deel: share.id })" />
               <div v-if="!sharing.live.value.length" class="flex flex-col items-center gap-1 px-4 py-8 text-center">
                 <h3 class="text-sm font-semibold text-heading">{{ SHARE_NOTHING_SHARED }}</h3>
@@ -155,7 +155,7 @@ const shareButton =
 
           <!-- Selecties and Meer side by side, their titles on one line. -->
           <div class="grid items-start gap-6 lg:grid-cols-2">
-            <SharePanel v-if="state.status === 'ready'" :title="SHARE_SELECTIONS">
+            <SharePanel v-if="state.status === 'ready'" data-page-onboarding="profile-selections" :title="SHARE_SELECTIONS">
               <div v-for="selection in selections" :key="selection.id" class="flex items-center gap-2 pr-3">
                 <button type="button" :class="listRow" class="min-w-0 flex-1 hover:bg-surface" :title="SHARE_SELECTION_EDIT" @click="editSelection(selection)">
                   <ShareTileIcon :name="SHARE_TEMPLATE_ICONS[selection.template]" />

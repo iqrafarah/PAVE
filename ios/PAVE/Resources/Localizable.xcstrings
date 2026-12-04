@@ -1,6 +1,74 @@
 {
   "sourceLanguage" : "nl",
   "strings" : {
+    "Gebruik je Gmail?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you use Gmail?"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo ta usa Gmail?"
+          }
+        }
+      }
+    },
+    "Open Gmail › Instellingen › Doorsturen en POP/IMAP." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Gmail › Settings › Forwarding and POP/IMAP."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habri Gmail › Configurashon › Reenviá i POP/IMAP."
+          }
+        }
+      }
+    },
+    "Voeg je iCloud-adres toe en open de bevestigingsmail hier in PAVE." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your iCloud address and open the confirmation email here in PAVE."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadí bo adrès di iCloud i habri e e-mail di konfirmashon aki den PAVE."
+          }
+        }
+      }
+    },
+    "Kies ‘Een kopie doorsturen’ en klik op Opslaan." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose ‘Forward a copy’ and click Save."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skohe ‘Reenviá un kopia’ i klek riba Warda."
+          }
+        }
+      }
+    },
     "" : {
 
     },
@@ -78,104 +146,138 @@
         }
       }
     },
-    "Dit is een Gmail-adres. PAVE werkt alleen met iCloud Mail: vul je iCloud-adres in en stuur je Gmail daarheen door." : {
+    "Ander e-mailadres" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This is a Gmail address. PAVE only works with iCloud Mail: enter your iCloud address and forward your Gmail there."
+            "value" : "Other email address"
           }
         },
         "pap" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esaki ta un adrès di Gmail. PAVE ta traha djis ku iCloud Mail: yena bo adrès di iCloud i reenviá bo Gmail pa ayá."
+            "value" : "Otro adrès di e-mail"
           }
         }
       }
     },
-    "Dit is een Hotmail- of Outlook-adres. PAVE werkt alleen met iCloud Mail: vul je iCloud-adres in en stuur je Outlook daarheen door." : {
+    "Dit is geen geldig e-mailadres." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This is a Hotmail or Outlook address. PAVE only works with iCloud Mail: enter your iCloud address and forward your Outlook there."
+            "value" : "This is not a valid email address."
           }
         },
         "pap" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esaki ta un adrès di Hotmail of Outlook. PAVE ta traha djis ku iCloud Mail: yena bo adrès di iCloud i reenviá bo Outlook pa ayá."
+            "value" : "Esaki no ta un adrès di e-mail válido."
           }
         }
       }
     },
-    "Doorsturen in Gmail" : {
+    "Dit is je iCloud-adres zelf." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forwarding in Gmail"
+            "value" : "This is your iCloud address itself."
           }
         },
         "pap" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reenviá den Gmail"
+            "value" : "Esaki ta bo adrès di iCloud mes."
           }
         }
       }
     },
-    "Doorsturen in Outlook" : {
+    "Je andere adressen" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forwarding in Outlook"
+            "value" : "Your other addresses"
           }
         },
         "pap" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reenviá den Outlook"
+            "value" : "Bo otro adrèsnan"
           }
         }
       }
     },
-    "Gebruik je Gmail of Outlook?" : {
+    "Je kunt maximaal vijf andere adressen toevoegen." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Do you use Gmail or Outlook?"
+            "value" : "You can add up to five other addresses."
           }
         },
         "pap" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bo ta usa Gmail of Outlook?"
+            "value" : "Bo por agregá máksimo sinku otro adrès."
           }
         }
       }
     },
-    "PAVE leest alleen iCloud Mail. Laat Gmail of Outlook je e-mail doorsturen naar je iCloud-adres, dan zie je die ook hier. Gmail stuurt eerst een code naar iCloud ter bevestiging." : {
+    "Je ziet mail die aan jou is gestuurd en gesprekken met mensen die je kent. Nieuwsbrieven en automatische berichten komen er niet in." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PAVE only reads iCloud Mail. Let Gmail or Outlook forward your email to your iCloud address, and you'll see it here too. Gmail first sends a code to iCloud to confirm."
+            "value" : "You see mail sent to you and conversations with people you know. Newsletters and automatic messages are left out."
           }
         },
         "pap" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PAVE ta lesa djis iCloud Mail. Laga Gmail of Outlook manda bo e-mail pa bo adrès di iCloud, anto bo ta mir'é aki tambe. Gmail ta manda promé un kòdigo na iCloud pa konfirmá."
+            "value" : "Bo ta mira e-mail ku a manda pa bo i kombersashon ku hende ku bo konosé. Boletin i mensahe outomátiko no ta drenta."
+          }
+        }
+      }
+    },
+    "naam@gmail.com" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "name@gmail.com"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nòmber@gmail.com"
+          }
+        }
+      }
+    },
+    "Stuur je Gmail of Outlook door naar iCloud? Zet dat adres hier. Dan zie je alle mail die daar binnenkomt, en gaan je antwoorden niet naar jezelf." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you forward your Gmail or Outlook to iCloud? Add that address here. Then you'll see all mail that arrives there, and your replies won't go to yourself."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo ta reenviá bo Gmail of Outlook pa iCloud? Pone e adrès ei aki. Asina bo ta mira tur e-mail ku ta drenta ayá, i bo kontestanan no ta bai serka bo mes."
           }
         }
       }
@@ -13158,6 +13260,40 @@
         }
       }
     },
+    "Dit is een Gmail-adres. PAVE werkt alleen met iCloud Mail: vul je iCloud-adres in en stuur je Gmail daarheen door." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is a Gmail address. PAVE only works with iCloud Mail: enter your iCloud address and forward your Gmail there."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esaki ta un adrès di Gmail. PAVE ta traha djis ku iCloud Mail: yena bo adrès di iCloud i reenviá bo Gmail pa ayá."
+          }
+        }
+      }
+    },
+    "Dit is een Hotmail- of Outlook-adres. PAVE werkt alleen met iCloud Mail: vul je iCloud-adres in en stuur je Outlook daarheen door." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is a Hotmail or Outlook address. PAVE only works with iCloud Mail: enter your iCloud address and forward your Outlook there."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esaki ta un adrès di Hotmail of Outlook. PAVE ta traha djis ku iCloud Mail: yena bo adrès di iCloud i reenviá bo Outlook pa ayá."
+          }
+        }
+      }
+    },
     "Dit is geen code van PAVE. Scan de QR-code op de stand of de poster." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13800,6 +13936,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reenviá"
+          }
+        }
+      }
+    },
+    "Doorsturen in Gmail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forwarding in Gmail"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reenviá den Gmail"
+          }
+        }
+      }
+    },
+    "Doorsturen in Outlook" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forwarding in Outlook"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reenviá den Outlook"
           }
         }
       }
@@ -15993,6 +16163,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usa bo kódigo PIN di kuenta pa protehá bo chats bloká riba tur bo aparatonan."
+          }
+        }
+      }
+    },
+    "Gebruik je Gmail of Outlook?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you use Gmail or Outlook?"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo ta usa Gmail of Outlook?"
           }
         }
       }
@@ -24000,23 +24187,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bo mes ta pon'é den bo kluis."
-          }
-        }
-      }
-    },
-    "Je ziet alleen gesprekken met mensen die je eerder mailde of die in je contacten staan. Nieuwsbrieven en automatische berichten komen er niet in." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You only see conversations with people you've emailed before or who are in your contacts. Newsletters and automated messages aren't included."
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bo ta mira solamente kombersashonnan ku hende ku bo a manda e-mail promé òf ku ta den bo kontaktonan. Nieuwsbrief i mensahenan outomátiko no ta drenta."
           }
         }
       }
@@ -34136,6 +34306,23 @@
         }
       }
     },
+    "Je e-mail blijft in iCloud. PAVE bewaart die niet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your email stays in iCloud. PAVE doesn't keep it."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo e-mail ta keda den iCloud. PAVE no ta warda e."
+          }
+        }
+      }
+    },
     "PAVE haalt je e-mail live op bij je provider en bewaart die niet op een server. Je inloggegevens staan alleen in de sleutelhanger van deze iPhone en blijven daar tot je ontkoppelt." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -34217,6 +34404,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PAVE ta wak pa kada prueba si e ta real: ken a firm'é, si e emisor ta konosí i si e ta bal ainda."
+          }
+        }
+      }
+    },
+    "PAVE leest alleen iCloud Mail. Laat Gmail of Outlook je e-mail doorsturen naar je iCloud-adres, dan zie je die ook hier. Gmail stuurt eerst een code naar iCloud ter bevestiging." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAVE only reads iCloud Mail. Let Gmail or Outlook forward your email to your iCloud address, and you'll see it here too. Gmail first sends a code to iCloud to confirm."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAVE ta lesa djis iCloud Mail. Laga Gmail of Outlook manda bo e-mail pa bo adrès di iCloud, anto bo ta mir'é aki tambe. Gmail ta manda promé un kòdigo na iCloud pa konfirmá."
           }
         }
       }
