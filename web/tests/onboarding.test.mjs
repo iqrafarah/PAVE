@@ -351,15 +351,19 @@ test('invalid or future progress cannot open or overwrite a tour', () => {
   assert.equal(onboarding.state.value.problem, ONBOARDING_MESSAGES.loadFailed);
 });
 
-test('the nine shared overview steps, starter questions and invitation still match iOS', () => {
+test('all fourteen steps, their order, targets, starter questions and invitation match iOS', () => {
   const ios = readFileSync(new URL('../../ios/PAVE/Features/Onboarding/OnboardingMessages.swift', import.meta.url), 'utf8');
-  for (const step of ONBOARDING_OVERVIEW_STEPS) {
-    assert.ok(ios.includes(JSON.stringify(step.title)));
-    assert.ok(ios.includes(JSON.stringify(step.text)));
+  for (const [field, values] of [
+    ['titles', ONBOARDING_STEPS.map((step) => step.title)],
+    ['descriptions', ONBOARDING_STEPS.map((step) => step.text)],
+    ['targets', ONBOARDING_STEPS.map((step) => step.target)],
+  ]) {
+    const saved = ios.match(new RegExp(`static let ${field}(?:: \\[String\\?\\])? = (\\[[\\s\\S]*?\\])`))[1];
+    assert.deepEqual(JSON.parse(saved.replaceAll('nil', 'null')), values);
   }
   assert.equal(ONBOARDING_OVERVIEW_STEPS.length, 9);
   assert.equal(ONBOARDING_STEPS.length, 14);
   assert.equal(ONBOARDING_STARTER_QUESTIONS.length, 3);
   for (const question of ONBOARDING_STARTER_QUESTIONS) assert.ok(ios.includes(JSON.stringify(question)));
-  for (const key of ['invitation', 'yes', 'no', 'finish', 'loadFailed', 'saveFailed', 'restart', 'restartQuestion', 'restartConfirm']) assert.ok(ios.includes(JSON.stringify(ONBOARDING_MESSAGES[key])));
+  for (const key of Object.keys(ONBOARDING_MESSAGES)) assert.ok(ios.includes(JSON.stringify(ONBOARDING_MESSAGES[key])));
 });

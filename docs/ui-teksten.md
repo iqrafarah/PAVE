@@ -8,12 +8,11 @@
 | Keuzes | Ja, graag / Nee, bedankt |
 | Instellingen › Algemeen | Uitleg opnieuw bekijken |
 | Bevestiging herstarten | Wil je de uitleg opnieuw bekijken? |
-| Uitleg bij bevestiging (iOS) | AYLA laat je in negen stappen zien waar je alles kunt vinden in PAVE en helpt je met je eerste vraag. |
-| Uitleg bij bevestiging (web) | AYLA laat je in veertien stappen zien waar je alles kunt vinden in PAVE, hoe de chat werkt en hoe je je eerste vraag stelt. |
+| Uitleg bij bevestiging | AYLA laat je in veertien stappen zien waar je alles kunt vinden in PAVE, hoe de chat werkt en hoe je je eerste vraag stelt. |
 | Keuzes bij herstarten | Annuleren / Start uitleg |
 | Knoppen | Vorige / Volgende / Overslaan |
 | Laatste knop | Naar AYLA |
-| Stap | {stap}/14 (web) / {stap}/9 (iOS) |
+| Stap | {stap}/14 |
 | Ophalen mislukt | Je keuze voor de uitleg kon niet worden opgehaald. Probeer het opnieuw. |
 | Opslaan mislukt | Je keuze kon niet worden bewaard. Probeer het opnieuw. |
 | Opnieuw proberen | Opnieuw proberen |
@@ -23,28 +22,22 @@
 | --- | --- | --- |
 | 1 | Welkom bij PAVE | In PAVE verzamel je jouw ontwikkelgegevens, maak je plannen en ontdek je kansen voor studie en werk. We laten je kort zien waar je alles kunt vinden. |
 | 2 | Dit is AYLA | AYLA is je AI-assistent binnen PAVE. Ze helpt je met vragen, inspiratie en persoonlijke suggesties op basis van jouw doelen en gegevens. |
-| 3 | Dit is je Kluis | Hier bewaar je certificaten, bewijsstukken en andere ontwikkelgegevens. Zo heb je alles op één plek en kun je snel terugvinden wat je nodig hebt. |
-| 4 | Dit zijn je vacatures | Hier vind je vacatures die bij je passen. Bewaar interessante vacatures en houd je sollicitaties bij. Zo zie je welke kansen je wilt volgen en hoe je sollicitaties ervoor staan. |
-| 5 | Dit is je Plan | In Plan werk je gericht toe naar een doel, zoals een opleiding of sollicitatie. Je kunt hier stappen aanmaken en je voortgang bijhouden. |
-| 6 | Dit zijn je berichten | Hier kun je e-mails sturen naar en ontvangen van werkgevers en sollicitanten. Zo houd je contact en vind je gesprekken over sollicitaties op één plek terug. |
-| 7 | Dit is je Profiel | In je profiel beheer je welke informatie je over jezelf laat zien. Zo bepaal je zelf wat je deelt en hoe je jezelf presenteert. |
-| 8 | Dit zijn je instellingen | Via de instellingen kun je jouw PAVE-omgeving personaliseren. Denk aan voorkeuren, meldingen en hoe jouw dashboard eruitziet. |
-| 9 | Beginnen met AYLA | AYLA helpt je op weg met je volgende stap. Kies een voorbeeldvraag om klaar te zetten in de chat. Je kunt de vraag daar aanpassen en versturen, of zelf iets vragen. |
-
-Op web komen na “Dit is AYLA” de vier stappen “Je gesprek met AYLA”, “Stel je vraag”, “Je snelkoppelingen” en “Je eerdere gesprekken”. “Je snelkoppelingen” is stap 5 en licht de knoppen Kluis, Plan en Profiel op het startscherm uit. De teksten staan bij [AYLA-uitleg in de basisrondleiding](#ayla-uitleg-in-de-basisrondleiding-web). Deze uitleg verschijnt alleen in de basisrondleiding, ook na Uitleg opnieuw bekijken. De Kluis is daardoor stap 7, Vacatures stap 8, Plan stap 9, Berichten stap 10, Profiel stap 11, Instellingen stap 12, Meldingen stap 13 en Beginnen met AYLA stap 14. De overzichtsteksten hierboven blijven gelijk.
-
-| Extra stap (web) | Titel | Tekst |
-| --- | --- | --- |
-| 13 | Dit zijn je meldingen | Hier vind je updates over je gesprekken, werk en bewijs. Open een melding om te lezen wat er is gebeurd of welke actie je kunt uitvoeren. Het cijfer bij de bel laat zien hoeveel meldingen je nog niet hebt gelezen. |
-
-### AYLA-uitleg in de basisrondleiding (web)
-
-| Stap | Titel | Uitleg |
-| --- | --- | --- |
 | 3 | Je gesprek met AYLA | Vertel waar je hulp bij wilt, bijvoorbeeld een opleiding kiezen, werk zoeken of een plan maken. Je hoeft je vraag niet perfect te formuleren. |
-| 4 | Stel je vraag | Typ hier je vraag en verstuur hem met de verzendknop. Je kunt doorvragen op het antwoord van AYLA. Met de plus voeg je een bestand, bewijsstuk of plan toe. |
-| 5 | Je snelkoppelingen | Met deze snelkoppelingen open je direct je Kluis, Plan of Profiel. In je Kluis bewaar je bewijs, in Plan werk je aan je doelen en via Profiel kies je wat je deelt. |
-| 6 | Je eerdere gesprekken | Via het PAVE-logo linksboven open je het menu of de chatgeschiedenis. Zo vind je eerdere gesprekken terug en kun je een nieuw gesprek beginnen. |
+| 4 | Stel je vraag | Typ hier je vraag en verstuur hem met de verzendknop. Je kunt doorvragen op het antwoord van AYLA. Met de paperclip voeg je een bestand toe. Via de knoppen bij de chat kun je ook bewijs uit je Kluis of een plan toevoegen. |
+| 5 | De snelkoppelingen | Met deze snelkoppelingen open je direct je Kluis, Plan of Profiel. In je Kluis bewaar je bewijs, in Plan werk je aan je doelen en via Profiel kies je wat je deelt. |
+| 6 | Je eerdere gesprekken | Via de knoppen bovenaan open je het menu of de chatgeschiedenis. Zo vind je eerdere gesprekken terug en kun je een nieuw gesprek beginnen. |
+| 7 | Dit is je Kluis | Hier bewaar je certificaten, bewijsstukken en andere ontwikkelgegevens. Zo heb je alles op één plek en kun je snel terugvinden wat je nodig hebt. |
+| 8 | Dit zijn je vacatures | Hier vind je vacatures die bij je passen. Bewaar interessante vacatures en houd je sollicitaties bij. Zo zie je welke kansen je wilt volgen en hoe je sollicitaties ervoor staan. |
+| 9 | Dit is je Plan | In Plan werk je gericht toe naar een doel, zoals een opleiding of sollicitatie. Je kunt hier stappen aanmaken en je voortgang bijhouden. |
+| 10 | Dit zijn je berichten | Hier kun je e-mails sturen naar en ontvangen van werkgevers en sollicitanten. Zo houd je contact en vind je gesprekken over sollicitaties op één plek terug. |
+| 11 | Dit is je Profiel | In je profiel beheer je welke informatie je over jezelf laat zien. Zo bepaal je zelf wat je deelt en hoe je jezelf presenteert. |
+| 12 | Dit zijn je instellingen | Via de instellingen kun je jouw PAVE-omgeving personaliseren. Denk aan voorkeuren, meldingen en hoe jouw dashboard eruitziet. |
+| 13 | Dit zijn je meldingen | Hier vind je updates over je gesprekken, werk en bewijs. Open een melding om te lezen wat er is gebeurd of welke actie je kunt uitvoeren. Het cijfer bij de bel laat zien hoeveel meldingen je nog niet hebt gelezen. |
+| 14 | Beginnen met AYLA | AYLA helpt je op weg met je volgende stap. Kies een voorbeeldvraag om klaar te zetten in de chat. Je kunt de vraag daar aanpassen en versturen, of zelf iets vragen. |
+
+Web en iOS tonen dezelfde veertien stappen in dezelfde volgorde. De vier chatonderwerpen staan alleen in deze basisrondleiding; de AYLA-tab krijgt geen aparte pagina-uitleg, ook na Uitleg opnieuw bekijken. Stap 4 benoemt de paperclip voor bestanden; op iOS opent deze ook het menu voor bewijs en plannen. Stap 5 heet De snelkoppelingen: deze knoppen zijn niet te personaliseren.
+
+De tekst in de rondleidingsvensters gebruikt de grootte Groot uit de instellingen. Op web is de uitleg minimaal 18 px; grotere browservoorkeuren blijven gelden. Op iOS gebruikt de rondleiding dezelfde Dynamic Type-verschuiving als Groot, zonder de bestaande vergroting dubbel toe te passen.
 
 Voorbeeldvragen bij de laatste stap:
 
@@ -881,7 +874,7 @@ De pagina Vacatures (`/vacatures`, in het menu onder Kluis) en de vacatures in d
 | Mijn sollicitatie, tijdlijn | Gedeeld met {naam} / {naam of Iemand} heeft je sollicitatie bekeken / {naam of Iemand} heeft je cv of brief gedownload / Delen met {naam} gestopt (zoals iOS) |
 | /beurs, /werkgever, /inbox | Even laden… / Nog geen werkgevers — Er staan nog geen werkgevers op de beurs. / Niet gevonden — Deze werkgever staat niet op de beurs. / Geen toegang — Deze werkgeverssleutel klopt niet. (ook zonder sleutel in de link) |
 
-## Verdiepende pagina-uitleg (web)
+## Verdiepende pagina-uitleg (web en iOS)
 
 AYLA toont deze uitleg bij het eerste bezoek via het navigatiemenu aan Kluis, Vacatures, Plan, Berichten, Profiel, Instellingen of Meldingen. De AYLA-tab heeft geen aparte pagina-uitleg. Stappen bij ontbrekende knoppen worden overgeslagen.
 
@@ -889,7 +882,7 @@ AYLA toont deze uitleg bij het eerste bezoek via het navigatiemenu aan Kluis, Va
 | --- | --- | --- |
 | /kluis · 1 | Je bewijs op één plek | In je Kluis verzamel je wat laat zien wat je kunt: bijvoorbeeld diploma’s, certificaten, projecten en werkervaring. Open een bewijsstuk om de gegevens en bestanden te bekijken. |
 | /kluis · 2 | Orden je bewijs met mappen | Mappen houden je bewijs overzichtelijk. Open een map om alleen het bewijs daarin te zien. Je kunt ook zelf mappen aanmaken en bewijs naar een andere map verplaatsen. |
-| /kluis · 3 | Bewijs toevoegen | Open Toevoegen en kies Item toevoegen om een bewijsstuk vast te leggen. Kies Map aanmaken als je eerst een nieuwe map wilt maken. |
+| /kluis · 3 | Bewijs toevoegen | Open Toevoegen om een bewijsstuk vast te leggen. Kies Map aanmaken als je eerst een nieuwe map wilt maken. |
 | /kluis · 4 | Vind je bewijs terug | Met Status en Bron beperk je de lijst. Volgorde bepaalt hoe je bewijs wordt gesorteerd. Gebruik het vergrootglas om te zoeken en wissel tussen tegels en een lijst. |
 | /vacatures · 1 | Vind je volgende kans | Op deze pagina komen gevonden vacatures, je bewaarde vacatures en je sollicitaties bij elkaar. AYLA kan helpen zoeken naar werk dat bij je past. |
 | /vacatures · 2 | Gevonden, bewaard en gesolliciteerd | Wissel tussen Gevonden, Bewaard en Sollicitaties. Zo houd je de vacatures die je verkent apart van de kansen die je bewaart en de sollicitaties die je al bent gestart. |
@@ -898,7 +891,7 @@ AYLA toont deze uitleg bij het eerste bezoek via het navigatiemenu aan Kluis, Va
 | /plan · 1 | Van doel naar stappen | Maak een plan voor iets dat je wilt bereiken, zoals een opleiding starten of solliciteren. In een plan verzamel je de stappen die je daarvoor wilt zetten. |
 | /plan · 2 | Een nieuw plan maken | Met Nieuw plan geef je je doel een naam en beschrijf je wat je wilt bereiken. Daarna kun je zelf stappen toevoegen of AYLA om suggesties vragen. |
 | /plan · 3 | Je plannen volgen | Open een plan om de stappen te bekijken en af te vinken. Lopende plannen staan bovenaan. Afgeronde plannen vind je onder Voltooid, zodat je kunt terugzien wat je hebt bereikt. |
-| /plan · 4 | Hulp bij je volgende stap | De chatbalk hoort bij deze pagina. Vraag AYLA om je doel kleiner te maken, stappen voor te stellen of met je mee te denken als je vastloopt. |
+| /plan · 4 | Hulp bij je volgende stap | Vraag AYLA om je doel kleiner te maken, stappen voor te stellen of met je mee te denken als je vastloopt. |
 | /berichten · 1 | Je e-mailgesprekken | Hier stuur en ontvang je e-mails van werkgevers en sollicitanten. Je gesprekken staan bij elkaar, zodat je afspraken en vragen over sollicitaties makkelijk terugvindt. |
 | /berichten · 2 | Koppel je e-mailaccount | Koppel eerst je e-mailaccount om je berichten te ontvangen en te kunnen versturen. De knop begeleidt je bij het koppelen. |
 | /berichten · 3 | Een nieuw bericht sturen | Met de plus schrijf je een nieuwe e-mail. Vul de ontvanger, het onderwerp en je bericht in. Controleer je tekst en eventuele bijlagen voordat je verstuurt. |

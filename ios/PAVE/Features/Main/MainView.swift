@@ -33,6 +33,7 @@ struct MainView: View {
     @State private var draftSync: ApplicationDraftSyncer?
     @State private var accountSync: AccountStateSync?
     @State private var onboarding = OnboardingModel()
+    @State private var pageOnboarding = PageOnboardingModel()
     @State private var onboardingMenuWasOpen = false
     @State private var onboardingSidebarWasHidden = false
     @State private var onboardingChatsWereShown = false
@@ -252,21 +253,26 @@ struct MainView: View {
     private var onboardingLayout: some View {
         framedLayout
         .environment(onboarding)
-        .allowsHitTesting(!onboarding.isShowing)
-        .accessibilityHidden(onboarding.isShowing)
+        .allowsHitTesting(!onboarding.isShowing && !pageOnboarding.isShowing)
+        .accessibilityHidden(onboarding.isShowing || pageOnboarding.isShowing)
         .overlayPreferenceValue(OnboardingTargetKey.self) { anchors in
             GeometryReader { proxy in
-                OnboardingOverlay(model: onboarding, targets: anchors.mapValues { proxy[$0] }) { question in
+                OnboardingOverlay(model: onboarding, pageModel: pageOnboarding, targets: anchors.mapValues { proxy[$0] }) { question in
                     onboardingMenuWasOpen = false
                     onboardingChatsWereShown = false
                     startNewConversation()
                     model.draft = question ?? ""
+                }
+                .dynamicTypeSize(deviceTextSize.shifted(by: .large))
+                .task(id: PageOnboardingReadiness(destination: destination, targets: Set(anchors.keys), pending: pageOnboarding.pending, allowed: onboarding.allowsPageOnboarding)) {
+                    pageOnboarding.startIfReady(on: destination, targets: Set(anchors.keys), allowed: onboarding.allowsPageOnboarding)
                 }
             }
         }
         .task { onboarding.load() }
         .onChange(of: onboarding.isShowing) { _, isShowing in
             if isShowing {
+                pageOnboarding.cancel()
                 onboardingMenuWasOpen = isMenuOpen
                 onboardingSidebarWasHidden = isSidebarHidden
                 onboardingChatsWereShown = showsChats
@@ -277,6 +283,13 @@ struct MainView: View {
             }
         }
         .onChange(of: onboarding.target) { updateOnboardingMenu() }
+        .onChange(of: onboarding.showsAylaPage, initial: true) { _, showsAyla in
+            if showsAyla { startNewConversation() }
+        }
+        .onChange(of: destination) { _, destination in pageOnboarding.navigated(to: destination) }
+        .onChange(of: onboarding.allowsPageOnboarding) { _, allowed in
+            if !allowed { pageOnboarding.cancel() }
+        }
         .onChange(of: isFolded) { updateOnboardingMenu() }
     }
 
@@ -383,7 +396,7 @@ struct MainView: View {
                                 selection: destination,
                                 name: model.firstName,
                                 menuButtonFrame: menuButtonFrame,
-                                onSelect: open,
+                                onSelect: openFromMenu,
                                 onNewConversation: startNewConversation,
                                 onShowChats: openChats,
                                 onSignOut: appState.signOut,
@@ -547,7 +560,7 @@ struct MainView: View {
             style: canHide ? .docked : .pane,
             selection: destination,
             name: model.firstName,
-            onSelect: open,
+            onSelect: openFromMenu,
             onNewConversation: startNewConversation,
             onSignOut: appState.signOut,
             onClose: { setSidebarHidden(true) },
@@ -727,11 +740,18 @@ struct MainView: View {
         self.destination = destination
     }
 
+    private func openFromMenu(_ destination: MainDestination) {
+        isMenuOpen = false
+        showsChats = false
+        open(destination)
+        pageOnboarding.request(destination, allowed: onboarding.allowsPageOnboarding)
+    }
+
     private func updateOnboardingMenu() {
         guard onboarding.isActive else { return }
         showsChats = false
         isSidebarHidden = false
-        isMenuOpen = onboarding.target != nil && !hasSidebar && !isFolded
+        isMenuOpen = onboarding.menuTarget != nil && !hasSidebar && !isFolded
     }
 
     /// Where Ayla points to: the vault, one item in it (it opens once the vault is there) or the settings.

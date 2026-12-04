@@ -112,6 +112,7 @@ struct VaultLibraryPage: View {
                     ToolbarSpacer(.fixed, placement: .topBarTrailing)
                     ToolbarItem(placement: .topBarTrailing) {
                         addButton
+                            .onboardingElement("vault-add")
                     }
                 }
             }
@@ -263,8 +264,10 @@ struct VaultLibraryPage: View {
                 }
             } else {
                 shelves
+                    .onboardingElement("vault-folders")
             }
             VaultFilterBar(filter: $filter, isGrid: $isGrid)
+                .onboardingElement("vault-filters")
         }
         .animation(.snappy(duration: 0.25), value: drag)
     }

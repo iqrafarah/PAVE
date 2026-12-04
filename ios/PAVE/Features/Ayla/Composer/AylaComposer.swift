@@ -1,7 +1,7 @@
 import PAVECore
 import SwiftUI
 
-/// The glass text field at the bottom: plus (add something to the message), Ayla's mark, the text,
+/// The glass text field at the bottom: paperclip (add something to the message), Ayla's mark, the text,
 /// microphone (dictation) and send. With an empty field, send becomes the button to talk with Ayla
 /// (voice mode), as in ChatGPT and Claude. Added files show above the text.
 struct AylaComposer: View {
@@ -68,12 +68,13 @@ struct AylaComposer: View {
         }
         .glassEffect(.clear, in: .rect(cornerRadius: 25))
         .matchedFrame("field", in: morph)
+        .onboardingElement("ayla-composer")
     }
 
     private var field: some View {
         HStack(spacing: 0) {
             Button(action: onAdd) {
-                Image(.iconPlus)
+                Image(.iconPaperclip)
                     .frame(width: 44, height: 53)
                     .contentShape(.rect)
             }

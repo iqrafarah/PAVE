@@ -9,6 +9,9 @@
     --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
     --font-heading: "Sora", "Inter", ui-sans-serif, system-ui, sans-serif;
     --text-hero: 2rem;
+    /* Onboarding uses at least Groot (18px), and follows larger browser preferences. */
+    --text-onboarding: max(1rem, 18px);
+    --text-onboarding-title: max(1.5rem, 27px);
     --background-image-color-wheel: radial-gradient(circle, white, transparent 70%), conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
     --color-brand: #355d4c;
     --color-brand-soft: #c5ccc9;

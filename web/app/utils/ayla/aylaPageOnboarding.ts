@@ -22,7 +22,7 @@ export const PAGE_ONBOARDING: readonly PageOnboarding[] = [
   { id: 'vault', path: '/kluis', steps: [
     { title: 'Je bewijs op één plek', text: 'In je Kluis verzamel je wat laat zien wat je kunt: bijvoorbeeld diploma’s, certificaten, projecten en werkervaring. Open een bewijsstuk om de gegevens en bestanden te bekijken.', target: null },
     { title: 'Orden je bewijs met mappen', text: 'Mappen houden je bewijs overzichtelijk. Open een map om alleen het bewijs daarin te zien. Je kunt ook zelf mappen aanmaken en bewijs naar een andere map verplaatsen.', target: 'vault-folders' },
-    { title: 'Bewijs toevoegen', text: 'Open Toevoegen en kies Item toevoegen om een bewijsstuk vast te leggen. Kies Map aanmaken als je eerst een nieuwe map wilt maken.', target: 'vault-add' },
+    { title: 'Bewijs toevoegen', text: 'Open Toevoegen om een bewijsstuk vast te leggen. Kies Map aanmaken als je eerst een nieuwe map wilt maken.', target: 'vault-add' },
     { title: 'Vind je bewijs terug', text: 'Met Status en Bron beperk je de lijst. Volgorde bepaalt hoe je bewijs wordt gesorteerd. Gebruik het vergrootglas om te zoeken en wissel tussen tegels en een lijst.', target: 'vault-filters' },
   ] },
   { id: 'vacancies', path: '/vacatures', steps: [
@@ -35,7 +35,7 @@ export const PAGE_ONBOARDING: readonly PageOnboarding[] = [
     { title: 'Van doel naar stappen', text: 'Maak een plan voor iets dat je wilt bereiken, zoals een opleiding starten of solliciteren. In een plan verzamel je de stappen die je daarvoor wilt zetten.', target: null },
     { title: 'Een nieuw plan maken', text: 'Met Nieuw plan geef je je doel een naam en beschrijf je wat je wilt bereiken. Daarna kun je zelf stappen toevoegen of AYLA om suggesties vragen.', target: 'plan-new', optional: true },
     { title: 'Je plannen volgen', text: 'Open een plan om de stappen te bekijken en af te vinken. Lopende plannen staan bovenaan. Afgeronde plannen vind je onder Voltooid, zodat je kunt terugzien wat je hebt bereikt.', target: 'plan-list' },
-    { title: 'Hulp bij je volgende stap', text: 'De chatbalk hoort bij deze pagina. Vraag AYLA om je doel kleiner te maken, stappen voor te stellen of met je mee te denken als je vastloopt.', target: 'ayla-composer' },
+    { title: 'Hulp bij je volgende stap', text: 'Vraag AYLA om je doel kleiner te maken, stappen voor te stellen of met je mee te denken als je vastloopt.', target: 'ayla-composer' },
   ] },
   { id: 'messages', path: '/berichten', steps: [
     { title: 'Je e-mailgesprekken', text: 'Hier stuur en ontvang je e-mails van werkgevers en sollicitanten. Je gesprekken staan bij elkaar, zodat je afspraken en vragen over sollicitaties makkelijk terugvindt.', target: null },

@@ -17,9 +17,6 @@ struct MessagesScreen: View {
     /// A conversation just deleted; it goes to the bin of the mailbox once "Ongedaan maken" is gone.
     @State private var undoThreadID: String?
 
-    /// Search only earns its place once the list is long enough to need it.
-    private static let searchThreshold = 8
-
     private var conversations: [PaveNotification] {
         let matches = email.threadIDs(matching: searchText)
         return email.notifications
@@ -45,8 +42,9 @@ struct MessagesScreen: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(Color.panel, in: .rect(cornerRadius: 12))
                     }
-                    if email.visibleThreads.count >= Self.searchThreshold || !searchText.isEmpty {
+                    if email.hasAccounts {
                         PaveSearchField(text: $searchText, prompt: "Zoek in berichten")
+                            .onboardingElement("messages-search")
                     }
                 }
                 .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
@@ -79,6 +77,7 @@ struct MessagesScreen: View {
                         // Clear of the rounded bottom corner of the screen (it sat in it on iPhone Duo), not just
                         // the home indicator.
                         newMessageButton
+                            .onboardingElement("messages-compose")
                             .padding(.trailing, 24)
                             .padding(.bottom, undoThreadID == nil ? 16 : 0)
                     }
@@ -98,7 +97,9 @@ struct MessagesScreen: View {
             }
             .overlay {
                 // Outer display of iPhone Duo: in the bar along the side, under the menu buttons.
-                if email.hasAccounts, toolbarIsBeside, !hidesScreenButtons { sideNewMessageButton }
+                if email.hasAccounts, toolbarIsBeside, !hidesScreenButtons {
+                    sideNewMessageButton.onboardingElement("messages-compose")
+                }
             }
             .animation(.snappy, value: undoThreadID)
             .task(id: undoThreadID) {
@@ -109,8 +110,12 @@ struct MessagesScreen: View {
             }
             .background(Color.canvas.ignoresSafeArea())
             .mainScreenToolbar(MainDestination.messages.title, onShowMenu: onShowMenu)
+            .pageOnboardingReady(.messages, when: !email.isRefreshing && email.problem == nil,
+                                 available: email.hasAccounts ? ["messages-compose", "messages-search", "messages-more"] : ["messages-connect"])
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { moreMenu }
+                ToolbarItem(placement: .topBarTrailing) {
+                    moreMenu.onboardingElement("messages-more", when: email.hasAccounts)
+                }
             }
             .navigationDestination(isPresented: Binding(
                 get: { openedThreadID != nil },
@@ -150,6 +155,7 @@ struct MessagesScreen: View {
                     message: "Koppel iCloud Mail en beantwoord e-mails als een chat."
                 )
                 PavePrimaryButton(title: "Koppel iCloud Mail") { showsAccounts = true }
+                    .onboardingElement("messages-connect")
                     .frame(maxWidth: 320)
             }
             .padding(.top, 30)

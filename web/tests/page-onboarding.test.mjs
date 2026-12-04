@@ -46,6 +46,16 @@ test('all seven destinations outside AYLA keep their page explanation', () => {
   assert.equal(pageOnboardingFor('/kluis/bewijs/123'), undefined);
 });
 
+test('iOS covers every web page topic in the same order', () => {
+  const ios = readFileSync(new URL('../../ios/PAVE/Features/Onboarding/PageOnboarding.swift', import.meta.url), 'utf8');
+  const destinations = [...ios.matchAll(/PageOnboarding\(destination: \.(\w+), steps: \[([\s\S]*?)\n        \]\)/g)];
+  assert.deepEqual(destinations.map((match) => match[1]), PAGE_ONBOARDING.map((page) => page.id));
+  for (const [index, page] of PAGE_ONBOARDING.entries()) {
+    const steps = [...destinations[index][2].matchAll(/\.init\(title: (".*?"), text: (".*?"), target:/g)];
+    assert.deepEqual(steps.map((match) => [JSON.parse(match[1]), JSON.parse(match[2])]), page.steps.map((step) => [step.title, step.text]));
+  }
+});
+
 test('loading or opening an arbitrary route never starts a page tour', () => {
   const { pages, storage } = device();
   pages.load();

@@ -52,6 +52,7 @@ struct AylaWelcome: View {
                     }
                 }
                 .padding(.top, 26)
+                .onboardingElement("ayla-shortcuts")
                 if let deadline {
                     AylaDeadlineCard(draft: deadline, action: onOpenDeadline)
                         .padding(.top, 22)

@@ -18,7 +18,10 @@ final class OnboardingModel {
     var canInvite: Bool { isReady && isCurrent && !hasSeenInvitation && progress == nil }
     var isActive: Bool { isReady && isCurrent && progress?.isActive == true }
     var isShowing: Bool { isActive }
-    var target: MainDestination? { isActive ? OnboardingMessages.targets[progress!.step] : nil }
+    var target: String? { isActive ? OnboardingMessages.targets[progress!.step] : nil }
+    var menuTarget: MainDestination? { target.flatMap(MainDestination.init(rawValue:)) }
+    var showsAylaPage: Bool { isActive && (2...5).contains(progress!.step) }
+    var allowsPageOnboarding: Bool { isReady && isCurrent && !isShowing && progress?.status != .declined }
 
     init(defaults: UserDefaults = .standard) { self.defaults = defaults }
 
@@ -55,6 +58,7 @@ final class OnboardingModel {
 
     func restart() {
         guard isReady, isCurrent else { return }
+        defaults.removeObject(forKey: PageOnboardingModel.seenKey)
         defaults.set(true, forKey: Self.invitationSeenKey)
         hasSeenInvitation = true
         save(OnboardingProgress())

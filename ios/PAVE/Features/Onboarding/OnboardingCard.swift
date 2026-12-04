@@ -2,7 +2,11 @@ import PAVECore
 import SwiftUI
 
 struct OnboardingCard: View {
-    let progress: OnboardingProgress
+    let step: Int
+    let titles: [String]
+    let descriptions: [String]
+    var questions: [String] = []
+    var finishLabel = OnboardingMessages.finish
     let onPrevious: () -> Void
     let onNext: () -> Void
     let onSkip: () -> Void
@@ -13,7 +17,7 @@ struct OnboardingCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text("\(progress.step + 1)/\(OnboardingProgress.stepCount)")
+                Text("\(step + 1)/\(titles.count)")
                     .textStyle(.caption)
                     .foregroundStyle(Color.inkMuted)
                 Spacer(minLength: 16)
@@ -22,16 +26,16 @@ struct OnboardingCard: View {
                     .foregroundStyle(Color.paveAccent)
                     .frame(minHeight: 44)
             }
-            Text(OnboardingMessages.titles[progress.step])
+            Text(titles[step])
                 .textStyle(.title)
                 .foregroundStyle(Color.ink)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused($titleIsFocused)
-            Text(OnboardingMessages.descriptions[progress.step])
+            Text(descriptions[step])
                 .textStyle(.lead)
                 .foregroundStyle(Color.inkMuted)
-            if progress.step == OnboardingProgress.stepCount - 1 {
-                ForEach(OnboardingMessages.starterQuestions, id: \.self) { question in
+            if step == titles.count - 1 {
+                ForEach(questions, id: \.self) { question in
                     Button { onChoose(question) } label: {
                         Text(question)
                             .textStyle(.bodyMedium)
@@ -45,7 +49,7 @@ struct OnboardingCard: View {
                 }
             }
             HStack(spacing: 16) {
-                if progress.step > 0 {
+                if step > 0 {
                     Button(OnboardingMessages.previous, action: onPrevious)
                         .textStyle(.link)
                         .foregroundStyle(Color.paveAccent)
@@ -59,12 +63,12 @@ struct OnboardingCard: View {
         .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.panel, in: .rect(cornerRadius: 12))
-        .onChange(of: progress.step, initial: true) { titleIsFocused = true }
+        .onChange(of: titles[step], initial: true) { titleIsFocused = true }
     }
 
     private var nextButton: some View {
         Button(action: onNext) {
-            Text(progress.step == OnboardingProgress.stepCount - 1 ? OnboardingMessages.finish : OnboardingMessages.next)
+            Text(step == titles.count - 1 ? finishLabel : OnboardingMessages.next)
                 .textStyle(.button)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Color.white)
@@ -78,7 +82,8 @@ struct OnboardingCard: View {
 }
 
 #Preview {
-    OnboardingCard(progress: OnboardingProgress(step: 8), onPrevious: {}, onNext: {}, onSkip: {}, onChoose: { _ in })
+    OnboardingCard(step: 13, titles: OnboardingMessages.titles, descriptions: OnboardingMessages.descriptions,
+                   questions: OnboardingMessages.starterQuestions, onPrevious: {}, onNext: {}, onSkip: {}, onChoose: { _ in })
         .padding()
         .background(Color.backdrop)
 }

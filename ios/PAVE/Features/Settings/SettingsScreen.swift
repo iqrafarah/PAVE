@@ -56,6 +56,7 @@ struct SettingsScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     SettingsProfileHeader(fallbackName: name, onSignOut: onSignOut)
+                        .onboardingElement("settings-account")
 
                     SettingsSectionTitle(title: SettingsMessages.general)
                     SettingsGroup {
@@ -70,15 +71,17 @@ struct SettingsScreen: View {
                                 Button(OnboardingMessages.restartConfirm) { onboarding?.restart() }
                                 Button("Annuleren", role: .cancel) {}
                             } message: {
-                                Text(OnboardingMessages.restartExplanation)
+                                Text(OnboardingMessages.restartExplanation + " " + PageOnboarding.restartNote)
                             }
                     }
+                    .onboardingElement("settings-general")
 
                     SettingsSectionTitle(title: SettingsMessages.aylaAndPrivacy)
                     SettingsGroup {
                         SettingsRow(icon: .iconChatBubbleLeftEllipsisSolid, title: "Ayla", value: SettingsAylaScreen.memorySummary(memory).shortened, opens: .ayla)
                         SettingsRow(icon: .iconShieldCheckSolid, title: "Privacy", value: SettingsPrivacyScreen.lockTitle(lockAfter), opens: .privacy)
                     }
+                    .onboardingElement("settings-privacy")
 
                     SettingsSectionTitle(title: "Je gegevens")
                     SettingsGroup {
@@ -97,6 +100,7 @@ struct SettingsScreen: View {
             }
             .background(Color.canvas.ignoresSafeArea())
             .mainScreenToolbar("Instellingen", onShowMenu: onShowMenu)
+            .pageOnboardingReady(.settings)
             .task { await profile.load() }
             .navigationDestination(for: SettingsDestination.self) { destination in
                 switch destination {
