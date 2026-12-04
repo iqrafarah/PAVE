@@ -367,6 +367,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateShelfFade));
 
 <template>
   <div
+    data-page-tour="vault"
+    :data-page-tour-ready="state.status === 'ready'"
     class="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden px-4 pb-[max(10rem,var(--ayla-float-height,10rem))] sm:px-13.25"
     @scroll.passive="hasScrolled = ($event.target as HTMLElement).scrollTop > 1"
   >
@@ -404,7 +406,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateShelfFade));
           class="-mx-4 flex flex-col border-b border-transparent bg-canvas px-4 pb-3.5 pt-25.25 transition-colors sm:-mx-2 sm:px-2 [@media(min-height:44rem)]:sticky [@media(min-height:44rem)]:top-0 [@media(min-height:44rem)]:z-[5]"
         >
         <!-- Folders: standard ones first, then your own. Drag the row (or scroll it) to see the rest. -->
-        <section v-if="filter.shelf.kind === 'all' && !isAllFolders" class="flex flex-col gap-1" :aria-label="VAULT_FOLDERS">
+        <section v-if="filter.shelf.kind === 'all' && !isAllFolders" data-page-onboarding="vault-folders" class="flex flex-col gap-1" :aria-label="VAULT_FOLDERS">
           <div v-if="shelves.length" class="mb-1 flex items-center justify-between">
             <h3 class="text-sm font-semibold text-heading">{{ VAULT_FOLDERS }}</h3>
             <button

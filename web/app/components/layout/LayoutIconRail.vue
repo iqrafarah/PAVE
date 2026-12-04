@@ -4,6 +4,7 @@ import type { MainPlace } from '~/utils/layout/mainMenu';
 // The rail on wide screens: the same places and icons as the menu on small screens and on the iPhone
 // (MAIN_PLACES, the Figma icons from the iPhone app). The PAVE logo opens the chat history.
 const route = useRoute();
+const pageOnboarding = useAylaPageOnboarding();
 const unreadCount = useBellCount();
 const { unreadCount: unreadMessages } = useEmail();
 // "Meldingen, 3 ongelezen" for a screen reader; the badge itself is hidden from it.
@@ -42,6 +43,7 @@ function hasPage(path: string) {
 <template>
   <nav
     aria-label="Hoofdmenu"
+    @click.capture="pageOnboarding.requestFromNavigation"
     class="flex w-18 shrink-0 flex-col items-center border-r border-rail-line bg-surface pb-4 pt-3.25"
   >
     <!-- The PAVE logo is the only thing that opens (and closes) the chat history. -->
@@ -51,6 +53,7 @@ function hasPage(path: string) {
       :aria-expanded="isChatsOpen"
       class="flex h-12.25 w-12.75 items-center justify-center rounded-md bg-tint hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-brand"
       data-panel-opener
+      data-page-onboarding="ayla-history"
       @click="toggleFromLogo(hasChats)"
     >
       <LayoutPaveLogo decorative class="h-5.5 w-10.5" />
@@ -74,7 +77,7 @@ function hasPage(path: string) {
         <NuxtLink
           v-if="hasPage(place.path)"
           :to="place.path"
-          :data-onboarding="({ '/kluis': 'vault', '/vacatures': 'vacancies', '/plan': 'plan', '/profiel': 'profile' } as Record<string, string>)[place.path]"
+          :data-onboarding="({ '/kluis': 'vault', '/vacatures': 'vacancies', '/plan': 'plan', '/berichten': 'messages', '/profiel': 'profile' } as Record<string, string>)[place.path]"
           :title="place.label"
           :aria-current="isPlaceActive(place, route.path) ? 'page' : undefined"
           :class="isPlaceActive(place, route.path) ? 'bg-brand text-white' : 'bg-tile text-brand'"
@@ -111,6 +114,7 @@ function hasPage(path: string) {
       </NuxtLink>
       <NuxtLink
         to="/meldingen"
+        data-onboarding="notifications"
         :title="MENU_NOTIFICATIONS"
         :aria-current="route.path === '/meldingen' ? 'page' : undefined"
         :class="route.path === '/meldingen' ? 'bg-brand text-white' : 'bg-tile text-brand'"

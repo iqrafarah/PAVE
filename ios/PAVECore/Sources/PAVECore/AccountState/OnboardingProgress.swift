@@ -5,13 +5,13 @@ public struct OnboardingProgress: Codable, Equatable, Sendable {
         case inProgress, completed, declined, skipped
     }
 
-    public static let stepCount = 8
+    public static let stepCount = 9
     public let version: Int
     public var status: Status
     public private(set) var step: Int
 
     public init(status: Status = .inProgress, step: Int = 0) {
-        version = 2
+        version = 3
         self.status = status
         self.step = min(max(step, 0), Self.stepCount - 1)
     }
@@ -21,13 +21,16 @@ public struct OnboardingProgress: Codable, Equatable, Sendable {
         let storedVersion = try container.decode(Int.self, forKey: .version)
         status = try container.decode(Status.self, forKey: .status)
         let storedStep = try container.decode(Int.self, forKey: .step)
-        let storedStepCount = storedVersion == 1 ? 7 : Self.stepCount
-        guard (storedVersion == 1 || storedVersion == 2), (0..<storedStepCount).contains(storedStep) else {
+        let stepCounts = [1: 7, 2: 8, 3: Self.stepCount]
+        guard let storedStepCount = stepCounts[storedVersion], (0..<storedStepCount).contains(storedStep) else {
             throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "Invalid onboarding progress"))
         }
-        version = 2
-        // Version 1 had no vacancies step: keep the saved destination when resuming.
-        step = storedVersion == 1 && storedStep >= 3 ? storedStep + 1 : storedStep
+        version = 3
+        // Keep the saved destination when inserting Vacancies (v2) and Messages (v3).
+        var currentStep = storedStep
+        if storedVersion == 1 && currentStep >= 3 { currentStep += 1 }
+        if storedVersion < 3 && currentStep >= 5 { currentStep += 1 }
+        step = currentStep
     }
 
     public var isActive: Bool { status == .inProgress }

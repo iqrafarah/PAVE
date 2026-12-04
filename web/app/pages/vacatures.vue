@@ -86,7 +86,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="relative flex min-h-0 flex-1 flex-col">
+  <div data-page-tour="vacancies" :data-page-tour-ready="!isLoading && !isOpening" class="relative flex min-h-0 flex-1 flex-col">
     <AylaChatView screen="vacancies">
       <template #empty>
   <div class="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface pb-[max(10rem,var(--ayla-float-height,10rem))]">
@@ -136,9 +136,9 @@ onMounted(() => {
       <div v-show="!showsCompass && !openId" class="flex flex-col gap-4">
         <p class="text-sm font-medium text-subtle">{{ VACANCIES_PAGE_HINT }}</p>
         <VacancySkillCompassCard v-if="compass.vacancyCount > 0" :compass="compass" @open="showCompass(true)" />
-        <VacancyTabs v-model="tab" :found="foundVacancies.length" :saved="saved.state.value.saved.length" :applications="applications.state.value.drafts.length" />
+        <VacancyTabs data-page-onboarding="vacancies-tabs" v-model="tab" :found="foundVacancies.length" :saved="saved.state.value.saved.length" :applications="applications.state.value.drafts.length" />
 
-        <div id="vacancy-tab-panel" role="tabpanel" :aria-labelledby="`vacancy-tab-${tab}`" class="flex flex-col gap-4">
+        <div id="vacancy-tab-panel" data-page-onboarding="vacancies-results" role="tabpanel" :aria-labelledby="`vacancy-tab-${tab}`" class="flex flex-col gap-4">
           <ApplyApplicationsList v-if="tab === 'applications'" />
 
           <p v-else-if="isLoading" role="status" class="py-10 text-center text-sm text-subtle">{{ VACANCIES_LOADING }}</p>
@@ -159,6 +159,7 @@ onMounted(() => {
             />
             <button
               v-if="tab === 'found'"
+              data-page-onboarding="vacancies-search"
               type="button"
               class="flex min-h-11 items-center gap-2 rounded-pill bg-brand px-5 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               @click="vacancyChat.ask(VACANCY_SEARCH_ASK)"

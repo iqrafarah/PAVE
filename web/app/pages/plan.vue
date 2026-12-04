@@ -28,7 +28,7 @@ onMounted(() => plans.load());
 </script>
 
 <template>
-  <div class="relative flex min-h-0 flex-1 flex-col">
+  <div data-page-tour="plan" :data-page-tour-ready="!['idle', 'loading', 'failed'].includes(state.status)" class="relative flex min-h-0 flex-1 flex-col">
     <AylaChatView screen="plans">
       <template #empty>
   <div class="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface pb-[max(10rem,var(--ayla-float-height,10rem))]">
@@ -41,6 +41,7 @@ onMounted(() => plans.load());
       <div class="justify-self-end">
         <button
           v-if="state.status === 'ready' && hasPlans && !opened"
+          data-page-onboarding="plan-new"
           type="button"
           class="flex min-h-10 items-center gap-1.5 rounded-pill bg-brand px-4 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           @click="isCreating = true"
@@ -51,7 +52,7 @@ onMounted(() => plans.load());
       </div>
     </header>
 
-    <div class="mx-auto flex w-full max-w-170 flex-1 flex-col gap-6 px-4 pb-10 pt-8 sm:px-6">
+    <div data-page-onboarding="plan-list" class="mx-auto flex w-full max-w-170 flex-1 flex-col gap-6 px-4 pb-10 pt-8 sm:px-6">
       <p v-if="state.problem" role="alert" class="rounded-xl bg-status-rejected-surface p-3 text-sm text-status-rejected">{{ state.problem }}</p>
 
       <p v-if="state.status === 'idle' || state.status === 'loading'" role="status" class="py-10 text-center text-sm text-subtle">{{ PLAN_LOADING }}</p>
@@ -66,6 +67,7 @@ onMounted(() => plans.load());
       <div v-else-if="!hasPlans" class="flex flex-col items-center gap-5 py-12">
         <LayoutEmptyState icon="map" :title="PLAN_EMPTY_TITLE" :message="PLAN_EMPTY_MESSAGE" />
         <button
+          data-page-onboarding="plan-new"
           type="button"
           class="flex min-h-11 items-center gap-1.5 rounded-pill bg-brand px-5 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           @click="isCreating = true"

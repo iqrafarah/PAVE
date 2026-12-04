@@ -61,7 +61,7 @@ const onButton = 'border-transparent bg-brand text-white';
 
 <template>
   <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-    <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+    <div data-page-onboarding="vault-filters" class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
       <button type="button" :aria-pressed="!narrowsDown(filter)" :class="narrowsDown(filter) ? allOff : allOn" @click="clearFilters">
         {{ VAULT_FILTER_ALL }}
       </button>
@@ -124,6 +124,7 @@ const onButton = 'border-transparent bg-brand text-white';
       </button>
       <VaultMenu
         :label="VAULT_ADD_BUTTON"
+        data-page-onboarding="vault-add"
         :options="ADD_OPTIONS"
         align="right"
         toggle-class="flex h-9 items-center gap-2 rounded-lg bg-brand pl-2.75 pr-3.25 text-[0.9375rem] font-medium text-surface hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"

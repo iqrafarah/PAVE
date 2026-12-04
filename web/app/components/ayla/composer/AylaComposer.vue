@@ -213,13 +213,14 @@ defineExpose({ openFilePicker, focus });
     <!-- While dictating the bar takes the place of the text field, as on the iPhone. -->
     <AylaDictationBar
       v-if="dictation.isListening.value"
+      data-page-onboarding="ayla-composer"
       :text="text"
       @cancel="cancelDictation"
       @done="finishDictation"
     />
 
     <!-- Figma Start: white card (591 x 109) on a grey card that shows the actions row. -->
-    <div v-else-if="isHome" class="relative w-full max-w-147.75 pb-9.25">
+    <div v-else-if="isHome" data-page-onboarding="ayla-composer" class="relative w-full max-w-147.75 pb-9.25">
       <div class="absolute inset-x-6 bottom-0 top-9.25 rounded-composer bg-bubble shadow-composer sm:inset-x-12.5">
         <AylaHomeActions
           class="absolute inset-x-0 bottom-0 h-9.25"
@@ -274,7 +275,7 @@ defineExpose({ openFilePicker, focus });
     </div>
 
     <!-- Figma Kluis doorzoeken: one-line white field (591 x 53) in the tray. -->
-    <AylaTray v-else>
+    <AylaTray v-else data-page-onboarding="ayla-composer">
       <template v-if="!isPlain || attachments.length" #strip>
         <slot v-if="!contextLabel && !attachments.length" name="task" />
         <span v-if="contextLabel && !attachments.length" class="flex items-center gap-1.75 font-heading text-xs font-semibold text-heading">
