@@ -96,7 +96,7 @@ const listRow =
 </script>
 
 <template>
-  <div class="relative flex min-h-0 flex-1 flex-col">
+  <div data-page-tour="profile" :data-page-tour-ready="canShare" class="relative flex min-h-0 flex-1 flex-col">
     <AylaChatView screen="profile">
       <template #empty>
   <main class="quiet-scroll flex min-h-0 flex-1 flex-col bg-surface pb-[var(--ayla-float-height,10rem)]">
@@ -112,7 +112,7 @@ const listRow =
           :class="hasDetail ? 'max-lg:hidden' : ''"
           class="flex w-full min-w-0 flex-col gap-5 overflow-y-auto border-card-line bg-surface p-4 lg:w-104 lg:shrink-0 lg:border-r"
         >
-          <ShareProfileCard :can-share="canShare" @quick-share="openShare({ kind: 'profile' })" />
+          <ShareProfileCard data-page-onboarding="profile-card" :can-share="canShare" @quick-share="openShare({ kind: 'profile' })" />
           <p class="px-1 text-xs text-subtle">{{ SHARE_INTRO }}</p>
 
           <p v-if="state.status === 'loading'" role="status" class="px-1 text-sm text-subtle">{{ SHARE_LOADING }}</p>
@@ -136,7 +136,7 @@ const listRow =
               </span>
             </button>
 
-            <SharePanel v-if="sharing.live.value.length" :title="SHARE_LIVE">
+            <SharePanel v-if="sharing.live.value.length" data-page-onboarding="profile-sharing" :title="SHARE_LIVE">
               <ShareRow
                 v-for="share in sharing.live.value"
                 :key="share.id"
@@ -145,13 +145,13 @@ const listRow =
                 @open="show({ deel: share.id })"
               />
             </SharePanel>
-            <div v-else class="flex flex-col gap-1 px-1">
+            <div v-else data-page-onboarding="profile-sharing" class="flex flex-col gap-1 px-1">
               <h2 class="text-sm font-semibold text-heading">{{ SHARE_NOTHING_SHARED }}</h2>
               <p class="text-xs text-subtle">{{ SHARE_NOTHING_SHARED_HINT }}</p>
             </div>
 
             <div class="flex flex-col gap-1.5">
-              <SharePanel :title="SHARE_SELECTIONS">
+              <SharePanel data-page-onboarding="profile-selections" :title="SHARE_SELECTIONS">
                 <div v-for="selection in selections" :key="selection.id" class="flex items-center gap-2 pr-3">
                   <button type="button" :class="listRow" class="min-w-0 flex-1 hover:bg-surface" :title="SHARE_SELECTION_EDIT" @click="editSelection(selection)">
                     <ShareTileIcon :name="SHARE_TEMPLATE_ICONS[selection.template]" />

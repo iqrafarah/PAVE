@@ -5,7 +5,7 @@
   "scripts": {
     "build": "nuxt build",
     "typecheck": "nuxt typecheck",
-    "test:onboarding": "node --test tests/onboarding.test.mjs",
+    "test:onboarding": "node --test tests/onboarding.test.mjs tests/page-onboarding.test.mjs",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",

@@ -4,7 +4,7 @@ import { stripTypeScriptTypes } from 'node:module';
 import test from 'node:test';
 import vm from 'node:vm';
 import { computed, ref } from 'vue';
-import { advanceOnboarding, ONBOARDING_MESSAGES, ONBOARDING_STARTER_QUESTIONS, ONBOARDING_STEPS, readOnboardingProgress } from '../app/utils/ayla/aylaOnboarding.ts';
+import { advanceOnboarding, AYLA_CHAT_ONBOARDING_STEPS, ONBOARDING_MESSAGES, ONBOARDING_OVERVIEW_STEPS, ONBOARDING_STARTER_QUESTIONS, ONBOARDING_STEPS, readOnboardingProgress } from '../app/utils/ayla/aylaOnboarding.ts';
 
 const source = stripTypeScriptTypes(readFileSync(new URL('../app/composables/ayla/useAylaOnboarding.ts', import.meta.url), 'utf8'))
   .replace(/^import .*;\r?\n/gm, '').replaceAll('import.meta.client', 'true').replace('export function', 'function');
@@ -80,7 +80,7 @@ test('a different device offers its own invitation to the same account', () => {
   assert.equal(laptop.onboarding.showInvitation(), true);
 });
 
-test('Yes starts at welcome, resumes its local step, goes back and completes eight steps', () => {
+test('Yes starts at welcome, resumes its local step, goes back and completes fourteen steps', () => {
   const first = device();
   invite(first.onboarding);
   assert.equal(first.onboarding.accept(), true);
@@ -121,14 +121,17 @@ test('the appended AYLA step resumes normally without reopening an earlier compl
   const storage = new Map([['pave-onboarding:ravi', JSON.stringify({ version: 1, status: 'inProgress', step: 5 })]]);
   const current = device({ storage });
   current.onboarding.load();
+  assert.equal(ONBOARDING_STEPS[current.onboarding.state.value.progress.step].target, 'settings');
   current.onboarding.next();
-  assert.equal(current.onboarding.state.value.progress.step, 7);
+  assert.equal(ONBOARDING_STEPS[current.onboarding.state.value.progress.step].target, 'notifications');
+  current.onboarding.next();
+  assert.equal(current.onboarding.state.value.progress.step, 13);
   assert.equal(current.onboarding.isTourActive.value, true);
   const reload = device({ storage });
   reload.onboarding.load();
-  assert.equal(reload.onboarding.state.value.progress.step, 7);
+  assert.equal(reload.onboarding.state.value.progress.step, 13);
   reload.onboarding.previous();
-  assert.equal(reload.onboarding.state.value.progress.step, 6);
+  assert.equal(reload.onboarding.state.value.progress.step, 12);
   reload.onboarding.next();
   reload.onboarding.next();
   assert.equal(reload.onboarding.state.value.progress.status, 'completed');
@@ -138,29 +141,97 @@ test('Vacancies is between Vault and Plan, and the new step survives reload with
   const { onboarding, storage } = device();
   invite(onboarding);
   onboarding.accept();
-  onboarding.next();
-  onboarding.next();
+  for (let step = 0; step < 6; step++) onboarding.next();
   assert.equal(ONBOARDING_STEPS[onboarding.state.value.progress.step].target, 'vault');
   onboarding.next();
   assert.equal(ONBOARDING_STEPS[onboarding.state.value.progress.step].target, 'vacancies');
   const reload = device({ storage });
   reload.onboarding.load();
-  assert.equal(reload.onboarding.state.value.progress.step, 3);
+  assert.equal(reload.onboarding.state.value.progress.step, 7);
   reload.onboarding.previous();
-  assert.equal(reload.onboarding.state.value.progress.step, 2);
+  assert.equal(reload.onboarding.state.value.progress.step, 6);
   reload.onboarding.next();
   reload.onboarding.next();
   assert.equal(ONBOARDING_STEPS[reload.onboarding.state.value.progress.step].target, 'plan');
 });
 
-test('version 1 progress resumes at the same destination and migrates only once', () => {
-  for (let step = 0; step < 7; step++) {
-    const saved = readOnboardingProgress({ version: 1, status: 'inProgress', step });
-    assert.equal(saved.version, 2);
-    assert.equal(saved.step, step >= 3 ? step + 1 : step);
-    assert.deepEqual(readOnboardingProgress(JSON.parse(JSON.stringify(saved))), saved);
+test('Messages stays between Plan and Profile after migrating an earlier tour', () => {
+  const storage = new Map([['pave-onboarding:ravi', JSON.stringify({ version: 3, status: 'inProgress', step: 4 })]]);
+  const { onboarding } = device({ storage });
+  onboarding.load();
+  assert.equal(ONBOARDING_STEPS[onboarding.state.value.progress.step].target, 'plan');
+  onboarding.next();
+  assert.equal(onboarding.state.value.progress.step, 9);
+  assert.equal(ONBOARDING_STEPS[9].target, 'messages');
+  const reload = device({ storage });
+  reload.onboarding.load();
+  assert.equal(reload.onboarding.state.value.progress.step, 9);
+  reload.onboarding.previous();
+  assert.equal(reload.onboarding.state.value.progress.step, 8);
+  reload.onboarding.next();
+  reload.onboarding.next();
+  assert.equal(ONBOARDING_STEPS[reload.onboarding.state.value.progress.step].target, 'profile');
+});
+
+test('earlier progress resumes at the same destination and migrates only once', () => {
+  for (const [version, expected] of [[1, [0, 1, 6, 8, 10, 11, 13]], [2, [0, 1, 6, 7, 8, 10, 11, 13]], [3, [0, 1, 6, 7, 8, 9, 10, 11, 13]], [4, [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 13]], [5, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13]]]) {
+    expected.forEach((currentStep, step) => {
+      const saved = readOnboardingProgress({ version, status: 'inProgress', step });
+      assert.equal(saved.version, 6);
+      assert.equal(saved.step, currentStep);
+      assert.deepEqual(readOnboardingProgress(JSON.parse(JSON.stringify(saved))), saved);
+    });
   }
   assert.equal(readOnboardingProgress({ version: 1, status: 'completed', step: 7 }), null);
+  assert.equal(readOnboardingProgress({ version: 2, status: 'completed', step: 8 }), null);
+  assert.equal(readOnboardingProgress({ version: 3, status: 'completed', step: 9 }), null);
+  assert.equal(readOnboardingProgress({ version: 4, status: 'completed', step: 12 }), null);
+  assert.equal(readOnboardingProgress({ version: 5, status: 'completed', step: 13 }), null);
+});
+
+test('the basic web tour includes all four chat explanations immediately after AYLA', () => {
+  const { onboarding, storage } = device();
+  invite(onboarding);
+  onboarding.accept();
+  onboarding.next();
+  for (const explanation of AYLA_CHAT_ONBOARDING_STEPS) {
+    onboarding.next();
+    const step = ONBOARDING_STEPS[onboarding.state.value.progress.step];
+    assert.deepEqual(step, { ...explanation, page: '/' });
+    const reload = device({ storage });
+    reload.onboarding.load();
+    assert.equal(reload.onboarding.state.value.progress.step, onboarding.state.value.progress.step);
+    assert.equal(reload.onboarding.state.value.progress.version, 6);
+  }
+  onboarding.next();
+  assert.equal(ONBOARDING_STEPS[onboarding.state.value.progress.step].target, 'vault');
+});
+
+test('shortcuts are step five, between the composer and history explanations', () => {
+  assert.equal(ONBOARDING_STEPS[3].target, 'ayla-composer');
+  assert.equal(ONBOARDING_STEPS[4].target, 'ayla-shortcuts');
+  assert.equal(ONBOARDING_STEPS[4].page, '/');
+  assert.equal(ONBOARDING_STEPS[5].target, 'ayla-history');
+  assert.match(ONBOARDING_STEPS[4].text, /Kluis, Plan of Profiel/);
+});
+
+test('Notifications follows Settings, resumes after reload and precedes the final AYLA step', () => {
+  const storage = new Map([['pave-onboarding:ravi', JSON.stringify({ version: 6, status: 'inProgress', step: 11 })]]);
+  const { onboarding } = device({ storage });
+  onboarding.load();
+  assert.equal(ONBOARDING_STEPS[onboarding.state.value.progress.step].target, 'settings');
+  onboarding.next();
+  assert.equal(onboarding.state.value.progress.step, 12);
+  assert.equal(ONBOARDING_STEPS[12].target, 'notifications');
+  const reload = device({ storage });
+  reload.onboarding.load();
+  assert.equal(reload.onboarding.state.value.progress.step, 12);
+  reload.onboarding.previous();
+  assert.equal(ONBOARDING_STEPS[reload.onboarding.state.value.progress.step].target, 'settings');
+  reload.onboarding.next();
+  reload.onboarding.next();
+  assert.equal(reload.onboarding.state.value.progress.step, 13);
+  assert.equal(ONBOARDING_STEPS[13].title, 'Beginnen met AYLA');
 });
 
 test('a manual restart returns every previous tour status to Welcome and survives reload', () => {
@@ -269,8 +340,8 @@ test('blocked storage never leaves an empty invitation in place of the composer'
 });
 
 test('invalid or future progress cannot open or overwrite a tour', () => {
-  for (const step of [-1, ONBOARDING_STEPS.length, 1.5, '2']) assert.equal(readOnboardingProgress({ version: 2, status: 'inProgress', step }), null);
-  const storage = new Map([['pave-onboarding:ravi', JSON.stringify({ version: 3, status: 'completed', step: 5 })]]);
+  for (const step of [-1, ONBOARDING_STEPS.length, 1.5, '2']) assert.equal(readOnboardingProgress({ version: 6, status: 'inProgress', step }), null);
+  const storage = new Map([['pave-onboarding:ravi', JSON.stringify({ version: 7, status: 'completed', step: 5 })]]);
   const { onboarding } = device({ storage });
   onboarding.load();
   assert.equal(onboarding.canInvite.value, false);
@@ -280,14 +351,15 @@ test('invalid or future progress cannot open or overwrite a tour', () => {
   assert.equal(onboarding.state.value.problem, ONBOARDING_MESSAGES.loadFailed);
 });
 
-test('the eight Dutch steps, starter questions and invitation match iOS', () => {
+test('the nine shared overview steps, starter questions and invitation still match iOS', () => {
   const ios = readFileSync(new URL('../../ios/PAVE/Features/Onboarding/OnboardingMessages.swift', import.meta.url), 'utf8');
-  for (const step of ONBOARDING_STEPS) {
+  for (const step of ONBOARDING_OVERVIEW_STEPS) {
     assert.ok(ios.includes(JSON.stringify(step.title)));
     assert.ok(ios.includes(JSON.stringify(step.text)));
   }
-  assert.equal(ONBOARDING_STEPS.length, 8);
+  assert.equal(ONBOARDING_OVERVIEW_STEPS.length, 9);
+  assert.equal(ONBOARDING_STEPS.length, 14);
   assert.equal(ONBOARDING_STARTER_QUESTIONS.length, 3);
   for (const question of ONBOARDING_STARTER_QUESTIONS) assert.ok(ios.includes(JSON.stringify(question)));
-  for (const key of ['invitation', 'yes', 'no', 'finish', 'loadFailed', 'saveFailed', 'restart', 'restartQuestion', 'restartExplanation', 'restartConfirm']) assert.ok(ios.includes(JSON.stringify(ONBOARDING_MESSAGES[key])));
+  for (const key of ['invitation', 'yes', 'no', 'finish', 'loadFailed', 'saveFailed', 'restart', 'restartQuestion', 'restartConfirm']) assert.ok(ios.includes(JSON.stringify(ONBOARDING_MESSAGES[key])));
 });

@@ -179,12 +179,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="relative flex min-h-0 flex-1 flex-col">
+  <div data-page-tour="notifications" :data-page-tour-ready="!['idle', 'loading', 'failed'].includes(state.status)" class="relative flex min-h-0 flex-1 flex-col">
     <AylaChatView :seeing="seeing" :pill="{ label: NOTIFICATIONS_TITLE, icon: 'IconBellSolid' }">
       <template #empty>
         <main class="quiet-scroll flex min-h-0 flex-1 flex-col bg-surface">
           <!-- As on iOS: the title with the … for reading them all and the bin. -->
-          <header class="flex shrink-0 items-center gap-2 px-4 pt-7.5 sm:px-13.25">
+          <header data-page-onboarding="notifications-more" class="flex shrink-0 items-center gap-2 px-4 pt-7.5 sm:px-13.25">
             <LayoutMenuLogo />
             <AylaSlashIcon class="h-7.5 w-4.5" />
             <h1 class="min-w-0 flex-1 truncate text-3xl font-semibold text-brand">{{ NOTIFICATIONS_TITLE }}</h1>
@@ -209,7 +209,7 @@ onBeforeUnmount(() => {
                 {{ state.loadError }}
               </p>
 
-              <div class="-mx-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 pb-1">
+              <div data-page-onboarding="notifications-list" class="-mx-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 pb-1">
                 <NotificationAlertsCard />
                 <p v-if="state.status === 'idle' || state.status === 'loading'" role="status" class="p-4 text-sm text-subtle">{{ NOTIFICATIONS_LOADING }}</p>
                 <div v-else-if="state.status === 'failed'" role="alert" class="p-4 text-sm text-danger">
