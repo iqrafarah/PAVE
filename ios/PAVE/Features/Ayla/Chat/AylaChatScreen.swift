@@ -756,6 +756,7 @@ struct AylaChatScreen: View {
                         .paveToolbarHitArea()
                 }
                 .accessibilityLabel("Chats")
+                .onboardingElement("ayla-history")
             }
         }
     }

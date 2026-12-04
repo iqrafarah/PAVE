@@ -31,6 +31,7 @@ struct MainBellButton: View {
         .buttonStyle(.pave)
         .hoverEffect(.highlight)
         .accessibilityLabel("Meldingen")
+        .onboardingTarget(.notifications)
         .accessibilityValue(unread > 0 ? "\(unread) ongelezen" : "")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

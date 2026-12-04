@@ -49,6 +49,8 @@ struct PlanScreen: View {
                 }
             }
             .background(Color.canvas.ignoresSafeArea())
+            .onboardingElement("plan-list")
+            .pageOnboardingReady(.plan, when: model.hasLoaded && model.isAvailable, available: ["plan-new"])
             // Knopmodus: swipe through your plans and press to open one; a press without a choice makes a new one.
             .cameraControlMenus("plans", menus: cameraMenus, press: model.isAvailable ? { createsPlan = true } : nil, pressTitle: PlanMessages.newPlan.lowercased())
             .mainScreenToolbar(PlanMessages.title, onShowMenu: onShowMenu)
@@ -64,6 +66,7 @@ struct PlanScreen: View {
                                 .paveToolbarHitArea()
                         }
                         .accessibilityLabel(PlanMessages.newPlan)
+                        .onboardingElement("plan-new")
                     }
                 }
             }
@@ -106,6 +109,7 @@ struct PlanScreen: View {
             VStack(spacing: 24) {
                 PaveEmptyState(icon: .iconMap, title: PlanMessages.emptyTitle, message: PlanMessages.emptyMessage)
                 PavePrimaryButton(title: PlanMessages.newPlan) { createsPlan = true }
+                    .onboardingElement("plan-new")
                     .frame(maxWidth: 280)
             }
             .padding(.horizontal, 32)

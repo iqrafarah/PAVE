@@ -3,15 +3,18 @@ import SwiftUI
 
 struct OnboardingOverlay: View {
     @Bindable var model: OnboardingModel
-    let targets: [MainDestination: CGRect]
+    @Bindable var pageModel: PageOnboardingModel
+    let targets: [String: CGRect]
     let onFinished: (String?) -> Void
     @State private var cardHeight: CGFloat = 340
     @State private var contentHeight: CGFloat = 340
 
+    private var isShowing: Bool { model.isShowing || pageModel.isShowing }
+
     var body: some View {
         GeometryReader { proxy in
-            if model.isShowing {
-                let target = model.target.flatMap { targets[$0] }
+            if isShowing {
+                let target = visibleTarget(in: proxy.size)
                 let bounds = CGRect(origin: .zero, size: proxy.size).insetBy(dx: 16, dy: 16)
                 let cardWidth = width(in: bounds, target: target)
                 ZStack(alignment: .topLeading) {
@@ -28,9 +31,17 @@ struct OnboardingOverlay: View {
                     }
                     ScrollView {
                         VStack(spacing: 12) {
-                            if let progress = model.progress {
+                            if pageModel.isShowing {
                                 OnboardingCard(
-                                    progress: progress,
+                                    step: pageModel.step, titles: pageModel.steps.map(\.title), descriptions: pageModel.steps.map(\.text),
+                                    finishLabel: PageOnboarding.finish,
+                                    onPrevious: { pageModel.previous() }, onNext: { pageModel.next() },
+                                    onSkip: { pageModel.cancel() }, onChoose: { _ in }
+                                )
+                            } else if let progress = model.progress {
+                                OnboardingCard(
+                                    step: progress.step, titles: OnboardingMessages.titles, descriptions: OnboardingMessages.descriptions,
+                                    questions: OnboardingMessages.starterQuestions,
                                     onPrevious: { Task { await model.previous() } },
                                     onNext: { next() },
                                     onSkip: { Task { await model.skip() } },
@@ -42,14 +53,14 @@ struct OnboardingOverlay: View {
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
                     }
                     .scrollBounceBehavior(.basedOnSize)
-                    .frame(width: cardWidth, height: min(contentHeight, availableHeight(in: bounds, target: target)))
+                    .frame(width: cardWidth, height: min(contentHeight, max(0, bounds.height)))
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
                     .position(position(in: bounds, target: target, width: cardWidth))
                     .shadow(color: .panel.opacity(0.5), radius: 32)
                 }
                 .accessibilityAddTraits(.isModal)
                 .accessibilityAction(.escape) {
-                    Task { await model.skip() }
+                    if pageModel.isShowing { pageModel.cancel() } else { Task { await model.skip() } }
                 }
             } else if model.problem != nil {
                 problemNotice
@@ -58,7 +69,14 @@ struct OnboardingOverlay: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
         }
-        .allowsHitTesting(model.isShowing || model.problem != nil)
+        .allowsHitTesting(isShowing || model.problem != nil)
+    }
+
+    private func visibleTarget(in size: CGSize) -> CGRect? {
+        let key = model.isShowing ? model.target : pageModel.target
+        guard let frame = key.flatMap({ targets[$0] }) else { return nil }
+        let visible = frame.intersection(CGRect(origin: .zero, size: size))
+        return visible.isNull || visible.isEmpty ? nil : visible
     }
 
     private var problemNotice: some View {
@@ -102,18 +120,12 @@ struct OnboardingOverlay: View {
             if isBeside { return anchor.minY - 24 }
             let below = max(0, bounds.maxY - anchor.maxY - 24)
             let above = max(0, anchor.minY - bounds.minY - 24)
-            let goesBelow = below >= cardHeight || (above < cardHeight && below >= above)
-            return goesBelow ? anchor.maxY + 24 : anchor.minY - 24 - cardHeight
+            if below >= cardHeight { return anchor.maxY + 24 }
+            if above >= cardHeight { return anchor.minY - 24 - cardHeight }
+            return bounds.midY - cardHeight / 2
         } ?? (bounds.midY - cardHeight / 2)
         let top = max(bounds.minY, min(desiredTop, bounds.maxY - cardHeight))
         return CGPoint(x: left + width / 2, y: top + cardHeight / 2)
-    }
-
-    private func availableHeight(in bounds: CGRect, target: CGRect?) -> CGFloat {
-        guard let target, bounds.maxX - target.maxX - 24 < 320 else { return max(0, bounds.height) }
-        let below = max(0, bounds.maxY - target.maxY - 24)
-        let above = max(0, target.minY - bounds.minY - 24)
-        return max(above, below)
     }
 
     private func next(question: String? = nil) {
@@ -125,5 +137,5 @@ struct OnboardingOverlay: View {
 }
 
 #Preview {
-    OnboardingOverlay(model: OnboardingModel(), targets: [:], onFinished: { _ in })
+    OnboardingOverlay(model: OnboardingModel(), pageModel: PageOnboardingModel(), targets: [:], onFinished: { _ in })
 }

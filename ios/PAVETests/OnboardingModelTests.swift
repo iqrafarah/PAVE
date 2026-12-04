@@ -125,7 +125,7 @@ struct OnboardingModelTests {
         defaults.set(Data(#"{"progress":{"version":1,"status":"inProgress","step":3},"pending":true,"updatedAt":1}"#.utf8), forKey: PaveAccount.key("onboarding.progress", in: defaults))
         let model = OnboardingModel(defaults: defaults)
         model.load()
-        #expect(model.progress?.step == 4)
+        #expect(model.progress?.step == 8)
         #expect(model.isActive)
         #expect(!model.canInvite)
     }

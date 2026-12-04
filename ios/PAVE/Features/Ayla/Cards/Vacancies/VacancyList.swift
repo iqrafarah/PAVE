@@ -51,6 +51,7 @@ struct VacancyList: View {
                     applications: applications.count + (sharing?.fairApplications?.count ?? 0), showsSaved: model.canSaveVacancies
                 )
                     .padding(.bottom, 4)
+                    .onboardingElement("vacancies-tabs")
             }
             if let problem = model.vacancyProblem {
                 PaveInlineError(message: problem)

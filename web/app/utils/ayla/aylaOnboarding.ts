@@ -15,9 +15,9 @@ export interface OnboardingStep {
 
 export const AYLA_CHAT_ONBOARDING_STEPS: readonly OnboardingStep[] = [
   { title: 'Je gesprek met AYLA', text: 'Vertel waar je hulp bij wilt, bijvoorbeeld een opleiding kiezen, werk zoeken of een plan maken. Je hoeft je vraag niet perfect te formuleren.', target: null },
-  { title: 'Stel je vraag', text: 'Typ hier je vraag en verstuur hem met de verzendknop. Je kunt doorvragen op het antwoord van AYLA. Met de plus voeg je een bestand, bewijsstuk of plan toe.', target: 'ayla-composer' },
-  { title: 'Je snelkoppelingen', text: 'Met deze snelkoppelingen open je direct je Kluis, Plan of Profiel. In je Kluis bewaar je bewijs, in Plan werk je aan je doelen en via Profiel kies je wat je deelt.', target: 'ayla-shortcuts' },
-  { title: 'Je eerdere gesprekken', text: 'Via het PAVE-logo linksboven open je het menu of de chatgeschiedenis. Zo vind je eerdere gesprekken terug en kun je een nieuw gesprek beginnen.', target: 'ayla-history' },
+  { title: 'Stel je vraag', text: 'Typ hier je vraag en verstuur hem met de verzendknop. Je kunt doorvragen op het antwoord van AYLA. Met de paperclip voeg je een bestand toe. Via de knoppen bij de chat kun je ook bewijs uit je Kluis of een plan toevoegen.', target: 'ayla-composer' },
+  { title: 'De snelkoppelingen', text: 'Met deze snelkoppelingen open je direct je Kluis, Plan of Profiel. In je Kluis bewaar je bewijs, in Plan werk je aan je doelen en via Profiel kies je wat je deelt.', target: 'ayla-shortcuts' },
+  { title: 'Je eerdere gesprekken', text: 'Via de knoppen bovenaan open je het menu of de chatgeschiedenis. Zo vind je eerdere gesprekken terug en kun je een nieuw gesprek beginnen.', target: 'ayla-history' },
 ];
 
 export const ONBOARDING_OVERVIEW_STEPS = [
