@@ -55,12 +55,17 @@ struct AuthMessagesTests {
             "WRONG_EMAIL_LINK": AuthMessages.wrongEmailLink,
             "RESEND_EMAIL_CODE_LABEL": AuthMessages.resendEmailCodeLabel,
             "EMAIL_CODE_RESENT_MESSAGE": AuthMessages.emailCodeResent,
-            "PASSWORD_RULES_ALL_MET_MESSAGE": AuthMessages.passwordRulesAllMet,
             "PASSWORDS_MATCH_MESSAGE": AuthMessages.passwordsMatch,
             "PASSWORDS_NOT_EQUAL_MESSAGE": AuthMessages.passwordsNotEqual,
             "INVALID_EMAIL_MESSAGE": AuthMessages.invalidEmail,
             "SIGNUP_DISABLED_MESSAGE": AuthMessages.signupDisabled,
             "EMAIL_ALREADY_REGISTERED_MESSAGE": AuthMessages.emailAlreadyRegistered,
+            "PASSWORD_RULES_MISSING_MESSAGE": AuthMessages.passwordRulesMissing,
+            "EMAIL_MISSING_MESSAGE": AuthMessages.emailMissing,
+            "FIRST_NAME_MISSING_MESSAGE": AuthMessages.firstNameMissing,
+            "LAST_NAME_MISSING_MESSAGE": AuthMessages.lastNameMissing,
+            "REQUIREMENT_MET_LABEL": AuthMessages.requirementMet,
+            "REQUIREMENT_MISSING_LABEL": AuthMessages.requirementMissing,
         ]
         for (name, text) in ios {
             #expect(web[name] == text, "\(name) differs from the web")
@@ -73,15 +78,12 @@ struct AuthMessagesTests {
         let expected = [
             AuthMessages.resetCodeSent(to: "${maskedEmail}"),
             AuthMessages.resendCountdown(secondsLeft: 0).replacingOccurrences(of: "0", with: "${secondsLeft}"),
-            AuthMessages.remainingRules(1),
-            AuthMessages.remainingRules(2).replacingOccurrences(of: "2", with: "${remainingCount}"),
             "['" + AuthMessages.resetSteps.joined(separator: "', '") + "']",
             "['" + AuthMessages.resetStepsWithoutAuthenticator.joined(separator: "', '") + "']",
         ]
         for text in expected {
             #expect(source.contains(text), "\(text) differs from the web")
         }
-        #expect(AuthMessages.remainingRules(0) == AuthMessages.passwordRulesAllMet)
     }
 
     @Test(.enabled(if: AuthMessagesTests.webIsAvailable))
@@ -93,10 +95,29 @@ struct AuthMessagesTests {
     @Test(.enabled(if: AuthMessagesTests.webIsAvailable))
     func passwordRulesAreIdenticalToTheWeb() throws {
         let source = try String(contentsOf: Self.webRoot.appending(path: "auth/passwordRules.ts"), encoding: .utf8)
+        #expect(try webPasswordSymbols(in: source) == PasswordRequirement.symbols)
         for requirement in PasswordRequirement.allCases {
             let expected = requirement.title.replacingOccurrences(of: "\(PasswordRequirement.minimumCharacterCount)", with: "${MIN_PASSWORD_LENGTH}")
             #expect(source.contains(expected), "\(requirement.title) differs from the web")
         }
+    }
+
+    /// `PASSWORD_SYMBOLS` from the web file, with its escapes (`\'` and `\\`) undone.
+    private func webPasswordSymbols(in source: String) throws -> String {
+        let prefix = "export const PASSWORD_SYMBOLS = '"
+        let line = try #require(source.split(separator: "\n").first { $0.hasPrefix(prefix) })
+        let literal = line.dropFirst(prefix.count).dropLast(line.hasSuffix("\r") ? 3 : 2)
+        var result = ""
+        var isEscaped = false
+        for character in literal {
+            if !isEscaped && character == "\\" {
+                isEscaped = true
+                continue
+            }
+            result.append(character)
+            isEscaped = false
+        }
+        return result
     }
 
     @Test func everyErrorHasAMessage() {

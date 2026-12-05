@@ -33,6 +33,7 @@ const EXPIRY_CHECK_MS = 10 * 60 * 1000;
 let lastExpiryCheck = 0;
 const COLUMNS_WITH_PIN = 'id,title,updated_at,pinned_at,started_on';
 const COLUMNS_WITHOUT_PIN = 'id,title,updated_at,started_on';
+let channelCount = 0;
 const LIKE_SPECIAL_CHARACTERS = /[\\%_]/g;
 
 function toConversation(row: ConversationRow): Conversation {
@@ -156,8 +157,10 @@ export function useAylaChats() {
     const userId = data.user?.id;
     if (!userId) return null;
 
+    // A name of its own for every subscription: Supabase hands back an open channel with the same name, and adding a
+    // listener to that one fails ("cannot add postgres_changes callbacks ... after subscribe()").
     return supabase
-      .channel(`ayla-conversations-${userId}`)
+      .channel(`ayla-conversations-${userId}-${++channelCount}`)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'ayla_conversations', filter: `user_id=eq.${userId}` },

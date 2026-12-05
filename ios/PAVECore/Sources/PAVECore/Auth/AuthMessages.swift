@@ -48,17 +48,15 @@ public enum AuthMessages {
         "Nieuwe code versturen kan over \(secondsLeft) seconden"
     }
 
-    public static let passwordRulesAllMet = "Je wachtwoord voldoet aan alle eisen"
     public static let passwordsMatch = "De wachtwoorden zijn hetzelfde."
     public static let passwordsNotEqual = "De wachtwoorden zijn niet gelijk."
 
-    public static func remainingRules(_ count: Int) -> String {
-        switch count {
-        case 0: passwordRulesAllMet
-        case 1: "Nog 1 eis te gaan"
-        default: "Nog \(count) eisen te gaan"
-        }
-    }
+    public static let passwordRulesMissing = "Je wachtwoord voldoet nog niet aan alle eisen. Kijk in de lijst hieronder wat er nog mist."
+    public static let emailMissing = "Vul je e-mailadres in."
+    public static let firstNameMissing = "Vul je voornaam in."
+    public static let lastNameMissing = "Vul je achternaam in."
+    public static let requirementMet = "in orde"
+    public static let requirementMissing = "mist nog"
 
     // iOS only. The web blocks pasting in the repeat field and says so; iOS lets Apple's strong-password suggestion
     // fill both fields, so it only asks to type the password again.

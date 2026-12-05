@@ -27,6 +27,20 @@ enum SettingsMessages {
     static let customColorHint = "Kies je eigen kleur"
     static let vaultLayout = "Weergave kluis"
     static let vaultLayoutHint = "Zo opent je kluis. In de kluis kun je even wisselen; de volgende keer opent hij weer zo."
+    // The same as on the web (PERSONAL_HOME_SHORTCUTS and PERSONAL_HOME_SHORTCUTS_HINT).
+    static let homeShortcuts = "Snelkoppelingen op je startscherm"
+    static let homeShortcutsHint = "Kies welke knoppen onder Ayla op je startscherm staan."
+    static let homeShortcutsLocal = "Je keuze geldt nu alleen op dit toestel."
+
+    static func title(_ shortcut: PaveHomeShortcut) -> String {
+        switch shortcut {
+        case .vault: "Kluis"
+        case .vacancies: "Vacatures"
+        case .plan: "Plan"
+        case .messages: "Berichten"
+        case .profile: "Profiel"
+        }
+    }
     static let textSize = "Tekstgrootte"
     static let fontStyle = "Lettertype"
     static let fontStyleHint = "Leesbaar is Atkinson Hyperlegible: letters die je minder snel door elkaar haalt. Je keuze blijft op dit toestel."

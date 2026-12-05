@@ -14,12 +14,12 @@ const passwordError = ref('');
 const confirmationError = ref('');
 const isSaving = ref(false);
 const hasLeftConfirmation = ref(false);
+const hasTriedSubmit = ref(false);
 const resetSteps = ref<string[]>([]);
 
 const rules = computed(() => getPasswordRules(password.value));
 const isPasswordStrong = computed(() => rules.value.every((rule) => rule.isMet));
 const doPasswordsMatch = computed(() => password.value === confirmation.value);
-const canSubmit = computed(() => isPasswordStrong.value && doPasswordsMatch.value);
 const passwordState = computed<PasswordFieldState>(() =>
   isPasswordStrong.value ? 'valid' : 'incomplete',
 );
@@ -35,16 +35,19 @@ const confirmationStatus = computed(() => {
 const currentStepIndex = computed(() => resetSteps.value.length - 1);
 
 function validate() {
+  hasTriedSubmit.value = true;
   passwordError.value = isPasswordStrong.value
     ? ''
-    : PASSWORD_RULES_NOT_MET_MESSAGE;
+    : PASSWORD_RULES_MISSING_MESSAGE;
   confirmationError.value =
     password.value === confirmation.value ? '' : PASSWORDS_DIFFER_MESSAGE;
+  if (passwordError.value) document.getElementById('new-password')?.focus();
+  else if (confirmationError.value) document.getElementById('confirm-password')?.focus();
   return !passwordError.value && !confirmationError.value;
 }
 
 async function handleSubmit() {
-  if (!validate()) return;
+  if (isSaving.value || !validate()) return;
 
   isSaving.value = true;
   const { error } = await updatePassword(password.value);
@@ -99,7 +102,7 @@ onMounted(loadResetSteps);
       <AuthSteps :steps="resetSteps" :current-index="currentStepIndex" />
     </template>
 
-    <form @submit.prevent="handleSubmit">
+    <form novalidate @submit.prevent="handleSubmit">
       <AuthPasswordInput
         id="new-password"
         v-model="password"
@@ -108,9 +111,15 @@ onMounted(loadResetSteps);
         autocomplete="new-password"
         :error="passwordError"
         :state="passwordState"
+        rules-id="password-rules"
         is-copy-blocked
       />
-      <AuthPasswordRules :rules="rules" />
+      <AuthPasswordRules
+        id="password-rules"
+        :rules="rules"
+        :is-started="password.length > 0"
+        :shows-errors="hasTriedSubmit"
+      />
       <AuthPasswordInput
         id="confirm-password"
         v-model="confirmation"
@@ -126,7 +135,7 @@ onMounted(loadResetSteps);
         is-paste-blocked
         @blur="hasLeftConfirmation = true"
       />
-      <AuthPrimaryButton type="submit" :disabled="isSaving || !canSubmit">
+      <AuthPrimaryButton type="submit" :disabled="isSaving">
         {{ isSaving ? 'Bezig met opslaan...' : 'Wachtwoord opslaan' }}
       </AuthPrimaryButton>
     </form>

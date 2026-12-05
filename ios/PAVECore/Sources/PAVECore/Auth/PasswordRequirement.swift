@@ -6,6 +6,11 @@ public enum PasswordRequirement: CaseIterable, Sendable {
 
     public static let minimumCharacterCount = 12
 
+    /// The symbols Supabase accepts for "Lowercase, uppercase letters, digits and symbols" (see docs/auth.md). Any other
+    /// sign, such as € or a space, does not count, so the list and the server agree. Must equal `PASSWORD_SYMBOLS` in
+    /// `web/app/utils/auth/passwordRules.ts`.
+    public static let symbols = #"!@#$%^&*()_+-=[]{};'\:"|<>?,./`~"#
+
     public func isMet(by password: String) -> Bool {
         switch self {
         case .minimumLength:
@@ -15,19 +20,17 @@ public enum PasswordRequirement: CaseIterable, Sendable {
         case .number:
             password.contains(where: \.isNumber)
         case .symbol:
-            password.contains { !$0.isLetter && !$0.isNumber && !$0.isWhitespace }
+            password.contains { Self.symbols.contains($0) }
         }
     }
 
-    public static let heading = "Eisen voor je wachtwoord:"
-
-    /// Must equal the labels in `web/app/utils/passwordRules.ts`.
+    /// Must equal the labels in `web/app/utils/auth/passwordRules.ts`.
     public var title: String {
         switch self {
         case .minimumLength: "Minimaal \(Self.minimumCharacterCount) tekens"
         case .mixedCase: "Hoofdletters en kleine letters"
         case .number: "Minimaal één cijfer"
-        case .symbol: "Minimaal één speciaal teken, zoals ! of ?"
+        case .symbol: "Minimaal één speciaal teken"
         }
     }
 
