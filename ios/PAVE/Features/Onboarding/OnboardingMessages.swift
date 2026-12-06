@@ -36,7 +36,7 @@ enum OnboardingMessages {
         "Hier bewaar je wat je hebt geleerd, maak je plannen en vind je werk. We laten je kort zien waar alles staat.",
         "Ayla is je assistent in PAVE. Ze denkt met je mee over vragen, werk en plannen.",
         "Vertel waar je hulp bij wilt, bijvoorbeeld werk zoeken of een plan maken. Je hoeft het niet perfect te zeggen.",
-        "Typ hier je vraag. Met de paperclip voeg je een bestand toe.",
+        "Typ hier je vraag. Met het plusje voeg je een bestand toe.",
         "Hiermee open je snel je Kluis, Plan of Profiel.",
         "Hier open je het menu en je eerdere gesprekken.",
         "In je Kluis bewaar je je bewijs, zoals diploma’s en certificaten.",

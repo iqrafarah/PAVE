@@ -15,7 +15,7 @@ export interface OnboardingStep {
 
 export const AYLA_CHAT_ONBOARDING_STEPS: readonly OnboardingStep[] = [
   { title: 'Je gesprek met Ayla', text: 'Vertel waar je hulp bij wilt, bijvoorbeeld werk zoeken of een plan maken. Je hoeft het niet perfect te zeggen.', target: null },
-  { title: 'Stel je vraag', text: 'Typ hier je vraag. Met de paperclip voeg je een bestand toe.', target: 'ayla-composer' },
+  { title: 'Stel je vraag', text: 'Typ hier je vraag. Met het plusje voeg je een bestand toe.', target: 'ayla-composer' },
   { title: 'De snelkoppelingen', text: 'Hiermee open je snel je Kluis, Plan of Profiel.', target: 'ayla-shortcuts' },
   { title: 'Menu en gesprekken', text: 'Hier open je het menu en je eerdere gesprekken.', target: 'ayla-history' },
 ];

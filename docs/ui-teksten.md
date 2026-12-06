@@ -23,7 +23,7 @@
 | 1 | Welkom bij PAVE | Hier bewaar je wat je hebt geleerd, maak je plannen en vind je werk. We laten je kort zien waar alles staat. |
 | 2 | Dit is Ayla | Ayla is je assistent in PAVE. Ze denkt met je mee over vragen, werk en plannen. |
 | 3 | Je gesprek met Ayla | Vertel waar je hulp bij wilt, bijvoorbeeld werk zoeken of een plan maken. Je hoeft het niet perfect te zeggen. |
-| 4 | Stel je vraag | Typ hier je vraag. Met de paperclip voeg je een bestand toe. |
+| 4 | Stel je vraag | Typ hier je vraag. Met het plusje voeg je een bestand toe. |
 | 5 | De snelkoppelingen | Hiermee open je snel je Kluis, Plan of Profiel. |
 | 6 | Menu en gesprekken | Hier open je het menu en je eerdere gesprekken. |
 | 7 | Dit is je Kluis | In je Kluis bewaar je je bewijs, zoals diploma’s en certificaten. |
@@ -35,7 +35,7 @@
 | 13 | Dit zijn je meldingen | Hier zie je wat er nieuw is. Het cijfer bij de bel laat zien hoeveel je nog niet hebt gelezen. |
 | 14 | Beginnen met Ayla | Kies een voorbeeldvraag om te beginnen, of stel zelf een vraag. |
 
-Web en iOS tonen dezelfde veertien stappen in dezelfde volgorde. De vier chatonderwerpen staan alleen in deze basisrondleiding; de Ayla-tab krijgt geen aparte pagina-uitleg, ook na Uitleg opnieuw bekijken. Stap 4 benoemt de paperclip voor bestanden; op iOS opent deze ook het menu voor bewijs en plannen. Stap 5 heet De snelkoppelingen: deze knoppen zijn niet te personaliseren. Bij stap 6 lichten op iOS de menuknop en de chatknop allebei op; op web het PAVE-logo.
+Web en iOS tonen dezelfde veertien stappen in dezelfde volgorde. De vier chatonderwerpen staan alleen in deze basisrondleiding; de Ayla-tab krijgt geen aparte pagina-uitleg, ook na Uitleg opnieuw bekijken. Stap 4 benoemt het plusje voor bestanden; op iOS opent dit ook het menu voor bewijs en plannen. Stap 5 heet De snelkoppelingen: deze knoppen zijn niet te personaliseren. Bij stap 6 lichten op iOS de menuknop en de chatknop allebei op; op web het PAVE-logo.
 
 De tekst in de rondleidingsvensters gebruikt de grootte Groot uit de instellingen. Op web is de uitleg minimaal 18 px; grotere browservoorkeuren blijven gelden. Op iOS gebruikt de rondleiding dezelfde Dynamic Type-verschuiving als Groot, zonder de bestaande vergroting dubbel toe te passen.
 
