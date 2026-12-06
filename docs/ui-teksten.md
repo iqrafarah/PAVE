@@ -8,42 +8,34 @@
 | Keuzes | Ja, graag / Nee, bedankt |
 | Instellingen › Algemeen | Uitleg opnieuw bekijken |
 | Bevestiging herstarten | Wil je de uitleg opnieuw bekijken? |
-| Uitleg bij bevestiging | Ayla laat je in veertien korte stappen zien waar je alles vindt in PAVE. |
+| Uitleg bij bevestiging | Ayla laat je in een paar korte stappen zien waar je alles vindt in PAVE. |
 | Keuzes bij herstarten | Annuleren / Start uitleg |
 | Knoppen | Vorige / Volgende / Overslaan |
-| Laatste knop | Naar Ayla |
-| Stap | {stap}/14 |
+| Laatste stap | drie voorbeeldvragen / Vorige / Naar Ayla |
+| Voorbeeldvragen | Help me ontdekken welke opleiding of welk werk bij me past. · Hoe maak ik een plan voor mijn volgende stap? · Wat kan ik in mijn kluis bewaren om te laten zien wat ik kan? |
+| Stappen | Streepjes in de themakleur tot en met de huidige stap (toegankelijke naam: Stap {stap} van 12) |
 | Ophalen mislukt | Je keuze voor de uitleg kon niet worden opgehaald. Probeer het opnieuw. |
 | Opslaan mislukt | Je keuze kon niet worden bewaard. Probeer het opnieuw. |
 | Opnieuw proberen | Opnieuw proberen |
 | Melding sluiten | Sluiten (toegankelijke naam: Melding sluiten) |
 
-| Stap | Titel | Tekst |
-| --- | --- | --- |
-| 1 | Welkom bij PAVE | Hier bewaar je wat je hebt geleerd, maak je plannen en vind je werk. We laten je kort zien waar alles staat. |
-| 2 | Dit is Ayla | Ayla is je assistent in PAVE. Ze denkt met je mee over vragen, werk en plannen. |
-| 3 | Je gesprek met Ayla | Vertel waar je hulp bij wilt, bijvoorbeeld werk zoeken of een plan maken. Je hoeft het niet perfect te zeggen. |
-| 4 | Stel je vraag | Typ hier je vraag. Met de paperclip voeg je een bestand toe. |
-| 5 | De snelkoppelingen | Hiermee open je snel je Kluis, Plan of Profiel. |
-| 6 | Menu en gesprekken | Hier open je het menu en je eerdere gesprekken. |
-| 7 | Dit is je Kluis | In je Kluis bewaar je je bewijs, zoals diploma’s en certificaten. |
-| 8 | Dit zijn je vacatures | Hier vind je vacatures die bij je passen en volg je je sollicitaties. |
-| 9 | Dit is je Plan | Hier maak je een plan voor je volgende stap en vink je af wat klaar is. |
-| 10 | Dit zijn je berichten | Hier lees en stuur je e-mails over je sollicitaties. |
-| 11 | Dit is je Profiel | Hier kies je wat je met wie deelt. |
-| 12 | Dit zijn je instellingen | Hier pas je je gegevens, kleur en meldingen aan. |
-| 13 | Dit zijn je meldingen | Hier zie je wat er nieuw is. Het cijfer bij de bel laat zien hoeveel je nog niet hebt gelezen. |
-| 14 | Beginnen met Ayla | Kies een voorbeeldvraag om te beginnen, of stel zelf een vraag. |
+| Stap | Licht op | Titel | Tekst |
+| --- | --- | --- | --- |
+| 1 | – | Welkom bij PAVE | Je eigen plek voor wat je kunt, voor werk en voor je volgende stap. Jij bepaalt wie wat ziet. |
+| 2 | PAVE-knop (menu nog dicht) | Het menu | Met deze knop open en sluit je het menu. Daarin vind je alle onderdelen van PAVE, die we nu langslopen. |
+| 3 | zoeken (alleen iOS) | Zoeken | Vind je gesprekken, bewijs, documenten en afbeeldingen snel terug, allemaal op één plek. |
+| 4 | de bel (op web stap 9, vlak voor Instellingen) | Meldingen | Bij de bel zie je nieuws over je bewijs, sollicitaties en berichten. Het cijfer toont wat je nog niet las. |
+| 5 | Ayla | Ayla | Ayla is je assistent. Stel je vraag in je eigen woorden; met de paperclip voeg je een bestand toe. |
+| 6 | chats en nieuw gesprek naast het menu (alleen iOS) | Gesprekken | Open je eerdere gesprekken met Ayla, of begin met het potlood een nieuw gesprek. |
+| 7 | Kluis | Kluis | Bewaar diploma’s, certificaten en werkervaring. Met de plus voeg je iets toe; Ayla vult het in, jij controleert het. |
+| 8 | Vacatures | Vacatures | Ayla zoekt vacatures die bij je passen. Bewaar wat je aanspreekt en volg je sollicitaties op één plek. |
+| 9 | Plan | Plan | Maak van een doel kleine, haalbare stappen en vink af wat klaar is. Ayla kan stappen voorstellen. |
+| 10 | Berichten | Berichten | Koppel je iCloud-mail en mail met werkgevers vanuit PAVE. Antwoorden komen hier binnen. |
+| 11 | Profiel | Profiel | Jij bepaalt wat je deelt en met wie. Je ziet wie je gegevens bekeek en stopt met delen wanneer je wilt. |
+| 12 | je profiel (Instellingen zit in dat menu); op een breed webscherm het tandwiel | Instellingen | Je vindt ze via je profiel onderin het menu. Pas er je kleur, taal en meldingen aan, of start deze uitleg opnieuw. Breed webscherm: Met het tandwiel onderin het menu pas je je kleur, taal en meldingen aan, of start je deze uitleg opnieuw. |
+| 13 | – | Beginnen met Ayla | Kies een voorbeeldvraag om te beginnen, of stel zelf een vraag. |
 
-Web en iOS tonen dezelfde veertien stappen in dezelfde volgorde. De vier chatonderwerpen staan alleen in deze basisrondleiding; de Ayla-tab krijgt geen aparte pagina-uitleg, ook na Uitleg opnieuw bekijken. Stap 4 benoemt de paperclip voor bestanden; op iOS opent deze ook het menu voor bewijs en plannen. Stap 5 heet De snelkoppelingen: deze knoppen zijn niet te personaliseren. Bij stap 6 lichten op iOS de menuknop en de chatknop allebei op; op web het PAVE-logo.
-
-De tekst in de rondleidingsvensters gebruikt de grootte Groot uit de instellingen. Op web is de uitleg minimaal 18 px; grotere browservoorkeuren blijven gelden. Op iOS gebruikt de rondleiding dezelfde Dynamic Type-verschuiving als Groot, zonder de bestaande vergroting dubbel toe te passen.
-
-Voorbeeldvragen bij de laatste stap:
-
-- Help me ontdekken welke opleiding of welk werk bij me past.
-- Hoe maak ik een plan voor mijn volgende stap?
-- Wat kan ik in mijn kluis bewaren om te laten zien wat ik kan?
+Web en iOS tonen dezelfde stappen, behalve zoeken en Gesprekken (alleen iOS; op web staat zoeken in het gesprekkenpaneel, niet in het menu) en Meldingen (op web vlak voor Instellingen, zoals de bel in de zijbalk): eerst de knop die het menu opent en sluit (op web het PAVE-logo), dan het menu van boven naar beneden. Elke stap opent de pagina en laat oplichten wat hij uitlegt. Er is geen aparte uitleg per pagina. De voorbeeldvragen staan op de laatste stap in een rustige lijst met lijntjes en een pijltje. De Papiaments-vertalingen van de nieuwe teksten moeten nog door een moedertaalspreker worden nagekeken.
 
 ## Statussen van bewijs (web en iOS)
 
@@ -512,6 +504,15 @@ Web gebruikt de woorden van "Cv en motivatiebrief" en "Zelf een sollicitatie mak
 | Bewerken | Klik op een onderdeel om het aan te passen. / {onderdeel} aanpassen (naam van een blok voor de schermlezer) / Omhoog / Omlaag (volgorde van onderdelen) / Paneel sluiten / Stappen en gesprek openen |
 | Pdf | Cv als pdf / Brief als pdf / Kies in het afdrukvenster "Opslaan als pdf". |
 
+## Hoger contrast (web en iOS, Instellingen › Weergave)
+
+| Onderdeel | Tekst |
+| --- | --- |
+| Schakelaar | Hoger contrast (EN: Higher contrast, PAP: Kontraste mas haltu) |
+| Uitleg | Geen |
+
+Staat vanzelf aan als het toestel om meer contrast vraagt (iOS: Verhoog contrast; web: `prefers-contrast: more`). Zet je hem anders dan het toestel, dan geldt jouw keuze; alleen op dit apparaat of in deze browser. Met Hoger contrast is tekst minimaal 7:1 (WCAG 2.2 AAA, 1.4.6) en zijn lijnen, randen en bedieningselementen minimaal 3:1 (1.4.11), in licht en donker en met elke themakleur. Op iOS staan de kleuren in de asset catalog (variant Hoog contrast), op web in `main.css` (`data-contrast="high"`).
+
 ## Animaties uitzetten (web en iOS, Instellingen › Weergave)
 
 | Onderdeel | Tekst |
@@ -873,49 +874,6 @@ De pagina Vacatures (`/vacatures`, in het menu onder Kluis) en de vacatures in d
 | Gedeelde pagina, downloaden zonder cv of brief | Je mag de bestanden downloaden. |
 | Mijn sollicitatie, tijdlijn | Gedeeld met {naam} / {naam of Iemand} heeft je sollicitatie bekeken / {naam of Iemand} heeft je cv of brief gedownload / Delen met {naam} gestopt (zoals iOS) |
 | /beurs, /werkgever, /inbox | Even laden… / Nog geen werkgevers — Er staan nog geen werkgevers op de beurs. / Niet gevonden — Deze werkgever staat niet op de beurs. / Geen toegang — Deze werkgeverssleutel klopt niet. (ook zonder sleutel in de link) |
-
-## Verdiepende pagina-uitleg (web en iOS)
-
-Ayla toont deze uitleg bij het eerste bezoek via het navigatiemenu aan Kluis, Vacatures, Plan, Berichten, Profiel, Instellingen of Meldingen. De Ayla-tab heeft geen aparte pagina-uitleg. Stappen bij ontbrekende knoppen worden overgeslagen.
-
-| Pagina · stap | Titel | Uitleg |
-| --- | --- | --- |
-| /kluis · 1 | Je Kluis | De Kluis is je eigen plek voor bewijs: diploma’s, certificaten, projecten en werkervaring. Open een bewijsstuk om het te bekijken. |
-| /kluis · 2 | Mappen | Met mappen houd je overzicht. Open een map om alleen dat bewijs te zien. Een bewijsstuk verplaats je naar een andere map. |
-| /kluis · 3 | Bewijs toevoegen | Tik op Toevoegen voor een nieuw bewijsstuk. Ayla kan de gegevens voor je invullen. Kies Map aanmaken voor een nieuwe map. |
-| /kluis · 4 | Terugvinden | Filter op Status en Bron, kies de volgorde, zoek met het vergrootglas of wissel tussen tegels en lijst. |
-| /vacatures · 1 | Vacatures | Hier staan gevonden vacatures, je bewaarde vacatures en je sollicitaties. Ayla helpt je zoeken. |
-| /vacatures · 2 | Drie lijsten | Wissel tussen Gevonden, Bewaard en Sollicitaties. |
-| /vacatures · 3 | Zoeken met Ayla | Vertel Ayla welk werk je zoekt. De resultaten komen bij Gevonden. |
-| /vacatures · 4 | Open een vacature | Bekijk de functie, bewaar hem of begin met solliciteren. |
-| /plan · 1 | Je Plan | Een plan is een doel met stappen, zoals solliciteren of een opleiding starten. |
-| /plan · 2 | Nieuw plan | Geef je doel een naam. Voeg zelf stappen toe of vraag Ayla om voorstellen. |
-| /plan · 3 | Je plannen | Open een plan en vink stappen af. Afgeronde plannen staan onder Voltooid. |
-| /plan · 4 | Hulp van Ayla | Loop je vast? Vraag Ayla om je doel kleiner te maken of een stap voor te stellen. |
-| /berichten · 1 | Je berichten | Hier staan je e-mailgesprekken met werkgevers bij elkaar. |
-| /berichten · 2 | E-mail koppelen | Koppel eerst je e-mailaccount om te kunnen lezen en sturen. |
-| /berichten · 3 | Nieuw bericht | Tik op de plus om een e-mail te schrijven. |
-| /berichten · 4 | Zoeken | Zoek in je gesprekken. Zet belangrijke gesprekken vast. |
-| /berichten · 5 | Meer | Hier markeer je alles als gelezen, vind je verwijderde berichten en beheer je je account. |
-| /profiel · 1 | Je Profiel | Jij kiest wat je met wie deelt, bijvoorbeeld met een werkgever. |
-| /profiel · 2 | Delen | Tik op delen om te kiezen wat je meestuurt en met wie. |
-| /profiel · 3 | Selectie bewaren | Bewaar een selectie voor een ontvanger, zodat je niet steeds opnieuw kiest. |
-| /profiel · 4 | Wat je deelt | Zie wat nog toegankelijk is en wie je gegevens heeft bekeken. |
-| /instellingen · 1 | Instellingen | Hier maak je PAVE passend voor jou. |
-| /instellingen · 2 | Je account | Pas je naam of foto aan, of log uit. |
-| /instellingen · 3 | Voorkeuren | Kies kleur, weergave, taal en meldingen. Hier start je de uitleg opnieuw. |
-| /instellingen · 4 | Ayla en privacy | Bekijk wat Ayla onthoudt en hoe lang je chats bewaard blijven. |
-| /meldingen · 1 | Je meldingen | Hier zie je wat er nieuw is over gesprekken, werk en bewijs. |
-| /meldingen · 2 | Filteren | Zoek, of kies Alles, Werk of Bewijs. |
-| /meldingen · 3 | Open een melding | Tik op een melding om te lezen wat er is gebeurd of om te reageren. |
-| /meldingen · 4 | Meer | Markeer alles als gelezen of vind verwijderde meldingen terug. |
-
-| Knop of melding |
-| --- |
-| Klaar |
-| Ook de uitleg bij elke pagina wordt opnieuw beschikbaar. |
-| De uitleg bij deze pagina kon niet worden geladen. Probeer het opnieuw. |
-| Je browser kon niet onthouden welke pagina-uitleg je al hebt gezien. Probeer het opnieuw. |
 
 ## Minder tekst (iOS)
 

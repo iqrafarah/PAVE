@@ -1,6 +1,261 @@
 {
   "sourceLanguage" : "nl",
   "strings" : {
+    "Hoger contrast" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Higher contrast"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontraste mas haltu"
+          }
+        }
+      }
+    },
+    "Open je eerdere gesprekken met Ayla, of begin met het potlood een nieuw gesprek." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open your earlier conversations with Ayla, or start a new one with the pencil."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habri bo kombersashonnan anterior ku Ayla, of kuminsá un kombersashon nobo ku e lapis."
+          }
+        }
+      }
+    },
+    "Ayla laat je in een paar korte stappen zien waar je alles vindt in PAVE." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In a few short steps, Ayla shows you where to find everything in PAVE."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den algun paso kortiku Ayla ta mustrabo unda bo ta haña tur kos den PAVE."
+          }
+        }
+      }
+    },
+    "Vind je gesprekken, bewijs, documenten en afbeeldingen snel terug, allemaal op één plek." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quickly find your chats, evidence, documents and images again, all in one place."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haña bo kombersashonnan, prueba, dokumentonan i imagennan lihé bèk, tur na un solo lugá."
+          }
+        }
+      }
+    },
+    "Je eigen plek voor wat je kunt, voor werk en voor je volgende stap. Jij bepaalt wie wat ziet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own place for what you can do, for work and for your next step. You decide who sees what."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo propio lugá pa loke bo sa hasi, pa trabou i pa bo siguiente paso. Abo ta disidí ken ta mira kiko."
+          }
+        }
+      }
+    },
+    "Ayla is je assistent. Stel je vraag in je eigen woorden; met de paperclip voeg je een bestand toe." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayla is your assistant. Ask your question in your own words; use the paperclip to add a file."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayla ta bo asistente. Hasi bo pregunta na bo propio palabranan; ku e klep bo ta añadí un dokumento."
+          }
+        }
+      }
+    },
+    "Bewaar diploma’s, certificaten en werkervaring. Met de plus voeg je iets toe; Ayla vult het in, jij controleert het." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep diplomas, certificates and work experience. Use the plus to add something; Ayla fills it in, you check it."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warda diploma, sertifikado i eksperensia di trabou. Ku e plus bo ta añadí algu; Ayla ta yen'é, abo ta kontrol'é."
+          }
+        }
+      }
+    },
+    "Het menu" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The menu"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E menu"
+          }
+        }
+      }
+    },
+    "Met deze knop open en sluit je het menu. Daarin vind je alle onderdelen van PAVE, die we nu langslopen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This button opens and closes the menu. It holds every part of PAVE, which we will go through now."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ku e boton akí bo ta habri i sera e menu. Einan bo ta haña tur parti di PAVE, ku nos ta pasa nan awor."
+          }
+        }
+      }
+    },
+    "Je vindt ze via je profiel onderin het menu. Pas er je kleur, taal en meldingen aan, of start deze uitleg opnieuw." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You find them through your profile at the bottom of the menu. Change your colour, language and notifications there, or restart this tour."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo ta haña nan via bo perfil abou den e menu. Kambia bo koló, idioma i notifikashon einan, of kuminsá e splikashon akí di nobo."
+          }
+        }
+      }
+    },
+    "Ayla zoekt vacatures die bij je passen. Bewaar wat je aanspreekt en volg je sollicitaties op één plek." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayla finds vacancies that suit you. Save what appeals to you and follow your applications in one place."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayla ta buska vakaturanan ku ta pas bo. Warda loke ta interesá bo i sigui bo solisitutnan na un solo lugá."
+          }
+        }
+      }
+    },
+    "Koppel je iCloud-mail en mail met werkgevers vanuit PAVE. Antwoorden komen hier binnen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link your iCloud Mail and email employers from PAVE. Replies arrive here."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konektá bo iCloud-mail i manda e-mail ku dunadónan di trabou for di PAVE. Kontestanan ta drenta akinan."
+          }
+        }
+      }
+    },
+    "Maak van een doel kleine, haalbare stappen en vink af wat klaar is. Ayla kan stappen voorstellen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn a goal into small, achievable steps and tick off what's done. Ayla can suggest steps."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kambia un meta den pasonan chikí ku bo por logra i marka loke ta kla. Ayla por proponé pasonan."
+          }
+        }
+      }
+    },
+    "Jij bepaalt wat je deelt en met wie. Je ziet wie je gegevens bekeek en stopt met delen wanneer je wilt." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You decide what you share and with whom. You see who viewed your details and stop sharing whenever you like."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abo ta disidí kiko bo ta kompartí i ku ken. Bo ta mira ken a wak bo datonan i bo ta stop di kompartí ora ku bo ke."
+          }
+        }
+      }
+    },
+    "Bij de bel zie je nieuws over je bewijs, sollicitaties en berichten. Het cijfer toont wat je nog niet las." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The bell shows news about your evidence, applications and messages. The number shows what you haven't read yet."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na e klòk bo ta mira notisia tokante bo pruebanan, solisitutnan i mensahenan. E number ta mustra loke bo no a lesa ainda."
+          }
+        }
+      }
+    },
     "%@ items staan nu in %@." : {
       "extractionState" : "manual",
       "localizations" : {

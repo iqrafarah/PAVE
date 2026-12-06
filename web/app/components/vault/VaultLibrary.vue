@@ -392,9 +392,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateShelfFade));
 
 <template>
   <div
-    data-page-tour="vault"
-    :data-page-tour-ready="state.status === 'ready'"
-    class="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden px-4 pb-[max(10rem,var(--ayla-float-height,10rem))] sm:px-13.25"
+    class="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable_both-edges] overflow-x-hidden px-4 pb-[max(10rem,var(--ayla-float-height,10rem))] sm:px-13.25"
   >
     <!-- The page title scrolls away with the vault (it has the same side padding as this scroller). -->
     <div class="-mx-4 shrink-0 sm:-mx-13.25">
@@ -438,7 +436,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateShelfFade));
           class="sticky top-0 z-5 -mx-2 mt-4 flex flex-col bg-canvas px-2 pb-3 pt-4 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-4 after:bg-linear-to-b after:from-canvas after:to-transparent"
         >
         <!-- Folders: standard ones first, then your own. Drag the row (or scroll it) to see the rest. -->
-        <section data-page-onboarding="vault-folders" class="flex flex-col gap-1" :aria-label="VAULT_FOLDERS">
+        <section class="flex flex-col gap-1" :aria-label="VAULT_FOLDERS">
           <div v-if="shelves.length" class="mb-1 flex items-center justify-between">
             <h3 class="text-sm font-semibold text-heading">{{ VAULT_FOLDERS }}</h3>
             <button

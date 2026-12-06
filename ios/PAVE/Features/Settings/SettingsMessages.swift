@@ -37,6 +37,7 @@ enum SettingsMessages {
         case .readable: "Leesbaar"
         }
     }
+    static let highContrast = "Hoger contrast"
     static let animationsOff = "Animaties uitzetten"
     static let onThisDeviceOnly = "Je keuzes gelden nu alleen op dit toestel. Zodra PAVE er klaar voor is, gelden ze voor je hele account."
     static let notSetUp = "Je naam en foto aanpassen kan nog niet. Zodra PAVE er klaar voor is, kan het hier."

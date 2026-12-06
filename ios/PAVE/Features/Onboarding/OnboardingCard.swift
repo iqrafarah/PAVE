@@ -1,89 +1,142 @@
 import PAVECore
 import SwiftUI
 
+/// One step of the introduction, the same card as on the web (AylaOnboardingCard): dashes for how far you are, a short
+/// title in Sora, one or two sentences and two flat buttons side by side. Overslaan is at the top; the last step offers
+/// example questions.
 struct OnboardingCard: View {
     let step: Int
-    let titles: [String]
-    let descriptions: [String]
-    var questions: [String] = []
-    var finishLabel = OnboardingMessages.finish
     let onPrevious: () -> Void
     let onNext: () -> Void
     let onSkip: () -> Void
-    let onChoose: (String) -> Void
+    /// Finishes the tour with an example question, or nil to start with an empty chat.
+    let onFinish: (String?) -> Void
 
     @AccessibilityFocusState private var titleIsFocused: Bool
 
+    private var count: Int { OnboardingMessages.titles.count }
+    private var isLast: Bool { step == count - 1 }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                Text("\(step + 1)/\(titles.count)")
-                    .textStyle(.caption)
-                    .foregroundStyle(Color.inkMuted)
-                Spacer(minLength: 16)
-                Button(OnboardingMessages.skip, action: onSkip)
-                    .textStyle(.link)
-                    .foregroundStyle(Color.paveAccent)
-                    .frame(minHeight: 44)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 20) {
+                // Progress as dashes sharing the width: the steps done and this one in the theme colour, the rest grey.
+                HStack(spacing: 4) {
+                    ForEach(0..<count, id: \.self) { index in
+                        Capsule()
+                            .fill(index <= step ? Color.paveAccentFill : OnboardingButton.quiet)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 4)
+                    }
+                }
+                .accessibilityElement()
+                .accessibilityLabel(OnboardingMessages.stepLabel(step))
+                // On the last step every choice finishes the tour, so there is nothing left to skip.
+                if !isLast {
+                    Button(OnboardingMessages.skip, action: onSkip)
+                        .textStyle(.link)
+                        .foregroundStyle(Color.paveAccent)
+                }
             }
-            Text(titles[step])
-                .textStyle(.title)
+            .frame(minHeight: 44)
+            Text(OnboardingMessages.titles[step])
+                .textStyle(.emptyTitle)
                 .foregroundStyle(Color.ink)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused($titleIsFocused)
-            Text(descriptions[step])
-                .textStyle(.lead)
+            Text(OnboardingMessages.descriptions[step])
+                .textStyle(.bodyMedium)
                 .foregroundStyle(Color.inkMuted)
-            if step == titles.count - 1 {
-                ForEach(questions, id: \.self) { question in
-                    Button { onChoose(question) } label: {
-                        Text(question)
-                            .textStyle(.bodyMedium)
-                            .foregroundStyle(Color.paveAccent)
-                            .multilineTextAlignment(.leading)
-                            .padding(14)
-                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                            .background(Color.paveSurfaceTint, in: .rect(cornerRadius: 8))
+                .fixedSize(horizontal: false, vertical: true)
+            if isLast {
+                // One quiet list, like a list in the settings: the questions are choices, not buttons that compete
+                // with Naar Ayla.
+                VStack(spacing: 0) {
+                    ForEach(Array(OnboardingMessages.starterQuestions.enumerated()), id: \.element) { index, question in
+                        if index > 0 { Divider().overlay(Color.cardBorder) }
+                        Button { onFinish(question) } label: {
+                            HStack(spacing: 12) {
+                                Text(question)
+                                    .textStyle(.bodyMedium)
+                                    .foregroundStyle(Color.ink)
+                                    .multilineTextAlignment(.leading)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                Image(.iconChevronRightSolid)
+                                    .renderingMode(.template)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .paveIconFrame(14)
+                                    .foregroundStyle(Color.inkMuted)
+                                    .accessibilityHidden(true)
+                            }
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 12)
+                            .frame(minHeight: 52)
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.pave)
                     }
-                    .buttonStyle(.pave)
                 }
+                .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(Color.cardBorder))
+                .padding(.top, 12)
             }
-            HStack(spacing: 16) {
-                if step > 0 {
-                    Button(OnboardingMessages.previous, action: onPrevious)
-                        .textStyle(.link)
-                        .foregroundStyle(Color.paveAccent)
-                        .frame(minHeight: 44)
-                }
-                Spacer(minLength: 0)
-                nextButton
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { buttons }
+                VStack(spacing: 10) { buttons }
             }
             .padding(.top, 16)
         }
         .padding(24)
+        .padding(.top, -8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.panel, in: .rect(cornerRadius: 12))
-        .onChange(of: titles[step], initial: true) { titleIsFocused = true }
+        .background(Color.panel, in: .rect(cornerRadius: 16))
+        .onChange(of: step, initial: true) { titleIsFocused = true }
     }
 
-    private var nextButton: some View {
-        Button(action: onNext) {
-            Text(step == titles.count - 1 ? finishLabel : OnboardingMessages.next)
-                .textStyle(.button)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(Color.white)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 12)
-                .frame(minHeight: 44)
-                .background(Color.paveAccentFill, in: .rect(cornerRadius: 8))
+    @ViewBuilder private var buttons: some View {
+        if step > 0 {
+            OnboardingButton(title: OnboardingMessages.previous, isMain: false, action: onPrevious)
+        }
+        if isLast {
+            OnboardingButton(title: OnboardingMessages.finish, isMain: true) { onFinish(nil) }
+        } else {
+            OnboardingButton(title: OnboardingMessages.next, isMain: true, action: onNext)
+        }
+    }
+}
+
+/// The flat buttons of the web card (LayoutConfirmSheet): grey for Vorige, the accent for the way forward, slightly
+/// rounded corners, sharing the width. 44 points high, the touch size of iOS.
+private struct OnboardingButton: View {
+    static let quiet = Color(uiColor: .dynamic(light: UIColor(hex: 0xE9E9E9), dark: UIColor(hex: 0x2A2A2A)))
+
+    let title: String
+    let isMain: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            PaveHaptics.tap(.light)
+            action()
+        } label: {
+            Text(title)
+                .textStyle(.link)
+                .lineLimit(1)
+                .foregroundStyle(isMain ? Color.white : Color.ink)
+                .padding(.horizontal, 16)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(isMain ? Color.paveAccentFill : Self.quiet, in: .rect(cornerRadius: 7))
+                .contentShape(.rect(cornerRadius: 7))
         }
         .buttonStyle(.pave)
     }
 }
 
 #Preview {
-    OnboardingCard(step: 13, titles: OnboardingMessages.titles, descriptions: OnboardingMessages.descriptions,
-                   questions: OnboardingMessages.starterQuestions, onPrevious: {}, onNext: {}, onSkip: {}, onChoose: { _ in })
-        .padding()
-        .background(Color.backdrop)
+    VStack {
+        OnboardingCard(step: 4, onPrevious: {}, onNext: {}, onSkip: {}, onFinish: { _ in })
+        OnboardingCard(step: 10, onPrevious: {}, onNext: {}, onSkip: {}, onFinish: { _ in })
+    }
+    .padding()
+    .background(Color.backdrop)
 }

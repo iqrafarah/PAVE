@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import type { PaveAssetIconName } from '~/utils/icons/paveAssetIcons';
 import type { MainPlace } from '~/utils/layout/mainMenu';
+import { useAylaOnboarding } from '~/composables/ayla/useAylaOnboarding';
 // The menu on small screens (iOS MainMenuDrawer with MainSidebar style .drawer): a panel against the left edge over
 // the dimmed screen. PAVE and the bell at the top, the places, and at the bottom "Nieuw gesprek" and your account.
 // Opened only with the PAVE logo at the top of a screen. Escape, a click next to it or a place closes it.
 const route = useRoute();
-const pageOnboarding = useAylaPageOnboarding();
 const unreadCount = useBellCount();
 const { unreadCount: unreadMessages } = useEmail();
 // "Meldingen, 3 ongelezen" for a screen reader; the badge itself is hidden from it.
@@ -78,8 +78,10 @@ watch(isMenuOpen, async (isOpen) => {
   await nextTick();
   getFocusable()[0]?.focus();
 });
-// Going to another place closes the menu.
-watch(() => route.fullPath, closeMenu);
+// Going to another place closes the menu, but not during the tour: on a phone it keeps the menu open over each page,
+// and the route here updates only after the new page has loaded, which would close it again right away.
+const onboarding = useAylaOnboarding();
+watch(() => route.fullPath, () => { if (!onboarding.isTourActive.value) closeMenu(); });
 </script>
 
 <template>
@@ -95,7 +97,6 @@ watch(() => route.fullPath, closeMenu);
     <nav
       ref="panel"
       :aria-label="MENU_LABEL"
-      @click.capture="pageOnboarding.requestFromNavigation"
       role="dialog"
       aria-modal="true"
       class="fixed inset-y-0 left-0 z-50 flex w-75 max-w-full flex-col border-r border-rail-line bg-surface px-4 pb-4 pt-1.5 shadow-xl"
@@ -178,6 +179,7 @@ watch(() => route.fullPath, closeMenu);
           <PaveAssetIcon name="IconCompose" class="size-5" />
           {{ MENU_NEW_CONVERSATION }}
         </button>
+        <!-- Instellingen is in this menu: the tour lights it up, since people often do not find it there. -->
         <div data-onboarding="settings"><LayoutAccountMenu align="end" /></div>
       </div>
     </nav>

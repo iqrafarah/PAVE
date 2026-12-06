@@ -52,7 +52,6 @@ struct VacanciesScreen: View {
                     )
                     if tab == .found, latest.vacancies.isEmpty, model.isAvailable {
                         PavePrimaryButton(title: AylaMessages.vacancySearchWithAyla) { onRequest(.search) }
-                            .onboardingElement("vacancies-search")
                             .frame(maxWidth: 420)
                             .frame(maxWidth: .infinity)
                     }
@@ -63,11 +62,9 @@ struct VacanciesScreen: View {
                 .frame(maxWidth: 1080, alignment: .leading)
                 .frame(maxWidth: .infinity)
             }
-            .scrollsToOnboardingTarget()
             .scrollIndicators(.hidden)
             .background(Color.canvas.ignoresSafeArea())
             .mainScreenToolbar(MainDestination.vacancies.title, onShowMenu: onShowMenu)
-            .pageOnboardingReady(.vacancies, available: tab == .found && latest.vacancies.isEmpty && model.isAvailable ? ["vacancies-search"] : [])
             // Knopmodus: the tab changes as you swipe; swipe through its vacancies and press to open one; a press
             // without a choice lets Ayla search.
             .cameraControlMenus("vacancies", menus: cameraMenus, press: model.isAvailable ? { onRequest(.search) } : nil, pressTitle: "zoeken met Ayla")

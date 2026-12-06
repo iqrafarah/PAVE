@@ -224,7 +224,6 @@ struct VaultScreen: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .ready:
             VaultLibraryPage(folderID: nil, actions: actions)
-                .pageOnboardingReady(.vault)
         }
     }
 

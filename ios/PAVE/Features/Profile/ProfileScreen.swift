@@ -34,9 +34,7 @@ struct ProfileScreen: View {
                 PaveColumns(minColumnWidth: 330, spacing: 22) {
                     VStack(alignment: .leading, spacing: 22) {
                         ShareProfileCard { share(.profile) }
-                            .onboardingElement("profile-card")
                         VStack(alignment: .leading, spacing: 22) { content }
-                            .onboardingElement("profile-sharing")
                     }
                     VStack(alignment: .leading, spacing: 22) {
                         making
@@ -48,7 +46,6 @@ struct ProfileScreen: View {
                 .frame(maxWidth: 1080)
                 .frame(maxWidth: .infinity)
             }
-            .scrollsToOnboardingTarget()
             .scrollIndicators(.hidden)
             .background(Color.canvas.ignoresSafeArea())
             .refreshable {
@@ -56,7 +53,6 @@ struct ProfileScreen: View {
                 await model.load()
             }
             .mainScreenToolbar(SharingMessages.title, onShowMenu: onShowMenu)
-            .pageOnboardingReady(.profile, when: model.state == .ready, available: ["profile-selections"])
             // Knopmodus: what you can do here, and the shares that are live; a press shares your profile.
             .cameraControlMenus("profile", menus: cameraMenus, press: { share(.profile) }, pressTitle: "profiel delen")
             .navigationDestination(item: $opened) { id in ShareDetailView(model: model, shareID: id) }
@@ -171,7 +167,6 @@ struct ProfileScreen: View {
     @ViewBuilder
     private var making: some View {
         sharingList(model.profiles ?? [])
-            .onboardingElement("profile-selections")
         SharePanel(title: SharingMessages.more) {
             NavigationLink { FairDayView(model: model) } label: {
                 ShareLinkRow.label(icon: .iconQrcode, title: SharingMessages.fairDay, detail: nil)

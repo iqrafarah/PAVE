@@ -44,7 +44,6 @@ struct MessagesScreen: View {
                     }
                     if email.hasAccounts {
                         PaveSearchField(text: $searchText, prompt: "Zoek in berichten")
-                            .onboardingElement("messages-search")
                     }
                 }
                 .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
@@ -77,7 +76,6 @@ struct MessagesScreen: View {
                         // Clear of the rounded bottom corner of the screen (it sat in it on iPhone Duo), not just
                         // the home indicator.
                         newMessageButton
-                            .onboardingElement("messages-compose")
                             .padding(.trailing, 24)
                             .padding(.bottom, undoThreadID == nil ? 16 : 0)
                     }
@@ -98,7 +96,7 @@ struct MessagesScreen: View {
             .overlay {
                 // Outer display of iPhone Duo: in the bar along the side, under the menu buttons.
                 if email.hasAccounts, toolbarIsBeside, !hidesScreenButtons {
-                    sideNewMessageButton.onboardingElement("messages-compose")
+                    sideNewMessageButton
                 }
             }
             .animation(.snappy, value: undoThreadID)
@@ -110,11 +108,9 @@ struct MessagesScreen: View {
             }
             .background(Color.canvas.ignoresSafeArea())
             .mainScreenToolbar(MainDestination.messages.title, onShowMenu: onShowMenu)
-            .pageOnboardingReady(.messages, when: !email.isRefreshing && email.problem == nil,
-                                 available: email.hasAccounts ? ["messages-compose", "messages-search", "messages-more"] : ["messages-connect"])
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    moreMenu.onboardingElement("messages-more", when: email.hasAccounts)
+                    moreMenu
                 }
             }
             .navigationDestination(isPresented: Binding(
@@ -155,7 +151,6 @@ struct MessagesScreen: View {
                     message: "Koppel iCloud Mail en beantwoord e-mails als een chat."
                 )
                 PavePrimaryButton(title: "Koppel iCloud Mail") { showsAccounts = true }
-                    .onboardingElement("messages-connect")
                     .frame(maxWidth: 320)
             }
             .padding(.top, 30)
@@ -179,9 +174,32 @@ struct MessagesScreen: View {
             .frame(maxWidth: .infinity)
             .notificationListRow()
         } else {
-            Section {
-                ForEach(conversations) { row($0) }
+            // As in Meldingen and on the web: Vandaag, Deze week and Eerder, each a small title above its own panel.
+            ForEach(conversationSections, id: \.title) { section in
+                Section {
+                    ForEach(section.items) { row($0) }
+                } header: {
+                    Text(section.title)
+                        .textStyle(.caption)
+                        .foregroundStyle(Color.inkMuted)
+                        .textCase(nil)
+                        .accessibilityAddTraits(.isHeader)
+                }
             }
+        }
+    }
+
+    private var conversationSections: [(title: String, items: [PaveNotification])] {
+        let calendar = Calendar.current
+        let groups = Dictionary(grouping: conversations) { item -> String in
+            if calendar.isDateInToday(item.date) { return "Vandaag" }
+            if let week = calendar.date(byAdding: .day, value: -6, to: calendar.startOfDay(for: .now)), item.date >= week {
+                return "Deze week"
+            }
+            return "Eerder"
+        }
+        return ["Vandaag", "Deze week", "Eerder"].compactMap { title in
+            groups[title].map { (title: title, items: $0) }
         }
     }
 

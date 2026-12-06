@@ -113,7 +113,6 @@ struct VaultLibraryPage: View {
                     // A filled accent circle of its own, not plain glass like search: adding is what you come here for.
                     ToolbarItem(placement: .topBarTrailing) {
                         addButton
-                            .onboardingElement("vault-add")
                     }
                     .sharedBackgroundVisibility(.hidden)
                 }
@@ -215,7 +214,6 @@ struct VaultLibraryPage: View {
                 .frame(maxWidth: .infinity)
             }
             .scrollDismissesKeyboard(.immediately)
-            .scrollsToOnboardingTarget()
             .refreshable { await model.load() }
         } else {
             VStack(spacing: 0) {
@@ -263,10 +261,8 @@ struct VaultLibraryPage: View {
                 }
             } else {
                 shelves
-                    .onboardingElement("vault-folders")
             }
             VaultFilterBar(filter: $filter, isGrid: $isGrid)
-                .onboardingElement("vault-filters")
         }
         .animation(.snappy(duration: 0.25), value: drag)
     }

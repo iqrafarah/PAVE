@@ -79,7 +79,7 @@ const addButton =
 
 <template>
   <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-    <div data-page-onboarding="vault-filters" class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+    <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
       <button type="button" :aria-pressed="!narrowsDown(filter)" :class="narrowsDown(filter) ? allOff : allOn" @click="clearFilters">
         {{ VAULT_FILTER_ALL }}
       </button>
@@ -143,7 +143,6 @@ const addButton =
       <VaultMenu
         v-if="props.folderName && props.hasExisting"
         :label="VAULT_ADD_TO_FOLDER_LABEL(props.folderName)"
-        data-page-onboarding="vault-add"
         :options="FOLDER_ADD_OPTIONS"
         align="right"
         :toggle-class="addButton"
@@ -157,7 +156,6 @@ const addButton =
       <button
         v-else-if="props.folderName"
         type="button"
-        data-page-onboarding="vault-add"
         :aria-label="VAULT_ADD_TO_FOLDER_LABEL(props.folderName)"
         :class="addButton"
         @click="emit('add')"
@@ -168,7 +166,6 @@ const addButton =
       <VaultMenu
         v-else
         :label="VAULT_ADD_BUTTON"
-        data-page-onboarding="vault-add"
         :options="ADD_OPTIONS"
         align="right"
         :toggle-class="addButton"
