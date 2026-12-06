@@ -204,10 +204,14 @@ final class WatchAylaModel {
 
     private func ask(_ text: String, ayla: any AylaService) async {
         question = text
+        await answer(AylaRequest(conversationId: conversationID, text: text, device: .watch, input: .voice, app: sessions.aylaContext?.aylaApp), ayla: ayla)
+    }
+
+    private func answer(_ request: AylaRequest, ayla: any AylaService) async {
         handoff = nil
         phase = .thinking
         do {
-            let reply = try await ayla.send(AylaRequest(conversationId: conversationID, text: text, device: .watch, input: .voice, app: sessions.aylaContext?.aylaApp))
+            let reply = try await ayla.send(request)
             guard !Task.isCancelled else { return }
             conversationID = reply.conversationId
             self.reply = reply
@@ -272,6 +276,11 @@ final class WatchAylaModel {
         }
         handoff.state = .sending
         self.handoff = handoff
+        // Reading evidence aloud: the iPhone reads the files, and Ayla says what was asked from them.
+        if let reading = handoff.actions.first(where: { $0.kind == "readEvidence" }) {
+            Task { await readAloud(reading) }
+            return
+        }
         // Keeping a vacancy happens here, with your own session; the rest is done by the iPhone.
         let here = handoff.actions.filter { $0.kind == "saveVacancy" }
         let onPhone = handoff.actions.filter { $0.kind != "saveVacancy" }
@@ -292,6 +301,27 @@ final class WatchAylaModel {
                 WKInterfaceDevice.current().play(.retry)
             }
         }
+    }
+
+    /// After Ja to reading aloud: the files of that evidence, read on the iPhone, go to Ayla once, and she answers from them.
+    private func readAloud(_ action: AylaAppAction) async {
+        guard let ayla = services?.ayla else { return }
+        guard let read = await sessions.read(action.target ?? "") else {
+            handoff?.state = .done(WatchMessages.readNeedsPhone)
+            WKInterfaceDevice.current().play(.retry)
+            return
+        }
+        if let problem = read.problem {
+            handoff?.state = .done(problem)
+            WKInterfaceDevice.current().play(.failure)
+            return
+        }
+        let request = AylaRequest(
+            conversationId: conversationID, text: WatchMessages.followUp, device: .watch, input: .voice,
+            attachments: read.files, app: sessions.aylaContext?.aylaApp, results: [AylaRequest.ActionResult("readEvidence", ok: true)]
+        )
+        stopSpeaking()
+        await answer(request, ayla: ayla)
     }
 
     /// A vacancy Ayla showed, by its place ("1", "last"), kept in your account; what came of it, in a few words.

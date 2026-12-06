@@ -11,6 +11,8 @@ enum WatchEventBridge {
     static var onAnswer: ((String, Bool) async -> Bool)?
     /// Carries out actions Ayla proposed on the Watch and you said Ja to; returns what to tell the Watch.
     static var onActions: (([AylaAppAction]) async -> String)?
+    /// Reads the files of one piece of evidence for the Watch, after Ja there that it may be read aloud.
+    static var onRead: ((String) async -> WatchReadEvidence)?
 
     private static var lastPlan: WatchEvent?
     private static var lastContext: WatchEvent?
@@ -46,6 +48,9 @@ enum WatchEventBridge {
             guard let onActions else { return ["ok": false, "said": "Open PAVE op je iPhone en probeer het opnieuw."] }
             let said = await onActions(actions)
             return ["ok": true, "said": said]
+        case .readEvidence(let title):
+            let read = await onRead?(title) ?? WatchReadEvidence(problem: "Open PAVE op je iPhone en probeer het opnieuw.")
+            return ["ok": read.problem == nil, WatchReadEvidence.key: (try? JSONEncoder().encode(read)) ?? Data()]
         }
     }
 }

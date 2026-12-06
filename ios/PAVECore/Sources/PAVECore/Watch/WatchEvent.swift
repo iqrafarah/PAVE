@@ -46,6 +46,9 @@ public enum WatchEvent: Codable, Equatable, Sendable {
 public enum WatchRequest: Codable, Equatable, Sendable {
     case answerInvitation(id: String, accepted: Bool)
     case actions([AylaAppAction])
+    /// Read the files of one piece of evidence on the iPhone, after Ja on the wrist that it may be read aloud. Only
+    /// evidence Ayla may see; the text goes to Ayla once and is not kept.
+    case readEvidence(title: String)
 
     public static let key = "watchRequest"
 
@@ -59,3 +62,17 @@ public enum WatchRequest: Codable, Equatable, Sendable {
         return try? JSONDecoder().decode(WatchRequest.self, from: data)
     }
 }
+
+/// What the iPhone answers to `readEvidence`: the text of the files, or why it could not.
+public struct WatchReadEvidence: Codable, Equatable, Sendable {
+    public var files: [AylaAttachment]
+    public var problem: String?
+
+    public init(files: [AylaAttachment] = [], problem: String? = nil) {
+        self.files = files
+        self.problem = problem
+    }
+
+    public static let key = "readEvidence"
+}
+

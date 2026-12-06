@@ -874,6 +874,7 @@ extension MainView {
             return true
         }
         WatchEventBridge.onActions = { actions in await carryOutFromWatch(actions) }
+        WatchEventBridge.onRead = { title in await readForWatch(title) }
         sendPlanToWatch(plans.plans)
     }
 
@@ -996,6 +997,27 @@ extension MainView {
         return said.joined(separator: " ")
     }
 
+    /// The files of one piece of evidence, read on this iPhone for Ayla on the wrist, after Ja there that it may be read
+    /// aloud. Only evidence you let Ayla see; nothing is kept.
+    func readForWatch(_ title: String) async -> WatchReadEvidence {
+        if vault.state != .ready { await vault.load() }
+        let named = vault.items.map { AylaAppCommand.Named(id: $0.id, name: $0.title) }
+        guard let found = AylaAppAction.best(title, in: named).flatMap({ match in vault.items.first { $0.id == match.id } }) else {
+            return WatchReadEvidence(problem: AylaMessages.actionNoItem(title))
+        }
+        guard found.aylaAllowedAt != nil else { return WatchReadEvidence(problem: WatchHandoffMessages.notAllowed(found.title)) }
+        let files = Array((vault.documents(of: found) + [vault.cover(of: found)].compactMap { $0 }).prefix(4))
+        guard !files.isEmpty else { return WatchReadEvidence(problem: AylaMessages.actionNoFiles(found.title)) }
+        var read: [AylaAttachment] = []
+        for file in files {
+            guard let data = await vault.data(of: file),
+                  let attachment = try? await AttachmentReader.read(data: data, name: file.name, mimeType: file.mimeType) else { continue }
+            // Text only: a photo goes to the wrist as what was read from it, not as the picture.
+            if let textOnly = AylaAttachment(name: attachment.name, text: attachment.text) { read.append(textOnly) }
+        }
+        return read.isEmpty ? WatchReadEvidence(problem: AylaMessages.actionFilesUnreadable(found.title)) : WatchReadEvidence(files: read)
+    }
+
     /// Your QR code for the wrist, as you set it up in Profiel › Delen vanaf je Watch; Ja on the Watch is the consent.
     /// The code goes to the Watch as every share does.
     func quickShareFromWatch() async -> String {
@@ -1055,6 +1077,7 @@ enum WatchHandoffMessages {
     static let vacanciesReady = "Je vacatures van Ayla"
     static func shareReady(_ who: String) -> String { "Delen met \(who)" }
     static let confirmOnIPhone = "Kies en bevestig het op je iPhone."
+    static func notAllowed(_ title: String) -> String { "Ayla mag \(title) nog niet bekijken. Zet dat aan bij het bewijsstuk op je iPhone." }
     static let setUpWatchShare = "Stel eerst op je iPhone in wat je Watch deelt, bij Profiel."
     static let watchShareReady = "Je QR-code staat op je Watch."
     static let watchShareFailed = "Je QR-code maken lukte niet. Probeer het op je iPhone."

@@ -2181,3 +2181,10 @@ test('your QR code from the wrist is a Watch action only', () => {
   assert.deepEqual(cleanActions([{ do: 'quickShare' }], 'web'), [])
 })
 
+test('reading evidence aloud on the Watch: the action waits for Ja there, and after it she reads what was asked', () => {
+  assert.deepEqual(cleanActions([{ do: 'readEvidence', target: 'Cijferlijst propedeuse' }], 'watch'), [{ do: 'readEvidence', target: 'Cijferlijst propedeuse' }])
+  assert.match(resultsMessage([{ do: 'readEvidence', ok: true }], true, 'watch'), /Ja op hardop voorlezen/)
+  assert.doesNotMatch(resultsMessage([{ do: 'readEvidence', ok: true }], true, 'phone'), /hardop voorlezen/)
+  assert.match(buildSystemPrompt({ device: 'watch', input: 'voice' }), /readEvidence \(target: de titel van het bewijs/)
+})
+

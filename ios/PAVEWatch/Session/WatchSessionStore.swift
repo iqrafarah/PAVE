@@ -67,6 +67,15 @@ final class WatchSessionStore: NSObject, WCSessionDelegate {
         return reply?.value["said"] as? String ?? (reply?.value["ok"] as? Bool == true ? "" : nil)
     }
 
+    /// The files of one piece of evidence, read on the iPhone after your Ja here; nil when the iPhone cannot be reached.
+    func read(_ title: String) async -> WatchReadEvidence? {
+        let connection = WCSession.default
+        guard connection.activationState == .activated, connection.isReachable else { return nil }
+        guard let reply = await Self.ask(WatchRequest.readEvidence(title: title).message),
+              let data = reply.value[WatchReadEvidence.key] as? Data else { return nil }
+        return try? JSONDecoder().decode(WatchReadEvidence.self, from: data)
+    }
+
     @concurrent nonisolated private static func ask(_ message: [String: Any]) async -> Message? {
         let message = Message(value: message)
         return await withCheckedContinuation { continuation in

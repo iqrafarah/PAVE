@@ -33,6 +33,10 @@ enum WatchMessages {
     static let saveVacancyMissing = "Ik weet niet welke vacature. Bewaar hem op je iPhone."
     static let saveVacancyFailed = "Bewaren lukte niet. Probeer het op je iPhone."
     static let quickShare = "Deel je QR-code"
+    /// What the follow-up after an action says, as on the iPhone; the server knows it is not the user speaking.
+    static let followUp = "(vervolg)"
+    static let readNeedsPhone = "Hou je iPhone in de buurt om voor te lezen."
+    static func readAloudQuestion(_ title: String) -> String { "Wat in \(title) staat, lees ik hardop voor. Weet je het zeker?" }
     static let quickShareQuestion = "Je QR-code maken?"
     static let quickShareMessage = "Je deelt wat je op je iPhone instelde bij Profiel. De link stopt vanzelf."
     static let quickShareBusy = "Je iPhone maakt je QR-code…"

@@ -37,4 +37,14 @@ struct WatchEventTests {
         #expect(app.applications == ["iOS developer bij Appwerk, concept"])
         #expect(WatchEvent.plan(name: "Plan", done: 1, total: 3, current: nil).aylaApp == nil)
     }
+
+    @Test func readingEvidenceForTheWristGoesAndComesBack() throws {
+        let request = WatchRequest.readEvidence(title: "Propedeuse HBO-ICT")
+        #expect(WatchRequest.from(request.message) == request)
+        let answer = WatchReadEvidence(files: [try #require(AylaAttachment(name: "cijferlijst.pdf", text: "Programmeren 1: 8,0"))])
+        let data = try JSONEncoder().encode(answer)
+        #expect(try JSONDecoder().decode(WatchReadEvidence.self, from: data) == answer)
+        #expect(WatchReadEvidence(problem: "Niet gevonden").files.isEmpty)
+    }
 }
+
