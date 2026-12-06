@@ -21,6 +21,9 @@ struct VacancyList: View {
     var reload = 0
     let onOpen: (Vacancy) -> Void
     let onAsk: (Vacancy) -> Void
+    /// The vacancies picked to compare. While there are any, tapping a card picks it instead of opening it.
+    var compareIDs: [String] = []
+    var onToggleCompare: ((Vacancy) -> Void)?
 
     @State private var applications: [ApplicationDraft] = []
     @State private var filter = VacancyFilter()
@@ -32,6 +35,7 @@ struct VacancyList: View {
     /// The tab's vacancies before the filter.
     private var all: [Vacancy] { Self.shown(tab, found: vacancies, model: model) }
     var shown: [Vacancy] { filter.apply(to: all) }
+    private var isComparing: Bool { !compareIDs.isEmpty && onToggleCompare != nil }
 
     static func shown(_ tab: Tab, found: [Vacancy], model: AylaChatModel) -> [Vacancy] {
         switch tab {
@@ -87,9 +91,12 @@ struct VacancyList: View {
                         vacancy: vacancy,
                         tint: VacancyCard.tints[index % VacancyCard.tints.count],
                         isSaved: model.isSaved(vacancy),
-                        onOpen: { onOpen(vacancy) },
+                        onOpen: {
+                            if isComparing { onToggleCompare?(vacancy) } else { onOpen(vacancy) }
+                        },
                         onToggleSave: model.canSaveVacancies ? { model.toggleSaved(vacancy) } : nil,
-                        onAsk: model.isAvailable ? { onAsk(vacancy) } : nil
+                        onAsk: model.isAvailable ? { onAsk(vacancy) } : nil,
+                        compareChoice: isComparing ? compareIDs.contains(vacancy.id) : nil
                     )
                     .onboardingElement("vacancies-results", when: index == 0)
                 }

@@ -903,7 +903,15 @@ extension MainView {
                 said.append(AylaMessages.actionInvitationAnswered(FairApplicationDetail.employerName(application), accepted: accepted))
             case "openApplication", "makeVacancyPlan":
                 guard let vacancy = vacancyFromWatch(action.target) else {
-                    said.append(WatchHandoffMessages.noVacancy(action.target ?? ""))
+                    // A cv for a company PAVE did not know: the form waits on the iPhone with the company filled in.
+                    if action.kind == "openApplication", let company = AylaApplicationTarget.company(from: action.target) {
+                        handOff(title: WatchHandoffMessages.newApplicationReady(company), detail: WatchHandoffMessages.onIPhone)
+                        model.request(.newApplication(company: company))
+                        open(.ayla)
+                        said.append(WatchHandoffMessages.onIPhone)
+                    } else {
+                        said.append(WatchHandoffMessages.noVacancy(action.target ?? ""))
+                    }
                     continue
                 }
                 if action.kind == "makeVacancyPlan" {
@@ -977,6 +985,7 @@ enum WatchHandoffMessages {
     static func stepMarked(_ title: String) -> String { "Ik heb de stap \(title) bijgewerkt." }
     static func noVacancy(_ words: String) -> String { "Ik vond geen vacature bij \(words). Open hem op je iPhone." }
     static func applicationReady(_ vacancy: Vacancy) -> String { "Je cv en brief voor \(vacancy.company)" }
+    static func newApplicationReady(_ company: String) -> String { "Je cv en brief voor \(company)" }
     static func planReady(_ vacancy: Vacancy) -> String { "Je plan voor \(vacancy.company)" }
 }
 

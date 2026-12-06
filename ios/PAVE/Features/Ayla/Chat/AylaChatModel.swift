@@ -64,6 +64,8 @@ final class AylaChatModel {
         case ask(Vacancy)
         case askGap(String, Vacancy)
         case application(Vacancy)
+        /// An application somewhere PAVE does not know yet: the form opens with the company filled in.
+        case newApplication(company: String)
         case search
     }
 

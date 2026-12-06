@@ -6,12 +6,15 @@ const props = defineProps<{
 
 const RADIUS = 6.5;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+// A low match is quiet instead of the colour of a good one: 0% is not a failure, it is what is not in your vault yet.
+const isLow = computed(() => props.percent < 40);
 const dash = computed(() => `${(Math.min(Math.max(props.percent, 0), 100) / 100) * CIRCUMFERENCE} ${CIRCUMFERENCE}`);
 </script>
 
 <template>
   <span
-    class="inline-flex min-h-7 shrink-0 items-center gap-1.5 rounded-full bg-white/90 px-2.5 text-xs font-semibold text-brand tabular-nums"
+    :class="isLow ? 'text-subtle' : 'text-brand'"
+    class="inline-flex min-h-7 shrink-0 items-center gap-1.5 rounded-full bg-white/90 px-2.5 text-xs font-semibold tabular-nums"
     :title="VACANCY_MATCH_HINT"
   >
     <svg viewBox="0 0 16 16" class="size-4 -rotate-90" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">

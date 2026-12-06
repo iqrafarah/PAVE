@@ -54,7 +54,7 @@ enum AylaMessages {
     static func actionNoStep(_ title: String) -> String { "Ik kon de stap \(title) niet vinden in je plannen." }
     static func actionStepExists(_ title: String) -> String { "De stap \(title) staat al in dat plan." }
     static func actionNoProject(_ name: String) -> String { "Ik kon het project \(name) niet vinden." }
-    static func actionNoApplication(_ name: String) -> String { "Ik kon geen sollicitatie vinden voor \(name). Open eerst de vacature, dan begin ik er een." }
+    static let actionNoApplication = "Voor welke vacature of welk bedrijf wil je een cv en brief maken? Zeg het maar, dan begin ik er een."
     static let actionNoVacancyForPlan = "Ik weet niet voor welke vacature. Open de vacature of zeg welke van de getoonde vacatures je bedoelt."
     static func actionNoMail(_ words: String) -> String { words.isEmpty ? "Ik weet niet welke mail je bedoelt. Noem de naam of het onderwerp." : "Ik kon geen mail vinden van of over \(words)." }
     static let actionNoMailbox = "Er is nog geen e-mail gekoppeld. Dat doe je bij Berichten in het menu."
@@ -200,12 +200,12 @@ enum AylaMessages {
     static let vacancyAskButton = "Vraag Ayla"
     static let vacancyView = "Bekijken"
     static let vacancyActionGaps = "Wat mis ik?"
-    static let vacancyActionPrepare = "Solliciteren"
+    static let vacancyActionPrepare = "Cv en brief maken"
     static let vacancyActionPractice = "Oefen gesprek"
     static let vacancyActionCompare = "Vergelijk"
     static let vacancyActionCompareChosen = "Gekozen"
-    static func vacancyCompareButton(_ count: Int) -> String { "Vergelijk \(count) vacatures" }
-    static let vacancyCompareHint = "Kies nog een vacature om te vergelijken"
+    static func vacancyCompareChosen(_ count: Int) -> String { "\(count) geselecteerd" }
+    static let vacancyCompareHint = "Kies er nog één"
     static let vacancyCompareFull = "Je kunt er 3 tegelijk vergelijken"
     static func vacancyCompareQuestion(_ vacancies: [Vacancy]) -> String {
         let names = vacancies.map { "\($0.title) bij \($0.company)" }

@@ -15,7 +15,7 @@ extension View {
 
     func onboardingElement(_ id: String, when visible: Bool = true) -> some View {
         anchorPreference(key: OnboardingTargetKey.self, value: .bounds) { visible ? [id: $0] : [:] }
-            .id(visible ? id : "")
+            .modifier(OnboardingScrollID(id: visible ? id : nil))
     }
 
     /// Scrolls the page so the part the tour explains is on screen, with room under it for the card.
@@ -49,5 +49,16 @@ private struct OnboardingScroll: ViewModifier {
                 withAnimation(.snappy) { proxy.scrollTo(focus, anchor: UnitPoint(x: 0.5, y: 0.2)) }
             }
         }
+    }
+}
+
+/// Gives the part the tour explains an id to scroll to. Without an id the view is left alone: many views, such as the
+/// cards of a list, must never share one, or the list shows only some of them.
+private struct OnboardingScrollID: ViewModifier {
+    let id: String?
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if let id { content.id(id) } else { content }
     }
 }

@@ -4,19 +4,22 @@ import SwiftUI
 struct VacancyMatchBadge: View {
     let percent: Int
 
+    /// A low match is quiet instead of the accent of a good one: 0% is not a failure, it is what is not in your vault yet.
+    private var tint: Color { percent >= 40 ? .paveAccent : .inkMuted }
+
     var body: some View {
         HStack(spacing: 6) {
             ZStack {
-                Circle().stroke(Color.paveAccent.opacity(0.18), lineWidth: 3)
+                Circle().stroke(tint.opacity(0.18), lineWidth: 3)
                 Circle()
                     .trim(from: 0, to: CGFloat(percent) / 100)
-                    .stroke(Color.paveAccent, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .stroke(tint, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                     .rotationEffect(.degrees(-90))
             }
             .frame(width: 16, height: 16)
             Text(AylaMessages.vacancyMatch(percent))
                 .textStyle(.chip)
-                .foregroundStyle(Color.paveAccent)
+                .foregroundStyle(tint)
                 .monospacedDigit()
         }
         .padding(.horizontal, 10)
@@ -30,7 +33,11 @@ struct VacancyMatchBadge: View {
 }
 
 #Preview {
-    VacancyMatchBadge(percent: 67)
-        .padding()
-        .background(Color.cardTintRose)
+    VStack(alignment: .leading, spacing: 8) {
+        VacancyMatchBadge(percent: 67)
+        VacancyMatchBadge(percent: 33)
+        VacancyMatchBadge(percent: 0)
+    }
+    .padding()
+    .background(Color.cardTintRose)
 }

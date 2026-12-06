@@ -5,13 +5,21 @@ import SwiftUI
 /// company is needed; the studio opens next, as from a vacancy.
 struct ApplicationNewSheet: View {
     let onStart: (Vacancy) -> Void
+    private let begin: OwnApplication
 
     @Environment(\.dismiss) private var dismiss
-    @State private var own = OwnApplication()
+    @State private var own: OwnApplication
     @State private var triedToStart = false
     @FocusState private var focus: Field?
 
     private enum Field: Hashable { case company, title, city, link, text }
+
+    /// The company can be filled in already, such as when Ayla heard a name PAVE did not know.
+    init(company: String = "", onStart: @escaping (Vacancy) -> Void) {
+        self.onStart = onStart
+        begin = OwnApplication(company: company)
+        _own = State(initialValue: begin)
+    }
 
     private var companyError: String? { triedToStart && own.problem == .noCompany ? ApplyMessages.ownCompanyMissing : nil }
     private var linkError: String? { own.problem == .badLink && focus != .link ? ApplyMessages.ownLinkBad : nil }
@@ -78,9 +86,9 @@ struct ApplicationNewSheet: View {
                     Button(SharingMessages.cancel) { dismiss() }
                 }
             }
-            .onAppear { focus = .company }
+            .onAppear { focus = begin.company.isEmpty ? .company : .title }
         }
-        .interactiveDismissDisabled(own != OwnApplication())
+        .interactiveDismissDisabled(own != begin)
     }
 
     private func line(_ text: Binding<String>, prompt: String, field: Field) -> some View {

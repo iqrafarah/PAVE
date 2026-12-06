@@ -372,3 +372,14 @@ export function applyOwnVacancy(own: ApplyOwnApplication): ApplyVacancy {
 export function readApplyVacancy(raw: unknown): ApplyVacancy | null {
   return readVacancy(raw);
 }
+
+const OPEN_VACANCY_WORDS = new Set([
+  '', 'die vacature', 'deze vacature', 'de vacature', 'vacature', 'die', 'deze', 'dit', 'die baan', 'deze baan',
+  'die sollicitatie', 'deze sollicitatie', 'de sollicitatie', 'sollicitatie',
+]);
+
+/** The company for a new application, from words PAVE does not know (iOS AylaApplicationTarget.company); null when they only point at "the open one". */
+export function applyCompanyFromWords(words: string | undefined | null): string | null {
+  const company = (words ?? '').trim();
+  return OPEN_VACANCY_WORDS.has(company.toLowerCase()) || company.length < 2 ? null : company;
+}

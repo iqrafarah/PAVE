@@ -34,7 +34,7 @@ export const AYLA_ACTION_NO_PLAN = (name?: string) =>
 export const AYLA_ACTION_NO_STEP = (title: string) => `Ik kon de stap ${title} niet vinden in je plannen.`;
 export const AYLA_ACTION_STEP_EXISTS = (title: string) => `De stap ${title} staat al in dat plan.`;
 export const AYLA_ACTION_NO_PROJECT = (name: string) => `Ik kon het project ${name} niet vinden.`;
-export const AYLA_ACTION_NO_APPLICATION = (name: string) => `Ik kon geen sollicitatie vinden voor ${name}. Open eerst de vacature, dan begin ik er een.`;
+export const AYLA_ACTION_NO_APPLICATION = 'Voor welke vacature of welk bedrijf wil je een cv en brief maken? Zeg het maar, dan begin ik er een.';
 export const AYLA_ACTION_NO_APPLICATION_FOUND = (name: string) => `Ik kon geen sollicitatie of vacature vinden bij ${name}.`;
 export const AYLA_ACTION_NO_VACANCIES = 'Er zijn nog geen vacatures in dit gesprek. Vraag me eerst vacatures te zoeken.';
 export const AYLA_ACTION_TOO_FEW_VACANCIES = (count: number) => `Zo veel vacatures zijn er niet. Er zijn er ${count}.`;
