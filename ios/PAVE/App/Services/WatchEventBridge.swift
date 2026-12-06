@@ -13,6 +13,7 @@ enum WatchEventBridge {
     static var onActions: (([AylaAppAction]) async -> String)?
 
     private static var lastPlan: WatchEvent?
+    private static var lastContext: WatchEvent?
 
     static func send(_ event: WatchEvent) {
         guard ShareWatchBridge.isAvailable, let data = event.data else { return }
@@ -20,6 +21,10 @@ enum WatchEventBridge {
             // The plan only goes again when it changed.
             guard lastPlan != event else { return }
             lastPlan = event
+        }
+        if case .aylaContext = event {
+            guard lastContext != event else { return }
+            lastContext = event
         }
         let session = WCSession.default
         let message = [WatchEvent.key: data]

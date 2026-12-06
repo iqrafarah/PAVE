@@ -204,7 +204,7 @@ final class WatchAylaModel {
         handoff = nil
         phase = .thinking
         do {
-            let reply = try await ayla.send(AylaRequest(conversationId: conversationID, text: text, device: .watch, input: .voice))
+            let reply = try await ayla.send(AylaRequest(conversationId: conversationID, text: text, device: .watch, input: .voice, app: sessions.aylaContext?.aylaApp))
             guard !Task.isCancelled else { return }
             conversationID = reply.conversationId
             self.reply = reply

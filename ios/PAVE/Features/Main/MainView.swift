@@ -324,6 +324,8 @@ struct MainView: View {
         .task { await model.start() }
         .task { connectWatch() }
         .onChange(of: plans.plans) { _, all in sendPlanToWatch(all) }
+        // Ayla on the wrist also knows the invitations of the fair as they come in.
+        .onChange(of: sharing.fairApplications?.map(\.id)) { sendPlanToWatch(plans.plans) }
         .followsPlans(plans, chat: model)
         .keepsOpenChat(destination == .ayla && scenePhase == .active && appState.isOpen ? model.conversationID : nil, in: notificationsModel)
         .task { await memory.load() }
@@ -808,13 +810,13 @@ struct MainView: View {
         Task { await model.open(conversation) }
     }
 
-    /// "Nieuw gesprek" in a plan: an empty chat that joins the plan with its first message. For a step, the text field
-    /// already asks Ayla about it.
+    /// "Nieuw gesprek" in a plan: an empty chat that joins the plan with its first message. For a step, the tap asks
+    /// Ayla for help with it at once: the user chose to, and she then does what she can of the step.
     private func startConversation(in plan: PavePlan, for step: PavePlanStep?) {
         // A plan in a project starts its chats there, so Ayla has the project's instructions and sources.
         let project = model.conversationList.projects.first { $0.id == plan.projectID }
         model.newConversation(in: project, plan: plan.id, step: step?.id)
-        if let step { model.draft = PlanMessages.stepPrompt(step) }
+        if let step { model.send(PlanMessages.stepPrompt(step)) }
         destination = .ayla
         isMenuOpen = false
         if !isWide { showsChats = false }
@@ -878,7 +880,15 @@ extension MainView {
     /// The plan you follow, or else the one changed last, for the wrist.
     func sendPlanToWatch(_ all: [PavePlan]) {
         let going = all.filter { !$0.isFinished }
-        guard let plan = going.first(where: { $0.id == plans.followedPlanID }) ?? going.max(by: { $0.updatedAt < $1.updatedAt }) else { return }
+        let followed = going.first(where: { $0.id == plans.followedPlanID }) ?? going.max(by: { $0.updatedAt < $1.updatedAt })
+        // Ayla on the wrist knows the same as on the iPhone: the plan you follow first, then the others.
+        let ordered = followed.map { plan in [plan] + going.filter { $0.id != plan.id } } ?? going
+        WatchEventBridge.send(.aylaContext(
+            plans: AylaPlanActions.lines(ordered),
+            invitations: AylaPlanActions.invitationLines(sharing.fairApplications ?? []),
+            applications: AylaPlanActions.applicationLines(ApplicationStore().all())
+        ))
+        guard let plan = followed else { return }
         WatchEventBridge.send(.plan(name: plan.name, done: plan.doneCount, total: plan.totalCount, current: plan.currentStep?.title))
     }
 

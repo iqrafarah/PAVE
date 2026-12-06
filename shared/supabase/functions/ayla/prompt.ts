@@ -286,7 +286,7 @@ export function buildSystemPrompt(input: PromptInput): string {
   layers.push(planLayer(input.plan, input.device) ?? NO_PLAN_RULE)
   // The iPhone and the web show the card with changes to a plan.
   layers.push(input.plan && makesPlans(input.device) ? PLAN_EDIT_RULE : NO_PLAN_EDIT_RULE)
-  const app = input.device !== 'watch' ? appLayer(input.app) : null
+  const app = input.device !== 'watch' ? appLayer(input.app) : watchAppLayer(input.app)
   if (app) layers.push(app)
   // Where the user is comes late, close to the answer: it is what "dit" and "hiermee" are about.
   if (input.context) layers.push(`## Waar de gebruiker nu is\n${contextLayer(input.context, input.vault)}`)
@@ -519,6 +519,24 @@ const MODE_NAMES: Record<string, string> = { auto: 'volgt het apparaat', light: 
 const LAYOUT_NAMES: Record<string, string> = { list: 'lijst', grid: 'raster' }
 
 /** How the app stands now, in words, so Ayla can answer "staat donker aan?" and skips what is already so. */
+/**
+ * On the Watch only what she needs to help by voice: the plans (the one the user follows first), the invitations and
+ * the applications, as the iPhone sent them to the Watch. No settings: those are changed on the iPhone.
+ */
+export function watchAppLayer(app: AppState | undefined): string | null {
+  if (!app) return null
+  const quoted = (name: string) => `"${name.replace(/"/g, "'")}"`
+  const lines: string[] = []
+  if (app.plans?.length) lines.push(`Plannen van de gebruiker (naam, voortgang, huidige stap; het eerste volgt de gebruiker nu): ${app.plans.map(quoted).join('; ')}.`)
+  else if (app.plans) lines.push('De gebruiker heeft nog geen plan.')
+  if (app.invitations?.length) lines.push(`Uitnodigingen van de banenbeurs: ${app.invitations.map(quoted).join('; ')}.`)
+  if (app.applications?.length) lines.push(`Sollicitaties (functie bij bedrijf, status, deadline): ${app.applications.map(quoted).join('; ')}.`)
+  if (!lines.length) return null
+  return `## Wat de gebruiker heeft, van de iPhone
+${lines.join('\n')}
+Vraagt de gebruiker wat de volgende stap is of hoe het plan ervoor staat, noem dan de huidige stap van het eerste plan in één zin en bied één ding aan dat je nu kunt doen. Een stap afronden of toevoegen doe je met markPlanStep of addPlanStep, met de stap en het plan precies zoals ze hier heten. Vraagt de gebruiker hulp bij een stap waarvoor iets uitgezocht moet worden, doe dan webLookup en zeg de uitkomst in één of twee zinnen. Opleidingen of vacatures bekijken, een cv maken en een plan bekijken gebeurt op de iPhone: zet het klaar met een actie of zeg dat het daar kan.`
+}
+
 function appLayer(app: AppState | undefined): string | null {
   if (!app) return null
   const onOff = (value: boolean) => (value ? 'aan' : 'uit')

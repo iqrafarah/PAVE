@@ -308,3 +308,15 @@ test('asked for help with a course step, she searches even when the model only t
   assert.deepEqual(searched, ['OT security certificering'])
   assert.equal(reply.blocks.some((b) => b.type === 'educations'), true)
 })
+
+test('on the Watch she knows the plans, invitations and applications the iPhone sent, and no settings', () => {
+  const app = { theme: 'green', plans: ['Security engineer bij Defensie (1 van 5 stappen, nu: Zoek een training of cursus)'], invitations: ['Kade, Junior developer, nog niet beantwoord'], applications: ['iOS developer bij Appwerk, concept'] }
+  const watch = buildSystemPrompt({ device: 'watch', input: 'voice', app })
+  assert.match(watch, /Wat de gebruiker heeft, van de iPhone/)
+  assert.match(watch, /nu: Zoek een training of cursus/)
+  assert.match(watch, /Uitnodigingen van de banenbeurs: "Kade/)
+  assert.match(watch, /markPlanStep of addPlanStep/)
+  assert.doesNotMatch(watch, /Thema:/)
+  assert.doesNotMatch(buildSystemPrompt({ device: 'watch', input: 'voice' }), /Wat de gebruiker heeft, van de iPhone/)
+  assert.match(buildSystemPrompt({ device: 'watch', input: 'voice', app: { plans: [] } }), /nog geen plan/)
+})
