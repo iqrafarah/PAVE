@@ -2,7 +2,7 @@ import PAVECore
 import SwiftUI
 
 /// One choice in Weergave kluis or Tekstgrootte (Figma 1393:5359): an icon and a name. The chosen one is filled with a
-/// soft accent tint and its icon turns accent, like the web; the others keep a thin border.
+/// soft accent tint and its icon turns accent, like the web; no border either way.
 struct SettingsOptionCard<Icon: View>: View {
     let title: String
     let isSelected: Bool
@@ -28,11 +28,7 @@ struct SettingsOptionCard<Icon: View>: View {
             }
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 54)
-            .background(isSelected ? Color.paveAccent.opacity(0.14) : Color.panel, in: .rect(cornerRadius: 14))
-            .overlay {
-                RoundedRectangle(cornerRadius: 14)
-                    .strokeBorder(isSelected ? Color.clear : Color.cardBorder, lineWidth: 1)
-            }
+            .background(isSelected ? Color.paveAccent.opacity(0.14) : Color.canvas, in: .rect(cornerRadius: 14))
             .contentShape(.rect(cornerRadius: 14))
         }
         .buttonStyle(.pave)

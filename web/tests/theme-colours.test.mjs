@@ -50,3 +50,32 @@ test('dark variants do not change the existing light theme palette or preset def
   }
   assert.equal(JSON.stringify(PERSONAL_THEMES), original);
 });
+
+test('Hoger contrast: every theme colour reaches 7:1, in light and dark', () => {
+  const colours = [...PERSONAL_THEMES.map(theme => [theme.hex, theme.accent]), ...['#000000', '#ffffff', '#ffff00', '#00ffff', '#ff00ff', '#808080'].map(hex => [hex, hex])];
+  for (const [hex, accent] of colours) {
+    const palette = buildThemeColours(accent, hex);
+    assert.ok(contrast(palette['--hc-brand'], '#ffffff') >= 7, `${hex}: brand on white`);
+    assert.ok(contrast(palette['--hc-dark-brand'], '#ffffff') >= 7, `${hex}: white text on the dark brand`);
+    assert.ok(contrast(palette['--hc-dark-accent-text'], '#161616') >= 7, `${hex}: accent text on the dark panel`);
+  }
+});
+
+test('Hoger contrast: text at 7:1 and lines at 3:1 on every surface of main.css', () => {
+  const block = (selector) => css.split(`${selector} {`)[1].split('}')[0];
+  const value = (text, name) => text.match(new RegExp(`--color-${name}: (#[a-f0-9]{6});`))?.[1];
+  const modes = [
+    [block(':root[data-contrast="high"]:not([data-display-mode="dark"])'), ['#ffffff', '#f1f1f1', '#e9eeea']],
+    [block(':root[data-contrast="high"][data-display-mode="dark"]'), ['#000000', '#161616', '#1e1e1e', '#262626']],
+  ];
+  for (const [rules, backgrounds] of modes) {
+    for (const background of backgrounds) {
+      for (const name of ['ink', 'heading', 'muted', 'subtle', 'ink-soft', 'danger', 'critical', 'warning', 'status-pending', 'status-rejected']) {
+        assert.ok(contrast(value(rules, name), background) >= 7, `${name} on ${background}`);
+      }
+      for (const name of ['line', 'card-border', 'field-line', 'checkbox', 'step-ring']) {
+        assert.ok(contrast(value(rules, name), background) >= 3, `${name} on ${background}`);
+      }
+    }
+  }
+});

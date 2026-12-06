@@ -9,7 +9,7 @@ interface OnboardingCardLayout {
 export function onboardingCardPosition({ width, height, cardHeight, unit, anchor }: OnboardingCardLayout) {
   const margin = unit * 4;
   const gap = unit * 6;
-  const maxWidth = unit * 154;
+  const maxWidth = unit * 110;
   const availableRight = anchor ? width - anchor.right - gap - margin : 0;
   const fitsBeside = anchor && availableRight >= Math.min(maxWidth, unit * 80);
   const cardWidth = Math.max(0, Math.min(maxWidth, fitsBeside ? availableRight : width - margin * 2));

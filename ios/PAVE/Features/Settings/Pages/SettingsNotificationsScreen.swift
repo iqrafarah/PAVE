@@ -16,9 +16,6 @@ struct SettingsNotificationsScreen: View {
                         .foregroundStyle(Color.ink)
                 }
                 .tint(.paveAccent)
-                Text("Een banner en een cijfer op het icoon van PAVE als je bewijs is beoordeeld of er een verificatieaanvraag binnenkomt. Er staat alleen een titel in, nooit je bewijs of je gesprekken.")
-                    .textStyle(.caption)
-                    .foregroundStyle(Color.inkMuted)
             }
             .padding(12)
             .background(Color.panel, in: .rect(cornerRadius: 14))
@@ -44,7 +41,7 @@ struct SettingsNotificationsScreen: View {
                 }
             }
 
-            Text("Gaat PAVE dicht, dan kijkt iOS af en toe zelf of er iets nieuws is. Het kan daarom even duren voor je een melding ziet. Echte pushmeldingen komen later.")
+            Text("Een melding kan even op zich laten wachten.")
                 .textStyle(.caption)
                 .foregroundStyle(Color.inkMuted)
                 .padding(.horizontal, 4)

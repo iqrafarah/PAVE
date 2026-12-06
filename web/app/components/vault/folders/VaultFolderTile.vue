@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // A folder above the vault list (Figma "Certificaten, 8 items"), compact like iOS VaultFolderTile: a band in the
 // folder's light colour with the folder over its edge, the name and how many items it holds. Clicking it filters the
-// vault on it; the folder that is on has a brand-coloured ring.
+// vault on it; the folder that is on lifts a little, as on iOS, and shows a check next to its count.
 withDefaults(
   defineProps<{
     title: string;
@@ -26,8 +26,8 @@ const emit = defineEmits<{
     <button
       type="button"
       :aria-pressed="isSelected"
-      :class="isSelected ? 'ring-2 ring-brand' : ''"
-      class="relative flex w-full flex-col overflow-hidden rounded-2xl bg-white text-left shadow-[0_1px_6px_rgb(0_0_0/0.06)] transition-shadow hover:shadow-[0_2px_10px_rgb(0_0_0/0.1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+      :class="isSelected ? '-translate-y-0.5 shadow-[0_3px_10px_rgb(0_0_0/0.08)]' : 'shadow-[0_1px_6px_rgb(0_0_0/0.06)] hover:shadow-[0_2px_10px_rgb(0_0_0/0.1)]'"
+      class="relative flex w-full flex-col overflow-hidden rounded-2xl bg-white text-left transition-[box-shadow,translate] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       @click="emit('open')"
     >
       <span class="relative h-12.5 w-full shrink-0" :style="{ background: `color-mix(in srgb, ${surface} var(--vault-tint-strength, 100%), var(--color-panel))` }" aria-hidden="true">
@@ -42,7 +42,10 @@ const emit = defineEmits<{
           <PaveAssetIcon v-if="isPinned" name="IconBookmarkSolid" class="size-3.5 shrink-0 text-ink-soft" />
           <span v-if="isPinned" class="sr-only">, {{ VAULT_FOLDER_PINNED }}</span>
         </span>
-        <span class="text-xs font-medium text-ink-soft">{{ itemCount(count) }}</span>
+        <span class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-ink-soft">{{ itemCount(count) }}</span>
+          <PaveAssetIcon v-if="isSelected" name="IconCheckCircleSolid" class="size-4 shrink-0 text-brand" />
+        </span>
       </span>
     </button>
     <!-- Shown on hover and keyboard focus; always on touch screens, which have no hover. -->

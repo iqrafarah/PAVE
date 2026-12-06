@@ -24,5 +24,6 @@ struct MainSearchButton: View {
         .hoverEffect(.highlight)
         .accessibilityLabel("Zoeken in PAVE")
         .accessibilityHint("Zoekt in je chats, projecten en kluis")
+        .onboardingElement("search")
     }
 }

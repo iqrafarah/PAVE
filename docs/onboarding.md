@@ -1,53 +1,53 @@
 # Onboarding through AYLA
 
-After authentication (including MFA and, on iOS, the PIN), AYLA asks once per device whether the person wants a short introduction. The question uses the existing chat message bubble with Yes/No choices at the chat bar. It appears when an empty chat is ready and does not dim the page, open a modal or move keyboard focus. Yes starts fourteen steps on web and nine on iOS. The shared overview covers Welcome, AYLA, Vault, Vacancies, Plan, Messages, Profile, Settings and “Beginnen met AYLA”. On web, all four detailed chat explanations follow “Dit is AYLA”, opening the AYLA page when necessary to highlight its composer, shortcuts and history control. On web, Notifications follows Settings (13/14), highlighting the bell on desktop and in the mobile menu. No restores the normal composer and shows no tour. Skip is in the top-right corner of every card; Previous and Next remain at the bottom. A refresh or reopening the app resumes an active tour at its saved step.
+After authentication (including MFA and, on iOS, the PIN), Ayla asks once per device whether the person wants a short introduction. The question is a normal chat bubble with Yes/No at the chat bar. It does not dim the page, open a modal or move focus. No restores the composer and shows nothing else.
 
-The final step offers three example questions about education/work, making a plan and using the vault. Choosing one completes the tour and opens a new AYLA chat with that question in the composer, ready to edit and send. “Naar AYLA” completes the tour without choosing an example. Onboarding never sends a question automatically or calls an AI. Web holds the chosen question in memory until the home chat has mounted; iOS uses the existing chat draft.
+Yes starts a short tour: thirteen steps on iOS, eleven on web (web has no search step, because search sits in the chats panel there rather than in the menu, and no chats step, because the iOS chat buttons beside the menu do not exist on web). It first shows the button that opens and closes the menu (the PAVE logo on web, the menu button on iOS), then goes through the menu from top to bottom. On iOS that is search and the bell, the places, then your profile with Instellingen; on web the places, then the bell and Instellingen (as in the rail). Each step opens its page and lights up the place it explains, with a small arrow from the card when the card sits beside it:
 
-The tour highlights the existing menu controls, opening the mobile menu when necessary. It restores the menu and chat-panel state when dismissed. Web uses a native modal dialog for keyboard focus and background isolation; iOS isolates the overlay for VoiceOver. Both adapt to small screens and larger text, and avoid moving animations.
+| Step | Lights up | Page behind it | What it explains |
+| --- | --- | --- | --- |
+| 1 Welkom bij PAVE | nothing (centred) | Ayla (new chat) | What PAVE is for; you decide who sees what |
+| 2 Het menu | the PAVE button (menu still closed) | Ayla | Opening and closing the menu |
+| 3 Zoeken (iOS only) | search, next to the bell in the iOS menu | Ayla | Finding chats, evidence, documents and images |
+| 4 Meldingen (iOS; on web step 9, before Instellingen) | the bell | Meldingen | What notifications cover; the unread count |
+| 5 Ayla | Ayla in the menu | Ayla (new chat) | Asking in your own words; the paperclip |
+| 6 Gesprekken (iOS only) | the chats and new-chat buttons beside the open menu (iPhone), the new-chat button in the sidebar (iPad) | Ayla | Opening earlier chats; starting a new one with the pencil |
+| 7 Kluis | Kluis in the menu | Kluis | Kinds of evidence; the plus, where Ayla fills in the details and you check them |
+| 8 Vacatures | Vacatures in the menu | Vacatures | Finding, saving and following applications |
+| 9 Plan | Plan in the menu | Plan | Goals as small steps; Ayla suggests steps |
+| 10 Berichten | Berichten in the menu | Berichten | iCloud Mail with employers inside PAVE |
+| 11 Profiel | Profiel in the menu | Profiel | Deciding what to share; who viewed; stopping |
+| 12 Instellingen | iOS and phones: your profile, whose dropdown is the only way to Instellingen; wide web screen: the gear in the rail (own text) | Instellingen | Where to find settings; colour, language, notifications; restarting the tour |
+| 13 Beginnen met Ayla | nothing (centred) | Ayla (new chat) | Three example questions in a quiet list, or “Naar Ayla” for an empty chat |
 
-Settings → General has an “Uitleg opnieuw bekijken” button. A confirmation explains the introduction; Cancel leaves progress unchanged, and “Start uitleg” restarts at Welcome (1/14 on web, 1/9 on iOS), including after declining, skipping or completing a previous tour. Restarting keeps the device marked as introduced, so it never re-enables the automatic invitation.
+The menu button, the menu and the chat each appear once. The chat box, the shortcuts and dragging in the Kluis are not steps: they explain themselves on the page, and a new Kluis has nothing to drag yet.
 
-Design references: [Welcome](https://www.figma.com/design/BUWfw1yK963U7h2eQd9OCS/FEDDIES?node-id=1356-3), [AYLA](https://www.figma.com/design/BUWfw1yK963U7h2eQd9OCS/FEDDIES?node-id=1406-2714), [Vault](https://www.figma.com/design/BUWfw1yK963U7h2eQd9OCS/FEDDIES?node-id=1406-3035), [Plan](https://www.figma.com/design/BUWfw1yK963U7h2eQd9OCS/FEDDIES?node-id=1406-4113), [Profile](https://www.figma.com/design/BUWfw1yK963U7h2eQd9OCS/FEDDIES?node-id=1406-4458), [Settings](https://www.figma.com/design/BUWfw1yK963U7h2eQd9OCS/FEDDIES?node-id=1406-4754). The Settings design repeats the Profile heading; the implementation uses the matching heading. The inserted Vacancies (4/9) and Messages (6/9) steps and the final AYLA step use the same card styling. Vacancies explains finding and saving jobs and tracking applications. Messages explains sending and receiving e-mails with employers and applicants. Each highlights its own menu item on desktop and mobile.
+On a phone step 2 shows the closed menu button; from then on the menu opens for every place in it (search on iOS, Ayla to Profiel, the bell, the profile), over its page, because the menu is how people get there. On an iPhone that is the side menu; on an iPad the sidebar stays docked. On a wide screen the place lights up in the menu next to the page. Choosing an example question finishes the tour and starts a new chat with the question in the chat box, ready to send; nothing is sent by itself.
+
+The card shows the progress as dashes across the top (steps done and the current one in the theme colour, the rest grey), a short title, one or two sentences and the usual buttons. “Overslaan” is at the top of every step but the last (Escape on web). Refreshing or reopening the app resumes at the saved step. The tour never adds evidence, sends anything or calls Ayla. There are no separate tours per page.
+
+The card has the same shape as PAVE's other windows (LayoutConfirmSheet buttons on web, PavePrimaryButton/PaveSecondaryButton on iOS). Web uses a native modal dialog for focus and background isolation; iOS isolates the overlay for VoiceOver. Both adapt to small screens and larger text, without moving animations.
+
+Settings → Algemeen → “Uitleg opnieuw bekijken” asks for confirmation and restarts at Welcome on the start page (Ayla), including after declining, skipping or finishing. Restarting keeps the device marked as introduced, so the automatic question never comes back.
 
 ## Storage on each device
 
-The invitation is marked as seen when it is actually rendered in the chat, before an answer is given. Reloading without answering, leaving the chat, signing out or switching accounts on the same device does not offer it again. Opening another device offers that device its own invitation, regardless of earlier choices elsewhere. Web checks the flag again when rendering so another open tab cannot display a second invitation.
+The question is marked as seen when it is actually shown, before an answer. Reloading without answering, leaving the chat, signing out or switching accounts on the same device does not ask again. Another device asks again, whatever was chosen elsewhere. Web checks the flag again while showing it, so a second tab cannot show the question twice.
 
-| Platform | Invitation already shown | Progress |
+| Platform | Question already shown | Progress |
 | --- | --- | --- |
 | Web | `pave-onboarding-invitation-seen` in localStorage | `pave-onboarding:<user-id>` in localStorage |
 | iOS | `onboarding.invitationSeen` in UserDefaults | `onboarding.progress.<account-id>` in UserDefaults |
 
-The device flag contains no account data. Progress stays separate per account so another account never sees someone else's tour. Existing local progress from the earlier format is preserved and also marks the device as already introduced. On web, a device means this browser profile; on iOS, the app's local storage. Clearing that storage allows the invitation to appear again.
+Progress is `{"version":11,"status":"inProgress","step":0}` on iOS (steps 0–12) and `{"version":12,…}` on web (steps 0–10). iOS version 10 put Meldingen right after the menu button and search, as at the top of the iOS menu, and version 11 added the chats step; web version 12 keeps it just before Instellingen, as in the rail. Status is `inProgress`, `completed`, `declined` or `skipped`. Earlier versions (iOS 1–10, web 1–11) belonged to earlier tours: their status is kept, and an unfinished one starts again at Welcome. Unknown versions or invalid steps show a load message instead of replacing the saved choice. The iOS value model is `OnboardingProgress` in PAVECore with `OnboardingModel` in the app.
 
-Web progress is `{"version":6,"status":"inProgress","step":0}`, with steps 0–13. iOS keeps version 3 and steps 0–8. Status is `inProgress`, `completed`, `declined` or `skipped`. Earlier progress is migrated on read to keep the person at the same destination: version 1 first shifts indexes from 3 for Vacancies, then versions 1 and 2 shift indexes from 5 for Messages. On web, versions 1–3 then shift indexes from 2 by three for the original detailed chat explanations. Versions 1–4 then shift indexes from 4 by one for the shortcuts explanation. Versions 1–5 then shift indexes from 12 by one for Notifications. Version 6 saves are read without shifting again. Earlier completed tours stay completed. Unknown versions or invalid steps show a load message instead of replacing the saved choice. The iOS value model is `OnboardingProgress` in PAVECore with `OnboardingModel` in the app.
-
-## Detailed page explanations (web)
-
-A normal click or keyboard activation of a destination in the desktop rail or mobile menu requests a deeper tour. The seven destinations are Kluis, Vacatures, Plan, Berichten, Profiel, Instellingen and Meldingen. AYLA has no separate page tour because its four explanations are already part of the introductory tour. The tour starts after the destination has loaded, using the existing card, spotlight, focus handling and top-right Skip. Previous and Next move through the page's controls; the last button is “Klaar”. It does not open a menu, create evidence, send mail or call AYLA on the person's behalf.
-
-Each page is offered once per browser profile, including when skipped or left unfinished. Refresh, direct links, browser history and links in page content do not trigger it. Modified clicks that open another tab do not mark a page as seen. A second tab rechecks the saved history before opening the same explanation. Navigating away cancels any active or pending page tour.
-
-The introduction and its invitation take priority over page tours. An explicit No to the invitation also suppresses automatic page explanations for that account. Settings → General → “Uitleg opnieuw bekijken” confirms that both the fourteen-step introduction and the seven page explanations become available again. AYLA's explanations are replayed only as part of the introduction; clicking the AYLA tab never opens a separate tour, including after resetting. Cancel preserves all progress.
-
-Page explanations use `pave-page-onboarding` in localStorage, with `{"version":1,"seen":["vault","plan"]}`. It holds page IDs only and is shared by accounts in this browser. An earlier `ayla` ID is ignored when reading saved history. A page is marked when its tour actually starts, rather than when navigation begins. Invalid saved data and unavailable storage show a recoverable message instead of opening a tour that cannot be remembered.
-
-The page exposes a readiness marker after loading. Specific controls expose stable tour targets; optional steps are included only when their controls are visible. For example, Berichten explains account linking before an account is connected, and composing/searching/managing email after connection. Kluis covers folders, adding evidence and filters. Other tours cover the page's tabs, lists, actions and preferences. Texts are recorded in [UI texts](./ui-teksten.md#verdiepende-pagina-uitleg-web).
-
-## Cross-platform impact
-
-Onboarding uses local storage only. It does not read or write `account_state`, and does not require a Supabase migration, network connection or API change. Earlier account-wide onboarding rows are ignored, so a choice on one device cannot start or suppress the introduction on another. Detailed page explanations are web-only; the iOS introduction is unchanged by them.
-
-Web positions the tooltip and spotlight using measured element rectangles. The composer spotlight targets its bounded card or tray, excluding the full-width floating background and earlier answers. Tooltip placement uses the natural content height; if the full card cannot fit beside, above or below a target, it is centered with the whole viewport available. Overflow is reserved for content taller than the viewport, such as large accessibility text. These dynamic inline positions are the exception to the Tailwind-only rule; their values depend on window size, scrolling, text size and the mobile menu. Colours, typography and fixed visual styling use existing design tokens.
+Onboarding uses local storage only. It does not touch `account_state`, so it needs no migration, network or API change.
 
 ## Verification
 
-- Web: `npm run test:onboarding`, `npm run typecheck`, `npm run build`.
-- PAVECore on macOS: `swift test --package-path ios/PAVECore --filter OnboardingProgressTests`.
-- Xcode: run `OnboardingModelTests` and test the invitation and nine steps on iPhone, iPad and the folded layouts, including VoiceOver and the largest text size.
-- Manual: fresh device → question at the chat bar → No → reload; fresh device → show question → reload without answering; fresh device → Yes → Previous/Next → reload → top-right Skip; finish → AYLA; choose each example → new chat with an editable draft and no automatic send; Settings → General → Uitleg opnieuw bekijken → Cancel (no change), then confirm (Welcome 1/14 on web); sign in with a different account on the same device; open the same account on a fresh device; test blocked local storage.
+- Web: `npm run test:onboarding`, `npm run build`.
+- PAVECore: `swift test --package-path ios/PAVECore --filter OnboardingProgressTests`.
+- Xcode: `OnboardingModelTests`, then try all steps on iPhone, iPad and the folded layouts, with VoiceOver and the largest text size.
+- Manual: fresh device → question → No → reload (no question); fresh device → Yes → every step opens its page (with its place lit up in the rail on desktop; on a phone the page itself) → an example question and “Naar Ayla” (new chat, question ready to send); Overslaan on each step; reload halfway (resumes); Settings → Uitleg opnieuw bekijken → Annuleren (no change), then Start uitleg (Welcome); an empty and a full Kluis; desktop and mobile web.
 
-The deterministic web tests run the composables with Vue refs and local storage, covering devices, tabs, account changes, unanswered invitations and the previous local format. Page-tour tests cover navigation intent, per-page history, optional email controls, leaving, completion, resetting and blocked/invalid storage. They also check the Dutch introductory step wording against iOS. Native builds require macOS and Xcode.
-
-For page explanations, check all seven destinations from the navigation menu, Previous/Next/Skip/Escape, a repeat visit and refresh, empty and populated pages, email linked/unlinked, delayed loading, desktop and mobile layouts, and restarting/cancelling from Settings. Check that the AYLA tab never opens a separate page tour, including after resetting, while its four introductory steps still appear. Check keyboard focus and that no page action runs during the explanation.
+The web tests also check that every step and message matches the iOS texts, and that every place is in the rail and in the phone menu.

@@ -10,7 +10,7 @@ withDefaults(
 </script>
 
 <template>
-  <LayoutPageHeader :title="AYLA_NAME" :shows-title="showsTitle">
+  <LayoutPageHeader :title="AYLA_NAME" :shows-title="showsTitle" width="max-w-none">
     <template #end><slot name="end" /></template>
   </LayoutPageHeader>
 </template>

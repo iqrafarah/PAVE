@@ -86,13 +86,13 @@ onMounted(() => {
 </script>
 
 <template>
-  <div data-page-tour="vacancies" :data-page-tour-ready="!isLoading && !isOpening" class="relative flex min-h-0 flex-1 flex-col">
+  <div class="relative flex min-h-0 flex-1 flex-col">
     <AylaChatView screen="vacancies">
       <template #empty>
-  <div class="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface pb-[max(10rem,var(--ayla-float-height,10rem))]">
+  <div class="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable_both-edges] bg-surface pb-[max(10rem,var(--ayla-float-height,10rem))]">
     <LayoutPageHeader :title="VACANCIES_TITLE" />
 
-    <div class="mx-auto flex w-full max-w-270 flex-1 flex-col gap-4 px-4 pb-10 pt-8 sm:px-6">
+    <div class="mx-auto flex w-full max-w-[66.625rem] flex-1 flex-col gap-4 px-4 pb-10 pt-8 sm:px-13.25">
       <p v-if="saved.state.value.problem" role="alert" class="rounded-xl bg-status-rejected-surface p-3 text-sm text-status-rejected">
         {{ saved.state.value.problem }}
       </p>
@@ -129,9 +129,9 @@ onMounted(() => {
       <!-- Kept while a vacancy is open, so its colour and the filter are still there on the way back. -->
       <div v-show="!showsCompass && !openId" class="flex flex-col gap-4">
         <VacancySkillCompassCard v-if="compass.vacancyCount > 0" :compass="compass" @open="showCompass(true)" />
-        <VacancyTabs data-page-onboarding="vacancies-tabs" v-model="tab" :found="foundVacancies.length" :saved="saved.state.value.saved.length" :applications="applications.state.value.drafts.length" />
+        <VacancyTabs v-model="tab" :found="foundVacancies.length" :saved="saved.state.value.saved.length" :applications="applications.state.value.drafts.length" />
 
-        <div id="vacancy-tab-panel" data-page-onboarding="vacancies-results" role="tabpanel" :aria-labelledby="`vacancy-tab-${tab}`" class="flex flex-col gap-4">
+        <div id="vacancy-tab-panel" role="tabpanel" :aria-labelledby="`vacancy-tab-${tab}`" class="flex flex-col gap-4">
           <ApplyApplicationsList v-if="tab === 'applications'" />
 
           <p v-else-if="isLoading" role="status" class="py-10 text-center text-sm text-subtle">{{ VACANCIES_LOADING }}</p>
@@ -152,7 +152,6 @@ onMounted(() => {
             />
             <button
               v-if="tab === 'found'"
-              data-page-onboarding="vacancies-search"
               type="button"
               class="flex min-h-11 items-center gap-2 rounded-pill bg-brand px-5 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               @click="vacancyChat.ask(VACANCY_SEARCH_ASK)"

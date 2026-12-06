@@ -36,9 +36,6 @@ struct SettingsPrivacyScreen: View {
                     .labelsHidden()
                     .tint(.paveAccent)
                 }
-                Text("Ben je even weg uit PAVE, dan vraagt de app daarna weer om je pincode of Face ID. In de appwisselaar zie je alleen het PAVE-logo.")
-                    .textStyle(.caption)
-                    .foregroundStyle(Color.inkMuted)
             }
             .padding(12)
             .background(Color.panel, in: .rect(cornerRadius: 14))
@@ -50,7 +47,7 @@ struct SettingsPrivacyScreen: View {
                         .foregroundStyle(Color.ink)
                 }
                 .tint(.paveAccent)
-                Text("De titels van je chats met Ayla komen in de zoekfunctie van je iPhone, zodat je een chat snel terugvindt. Alleen de titels, niet wat erin staat. Zet je dit uit of log je uit, dan haalt PAVE ze er meteen weer uit.")
+                Text("Alleen de titels, niet wat erin staat.")
                     .textStyle(.caption)
                     .foregroundStyle(Color.inkMuted)
             }

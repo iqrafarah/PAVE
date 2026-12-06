@@ -18,11 +18,18 @@ final class OnboardingModel {
     var canInvite: Bool { isReady && isCurrent && !hasSeenInvitation && progress == nil }
     var isActive: Bool { isReady && isCurrent && progress?.isActive == true }
     var isShowing: Bool { isActive }
+    /// The place in the menu that lights up now.
     var target: String? { isActive ? OnboardingMessages.targets[progress!.step] : nil }
-    var extraTargets: [String] { isActive ? OnboardingMessages.extraTargets[progress!.step] ?? [] : [] }
-    var menuTarget: MainDestination? { target.flatMap(MainDestination.init(rawValue:)) }
-    var showsAylaPage: Bool { isActive && (2...5).contains(progress!.step) }
-    var allowsPageOnboarding: Bool { isReady && isCurrent && !isShowing && progress?.status != .declined }
+    /// The page behind the step: the place in the menu, so every step shows the real page.
+    var page: MainDestination? {
+        // No page without a tour: otherwise it would already be the start page, and restarting from Instellingen
+        // would not change it, so the app would stay in Instellingen.
+        guard isActive else { return nil }
+        // Welcome, the menu button, search, the chats and the example questions: the start page, also when restarted from the
+        // settings.
+        guard let target, !["menu-button", "search", "chats"].contains(target) else { return .ayla }
+        return MainDestination(rawValue: target)
+    }
 
     init(defaults: UserDefaults = .standard) { self.defaults = defaults }
 
@@ -59,7 +66,6 @@ final class OnboardingModel {
 
     func restart() {
         guard isReady, isCurrent else { return }
-        defaults.removeObject(forKey: PageOnboardingModel.seenKey)
         defaults.set(true, forKey: Self.invitationSeenKey)
         hasSeenInvitation = true
         save(OnboardingProgress())
