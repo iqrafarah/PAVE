@@ -197,6 +197,12 @@ enum VaultMessages {
     static func movedInto(_ title: String, folder: String) -> String {
         "\(title) staat nu in \(folder)."
     }
+
+    // Adding in a folder: first whether it is evidence you already have or new evidence.
+    static func addToFolder(_ folder: String) -> String { "Bewijs toevoegen aan \(folder)" }
+    static let existingEvidence = "Bestaand bewijs"
+    static let newEvidence = "Nieuw bewijs"
+    static func itemsMovedInto(_ count: Int, folder: String) -> String { "\(count) items staan nu in \(folder)." }
     static let draftBack = "Je concept is terug, zoals je het net achterliet."
     static let draftStartOver = "Opnieuw beginnen"
     static let aylaCoverNote = "Foto uit je document, gekozen door Ayla"

@@ -127,6 +127,14 @@ function pickFromAllFolders(folderId: string) {
   router.push({ query: { ...route.query, map: folderId } });
 }
 
+// "Bestaand bewijs": the folder the list of evidence you already have is open for.
+const existingFolder = ref<VaultFolder | null>(null);
+// In a folder, "Toevoegen" first asks "Bestaand bewijs" or "Nieuw bewijs"; only when there is evidence outside it.
+const hasEvidenceOutsideFolder = computed(() => {
+  const folderId = shelfFolder.value?.id;
+  return !!folderId && state.value.items.some((item) => !item.folderIds.includes(folderId));
+});
+
 /** New evidence goes in the folder you look at, and in the folder of its kind (as on iOS). */
 function add() {
   vaultAdd.open({ folderId: shelfFolder.value?.id ?? null });
@@ -501,9 +509,12 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateShelfFade));
           v-model:filter="filter"
           v-model:is-grid="isGrid"
           v-model:is-searching="isSearching"
+          :folder-name="shelfFolder?.name ?? null"
+          :has-existing="hasEvidenceOutsideFolder"
           class="mt-4"
           @new-folder="folderSheet = 'new'"
           @add="add"
+          @add-existing="existingFolder = shelfFolder"
         />
 
         <LayoutSearchInput
@@ -559,8 +570,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateShelfFade));
             <button type="button" :class="primaryButton" @click="clearFilters">{{ VAULT_FILTER_CLEAR }}</button>
           </template>
           <template v-else-if="shelfFolder">
+            <!-- No button of its own: "Toevoegen" above does it, with the choice between new and existing evidence. -->
             <LayoutEmptyState icon="IconFolderSolid" :title="VAULT_FOLDER_EMPTY_TITLE(shelfFolder.name)" :message="VAULT_EMPTY_FOLDER_MESSAGE" />
-            <button type="button" :class="primaryButton" @click="add">{{ VAULT_ADD_ITEM }}</button>
           </template>
         </div>
 
@@ -605,6 +616,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateShelfFade));
     <VaultItemEditDialog :item-id="editedId" @close="editedId = null" />
     <VaultRequestDialog :item-id="confirmedId" @close="confirmedId = null" />
     <VaultFolderDialog :folder="folderSheet" @close="folderSheet = null" @created="folderCreated" />
+    <VaultFolderItemsDialog :folder="existingFolder" @close="existingFolder = null" @added="announcement = $event" />
     <LayoutConfirmSheet
       ref="confirmDeleteFolder"
       :title="VAULT_FOLDER_DELETE_TITLE"

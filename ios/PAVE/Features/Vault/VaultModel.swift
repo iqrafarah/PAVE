@@ -338,6 +338,9 @@ final class VaultModel {
         addDraft = (flow, now.addingTimeInterval(Self.draftLifetime))
     }
 
+    /// A draft closed less than half a minute ago is waiting to come back.
+    var hasDraft: Bool { addDraft.map { $0.until > .now } ?? false }
+
     /// The draft closed less than half a minute ago, once; after that it is gone.
     func takeDraft(now: Date = .now) -> VaultAddEvidenceModel? {
         defer { addDraft = nil }

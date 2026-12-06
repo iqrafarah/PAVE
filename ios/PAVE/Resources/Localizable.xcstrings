@@ -1,6 +1,40 @@
 {
   "sourceLanguage" : "nl",
   "strings" : {
+    "%@ items staan nu in %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ items are now in %@."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ item ta den %@ awor."
+          }
+        }
+      }
+    },
+    "Bestaand bewijs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Existing evidence"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba existente"
+          }
+        }
+      }
+    },
     "Gebruik je Gmail?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14,6 +48,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bo ta usa Gmail?"
+          }
+        }
+      }
+    },
+    "Nieuw bewijs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New evidence"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba nobo"
           }
         }
       }

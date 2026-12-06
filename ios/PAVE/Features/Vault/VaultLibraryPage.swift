@@ -110,10 +110,12 @@ struct VaultLibraryPage: View {
                         .accessibilityLabel(isSearching ? "Zoeken sluiten" : folder.map { "Zoeken in \($0.name)" } ?? "Zoeken in je kluis")
                     }
                     ToolbarSpacer(.fixed, placement: .topBarTrailing)
+                    // A filled accent circle of its own, not plain glass like search: adding is what you come here for.
                     ToolbarItem(placement: .topBarTrailing) {
                         addButton
                             .onboardingElement("vault-add")
                     }
+                    .sharedBackgroundVisibility(.hidden)
                 }
             }
     }
@@ -168,16 +170,12 @@ struct VaultLibraryPage: View {
 
     @ViewBuilder
     private var plusIcon: some View {
-        if buttonsInPage {
-            Image(.iconPlus)
-                .renderingMode(.template)
-                .foregroundStyle(Color.ink)
-                .frame(width: 44, height: 44)
-                .contentShape(.circle)
-        } else {
-            Image(.iconPlus)
-                .paveToolbarHitArea()
-        }
+        Image(.iconPlus)
+            .renderingMode(.template)
+            .foregroundStyle(.white)
+            .frame(width: 44, height: 44)
+            .background(Color.paveAccentFill, in: .circle)
+            .contentShape(.circle)
     }
 
     @ViewBuilder

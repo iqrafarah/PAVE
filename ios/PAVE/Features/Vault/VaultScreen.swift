@@ -21,6 +21,9 @@ struct VaultScreen: View {
     @State private var deletedFolder: VaultFolder?
     @State private var isScanning = false
     @State private var scanFolder: VaultFolder?
+    /// Adding in a folder asks first: evidence you already have, or new evidence.
+    @State private var addChoiceFolder: VaultFolder?
+    @State private var existingFolder: VaultFolder?
     @Environment(PaveCameraControl.self) private var cameraControl: PaveCameraControl?
 
     private struct FolderRoute: Hashable {
@@ -172,6 +175,7 @@ struct VaultScreen: View {
         } message: { _ in
             Text(VaultMessages.deleteItemMessage)
         }
+        .modifier(AddInFolder(choiceFolder: $addChoiceFolder, existingFolder: $existingFolder, addNew: addNew))
         .confirmationDialog("Map verwijderen?", isPresented: isPresented($deletedFolder), titleVisibility: .visible, presenting: deletedFolder) { folder in
             Button("Map verwijderen", role: .destructive) {
                 path.removeAll { $0.id == folder.id }
@@ -233,7 +237,17 @@ struct VaultScreen: View {
         if added.requestsVerification { confirmedItem = item } else { openedItem = item }
     }
 
+    /// In a folder you first choose between evidence you already have and new evidence; when all your evidence is in
+    /// that folder already (or there is none yet), that question is skipped. A draft just closed comes back right away.
     private func add(_ folder: VaultFolder?) {
+        if let folder, !model.hasDraft, model.items.contains(where: { !$0.folderIDs.contains(folder.id) }) {
+            addChoiceFolder = folder
+            return
+        }
+        addNew(folder)
+    }
+
+    private func addNew(_ folder: VaultFolder?) {
         if let draft = model.takeDraft() {
             addFlow = draft
             return
@@ -248,7 +262,7 @@ struct VaultScreen: View {
     /// Ayla fills it in. Without a scanner (the simulator) adding evidence simply opens.
     private func scan(_ folder: VaultFolder?) {
         guard DocumentScanner.isAvailable else {
-            add(folder)
+            addNew(folder)
             return
         }
         scanFolder = folder
@@ -300,4 +314,27 @@ struct VaultScreen: View {
 #Preview("Demo") {
     VaultScreen(onShowMenu: {})
         .environment(VaultModel(service: nil))
+}
+
+/// Adding in a folder: first "Bestaand bewijs" or "Nieuw bewijs", then the list of evidence you already have.
+private struct AddInFolder: ViewModifier {
+    @Binding var choiceFolder: VaultFolder?
+    @Binding var existingFolder: VaultFolder?
+    let addNew: (VaultFolder?) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .confirmationDialog(
+                Text(VaultMessages.addToFolder(choiceFolder?.name ?? "")),
+                isPresented: Binding(get: { choiceFolder != nil }, set: { if !$0 { choiceFolder = nil } }),
+                titleVisibility: .visible,
+                presenting: choiceFolder
+            ) { folder in
+                Button(VaultMessages.existingEvidence) { existingFolder = folder }
+                Button(VaultMessages.newEvidence) { addNew(folder) }
+            }
+            .sheet(item: $existingFolder) { folder in
+                VaultFolderItemPicker(folder: folder)
+            }
+    }
 }
