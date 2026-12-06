@@ -1210,7 +1210,7 @@ export function moreThanOneRound(raw: unknown): boolean {
 /** A day (2026-12-03) or a day and time (2026-12-03T14:30), as the app puts it in the calendar; repeating with daily, weekly or monthly after it. */
 const CALENDAR_DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(T([01]\d|2[0-3]):[0-5]\d)?( (daily|weekly|monthly))?$/
 
-export const WATCH_ACTIONS: readonly ActionKind[] = ['addPlanStep', 'markPlanStep', 'answerInvitation', 'openApplication', 'makeVacancyPlan', 'openPlan', 'addToCalendar', 'saveVacancy', 'setApplicationStatus', 'openVacancies', 'shareWith']
+export const WATCH_ACTIONS: readonly ActionKind[] = ['addPlanStep', 'markPlanStep', 'answerInvitation', 'openApplication', 'makeVacancyPlan', 'openPlan', 'addToCalendar', 'saveVacancy', 'setApplicationStatus', 'openVacancies', 'shareWith', 'quickShare']
 
 /**
  * What the website carries out itself (web/app/composables/ayla/useAylaActions.ts). Everything else stays with the
@@ -1236,6 +1236,8 @@ export function cleanActions(raw: unknown, device: AylaRequest['device']): AppAc
     if (!ACTIONS.includes(kind) || (onWatch && !WATCH_ACTIONS.includes(kind)) || (device === 'web' && !WEB_ACTIONS.includes(kind))) continue
     // Opening the vacancies of a Watch conversation on the iPhone is PAVE's own offer after a search, never the model's.
     if (kind === 'openVacancies') continue
+    // Your QR code from what you set up for the Watch exists only on the Watch.
+    if (kind === 'quickShare' && !onWatch) continue
     // The changes to evidence can be a description; everything else is a name, a title or a date.
     const word = (value: unknown) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, kind === 'editEvidence' || kind === 'makeSelection' ? 400 : 120) : '')
     const value = word(entry.value)

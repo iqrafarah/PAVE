@@ -16,6 +16,7 @@ struct ProfileScreen: View {
     /// Chosen after scanning an employer: the composer opens once the scanner has gone.
     @State private var sharesBack: FairEmployer?
     @State private var showsReport = false
+    @State private var showsWatchShare = false
     @State private var showsQuickShare = false
     @State private var quickStart = QuickShareSheet.Start.profile
     @State private var quickRecipient: String?
@@ -119,6 +120,7 @@ struct ProfileScreen: View {
             ShareScanSheet(model: model) { sharesBack = $0 }
         }
         .sheet(isPresented: $showsReport) { ShareReportSheet(model: model) }
+        .sheet(isPresented: $showsWatchShare) { WatchQuickShareSheet(model: model).paveSheet() }
         .sheet(item: $editing) { profile in
             SavedProfileEditor(model: model, profile: profile) { editing = nil }
         }
@@ -186,6 +188,8 @@ struct ProfileScreen: View {
             ShareLinkRow(icon: .iconCamera, title: SharingMessages.scan, detail: SharingMessages.scanHint) { showsScanner = true }
             ShareRowDivider()
             ShareLinkRow(icon: .iconClockSolid, title: SharingMessages.report, detail: SharingMessages.reportHint) { showsReport = true }
+            ShareRowDivider()
+            ShareLinkRow(icon: .iconWatchSolid, title: SharingMessages.watchShare, detail: SharingMessages.watchShareHint) { showsWatchShare = true }
             ShareRowDivider()
             ShareLinkRow(icon: .iconShieldCheckSolid, title: SharingMessages.howItWorks) { showsPrivacy = true }
         }

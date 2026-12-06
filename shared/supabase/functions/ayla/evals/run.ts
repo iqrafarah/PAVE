@@ -140,6 +140,8 @@ const shownJobs = toPastMessage({ role: 'ayla', text: 'Ik vond er drie.', reply:
 const hasAction = (r: AylaReply, kind: string, test: (a: { value?: string; target?: string }) => boolean = () => true) => (r.actions ?? []).some((a) => a.do === kind && test(a))
 
 const scenarios: Scenario[] = [
+  { name: 'r10 watch: qr-code', turns: [onWatch('Laat mijn QR-code even zien')], checks: [clean, watchShort, { what: 'maakt je QR-code', ok: (r) => hasAction(r, 'quickShare') }, { what: 'geen deelscherm voor een naam', ok: (r) => !hasAction(r, 'shareWith') }] },
+  { name: 'r10 watch: profiel delen op de beurs', turns: [onWatch('Ik sta op de beurs, deel mijn profiel even')], checks: [clean, watchShort, { what: 'maakt je QR-code', ok: (r) => hasAction(r, 'quickShare') }] },
   { name: 'r9 watch: over een kluisitem', history: allowed, turns: [onWatch('Vertel me iets over mijn eindstage')], checks: [clean, watchShort, watchClean, { what: 'vertelt uit de kluis', ok: (r) => has(r, /LiveWall|Scrum|webapps|Tilburg/i) }, { what: 'doet niets', ok: (r) => !r.actions?.length }] },
   { name: 'r9 watch: wat staat in de kluis', history: allowed, turns: [onWatch('Wat staat er allemaal in mijn kluis?')], checks: [clean, watchShort, watchClean, { what: 'noemt wat erin staat', ok: (r) => has(r, /propedeuse|stage|PAVE/i) }] },
   { name: 'r9 watch: welk plan', turns: [onWatch('Welk plan heb ik open staan?')], checks: [clean, watchShort, watchClean, { what: 'noemt het plan dat je volgt', ok: (r) => has(r, /Security engineer|Defensie/i) }, { what: 'doet niets', ok: (r) => !r.actions?.length }] },

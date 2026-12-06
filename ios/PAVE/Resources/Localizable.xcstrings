@@ -49435,6 +49435,108 @@
           }
         }
       }
+    },
+    "Delen vanaf je Watch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share from your Watch"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kompartí for di bo Watch"
+          }
+        }
+      }
+    },
+    "Je QR-code op je pols, na één Ja" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your QR code on your wrist, after one Yes"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo kòde QR riba bo polso, despues di un Si"
+          }
+        }
+      }
+    },
+    "Kies één keer wat je Apple Watch deelt. Vraag je daarna op je Watch om je QR-code, dan zeg je Ja en staat hij op je pols. De link stopt vanzelf." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose once what your Apple Watch shares. When you then ask for your QR code on your Watch, you say Yes and it is on your wrist. The link stops by itself."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skohe un biaha kiko bo Apple Watch ta kompartí. Ora bo puntra pa bo kòde QR riba bo Watch, bo ta bisa Si i e ta riba bo polso. E link ta stop su so."
+          }
+        }
+      }
+    },
+    "Bewaar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warda"
+          }
+        }
+      }
+    },
+    "Niet meer delen vanaf je Watch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop sharing from your Watch"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No kompartí mas for di bo Watch"
+          }
+        }
+      }
+    },
+    "Gedeeld vanaf je Watch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared from your Watch"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kompartí for di bo Watch"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

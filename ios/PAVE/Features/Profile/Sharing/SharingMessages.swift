@@ -288,6 +288,12 @@ enum SharingMessages {
     static let quickShareHowLong = "Hoe lang?"
     static let quickShareMake = "Maak QR-code"
     static let quickShareRecipient = "Snel gedeeld"
+    static let watchShare = "Delen vanaf je Watch"
+    static let watchShareHint = "Je QR-code op je pols, na één Ja"
+    static let watchShareIntro = "Kies één keer wat je Apple Watch deelt. Vraag je daarna op je Watch om je QR-code, dan zeg je Ja en staat hij op je pols. De link stopt vanzelf."
+    static let watchShareSave = "Bewaar"
+    static let watchShareOff = "Niet meer delen vanaf je Watch"
+    static let watchShareRecipient = "Gedeeld vanaf je Watch"
     static func quickShareTitle(_ what: String) -> String { "\(what), snel gedeeld" }
     static let quickShareSeesLink = "Bekijk wat zij zien"
     static let quickShareWaiting = "Nog niet bekeken"

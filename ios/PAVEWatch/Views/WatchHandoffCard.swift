@@ -56,6 +56,7 @@ struct WatchHandoffCard: View {
         case "openPlan": return "Plan \(target) openen"
         case "addToCalendar": return "\(target) in je agenda zetten"
         case "openVacancies": return "De vacatures openen"
+        case "quickShare": return "Je QR-code maken, zoals je op je iPhone instelde"
         case "shareWith": return "Delen met \(value) klaarzetten; je bevestigt op je iPhone"
         case "saveVacancy": return "De vacature bewaren"
         case "setApplicationStatus": return "Je sollicitatie\(target.isEmpty ? "" : " bij \(target)") bijwerken: \(WatchHandoffCard.statusWord(value))"

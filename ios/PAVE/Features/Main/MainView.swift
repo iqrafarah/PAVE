@@ -945,6 +945,8 @@ extension MainView {
                 calendarFromWatch = moment
                 handOff(title: moment.title, detail: WatchHandoffMessages.calendarOnIPhone)
                 said.append(WatchHandoffMessages.calendarOnIPhone)
+            case "quickShare":
+                said.append(await quickShareFromWatch())
             case "shareWith":
                 // Sharing is always chosen and confirmed on the iPhone: the share screen opens with the name filled in.
                 guard let who = action.value, !who.isEmpty else {
@@ -994,6 +996,27 @@ extension MainView {
         return said.joined(separator: " ")
     }
 
+    /// Your QR code for the wrist, as you set it up in Profiel › Delen vanaf je Watch; Ja on the Watch is the consent.
+    /// The code goes to the Watch as every share does.
+    func quickShareFromWatch() async -> String {
+        guard let setting = WatchQuickShare.load() else {
+            handOff(title: SharingMessages.watchShare, detail: WatchHandoffMessages.setUpWatchShare)
+            open(.profile)
+            return WatchHandoffMessages.setUpWatchShare
+        }
+        if vault.state != .ready { await vault.load() }
+        if sharing.profiles == nil { await sharing.load() }
+        let person = profile.profile
+        let name = person.fullName ?? person.displayName ?? ""
+        let draft = setting.draft(profiles: sharing.profiles ?? [], items: vault.items, name: name, hasPhoto: profile.avatar != nil)
+        guard let share = await sharing.create(draft, application: nil, photo: setting.includesPhoto ? profile.avatar : nil),
+              let url = sharing.link(for: share) else {
+            return WatchHandoffMessages.watchShareFailed
+        }
+        ShareWatchBridge.show(share, url: url)
+        return WatchHandoffMessages.watchShareReady
+    }
+
     /// A vacancy by the words said on the Watch: an application you have, one you kept, or one Ayla found last.
     func vacancyFromWatch(_ words: String?) -> Vacancy? {
         let known = ApplicationStore().all().map(\.vacancy) + model.savedVacancies.map(\.vacancy) + model.latestVacancySearch.vacancies
@@ -1032,6 +1055,9 @@ enum WatchHandoffMessages {
     static let vacanciesReady = "Je vacatures van Ayla"
     static func shareReady(_ who: String) -> String { "Delen met \(who)" }
     static let confirmOnIPhone = "Kies en bevestig het op je iPhone."
+    static let setUpWatchShare = "Stel eerst op je iPhone in wat je Watch deelt, bij Profiel."
+    static let watchShareReady = "Je QR-code staat op je Watch."
+    static let watchShareFailed = "Je QR-code maken lukte niet. Probeer het op je iPhone."
     static func applicationUpdated(_ vacancy: Vacancy) -> String { "Je sollicitatie bij \(vacancy.company) is bijgewerkt." }
     static func planReady(_ vacancy: Vacancy) -> String { "Je plan voor \(vacancy.company)" }
 }

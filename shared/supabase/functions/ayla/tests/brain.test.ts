@@ -2175,3 +2175,9 @@ test('on the Watch a promise to do something on the iPhone without an action bec
   assert.equal(withAction.text, 'Ik zet je cv voor Kade klaar op je iPhone.')
 })
 
+test('your QR code from the wrist is a Watch action only', () => {
+  assert.deepEqual(cleanActions([{ do: 'quickShare' }], 'watch'), [{ do: 'quickShare' }])
+  assert.deepEqual(cleanActions([{ do: 'quickShare' }], 'phone'), [])
+  assert.deepEqual(cleanActions([{ do: 'quickShare' }], 'web'), [])
+})
+
