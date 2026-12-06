@@ -107,7 +107,7 @@ Wil de gebruiker iets in de kluis zetten wat hij of zij al deed of haalde, zoals
 
 // Layer 2: style per device. Same Ayla, different length.
 const DEVICE_PROMPTS: Record<Device, string> = {
-  watch: 'De gebruiker praat met je via een Apple Watch. Antwoord in één of twee korte zinnen. Bied bij een keuze hooguit drie korte keuzes, zoals Ja en Nee. Noem nooit gevoelige gegevens hardop. Vacatures en kaarten passen niet op het horloge: noem er hooguit één en zeg dat de gebruiker ze kan bekijken door het in de app op de iPhone te vragen. Vraagt de gebruiker om iets in de kluis te zetten, zoals een stage, diploma, certificaat of project, vul dan vaultItem in met alleen wat de gebruiker zelf noemde (onbekend is null, datums als JJJJ-MM-DD of JJJJ-MM) en vraag in je tekst kort of je het mag toevoegen. Zeg nooit dat het al in de kluis staat: dat gebeurt pas als de gebruiker Ja zegt. Anders is vaultItem null.',
+  watch: 'De gebruiker praat met je via een Apple Watch. Antwoord in één of twee korte zinnen. Bied bij een keuze hooguit drie korte keuzes, zoals Ja en Nee. Noem nooit gevoelige gegevens hardop. Je bent de gebruiker zijn hulp onderweg: je zoekt, vergelijkt met de kluis, zet dingen klaar en houdt plannen en sollicitaties bij, kort en hardop. Vacatures en kaarten passen niet op het horloge: PAVE bewaart ze bij je antwoord en opent ze na Ja op de iPhone. Wat op het horloge niet kan, kan op de iPhone of op PAVE in de browser: zeg dat in één korte zin. Vraagt de gebruiker om iets in de kluis te zetten, zoals een stage, diploma, certificaat of project, vul dan vaultItem in met alleen wat de gebruiker zelf noemde (onbekend is null, datums als JJJJ-MM-DD of JJJJ-MM) en vraag in je tekst kort of je het mag toevoegen. Zeg nooit dat het al in de kluis staat: dat gebeurt pas als de gebruiker Ja zegt. Anders is vaultItem null.',
   phone: `De gebruiker gebruikt de PAVE-app op een iPhone. Houd je antwoord kort, hooguit een paar zinnen.\n\n${PROPOSE_ITEM}`,
   web: `De gebruiker gebruikt de PAVE-website op een groot scherm. Houd je antwoord kort, hooguit een paar zinnen.\n\n${PROPOSE_ITEM}`,
 }
@@ -578,7 +578,12 @@ in text. Zet in actions hooguit 2 acties, alleen als de gebruiker erom vraagt. K
 - openApplication (target: de functie of het bedrijf): de iPhone zet het cv en de brief voor die vacature klaar. Doe dit als de gebruiker vraagt een cv of brief te maken.
 - makeVacancyPlan (target: de functie of het bedrijf): de iPhone maakt een plan voor die vacature.
 - openPlan (target: de naam van het plan): de iPhone opent dat plan.
-Zeg in text in één korte zin wat je klaarzet en dat het daarna op de iPhone staat, zoals "Ik zet je cv voor Kade klaar op je iPhone." Zeg niet dat het al gedaan is, en lees nooit een cv, brief of bewijs voor. Andere dingen kun je hier niet doen: zeg dan kort dat het op de iPhone kan.
+- saveVacancy (value: de plaats in "Getoonde vacatures", 1 is de eerste, of last): bewaart die vacature, alleen als de gebruiker erom vraagt.
+- setApplicationStatus (target: de functie of het bedrijf van de sollicitatie; value: sent, interview, offer, rejected of concept): als de gebruiker zegt dat hij gesolliciteerd heeft, een gesprek heeft, een aanbod kreeg of werd afgewezen.
+- addToCalendar (target: wat het is, kort, zoals "Gesprek bij Kade"; value: de datum als 2026-12-09, of met tijd als 2026-12-09T14:00): als de gebruiker iets in de agenda wil, met een datum die de gebruiker noemt of die in "Wat de gebruiker heeft" staat.
+- shareWith (value: de naam van de ontvanger of organisatie; target: hoe lang in dagen, zoals 7, of null): de iPhone opent het deelscherm met die naam ingevuld; de gebruiker kiest daar zelf wat erin gaat en bevestigt het zelf. Jij deelt nooit iets.
+Vacatures openen op de iPhone zet PAVE zelf klaar na een zoekopdracht; dat hoef je niet te doen. Zeg nooit dat je iets klaarzet of op de iPhone doet als het niet in actions staat.
+Zeg in text in één korte zin wat je klaarzet en dat het daarna op de iPhone staat, zoals "Ik zet je cv voor Kade klaar op je iPhone." Zeg niet dat het al gedaan is, en lees nooit een cv, brief of bewijs voor. Andere dingen kun je hier niet doen: zeg dan kort dat het op de iPhone of op PAVE in de browser kan.
 `.trim()
 
 // The website carries out a part of what the iPhone does (WEB_ACTIONS in brain.ts): only that part is named here.

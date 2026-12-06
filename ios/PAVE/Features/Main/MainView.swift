@@ -945,6 +945,39 @@ extension MainView {
                 calendarFromWatch = moment
                 handOff(title: moment.title, detail: WatchHandoffMessages.calendarOnIPhone)
                 said.append(WatchHandoffMessages.calendarOnIPhone)
+            case "shareWith":
+                // Sharing is always chosen and confirmed on the iPhone: the share screen opens with the name filled in.
+                guard let who = action.value, !who.isEmpty else {
+                    said.append(WatchHandoffMessages.onlyOnIPhone)
+                    continue
+                }
+                let days = action.target.flatMap { Int($0.filter(\.isNumber)) }
+                let duration = days.map { days in ShareDuration.allCases.min { abs($0.days - days) < abs($1.days - days) } } ?? nil
+                sharing.reloadApplications()
+                aylaShare = ShareTemplateChoice(template: .employer, organisation: who, duration: duration, withApplication: false)
+                handOff(title: WatchHandoffMessages.shareReady(who), detail: WatchHandoffMessages.confirmOnIPhone)
+                said.append(WatchHandoffMessages.confirmOnIPhone)
+            case "openVacancies":
+                // The vacancies Ayla found on the wrist: the same conversation opens here, with them in it.
+                guard let id = action.value, !id.isEmpty else {
+                    said.append(WatchHandoffMessages.onlyOnIPhone)
+                    continue
+                }
+                openFromSearch(id)
+                handOff(title: WatchHandoffMessages.vacanciesReady, detail: WatchHandoffMessages.onIPhone)
+                said.append(WatchHandoffMessages.onIPhone)
+            case "setApplicationStatus":
+                let store = ApplicationStore()
+                guard let status = ApplicationStatus(rawValue: action.value ?? ""),
+                      var draft = AylaPlanActions.application(action.target, in: store.all()) else {
+                    said.append(AylaMessages.actionNoApplicationFound(action.target ?? ""))
+                    continue
+                }
+                var tracking = draft.progress
+                if status == .sent { tracking.send() } else { tracking.set(status) }
+                draft.tracking = tracking
+                store.save(draft)
+                said.append(WatchHandoffMessages.applicationUpdated(draft.vacancy))
             case "openPlan":
                 guard let plan = planActions.plan(named: action.target) else {
                     said.append(AylaMessages.actionNoPlan(action.target))
@@ -996,6 +1029,10 @@ enum WatchHandoffMessages {
     static func noVacancy(_ words: String) -> String { "Ik vond geen vacature bij \(words). Open hem op je iPhone." }
     static func applicationReady(_ vacancy: Vacancy) -> String { "Je cv en brief voor \(vacancy.company)" }
     static func newApplicationReady(_ company: String) -> String { "Je cv en brief voor \(company)" }
+    static let vacanciesReady = "Je vacatures van Ayla"
+    static func shareReady(_ who: String) -> String { "Delen met \(who)" }
+    static let confirmOnIPhone = "Kies en bevestig het op je iPhone."
+    static func applicationUpdated(_ vacancy: Vacancy) -> String { "Je sollicitatie bij \(vacancy.company) is bijgewerkt." }
     static func planReady(_ vacancy: Vacancy) -> String { "Je plan voor \(vacancy.company)" }
 }
 

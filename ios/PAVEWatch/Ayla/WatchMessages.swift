@@ -29,6 +29,9 @@ enum WatchMessages {
     }
     static let handoffDone = "Klaar op je iPhone."
     static let handoffQueued = "Gaat mee zodra je iPhone in de buurt is."
+    static func vacancySaved(_ vacancy: Vacancy) -> String { "Bewaard: \(vacancy.title) bij \(vacancy.company)." }
+    static let saveVacancyMissing = "Ik weet niet welke vacature. Bewaar hem op je iPhone."
+    static let saveVacancyFailed = "Bewaren lukte niet. Probeer het op je iPhone."
     static func coachQuestion(_ company: String) -> String {
         "Ik heb zo een gesprek bij \(company). Geef me drie korte punten om te noemen, elk één zin, op basis van wat je van mij weet."
     }

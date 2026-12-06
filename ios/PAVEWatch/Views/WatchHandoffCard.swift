@@ -11,7 +11,7 @@ struct WatchHandoffCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Op je iPhone")
+            Text(handoff.actions.allSatisfy { $0.kind == "saveVacancy" } ? "Op je Watch" : "Op je iPhone")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(accent)
             ForEach(Array(handoff.actions.prefix(3).enumerated()), id: \.offset) { _, action in
@@ -55,7 +55,21 @@ struct WatchHandoffCard: View {
         case "makeVacancyPlan": return "Een plan\(target.isEmpty ? "" : " voor \(target)") maken"
         case "openPlan": return "Plan \(target) openen"
         case "addToCalendar": return "\(target) in je agenda zetten"
+        case "openVacancies": return "De vacatures openen"
+        case "shareWith": return "Delen met \(value) klaarzetten; je bevestigt op je iPhone"
+        case "saveVacancy": return "De vacature bewaren"
+        case "setApplicationStatus": return "Je sollicitatie\(target.isEmpty ? "" : " bij \(target)") bijwerken: \(WatchHandoffCard.statusWord(value))"
         default: return "Op je iPhone afmaken"
+        }
+    }
+
+    static func statusWord(_ value: String) -> String {
+        switch value {
+        case "sent": "verstuurd"
+        case "interview": "gesprek"
+        case "offer": "aanbod"
+        case "rejected": "afgewezen"
+        default: "concept"
         }
     }
 }
