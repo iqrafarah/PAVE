@@ -16,10 +16,6 @@ struct SkillCompassView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                Text(PlanMessages.compassIntro(compass.vacancyCount))
-                    .textStyle(.bodyMedium)
-                    .foregroundStyle(Color.inkMuted)
-                    .fixedSize(horizontal: false, vertical: true)
                 if let next = compass.nextBest {
                     nextBest(next)
                 }

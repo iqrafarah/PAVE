@@ -23,20 +23,12 @@ struct SettingsAppearanceScreen: View {
                     HStack(spacing: 10) { displayModeOptions }
                     VStack(spacing: 10) { displayModeOptions }
                 }
-                Text("\(SettingsMessages.displayAutoHint) \(profile.savesDisplayMode ? SettingsMessages.displaySynced : SettingsMessages.displayLocal)")
-                    .textStyle(.caption)
-                    .foregroundStyle(Color.inkMuted)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             card(SettingsMessages.vaultLayout) {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 10) { vaultLayoutOptions }
                     VStack(spacing: 10) { vaultLayoutOptions }
                 }
-                Text(SettingsMessages.vaultLayoutHint)
-                    .textStyle(.caption)
-                    .foregroundStyle(Color.inkMuted)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             card(SettingsMessages.fontStyle) {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 132), spacing: 10)], spacing: 10) {
@@ -66,10 +58,6 @@ struct SettingsAppearanceScreen: View {
                         .foregroundStyle(Color.ink)
                 }
                 .tint(.paveAccent)
-                Text(SettingsMessages.animationsOffHint)
-                    .textStyle(.caption)
-                    .foregroundStyle(Color.inkMuted)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(12)
             .background(Color.panel, in: .rect(cornerRadius: 14))

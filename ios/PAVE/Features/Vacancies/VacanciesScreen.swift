@@ -30,9 +30,6 @@ struct VacanciesScreen: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(AylaMessages.vacanciesPageHint)
-                        .textStyle(.bodyMedium)
-                        .foregroundStyle(Color.inkMuted)
                     if compass.vacancyCount > 0 {
                         NavigationLink {
                             SkillCompassView(

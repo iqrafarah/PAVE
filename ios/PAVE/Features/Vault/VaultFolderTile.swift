@@ -70,11 +70,7 @@ struct VaultFolderTile: View {
             }
             .frame(width: Self.width)
             .clipShape(.rect(cornerRadius: 16))
-            .overlay {
-                RoundedRectangle(cornerRadius: 16)
-                    // Held over with a card, it shows the same outline as a chosen folder.
-                    .strokeBorder(isSelected || isDropTarget ? color : Color.cardBorder, lineWidth: isSelected || isDropTarget ? 2 : 1)
-            }
+            .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(Color.cardBorder) }
             .overlay(alignment: .topTrailing) {
                 if let checkbox {
                     PaveCheckbox(isOn: checkbox, size: 18)
@@ -82,7 +78,9 @@ struct VaultFolderTile: View {
                 }
             }
             .contentShape(.rect(cornerRadius: 16))
-            .animation(.easeOut(duration: 0.15), value: isDropTarget)
+            // A chosen folder, or one held over with a card, grows a little instead of getting a coloured outline.
+            .scaleEffect(isSelected || isDropTarget ? 1.04 : 1)
+            .animation(.spring(duration: 0.3, bounce: 0.25), value: isSelected || isDropTarget)
         }
         .buttonStyle(.pave)
         .accessibilityElement(children: .combine)

@@ -521,13 +521,7 @@ struct VaultLibraryPage: View {
             actions.open(item)
         } label: {
             VaultLibraryCard(item: item, isGrid: isGrid)
-                .overlay {
-                    if chosenItemID == item.id {
-                        RoundedRectangle(cornerRadius: 16)
-                            .strokeBorder(Color.paveAccent, lineWidth: 3)
-                    }
-                }
-                .scaleEffect(chosenItemID == item.id ? 1.02 : 1)
+                .scaleEffect(chosenItemID == item.id ? 1.04 : 1)
                 .animation(.spring(duration: 0.3, bounce: 0.25), value: chosenItemID == item.id)
         }
         .buttonStyle(.pave)
