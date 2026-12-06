@@ -7,7 +7,7 @@ import { cleanMemories, type Memory, type MemorySuggestion, usedNotes } from './
 import type { ContentPart, ChatMessage, Complete, Effort } from './openrouter.ts'
 import { buildSystemPrompt, contextNote, MATCH_OUTPUT_SCHEMA } from './prompt.ts'
 import { vaultProposal } from './proposal.ts'
-import { makesPlans, newPlanProposal, type PlanContext, planChange, PLAN_EDIT_SCHEMA, planEditProposal, planProposal, type PlanStepStatus } from './plan.ts'
+import { makesPlans, newPlanProposal, type PlanContext, planChange, PLAN_EDIT_SCHEMA, planEditProposal, planProposal, stepAskedFor, stepHelpSearch, type PlanStepStatus } from './plan.ts'
 import { type FoundVacancy, logoUrl, mergeFound, type SearchVacancies } from './vacancies.ts'
 
 /** A message so far. An Ayla turn says whether it asked to look in the vault, for the consent of this conversation. */
@@ -71,7 +71,7 @@ export function toPastMessage(message: StoredMessage): PastMessage {
     return { role: 'user', text: files.length ? `${message.text}\n(bijlagen: ${files.join(', ')})` : message.text }
   }
   // The cards under an answer are not in its text: without them a later "de tweede" or "meer zoals die" means nothing.
-  const shown = shownVacancies(message.reply?.blocks)
+  const shown = [shownVacancies(message.reply?.blocks), shownEducations(message.reply?.blocks)].filter(Boolean).join('\n') || null
   const said = [message.text, shown, actionsNote(message.reply?.actions), madePlanNote(message.reply)].filter(Boolean).join('\n')
   const asked = !!message.reply?.accessRequest
   if (!asked) return { role: message.role, text: said }
@@ -135,6 +135,54 @@ function shownVacancies(blocks: Block[] | undefined): string | null {
   })
   return `(Getoonde vacatures${terms}: ${list.join('; ')})`
 }
+/** The studies and courses an answer showed, in the order of the cards: without them "meer info" has nothing to point at. */
+function shownEducations(blocks: Block[] | undefined): string | null {
+  const block = (blocks ?? []).find((b): b is Extract<Block, { type: 'educations' }> => b?.type === 'educations' && Array.isArray(b.items) && b.items.length > 0)
+  if (!block) return null
+  const search = block.search
+  const terms = search ? `, gezocht op "${search.what}"${search.where ? ` in ${search.where}` : ''}` : ''
+  const list = block.items.slice(0, 8).map((e, i) => `${i + 1}. ${e.name} bij ${e.school}${e.level ? ` [${e.level}]` : ''}${e.city ? ` in ${e.city}` : ''}${e.duration ? `, ${e.duration}` : ''}`)
+  return `(Getoonde opleidingen${terms}: ${list.join('; ')})`
+}
+
+/** The studies and courses of the cards shown last, from the note in her answer. */
+export function shownEducationNames(history: PastMessage[]): { name: string; school: string }[] {
+  const line = [...history].reverse().find((turn) => turn.role === 'ayla' && turn.text.includes('(Getoonde opleidingen'))?.text
+  const list = line?.slice(line.indexOf('(Getoonde opleidingen')).replace(/^\(Getoonde opleidingen[^:]*: /, '') ?? ''
+  const found: { name: string; school: string }[] = []
+  for (const entry of list.split(/;\s*(?=\d+\.\s)/)) {
+    const card = entry.match(/^\d+\.\s+(.+?)\s+bij\s+(.+?)(?:\s+\[[^\]]*\])?(?:\s+in\s+[^,;)]+)?(?:,\s*[^;)]+)?\)?$/)
+    if (card) found.push({ name: card[1].trim(), school: card[2].trim() })
+  }
+  return found
+}
+
+/** More or other studies, not more words about the ones that are there. */
+const NEW_EDUCATIONS = /\b(andere|ander|nieuwe?|overige|alternatiev\w*|nog (een paar|meer|andere|wat)|meer|zoek\w*)\b[^.?!]{0,25}\b(opleidingen|cursussen|trainingen|scholen|studies|opties)\b|\bzijn er (nog )?(meer|andere)\b|\bnog meer\b/i
+/** "Meer info", "meer weten", "wat kost die", "hoe lang duurt de eerste", "vertel me meer": about what is shown. */
+const ABOUT_EDUCATION = /\b(meer (info|informatie|weten|uitleg|details|over)|vertel (me |mij )?(er |daar |meer )|wat (kost|kosten|is|zijn|houdt)|hoe (lang|duur|veel)|duur|kosten|prijs|toelating\w*|eisen|aanmeld\w*|inschrijv\w*|wanneer|waar (kan|moet)|welke (past|is|van)|eerste|tweede|derde|laatste|die (cursus|opleiding)|deze (cursus|opleiding)|uitleg)\b/i
+
+/**
+ * A question about the studies or courses already on the cards ("Meer info", "wat kost de eerste?"). That is no new
+ * search: she answers about those, with a look-up for the facts. More or other ones is a search.
+ */
+export function asksAboutShownEducations(text: string, history: PastMessage[]): boolean {
+  if (!shownEducationNames(history).length) return false
+  const said = text.trim()
+  if (NEW_EDUCATIONS.test(said)) return false
+  return ABOUT_EDUCATION.test(said)
+}
+
+/** The study the user means among those shown: named, or the first. */
+export function educationMeant(text: string, history: PastMessage[]): { name: string; school: string } | null {
+  const shown = shownEducationNames(history)
+  const heard = words(text)
+  return shown.find((e) => [e.name, e.school].some((part) => {
+    const named = words(part).trim()
+    return named.length >= 4 && heard.includes(` ${named} `)
+  })) ?? shown[0] ?? null
+}
+
 const NAVIGABLE = new Set<Screen>(['home', 'vault', 'addEvidence', 'plans', 'vacancies', 'profile', 'settings'])
 const FALLBACK_TEXT = 'Sorry, dat lukte me even niet. Wil je het nog een keer vragen?'
 
@@ -368,6 +416,26 @@ export async function answer(input: BrainInput, deps: BrainDeps): Promise<AylaRe
   // The cards of a search open by themselves: an action that opens or saves one of them comes too soon.
   if (output.vacancySearch && Array.isArray(output.actions)) {
     output.actions = (output.actions as Record<string, unknown>[]).filter((action) => !['openVacancy', 'saveVacancy', 'openSavedVacancies'].includes(String(action?.do)))
+  }
+  // "Meer info" under the studies she showed is about those studies: a look-up for the facts, not the same search again.
+  if (!task && !request.results?.length && !output.vacancySearch && asksAboutShownEducations(request.text, input.history)) {
+    const meant = educationMeant(request.text, input.history)
+    output = {
+      ...output,
+      educationSearch: null,
+      ...(output.webLookup || !meant ? {} : {
+        intent: 'search' as const,
+        webLookup: { question: `Wat moet je weten over de opleiding of cursus "${meant.name}" bij ${meant.school}: kosten, duur, toelating en aanmelden?` },
+        question: null,
+      }),
+    }
+  }
+  // Help with a step of the plan: what she can do of it, she does. Left out by the model, a research step still gets its
+  // look-up, a course step its search and a vacancy step its search.
+  const askedStep = stepAskedFor(request.text, input.plan)
+  if (askedStep && input.plan && !task && !request.results?.length && !output.vacancySearch && !output.educationSearch && !output.webLookup && request.device !== 'watch') {
+    const help = stepHelpSearch(askedStep, input.plan)
+    if (help) output = { ...output, intent: 'search' as const, ...help }
   }
   // The first answer heard what the user said and decided what to do; a second one only talks about the vacancies.
   const decided = output
@@ -1681,7 +1749,7 @@ export function wishLookAnswered(lastAyla: string): string | null {
 
 /** The labels of what PAVE tells the model about the user and the app; never words for the user. */
 const NOTE_LABELS = 'De kluis|Kluis|Je onthoudt|Wat je onthoudt|Geheugen|Plan|Plannen|Projecten|Project|Vacatures|Instellingen|Uitnodigingen|Sollicitaties'
-const NOTE_SENTENCES = 'De gebruiker heet|Vandaag is het|Getoonde vacatures|Je acties bij dit antwoord|PAVE vroeg hiervoor|Bericht van PAVE|Zo staat de app nu'
+const NOTE_SENTENCES = 'De gebruiker heet|Vandaag is het|Getoonde vacatures|Getoonde opleidingen|Je acties bij dit antwoord|PAVE vroeg hiervoor|Bericht van PAVE|Zo staat de app nu'
 const NOTE_INLINE = new RegExp(`[ \\t]*\\((?:(?:${NOTE_LABELS})\\s*:|(?:${NOTE_SENTENCES})\\b)[^()\\n]*\\)\\.?`, 'g')
 /** A line that is only a note in brackets with a label: "(Plan: )", "(Thema: groen.)". */
 const NOTE_LINE = /^\s*\(\s*[\p{L} ]{2,40}:[^()\n]*\)\s*\.?\s*$/u

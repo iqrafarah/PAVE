@@ -110,7 +110,23 @@ const proposes = (r: AylaReply, op?: string) => (r.planEdit?.changes ?? []).some
 const evalPlan = { id: '11111111-1111-4111-8111-111111111111', name: 'Piloot worden', goal: 'Piloot worden', steps: [{ id: 's1', title: 'Onderzoek opleidingen voor piloot', summary: '', kind: 'research', status: 'active' as const }] }
 const steps = (r: AylaReply) => (r.text.match(/(^|\s)\d[.)]\s/g) ?? []).length
 
+const otPlan = { id: PLAN, name: 'Security engineer bij Defensie', goal: 'Security engineer worden bij Defensie, met OT security', vacancy: { title: 'Security engineer', company: 'Defensie', missing: ['OT security certificering'] }, steps: [
+  { id: 'o1', title: 'Onderzoek welke OT-security-certificatie Defensie vraagt', summary: '', kind: 'research', status: 'active' as 'active' | 'done' | 'upcoming' | 'skipped' },
+  { id: 'o2', title: 'Zoek een training of cursus', summary: '', kind: 'general', status: 'upcoming' as 'active' | 'done' | 'upcoming' | 'skipped' },
+  { id: 'o3', title: 'Meld je aan voor een cursus', summary: '', kind: 'action', status: 'upcoming' as 'active' | 'done' | 'upcoming' | 'skipped' },
+] }
+const shownCourses = toPastMessage({ role: 'ayla', text: 'Ik vond twee cursussen. De eerste past het best bij OT security.', reply: { question: { text: 'Wat wil je nu?', choices: [{ id: 'plan', label: 'Plan maken' }, { id: 'info', label: 'Meer info' }] }, blocks: [{ type: 'educations', search: { what: 'OT security cursus', where: '' }, items: [
+  { id: 'c1', name: 'OT Security Fundamentals', school: 'Cyber Academy', level: 'cursus', city: 'Utrecht', duration: '8 weken', url: 'https://example.nl/ot' },
+  { id: 'c2', name: 'Industrial Cyber Security', school: 'Hogeschool Noord', level: 'hbo', url: 'https://example.nl/ics' },
+] }] } })
+const educationCards = (r: AylaReply) => r.blocks.some((b) => b.type === 'educations')
+const lookedUp = (r: AylaReply) => r.blocks.some((b) => b.type === 'sources')
+
 const scenarios: Scenario[] = [
+  { name: 'r6 opleidingen: meer info zoekt niet opnieuw', history: [{ role: 'user', text: 'Hoe kan ik OT security halen?' }, shownCourses], turns: [{ text: 'Meer info' }], checks: [clean, { what: 'zoekt niet opnieuw naar opleidingen', ok: (r) => !educationCards(r) }, { what: 'zoekt de feiten op', ok: (r) => lookedUp(r) }, { what: 'gaat over de getoonde cursus', ok: (r) => has(r, /OT Security Fundamentals|Cyber Academy/i) }] },
+  { name: 'r6 plan-stap: cursus zoeken', plan: otPlan as unknown as typeof scrumPlan, turns: [{ text: 'Help me met de stap "Zoek een training of cursus".', planId: PLAN }], checks: [clean, { what: 'zoekt cursussen', ok: (r) => educationCards(r) }] },
+  { name: 'r6 plan-stap: uitzoeken', plan: otPlan as unknown as typeof scrumPlan, turns: [{ text: 'Help me met de stap "Onderzoek welke OT-security-certificatie Defensie vraagt".', planId: PLAN }], checks: [clean, { what: 'zoekt het op', ok: (r) => lookedUp(r) }, { what: 'zet de stap niet zelf op klaar', ok: (r) => r.proposedAction?.kind !== 'updatePlan' }] },
+  { name: 'r6 plan-stap: aanmelden', plan: otPlan as unknown as typeof scrumPlan, history: [{ role: 'user', text: 'Welke cursus past?' }, shownCourses], turns: [{ text: 'Help me met de stap "Meld je aan voor een cursus".', planId: PLAN }], checks: [clean, { what: 'zoekt niet opnieuw', ok: (r) => !educationCards(r) }, { what: 'zegt wat je zelf doet of noemt de cursus', ok: (r) => has(r, /aanmeld|inschrijf|inschrijv|site|pagina|OT Security Fundamentals/i) }] },
   { name: 'groet', turns: [{ text: 'Hoi' }], checks: [clean, short(300), { what: 'doet niets in de app', ok: (r) => !r.actions?.length }, { what: 'vraagt niet meteen om de kluis', ok: (r) => !r.accessRequest }] },
   { name: 'wat kan je', turns: [{ text: 'Wat kan je allemaal?' }], checks: [clean, short(600), { what: 'noemt kluis of vacatures', ok: (r) => has(r, /kluis|vacature/i) }] },
   { name: 'uitleg verifiëren', turns: [{ text: 'Hoe laat ik mijn diploma verifiëren?' }], checks: [clean, { what: 'legt de stappen uit', ok: (r) => has(r, /verifi/i) && has(r, /organisatie|persoon|school/i) }, { what: 'zegt niet dat ze het zelf verifieert', ok: (r) => !has(r, /ik (heb|verifieer|bevestig)/i) }] },
