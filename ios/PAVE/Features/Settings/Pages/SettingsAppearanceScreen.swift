@@ -2,8 +2,8 @@ import PAVECore
 import SwiftUI
 import UIKit
 
-/// Instellingen › Weergave (Figma FEDDIES 1393:5359): theme colour, how the vault opens, text size and turning the
-/// animations off. Every choice shows at once; Werkwijze from the design is left out.
+/// Instellingen › Weergave (Figma FEDDIES 1393:5359): theme colour, how the vault opens, the shortcuts on the home
+/// screen, text size and turning the animations off. Every choice shows at once; Werkwijze from the design is left out.
 struct SettingsAppearanceScreen: View {
     @Environment(ProfileModel.self) private var profile
     @AppStorage(PaveAppearance.animationsOffKey) private var animationsOff = false
@@ -31,6 +31,22 @@ struct SettingsAppearanceScreen: View {
                     HStack(spacing: 10) { vaultLayoutOptions }
                     VStack(spacing: 10) { vaultLayoutOptions }
                 }
+            }
+            card(SettingsMessages.homeShortcuts) {
+                ForEach(PaveHomeShortcut.allCases, id: \.self) { shortcut in
+                    Toggle(isOn: homeShortcutBinding(shortcut)) {
+                        Text(SettingsMessages.title(shortcut))
+                            .textStyle(.listTitle)
+                            .foregroundStyle(Color.ink)
+                    }
+                    .tint(.paveAccent)
+                }
+                Text(profile.savesHomeShortcuts || profile.state != .ready
+                    ? SettingsMessages.homeShortcutsHint
+                    : "\(SettingsMessages.homeShortcutsHint) \(SettingsMessages.homeShortcutsLocal)")
+                    .textStyle(.caption)
+                    .foregroundStyle(Color.inkMuted)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             card(SettingsMessages.fontStyle) {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 132), spacing: 10)], spacing: 10) {
@@ -167,6 +183,15 @@ struct SettingsAppearanceScreen: View {
             TextSizeGlyph(size: size, isSelected: profile.textSize == size)
         } action: {
             Task { await profile.setTextSize(size) }
+        }
+    }
+
+    /// On or off for one shortcut; the same list shows on the web, as the account keeps it.
+    private func homeShortcutBinding(_ shortcut: PaveHomeShortcut) -> Binding<Bool> {
+        Binding {
+            profile.homeShortcuts.contains(shortcut)
+        } set: { isOn in
+            Task { await profile.setHomeShortcut(shortcut, isOn: isOn) }
         }
     }
 

@@ -52,9 +52,9 @@ Error codes to handle:
 
 - At least 12 characters
 - Uppercase and lowercase letters
-- At least one digit and one symbol
+- At least one digit and one symbol from `` !@#$%^&*()_+-=[]{};'\:"|<>?,./`~ `` (the set Supabase checks; other signs such as € do not count)
 
-The apps only show these rules; Supabase must enforce them (see dashboard settings).
+The apps only show these rules; Supabase must enforce them (see dashboard settings). Both apps list every rule before you type and tick them off live (`web/app/utils/auth/passwordRules.ts`, iOS `PasswordRequirement`). The submit button stays enabled: pressing it with something missing shows an error per field instead.
 
 ## Supabase dashboard settings
 

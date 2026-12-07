@@ -6,7 +6,7 @@ defineProps<{
   problem?: string;
   problemId?: string;
   isGroup?: boolean;
-  // Folders are optional; every other field of the form is required, as in the design.
+  // Folders and the date are optional; every other field of the form is required.
   isOptional?: boolean;
   // "Door Ayla · pagina 1" under a field she filled in.
   note?: string;

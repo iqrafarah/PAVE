@@ -3,7 +3,8 @@ import SwiftUI
 /// Puts views next to each other and continues on the next line when the row is full, like words in a sentence.
 struct FlowLayout: Layout {
     var spacing: CGFloat = 8
-    /// Rows start at the left, or end at the right for the user's side of a conversation.
+    /// Rows start at the left, end at the right for the user's side of a conversation, or sit in the middle (the
+    /// shortcuts on the home screen).
     var alignment: HorizontalAlignment = .leading
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -16,7 +17,11 @@ struct FlowLayout: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var y = bounds.minY
         for row in rows(for: subviews, width: bounds.width) {
-            var x = alignment == .trailing ? bounds.maxX - row.width : bounds.minX
+            var x = switch alignment {
+            case .trailing: bounds.maxX - row.width
+            case .center: bounds.minX + (bounds.width - row.width) / 2
+            default: bounds.minX
+            }
             for index in row.indices {
                 let size = subviews[index].sizeThatFits(.unspecified)
                 subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))

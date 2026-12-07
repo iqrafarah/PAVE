@@ -864,7 +864,8 @@ struct AylaChatScreen: View {
         } else if model.entries.isEmpty, !model.isLoadingConversation {
             ScrollView {
                 AylaWelcome(
-                    firstName: model.firstName, isAvailable: model.isAvailable, isTyping: model.isGreetingReady, onStarter: openShelf,
+                    firstName: model.firstName, isAvailable: model.isAvailable, isTyping: model.isGreetingReady,
+                    shortcuts: profile?.homeShortcuts ?? PaveHomeShortcut.defaults, onShortcut: openShortcut,
                     deadline: nearDeadline, onOpenDeadline: { if let nearDeadline { openApplication(for: nearDeadline.vacancy) } }
                 )
                     .padding(.top, (height * 0.174).rounded())
@@ -2702,6 +2703,21 @@ struct AylaChatScreen: View {
         if shelf != .vacancies { openVacanciesID = model.entries.last { !Self.vacancies(in: $0).isEmpty }?.id ?? Self.savedVacanciesID }
         pageDriver.vacancy = nil
         if shelf != .vacancies { openShelf(.vacancies) }
+    }
+
+    /// A shortcut on the home screen: Kluis, Plan and Profiel over the chat, Vacatures and Berichten in the menu.
+    private func openShortcut(_ shortcut: PaveHomeShortcut) {
+        switch shortcut {
+        case .vault: openShelf(.vault)
+        case .plan: openShelf(.plan)
+        case .profile: openShelf(.profile)
+        case .vacancies:
+            PaveHaptics.selection()
+            openDestination?(.vacancies)
+        case .messages:
+            PaveHaptics.selection()
+            openDestination?(.messages)
+        }
     }
 
     private func openShelf(_ next: AylaShelf) {

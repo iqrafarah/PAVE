@@ -19,6 +19,8 @@ const props = defineProps<{
   state?: PasswordFieldState;
   status?: string;
   hint?: string;
+  /** The id of the list with requirements under the field, so a screen reader reads it with the field. */
+  rulesId?: string;
   isCopyBlocked?: boolean;
   isPasteBlocked?: boolean;
 }>();
@@ -47,6 +49,7 @@ const describedBy = computed(() => {
   if (hasError.value) ids.push(errorId.value);
   if (isStatusVisible.value) ids.push(statusId.value);
   if (props.hint) ids.push(hintId.value);
+  if (props.rulesId) ids.push(props.rulesId);
   return ids.length > 0 ? ids.join(' ') : undefined;
 });
 

@@ -6,8 +6,14 @@ export type VaultItemCategory = VaultCategory | 'other';
 
 export type VaultAddStep = 'basis' | 'details' | 'cover' | 'skills' | 'done';
 
-/** A month as `YYYY-MM`, the value of an `<input type="month">`. Empty when not filled in. */
+/**
+ * A month as `YYYY-MM`. Empty when not filled in; while you are still typing it is what you typed (see VaultDateInput),
+ * so checkDraft can say the date is not finished.
+ */
 export type VaultMonth = string;
+
+/** A day as `YYYY-MM-DD`, filled in the same way as VaultMonth. */
+export type VaultDayValue = string;
 
 export interface VaultItemDraft {
   title: string;
@@ -15,7 +21,7 @@ export interface VaultItemDraft {
   organisationName: string;
   startMonth: VaultMonth;
   endMonth: VaultMonth;
-  issuedMonth: VaultMonth;
+  issuedDate: VaultDayValue;
   description: string;
   // A period (start and end) or one date. Null follows the kind: a period for experience, one date for a diploma,
   // certificate or badge. You can choose the other way for any kind (iOS VaultItemDraft.usesPeriod).
@@ -23,8 +29,8 @@ export interface VaultItemDraft {
   // The city with the organisation ("Tilburg"), from the saved item or what Ayla found. The form has no field for it,
   // as on iOS; it is kept so a save never drops it.
   organisationLocation?: string;
-  // The whole days (YYYY-MM-DD) of the saved item or of Ayla's proposal. The form picks months; a month that did not
-  // change keeps its day, so an item made on the iPhone keeps "17 maart" when it is changed here.
+  // The whole days (YYYY-MM-DD) of the saved item or of Ayla's proposal. A period is picked in months; a month that
+  // did not change keeps its day, so an item made on the iPhone keeps "17 maart" when it is changed here.
   days?: { start: string | null; end: string | null; issued: string | null };
 }
 

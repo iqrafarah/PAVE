@@ -13,7 +13,7 @@ import {
   VAULT_PROBLEM_DESCRIPTION_TOO_LONG,
   VAULT_PROBLEM_END_BEFORE_START,
   VAULT_PROBLEM_ORGANISATION,
-  VAULT_PROBLEM_PERIOD,
+  VAULT_PROBLEM_START_MISSING,
   VAULT_PROBLEM_TITLE,
   VAULT_PROBLEM_TITLE_TOO_LONG,
   hasPeriod,
@@ -65,7 +65,7 @@ export function createDraft(): VaultItemDraft {
     organisationName: '',
     startMonth: '',
     endMonth: '',
-    issuedMonth: '',
+    issuedDate: '',
     description: '',
     usesPeriod: null,
   };
@@ -97,7 +97,7 @@ export function withAylaChanges(draft: VaultItemDraft, changes: string): VaultIt
         if (isDay) Object.assign(next, { endMonth: value.slice(0, 7), usesPeriod: true, days: { ...next.days, end: value } });
         break;
       case 'uitgegeven': case 'issued':
-        if (isDay) Object.assign(next, { issuedMonth: value.slice(0, 7), days: { ...next.days, issued: value } });
+        if (isDay) Object.assign(next, { issuedDate: value, days: { ...next.days, issued: value } });
         break;
     }
   }
@@ -110,7 +110,10 @@ export function draftHasPeriod(draft: VaultItemDraft) {
 
 export type DraftField = 'title' | 'category' | 'organisationName' | 'period' | 'description';
 
-/** Every field that keeps the draft from being saved, with what to say. The design marks all of them as required. */
+/**
+ * Every field that keeps the draft from being saved, with what to say. The date is not required on the web; what you
+ * type in it must be a whole date, and an end needs a start.
+ */
 export function checkDraft(draft: VaultItemDraft): Partial<Record<DraftField, string>> {
   const problems: Partial<Record<DraftField, string>> = {};
   const title = draft.title.trim();
@@ -119,10 +122,13 @@ export function checkDraft(draft: VaultItemDraft): Partial<Record<DraftField, st
   if (!draft.category) problems.category = VAULT_PROBLEM_CATEGORY;
   if (!draft.organisationName.trim()) problems.organisationName = VAULT_PROBLEM_ORGANISATION;
   if (draftHasPeriod(draft)) {
-    if (!draft.startMonth) problems.period = VAULT_PROBLEM_PERIOD;
+    const isStartWrong = Boolean(draft.startMonth) && !isVaultDateValue(draft.startMonth, 'month');
+    const isEndWrong = Boolean(draft.endMonth) && !isVaultDateValue(draft.endMonth, 'month');
+    if (isStartWrong || isEndWrong) problems.period = VAULT_PROBLEM_MONTH_INCOMPLETE;
+    else if (draft.endMonth && !draft.startMonth) problems.period = VAULT_PROBLEM_START_MISSING;
     else if (draft.endMonth && draft.endMonth < draft.startMonth) problems.period = VAULT_PROBLEM_END_BEFORE_START;
-  } else if (!draft.issuedMonth) {
-    problems.period = VAULT_PROBLEM_PERIOD;
+  } else if (draft.issuedDate && !isVaultDateValue(draft.issuedDate, 'day')) {
+    problems.period = VAULT_PROBLEM_DAY_INCOMPLETE;
   }
   const description = draft.description.trim();
   if (!description) problems.description = VAULT_PROBLEM_DESCRIPTION;
@@ -147,7 +153,7 @@ export function toVaultItemRow(draft: VaultItemDraft) {
     ...(draft.organisationLocation === undefined ? {} : { organisation_location: draft.organisationLocation.trim() || null }),
     start_date: withPeriod ? toDate(draft.startMonth, draft.days?.start) : null,
     end_date: withPeriod ? toDate(draft.endMonth, draft.days?.end) : null,
-    issued_on: withPeriod ? null : toDate(draft.issuedMonth, draft.days?.issued),
+    issued_on: withPeriod ? null : draft.issuedDate || null,
     // Started and not ended: something you still do ("nov 2025 - nu").
     is_current: withPeriod && Boolean(draft.startMonth) && !draft.endMonth,
   };

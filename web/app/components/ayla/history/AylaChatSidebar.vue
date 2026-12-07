@@ -75,6 +75,7 @@ const lockConfirmRef = useTemplateRef<{ open: () => void }>('lockConfirm');
 const asideRef = useTemplateRef<HTMLElement>('aside');
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 let channel: RealtimeChannel | null = null;
+let isUnmounted = false;
 let clockTimer: ReturnType<typeof setInterval> | undefined;
 // The groups and times move along with the clock, so a chat from before midnight moves to "Gisteren".
 const now = ref(new Date());
@@ -302,12 +303,17 @@ onMounted(async () => {
     width.value = DEFAULT_WIDTH;
   }
   await Promise.all([chats.load(), lock.load(), plans.state.value.status === 'idle' ? plans.load(true) : null]);
-  channel = await chats.subscribe();
+  const subscribed = await chats.subscribe();
+  // Closed again while the chats were loading: do not leave this channel open.
+  if (isUnmounted) chats.unsubscribe(subscribed);
+  else channel = subscribed;
 });
 
 onBeforeUnmount(() => {
+  isUnmounted = true;
   clearInterval(clockTimer);
   chats.unsubscribe(channel);
+  channel = null;
 });
 </script>
 

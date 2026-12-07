@@ -2,12 +2,10 @@
 definePageMeta({ showsChats: true });
 useHead({ title: 'Ayla - PAVE' });
 
-// Kluis, Plan and Profiel (Figma Start: three pills under the intro): each opens with Ayla's chatbox on it, as on the iPhone.
-const LATER_SHORTCUTS = [
-  { label: 'Kluis', path: '/kluis', icon: 'IconFolder', iconClass: 'h-4.5 w-5' },
-  { label: 'Plan', path: '/plan', icon: 'IconMap', iconClass: 'size-4.75' },
-  { label: 'Profiel', path: '/profiel', icon: 'IconPerson', iconClass: 'h-4.25 w-3.5' },
-] as const;
+// Pills under the intro (Figma Start), each opening with Ayla's chatbox on it, as on the iPhone. Kluis, Plan and Profiel
+// until you choose others in Instellingen › Weergave.
+const homeShortcuts = useHomeShortcuts();
+const shortcuts = homeShortcuts.shortcuts;
 
 const conversation = useAylaConversation();
 // The first answer of a chat begun here arrives before the chat has its own page: it makes no notification.
@@ -21,6 +19,8 @@ const isAccountLoaded = computed(() => account.state.value.isLoaded || hasAskedA
 const heading = computed(() => getHomeHeading(account.state.value.fullName));
 
 onMounted(async () => {
+  // A choice made on another device or on the iPhone.
+  void homeShortcuts.load();
   conversation.startNew();
   watch(conversation.questionForNewChat, (question) => {
     if (question === null) return;
@@ -47,8 +47,8 @@ onMounted(async () => {
           <p class="mt-3 max-w-105.25 text-sm font-medium text-subtle">
             {{ AYLA_HOME_INTRO }}
           </p>
-          <ul class="mt-5.75 flex flex-wrap justify-center gap-3.5">
-            <li v-for="shortcut in LATER_SHORTCUTS" :key="shortcut.label">
+          <ul v-if="shortcuts.length" class="mt-5.75 flex flex-wrap justify-center gap-3.5">
+            <li v-for="shortcut in shortcuts" :key="shortcut.id">
               <NuxtLink
                 :to="shortcut.path"
                 class="inline-flex h-10.75 items-center gap-1.5 rounded-pill bg-tint px-4.75 font-heading text-xs font-semibold text-heading hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"

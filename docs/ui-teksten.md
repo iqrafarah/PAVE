@@ -541,6 +541,42 @@ Een foto of bestand op het klembord plak je in het tekstveld van de chat; een be
 | Tijdens het slepen, onder het veld | Laat los om het bestand toe te voegen |
 | Naam van een geplakte schermafdruk | Geplakte foto.png, Geplakte foto 2.png |
 
+## Eisen voor het wachtwoord (web en iOS)
+
+Web `AuthPasswordRules` (`/register`, `/set-password`), iOS `PasswordRequirementsList` (`RegisterView`, `NewPasswordView`). Alleen voor het wachtwoord, niet voor het e-mailadres. Alle eisen staan er al voordat je begint met typen, rustig met een bolletje. Zodra je typt, valt een eis die je nog mist op: rood kruisje en rode, vette tekst. Een eis waar je al aan voldoet krijgt een vinkje en grijze tekst. Druk je op de knop terwijl er nog iets mist, dan staat er een melding onder het veld en gaat de cursor naar het eerste veld dat nog niet klopt. De knop is dus niet meer grijs.
+
+| Onderdeel | Tekst |
+| --- | --- |
+| Eisen wachtwoord | Minimaal 12 tekens / Hoofdletters en kleine letters / Minimaal één cijfer / Minimaal één speciaal teken |
+| Voor schermlezers, per eis | in orde / mist nog |
+| Fout e-mail (leeg veld) | Vul je e-mailadres in. |
+| Fout wachtwoord | Je wachtwoord voldoet nog niet aan alle eisen. Kijk in de lijst hieronder wat er nog mist. |
+| Fout herhaling | De wachtwoorden zijn niet hetzelfde. Vul je nieuwe wachtwoord opnieuw in. |
+| Fout naam | Vul je voornaam in. / Vul je achternaam in. |
+
+## Datum bij bewijs typen (web)
+
+`VaultDateInput` in het bewijsformulier. De datum is op web niet verplicht (geen sterretje): leeg laten mag, maar wat je typt moet kloppen, en een einddatum vraagt ook een begindatum ("Vul ook in wanneer het begon."). Een periode is van maand tot maand (mm-jjjj), één datum is een hele dag (dd-mm-jjjj), net als de datumkiezer op iOS. Je kunt de datum gewoon typen: de streepjes komen vanzelf (15032026 wordt 15-03-2026, 5-3-2026 wordt 05-03-2026). Met het kalendertje rechts in het veld kies je hem in de kalender van de browser; Firefox en Safari hebben geen maandkalender, daar typ je de maand.
+
+| Onderdeel | Tekst |
+| --- | --- |
+| Kop bij één datum | Behaald op |
+| Voorbeeld in het veld | dd-mm-jjjj / mm-jjjj |
+| Knop | Kies in de kalender |
+| Niet af (na het verlaten van het veld of bij Volgende) | Typ de datum als dd-mm-jjjj, bijvoorbeeld 15-03-2026. / Typ de maand als mm-jjjj, bijvoorbeeld 03-2026. |
+| Bestaat niet (meteen), het foute deel genoemd | Deze dag bestaat niet in die maand. Kijk de dag na. / Deze maand klopt niet. / Dit jaar klopt niet. (een jaar van 1900 tot en met dit jaar) |
+| Meer dan één deel fout | Deze datum klopt niet. |
+
+## Snelkoppelingen op het startscherm (web en iOS)
+
+Instellingen › Weergave (web `weergave.vue`, iOS `SettingsAppearanceScreen`). Je kiest welke knoppen onder Ayla op het startscherm staan: Kluis, Vacatures, Plan, Berichten en Profiel (de plekken uit het hoofdmenu, in die volgorde). Standaard Kluis, Plan en Profiel. Alles uit mag; dan staan er geen knoppen. De keuze staat in je account (`profiles.home_shortcuts`, migratie `20261205120000`), dus elke browser en de iPhone tonen dezelfde knoppen. Zonder die migratie geldt de keuze alleen voor de browser of het toestel. Op iOS openen Kluis, Plan en Profiel boven het gesprek; Vacatures en Berichten gaan naar hun plek in het menu. Op een smal scherm lopen de knoppen door op een volgende regel.
+
+| Onderdeel | Tekst |
+| --- | --- |
+| Kopje | Snelkoppelingen op je startscherm |
+| Uitleg | Kies welke knoppen onder Ayla op je startscherm staan. |
+| Zonder migratie (web / iOS) | Je keuzes gelden voor deze browser. / Je keuze geldt nu alleen op dit toestel. |
+
 ## Sessie elders beëindigd (web en iOS)
 
 iOS `SessionEndedView`, web `/uitgelogd`. Alleen als de sessie ergens anders eindigde (nieuw wachtwoord, uitgelogd vanaf een ander apparaat); wie zelf uitlogt, gaat naar het inlogscherm.

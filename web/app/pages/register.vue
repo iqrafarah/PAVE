@@ -9,11 +9,16 @@ const lastName = ref('');
 const password = ref('');
 const confirmation = ref('');
 const hasLeftConfirmation = ref(false);
+const hasTriedSubmit = ref(false);
+const emailError = ref('');
+const firstNameError = ref('');
+const lastNameError = ref('');
+const passwordError = ref('');
+const confirmationError = ref('');
 
 const rules = computed(() => getPasswordRules(password.value));
 const isPasswordStrong = computed(() => rules.value.every((rule) => rule.isMet));
 const doPasswordsMatch = computed(() => password.value === confirmation.value);
-const canSubmit = computed(() => isPasswordStrong.value && doPasswordsMatch.value);
 const passwordState = computed<PasswordFieldState>(() => (isPasswordStrong.value ? 'valid' : 'incomplete'));
 const confirmationState = computed<PasswordFieldState>(() => (doPasswordsMatch.value ? 'valid' : 'incomplete'));
 const confirmationStatus = computed(() => {
@@ -41,8 +46,35 @@ if (codeEmail.value) {
   codeEmail.value = null;
 }
 
+// Every field gets its own message, and the first one that is not right yet gets the focus.
+function validate() {
+  hasTriedSubmit.value = true;
+  emailError.value = email.value.trim() ? '' : EMAIL_MISSING_MESSAGE;
+  firstNameError.value = firstName.value.trim() ? '' : FIRST_NAME_MISSING_MESSAGE;
+  lastNameError.value = lastName.value.trim() ? '' : LAST_NAME_MISSING_MESSAGE;
+  passwordError.value = isPasswordStrong.value ? '' : PASSWORD_RULES_MISSING_MESSAGE;
+  confirmationError.value = doPasswordsMatch.value ? '' : PASSWORDS_DIFFER_MESSAGE;
+
+  const fields = [
+    { id: 'email', error: emailError.value },
+    { id: 'first-name', error: firstNameError.value },
+    { id: 'last-name', error: lastNameError.value },
+    { id: 'new-password', error: passwordError.value },
+    { id: 'confirm-password', error: confirmationError.value },
+  ];
+  const firstInvalid = fields.find((field) => field.error);
+  if (firstInvalid) document.getElementById(firstInvalid.id)?.focus();
+  return !firstInvalid;
+}
+
+watch(email, () => (emailError.value = ''));
+watch(firstName, () => (firstNameError.value = ''));
+watch(lastName, () => (lastNameError.value = ''));
+watch(password, () => (passwordError.value = ''));
+watch(confirmation, () => (confirmationError.value = ''));
+
 async function handleSubmit() {
-  if (!canSubmit.value) return;
+  if (isSaving.value || !validate()) return;
   errorMessage.value = '';
   isSaving.value = true;
   const { error, hasSession, isExisting } = await signUp({
@@ -90,7 +122,7 @@ async function handleResend() {
 }
 
 const FIELD_CLASS =
-  'mt-2 h-13 w-full rounded-lg border border-line px-3.5 text-base text-ink placeholder:text-muted focus-visible:outline-2 focus-visible:outline-brand';
+  'mt-2 h-13 w-full rounded-lg border px-3.5 text-base text-ink placeholder:text-muted focus-visible:outline-2';
 </script>
 
 <template>
@@ -125,8 +157,8 @@ const FIELD_CLASS =
       <p v-if="resendMessage" role="status" class="mt-2 text-sm text-brand">{{ resendMessage }}</p>
     </div>
 
-    <form v-else @submit.prevent="handleSubmit">
-      <AuthEmailInput id="email" v-model="email" />
+    <form v-else novalidate @submit.prevent="handleSubmit">
+      <AuthEmailInput id="email" v-model="email" :error="emailError" />
       <div class="mt-5">
         <label for="first-name" class="block text-sm font-medium text-ink">Voornaam</label>
         <input
@@ -134,9 +166,15 @@ const FIELD_CLASS =
           v-model="firstName"
           type="text"
           required
+          :aria-invalid="Boolean(firstNameError)"
+          :aria-describedby="firstNameError ? 'first-name-error' : undefined"
           autocomplete="given-name"
-          :class="FIELD_CLASS"
+          :class="[FIELD_CLASS, firstNameError ? 'border-danger focus-visible:outline-danger' : 'border-line focus-visible:outline-brand']"
         />
+        <p v-if="firstNameError" id="first-name-error" role="alert" class="mt-2 flex items-center gap-1.5 text-sm text-danger">
+          <PaveAssetIcon name="IconExclamationCircle" class="size-4" />
+          {{ firstNameError }}
+        </p>
       </div>
       <div class="mt-5">
         <label for="last-name" class="block text-sm font-medium text-ink">Achternaam</label>
@@ -145,9 +183,15 @@ const FIELD_CLASS =
           v-model="lastName"
           type="text"
           required
+          :aria-invalid="Boolean(lastNameError)"
+          :aria-describedby="lastNameError ? 'last-name-error' : undefined"
           autocomplete="family-name"
-          :class="FIELD_CLASS"
+          :class="[FIELD_CLASS, lastNameError ? 'border-danger focus-visible:outline-danger' : 'border-line focus-visible:outline-brand']"
         />
+        <p v-if="lastNameError" id="last-name-error" role="alert" class="mt-2 flex items-center gap-1.5 text-sm text-danger">
+          <PaveAssetIcon name="IconExclamationCircle" class="size-4" />
+          {{ lastNameError }}
+        </p>
       </div>
 
       <AuthPasswordInput
@@ -157,10 +201,17 @@ const FIELD_CLASS =
         label="Wachtwoord"
         placeholder="Kies een wachtwoord"
         autocomplete="new-password"
+        :error="passwordError"
         :state="passwordState"
+        rules-id="password-rules"
         is-copy-blocked
       />
-      <AuthPasswordRules :rules="rules" />
+      <AuthPasswordRules
+        id="password-rules"
+        :rules="rules"
+        :is-started="password.length > 0"
+        :shows-errors="hasTriedSubmit"
+      />
       <AuthPasswordInput
         id="confirm-password"
         v-model="confirmation"
@@ -168,6 +219,7 @@ const FIELD_CLASS =
         label="Herhaal je wachtwoord"
         placeholder="Vul je wachtwoord nog een keer in"
         autocomplete="new-password"
+        :error="confirmationError"
         :state="confirmationState"
         :status="confirmationStatus"
         :hint="REPEAT_PASSWORD_HINT"
@@ -180,7 +232,7 @@ const FIELD_CLASS =
         {{ errorMessage }}
       </p>
 
-      <AuthPrimaryButton type="submit" :disabled="isSaving || !canSubmit">
+      <AuthPrimaryButton type="submit" :disabled="isSaving">
         {{ isSaving ? 'Bezig met aanmaken...' : 'Account aanmaken' }}
       </AuthPrimaryButton>
     </form>
