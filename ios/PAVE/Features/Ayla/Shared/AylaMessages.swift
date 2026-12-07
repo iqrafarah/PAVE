@@ -269,7 +269,6 @@ enum AylaMessages {
     static let vacancySavedEmpty = "Tik op Bewaren bij een vacature om hem hier terug te vinden, ook op je andere apparaten."
     static let vacancySearchAsk = "Zoek vacatures die bij me passen"
     static let vacancySearchWithAyla = "Zoek met Ayla"
-    static let vacanciesPageHint = "Wat Ayla laatst vond, wat je bewaarde en je sollicitaties."
     static let vacancyFoundEmptyTitle = "Nog geen vacatures"
     static let vacancyFoundEmptyOnPage = "Vraag Ayla om vacatures te zoeken die bij je passen. Wat ze vindt, staat daarna ook hier."
     static let vacancyFoundEmpty = "Vraag Ayla hieronder bijvoorbeeld: zoek vacatures die bij me passen."

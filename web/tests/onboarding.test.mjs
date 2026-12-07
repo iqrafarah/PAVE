@@ -4,7 +4,7 @@ import { stripTypeScriptTypes } from 'node:module';
 import test from 'node:test';
 import vm from 'node:vm';
 import { computed, ref } from 'vue';
-import { advanceOnboarding, AYLA_CHAT_ONBOARDING_STEPS, ONBOARDING_MESSAGES, ONBOARDING_OVERVIEW_STEPS, ONBOARDING_STARTER_QUESTIONS, ONBOARDING_STEPS, readOnboardingProgress } from '../app/utils/ayla/aylaOnboarding.ts';
+import { advanceOnboarding, ONBOARDING_MESSAGES, ONBOARDING_STARTER_QUESTIONS, ONBOARDING_STEPS, readOnboardingProgress } from '../app/utils/ayla/aylaOnboarding.ts';
 
 const source = stripTypeScriptTypes(readFileSync(new URL('../app/composables/ayla/useAylaOnboarding.ts', import.meta.url), 'utf8'))
   .replace(/^import .*;\r?\n/gm, '').replaceAll('import.meta.client', 'true').replace('export function', 'function');
@@ -80,7 +80,7 @@ test('a different device offers its own invitation to the same account', () => {
   assert.equal(laptop.onboarding.showInvitation(), true);
 });
 
-test('Yes starts at welcome, resumes its local step, goes back and completes fourteen steps', () => {
+test('Yes starts at welcome, resumes its local step, goes back and completes every step', () => {
   const first = device();
   invite(first.onboarding);
   assert.equal(first.onboarding.accept(), true);
@@ -113,125 +113,70 @@ test('skipping is terminal on this device', () => {
   assert.equal(reload.onboarding.isTourActive.value, false);
 });
 
-test('the appended AYLA step resumes normally without reopening an earlier completed tour', () => {
-  const completed = device({ storage: new Map([['pave-onboarding:ravi', JSON.stringify({ version: 1, status: 'completed', step: 5 })]]) });
-  completed.onboarding.load();
-  assert.equal(completed.onboarding.isTourActive.value, false);
-  assert.equal(completed.onboarding.canInvite.value, false);
-  const storage = new Map([['pave-onboarding:ravi', JSON.stringify({ version: 1, status: 'inProgress', step: 5 })]]);
-  const current = device({ storage });
-  current.onboarding.load();
-  assert.equal(ONBOARDING_STEPS[current.onboarding.state.value.progress.step].target, 'settings');
-  current.onboarding.next();
-  assert.equal(ONBOARDING_STEPS[current.onboarding.state.value.progress.step].target, 'notifications');
-  current.onboarding.next();
-  assert.equal(current.onboarding.state.value.progress.step, 13);
-  assert.equal(current.onboarding.isTourActive.value, true);
-  const reload = device({ storage });
-  reload.onboarding.load();
-  assert.equal(reload.onboarding.state.value.progress.step, 13);
-  reload.onboarding.previous();
-  assert.equal(reload.onboarding.state.value.progress.step, 12);
-  reload.onboarding.next();
-  reload.onboarding.next();
-  assert.equal(reload.onboarding.state.value.progress.status, 'completed');
+test('the tour shows the menu button, the menu from top to bottom and ends with questions', () => {
+  assert.deepEqual(ONBOARDING_STEPS.map((step) => [step.title, step.target, step.page]), [
+    ['Welkom bij PAVE', null, '/'],
+    ['Het menu', 'menu-button', '/'],
+    ['Ayla', 'ayla', '/'],
+    ['Kluis', 'vault', '/kluis'],
+    ['Vacatures', 'vacancies', '/vacatures'],
+    ['Plan', 'plan', '/plan'],
+    ['Berichten', 'messages', '/berichten'],
+    ['Profiel', 'profile', '/profiel'],
+    ['Meldingen', 'notifications', '/meldingen'],
+    ['Instellingen', 'settings', '/instellingen'],
+    ['Beginnen met Ayla', null, '/'],
+  ]);
+  assert.equal(ONBOARDING_STARTER_QUESTIONS.length, 3);
+  for (const step of ONBOARDING_STEPS) assert.ok(step.text.length <= 120, `"${step.title}" stays short`);
 });
 
-test('Vacancies is between Vault and Plan, and the new step survives reload without shifting', () => {
-  const { onboarding, storage } = device();
-  invite(onboarding);
-  onboarding.accept();
-  for (let step = 0; step < 6; step++) onboarding.next();
-  assert.equal(ONBOARDING_STEPS[onboarding.state.value.progress.step].target, 'vault');
-  onboarding.next();
-  assert.equal(ONBOARDING_STEPS[onboarding.state.value.progress.step].target, 'vacancies');
-  const reload = device({ storage });
-  reload.onboarding.load();
-  assert.equal(reload.onboarding.state.value.progress.step, 7);
-  reload.onboarding.previous();
-  assert.equal(reload.onboarding.state.value.progress.step, 6);
-  reload.onboarding.next();
-  reload.onboarding.next();
-  assert.equal(ONBOARDING_STEPS[reload.onboarding.state.value.progress.step].target, 'plan');
+test('every place of the tour is in the rail and the PAVE button also on a phone', () => {
+  const read = (file) => readFileSync(new URL(`../app/components/${file}`, import.meta.url), 'utf8');
+  const rail = read('layout/LayoutIconRail.vue');
+  for (const name of ONBOARDING_STEPS.map((step) => step.target).filter(Boolean)) {
+    // Ayla is the first item of the rail on its own; the other places come from one map.
+    assert.ok(rail.includes(`data-onboarding="${name}"`) || rail.includes(`'${name}'`), name);
+  }
+  assert.ok(read('layout/LayoutMenuLogo.vue').includes('data-onboarding="menu-button"'));
+  // On a phone the menu opens for these steps, so each place must also be in the phone menu.
+  const drawer = read('layout/LayoutMenuDrawer.vue');
+  const inMenu = ONBOARDING_STEPS.filter((step) => step.menu).map((step) => step.target);
+  assert.deepEqual(inMenu, ['ayla', 'vault', 'vacancies', 'plan', 'messages', 'profile', 'notifications', 'settings']);
+  for (const name of inMenu) assert.ok(drawer.includes(`data-onboarding="${name}"`) || drawer.includes(`'${name}'`), name);
+  // Instellingen: the gear in the rail; on a phone the profile, whose dropdown is the only way there.
+  assert.ok(drawer.includes('<div data-onboarding="settings"><LayoutAccountMenu'));
+  assert.ok(ONBOARDING_STEPS.find((step) => step.target === 'settings').wideText.includes('tandwiel'));
 });
 
-test('Messages stays between Plan and Profile after migrating an earlier tour', () => {
-  const storage = new Map([['pave-onboarding:ravi', JSON.stringify({ version: 3, status: 'inProgress', step: 4 })]]);
+test('an unfinished tour from an earlier format starts again at Welcome; finished choices stay', () => {
+  for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) {
+    assert.deepEqual(readOnboardingProgress({ version, status: 'inProgress', step: 11 }), { version: 12, status: 'inProgress', step: 0 });
+    for (const status of ['completed', 'declined', 'skipped']) {
+      assert.deepEqual(readOnboardingProgress({ version, status, step: 4 }), { version: 12, status, step: 0 });
+    }
+  }
+  const storage = new Map([['pave-onboarding:ravi', JSON.stringify({ version: 6, status: 'inProgress', step: 12 })]]);
   const { onboarding } = device({ storage });
   onboarding.load();
-  assert.equal(ONBOARDING_STEPS[onboarding.state.value.progress.step].target, 'plan');
+  assert.equal(onboarding.isTourActive.value, true);
+  assert.equal(onboarding.state.value.progress.step, 0);
   onboarding.next();
-  assert.equal(onboarding.state.value.progress.step, 9);
-  assert.equal(ONBOARDING_STEPS[9].target, 'messages');
   const reload = device({ storage });
   reload.onboarding.load();
-  assert.equal(reload.onboarding.state.value.progress.step, 9);
-  reload.onboarding.previous();
-  assert.equal(reload.onboarding.state.value.progress.step, 8);
-  reload.onboarding.next();
-  reload.onboarding.next();
-  assert.equal(ONBOARDING_STEPS[reload.onboarding.state.value.progress.step].target, 'profile');
+  assert.deepEqual(reload.onboarding.state.value.progress, { version: 12, status: 'inProgress', step: 1 });
 });
 
-test('earlier progress resumes at the same destination and migrates only once', () => {
-  for (const [version, expected] of [[1, [0, 1, 6, 8, 10, 11, 13]], [2, [0, 1, 6, 7, 8, 10, 11, 13]], [3, [0, 1, 6, 7, 8, 9, 10, 11, 13]], [4, [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 13]], [5, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13]]]) {
-    expected.forEach((currentStep, step) => {
-      const saved = readOnboardingProgress({ version, status: 'inProgress', step });
-      assert.equal(saved.version, 6);
-      assert.equal(saved.step, currentStep);
-      assert.deepEqual(readOnboardingProgress(JSON.parse(JSON.stringify(saved))), saved);
-    });
+test('skipping works from every step', () => {
+  for (let step = 0; step < ONBOARDING_STEPS.length; step++) {
+    const { onboarding } = device();
+    invite(onboarding);
+    onboarding.accept();
+    for (let index = 0; index < step; index++) onboarding.next();
+    assert.equal(onboarding.skip(), true);
+    assert.equal(onboarding.isTourActive.value, false);
+    assert.equal(onboarding.state.value.progress.status, 'skipped');
   }
-  assert.equal(readOnboardingProgress({ version: 1, status: 'completed', step: 7 }), null);
-  assert.equal(readOnboardingProgress({ version: 2, status: 'completed', step: 8 }), null);
-  assert.equal(readOnboardingProgress({ version: 3, status: 'completed', step: 9 }), null);
-  assert.equal(readOnboardingProgress({ version: 4, status: 'completed', step: 12 }), null);
-  assert.equal(readOnboardingProgress({ version: 5, status: 'completed', step: 13 }), null);
-});
-
-test('the basic web tour includes all four chat explanations immediately after AYLA', () => {
-  const { onboarding, storage } = device();
-  invite(onboarding);
-  onboarding.accept();
-  onboarding.next();
-  for (const explanation of AYLA_CHAT_ONBOARDING_STEPS) {
-    onboarding.next();
-    const step = ONBOARDING_STEPS[onboarding.state.value.progress.step];
-    assert.deepEqual(step, { ...explanation, page: '/' });
-    const reload = device({ storage });
-    reload.onboarding.load();
-    assert.equal(reload.onboarding.state.value.progress.step, onboarding.state.value.progress.step);
-    assert.equal(reload.onboarding.state.value.progress.version, 6);
-  }
-  onboarding.next();
-  assert.equal(ONBOARDING_STEPS[onboarding.state.value.progress.step].target, 'vault');
-});
-
-test('shortcuts are step five, between the composer and history explanations', () => {
-  assert.equal(ONBOARDING_STEPS[3].target, 'ayla-composer');
-  assert.equal(ONBOARDING_STEPS[4].target, 'ayla-shortcuts');
-  assert.equal(ONBOARDING_STEPS[4].page, '/');
-  assert.equal(ONBOARDING_STEPS[5].target, 'ayla-history');
-  assert.match(ONBOARDING_STEPS[4].text, /Kluis, Plan of Profiel/);
-});
-
-test('Notifications follows Settings, resumes after reload and precedes the final AYLA step', () => {
-  const storage = new Map([['pave-onboarding:ravi', JSON.stringify({ version: 6, status: 'inProgress', step: 11 })]]);
-  const { onboarding } = device({ storage });
-  onboarding.load();
-  assert.equal(ONBOARDING_STEPS[onboarding.state.value.progress.step].target, 'settings');
-  onboarding.next();
-  assert.equal(onboarding.state.value.progress.step, 12);
-  assert.equal(ONBOARDING_STEPS[12].target, 'notifications');
-  const reload = device({ storage });
-  reload.onboarding.load();
-  assert.equal(reload.onboarding.state.value.progress.step, 12);
-  reload.onboarding.previous();
-  assert.equal(ONBOARDING_STEPS[reload.onboarding.state.value.progress.step].target, 'settings');
-  reload.onboarding.next();
-  reload.onboarding.next();
-  assert.equal(reload.onboarding.state.value.progress.step, 13);
-  assert.equal(ONBOARDING_STEPS[13].title, 'Beginnen met Ayla');
 });
 
 test('a manual restart returns every previous tour status to Welcome and survives reload', () => {
@@ -340,8 +285,9 @@ test('blocked storage never leaves an empty invitation in place of the composer'
 });
 
 test('invalid or future progress cannot open or overwrite a tour', () => {
-  for (const step of [-1, ONBOARDING_STEPS.length, 1.5, '2']) assert.equal(readOnboardingProgress({ version: 6, status: 'inProgress', step }), null);
-  const storage = new Map([['pave-onboarding:ravi', JSON.stringify({ version: 7, status: 'completed', step: 5 })]]);
+  for (const step of [-1, ONBOARDING_STEPS.length, 1.5, '2']) assert.equal(readOnboardingProgress({ version: 12, status: 'inProgress', step }), null);
+  assert.equal(readOnboardingProgress({ version: 13, status: 'inProgress', step: 0 }), null);
+  const storage = new Map([['pave-onboarding:ravi', JSON.stringify({ version: 12, status: 'completed', step: 11 })]]);
   const { onboarding } = device({ storage });
   onboarding.load();
   assert.equal(onboarding.canInvite.value, false);
@@ -351,19 +297,26 @@ test('invalid or future progress cannot open or overwrite a tour', () => {
   assert.equal(onboarding.state.value.problem, ONBOARDING_MESSAGES.loadFailed);
 });
 
-test('all fourteen steps, their order, targets, starter questions and invitation match iOS', () => {
+test('every step and message matches iOS, which also has search in its menu', () => {
   const ios = readFileSync(new URL('../../ios/PAVE/Features/Onboarding/OnboardingMessages.swift', import.meta.url), 'utf8');
   for (const [field, values] of [
     ['titles', ONBOARDING_STEPS.map((step) => step.title)],
     ['descriptions', ONBOARDING_STEPS.map((step) => step.text)],
     ['targets', ONBOARDING_STEPS.map((step) => step.target)],
   ]) {
-    const saved = ios.match(new RegExp(`static let ${field}(?:: \\[String\\?\\])? = (\\[[\\s\\S]*?\\])`))[1];
-    assert.deepEqual(JSON.parse(saved.replaceAll('nil', 'null')), values);
+    const saved = ios.match(new RegExp(`static let ${field}(?:: \\[String\\?\\])? = (\\[[\\s\\S]*?\n    \\])`))[1];
+    const iosValues = JSON.parse(saved.replaceAll('nil', 'null'));
+    // The web has no search step (search is in the chats panel there, not in the menu), and Meldingen comes just
+    // before Instellingen, where the bell is in the rail; on iOS the bell is at the top of the menu, after search.
+    const iosTargets = JSON.parse(ios.match(/static let targets: \[String\?\] = (\[[\s\S]*?\n    \])/)[1].replaceAll('nil', 'null'));
+    assert.deepEqual(iosTargets.slice(2, 4), ['search', 'notifications']);
+    // The chat buttons beside the iOS menu are a step of their own there; the web has no such buttons.
+    assert.equal(iosTargets[5], 'chats');
+    iosValues.splice(5, 1);
+    const [bell] = iosValues.splice(2, 2).slice(1);
+    iosValues.splice(iosValues.length - 2, 0, bell);
+    assert.deepEqual(iosValues, values);
   }
-  assert.equal(ONBOARDING_OVERVIEW_STEPS.length, 9);
-  assert.equal(ONBOARDING_STEPS.length, 14);
-  assert.equal(ONBOARDING_STARTER_QUESTIONS.length, 3);
-  for (const question of ONBOARDING_STARTER_QUESTIONS) assert.ok(ios.includes(JSON.stringify(question)));
-  for (const key of Object.keys(ONBOARDING_MESSAGES)) assert.ok(ios.includes(JSON.stringify(ONBOARDING_MESSAGES[key])));
+  for (const key of Object.keys(ONBOARDING_MESSAGES)) assert.ok(ios.includes(JSON.stringify(ONBOARDING_MESSAGES[key])), key);
+  for (const question of ONBOARDING_STARTER_QUESTIONS) assert.ok(ios.includes(JSON.stringify(question)), question);
 });

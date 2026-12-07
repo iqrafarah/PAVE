@@ -11,7 +11,7 @@ const TABS: NotificationTab[] = ['all', 'applications', 'evidence'];
 </script>
 
 <template>
-  <div data-page-onboarding="notifications-filters" class="flex shrink-0 flex-col gap-2.5">
+  <div class="flex shrink-0 flex-col gap-2.5">
     <label :for="searchId" class="flex h-10 items-center gap-2 rounded-full bg-white px-3.5 shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-brand">
       <PaveAssetIcon name="IconSearch" class="size-4 shrink-0 text-subtle" />
       <span class="sr-only">{{ NOTIFICATIONS_SEARCH }}</span>

@@ -35,14 +35,7 @@ struct ProfileScreen: View {
                 PaveColumns(minColumnWidth: 330, spacing: 22) {
                     VStack(alignment: .leading, spacing: 22) {
                         ShareProfileCard { share(.profile) }
-                            .onboardingElement("profile-card")
-                        Text(SharingMessages.intro)
-                            .textStyle(.caption)
-                            .foregroundStyle(Color.inkMuted)
-                            .padding(.horizontal, 8)
-                            .fixedSize(horizontal: false, vertical: true)
                         VStack(alignment: .leading, spacing: 22) { content }
-                            .onboardingElement("profile-sharing")
                     }
                     VStack(alignment: .leading, spacing: 22) {
                         making
@@ -54,7 +47,6 @@ struct ProfileScreen: View {
                 .frame(maxWidth: 1080)
                 .frame(maxWidth: .infinity)
             }
-            .scrollsToOnboardingTarget()
             .scrollIndicators(.hidden)
             .background(Color.canvas.ignoresSafeArea())
             .refreshable {
@@ -62,7 +54,6 @@ struct ProfileScreen: View {
                 await model.load()
             }
             .mainScreenToolbar(SharingMessages.title, onShowMenu: onShowMenu)
-            .pageOnboardingReady(.profile, when: model.state == .ready, available: ["profile-selections"])
             // Knopmodus: what you can do here, and the shares that are live; a press shares your profile.
             .cameraControlMenus("profile", menus: cameraMenus, press: { share(.profile) }, pressTitle: "profiel delen")
             .navigationDestination(item: $opened) { id in ShareDetailView(model: model, shareID: id) }
@@ -178,16 +169,15 @@ struct ProfileScreen: View {
     @ViewBuilder
     private var making: some View {
         sharingList(model.profiles ?? [])
-            .onboardingElement("profile-selections")
         SharePanel(title: SharingMessages.more) {
             NavigationLink { FairDayView(model: model) } label: {
-                ShareLinkRow.label(icon: .iconQrcode, title: SharingMessages.fairDay, detail: SharingMessages.fairDayHint)
+                ShareLinkRow.label(icon: .iconQrcode, title: SharingMessages.fairDay, detail: nil)
             }
             .buttonStyle(.pave)
             ShareRowDivider()
-            ShareLinkRow(icon: .iconCamera, title: SharingMessages.scan, detail: SharingMessages.scanHint) { showsScanner = true }
+            ShareLinkRow(icon: .iconCamera, title: SharingMessages.scan) { showsScanner = true }
             ShareRowDivider()
-            ShareLinkRow(icon: .iconClockSolid, title: SharingMessages.report, detail: SharingMessages.reportHint) { showsReport = true }
+            ShareLinkRow(icon: .iconClockSolid, title: SharingMessages.report) { showsReport = true }
             ShareRowDivider()
             ShareLinkRow(icon: .iconWatchSolid, title: SharingMessages.watchShare, detail: SharingMessages.watchShareHint) { showsWatchShare = true }
             ShareRowDivider()
@@ -220,10 +210,7 @@ struct ProfileScreen: View {
     @ViewBuilder
     private var live: some View {
         if model.live.isEmpty {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(SharingMessages.nothingShared).textStyle(.listTitle).foregroundStyle(Color.ink)
-                Text(SharingMessages.nothingSharedHint).textStyle(.caption).foregroundStyle(Color.inkMuted)
-            }
+            Text(SharingMessages.nothingShared).textStyle(.listTitle).foregroundStyle(Color.ink)
         } else {
             SharePanel(title: SharingMessages.live) {
                 ForEach(Array(model.live.enumerated()), id: \.element.id) { index, share in
@@ -314,11 +301,6 @@ struct ProfileScreen: View {
                 }
             }
             .disabled(!canShare)
-            Text(SharingMessages.profilesHint)
-                .textStyle(.caption)
-                .foregroundStyle(Color.inkMuted)
-                .padding(.horizontal, 8)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

@@ -11,7 +11,7 @@ const { openMenu } = useMainMenu();
     aria-haspopup="dialog"
     class="mr-1 flex h-10 w-11.5 shrink-0 items-center justify-center rounded-md bg-tint hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-brand md:hidden"
     data-menu-opener
-    data-page-onboarding="ayla-history"
+    data-onboarding="menu-button"
     @click="openMenu"
   >
     <LayoutPaveLogo decorative class="h-4.5 w-8.5" />

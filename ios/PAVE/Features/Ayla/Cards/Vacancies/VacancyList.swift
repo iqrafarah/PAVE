@@ -55,7 +55,6 @@ struct VacancyList: View {
                     applications: applications.count + (sharing?.fairApplications?.count ?? 0), showsSaved: model.canSaveVacancies
                 )
                     .padding(.bottom, 4)
-                    .onboardingElement("vacancies-tabs")
             }
             if let problem = model.vacancyProblem {
                 PaveInlineError(message: problem)
@@ -98,7 +97,6 @@ struct VacancyList: View {
                         onAsk: model.isAvailable ? { onAsk(vacancy) } : nil,
                         compareChoice: isComparing ? compareIDs.contains(vacancy.id) : nil
                     )
-                    .onboardingElement("vacancies-results", when: index == 0)
                 }
             }
             let sources = shown.map(\.source).reduce(into: [Vacancy.Source]()) { if !$0.contains($1) { $0.append($1) } }.compactMap(AylaMessages.vacancySource)

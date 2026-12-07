@@ -18,7 +18,7 @@ const emit = defineEmits<{
     <div class="flex min-w-0 flex-1 basis-0">
       <NuxtLink
         :to="backTo"
-        class="flex min-h-11 min-w-11 items-center gap-1 rounded-lg px-1 text-sm font-medium text-brand hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
+        class="-ml-2 flex min-h-11 min-w-11 items-center gap-1 rounded-lg px-1 text-sm font-medium text-brand hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
       >
         <PaveAssetIcon name="IconChevronRight" class="size-5 rotate-180" />
         <span class="hidden truncate sm:inline">{{ backLabel }}</span>

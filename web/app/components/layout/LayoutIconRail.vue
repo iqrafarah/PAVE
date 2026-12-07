@@ -4,7 +4,6 @@ import type { MainPlace } from '~/utils/layout/mainMenu';
 // The rail on wide screens: the same places and icons as the menu on small screens and on the iPhone
 // (MAIN_PLACES, the Figma icons from the iPhone app). The PAVE logo opens the chat history.
 const route = useRoute();
-const pageOnboarding = useAylaPageOnboarding();
 const unreadCount = useBellCount();
 const { unreadCount: unreadMessages } = useEmail();
 // "Meldingen, 3 ongelezen" for a screen reader; the badge itself is hidden from it.
@@ -43,7 +42,6 @@ function hasPage(path: string) {
 <template>
   <nav
     aria-label="Hoofdmenu"
-    @click.capture="pageOnboarding.requestFromNavigation"
     class="flex w-18 shrink-0 flex-col items-center border-r border-rail-line bg-surface pb-4 pt-3.25"
   >
     <!-- The PAVE logo is the only thing that opens (and closes) the chat history. -->
@@ -53,7 +51,7 @@ function hasPage(path: string) {
       :aria-expanded="isChatsOpen"
       class="flex h-12.25 w-12.75 items-center justify-center rounded-md bg-tint hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-brand"
       data-panel-opener
-      data-page-onboarding="ayla-history"
+      data-onboarding="menu-button"
       @click="toggleFromLogo(hasChats)"
     >
       <LayoutPaveLogo decorative class="h-5.5 w-10.5" />
@@ -101,17 +99,7 @@ function hasPage(path: string) {
     </ul>
 
     <div class="mt-auto flex flex-col items-center gap-3.5">
-      <NuxtLink
-        :to="SETTINGS_PATH"
-        data-onboarding="settings"
-        :aria-current="isSettingsActive ? 'page' : undefined"
-        :class="isSettingsActive ? 'bg-brand text-white' : 'bg-tile text-brand'"
-        class="flex size-9 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-        :title="SETTINGS_TITLE"
-      >
-        <PaveAssetIcon name="IconSettings" class="size-6" />
-        <span class="sr-only">{{ SETTINGS_TITLE }}</span>
-      </NuxtLink>
+      <!-- The bell above Instellingen, as in the menu on a phone and on iOS. -->
       <NuxtLink
         to="/meldingen"
         data-onboarding="notifications"
@@ -123,6 +111,17 @@ function hasPage(path: string) {
         <PaveAssetIcon name="IconBellSolid" class="size-5" />
         <span class="sr-only">{{ notificationsLabel }}</span>
         <LayoutUnreadBadge :count="unreadCount" />
+      </NuxtLink>
+      <NuxtLink
+        :to="SETTINGS_PATH"
+        data-onboarding="settings"
+        :aria-current="isSettingsActive ? 'page' : undefined"
+        :class="isSettingsActive ? 'bg-brand text-white' : 'bg-tile text-brand'"
+        class="flex size-9 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        :title="SETTINGS_TITLE"
+      >
+        <PaveAssetIcon name="IconSettings" class="size-6" />
+        <span class="sr-only">{{ SETTINGS_TITLE }}</span>
       </NuxtLink>
       <!-- Your photo, or the first letter of your name when there is no photo yet (iOS AccountBadge). -->
       <LayoutAccountMenu class="mt-0.75" />

@@ -33,7 +33,6 @@ struct MainView: View {
     @State private var draftSync: ApplicationDraftSyncer?
     @State private var accountSync: AccountStateSync?
     @State private var onboarding = OnboardingModel()
-    @State private var pageOnboarding = PageOnboardingModel()
     @State private var onboardingMenuWasOpen = false
     @State private var onboardingSidebarWasHidden = false
     @State private var onboardingChatsWereShown = false
@@ -253,12 +252,11 @@ struct MainView: View {
     private var onboardingLayout: some View {
         framedLayout
         .environment(onboarding)
-        .environment(\.onboardingFocus, onboarding.isShowing ? onboarding.target : pageOnboarding.target)
-        .allowsHitTesting(!onboarding.isShowing && !pageOnboarding.isShowing)
-        .accessibilityHidden(onboarding.isShowing || pageOnboarding.isShowing)
+        .allowsHitTesting(!onboarding.isShowing)
+        .accessibilityHidden(onboarding.isShowing)
         .overlayPreferenceValue(OnboardingTargetKey.self) { anchors in
             GeometryReader { proxy in
-                OnboardingOverlay(model: onboarding, pageModel: pageOnboarding, targets: anchors.mapValues { proxy[$0] }, safeInsets: proxy.safeAreaInsets,
+                OnboardingOverlay(model: onboarding, targets: anchors.mapValues { proxy[$0] }, safeInsets: proxy.safeAreaInsets,
                     trailingReserve: MainMenuDrawer.isButtonBeside(menuButtonFrame) ? max(0, proxy.size.width - menuButtonFrame.minX + 8) : 0
                 ) { question in
                     onboardingMenuWasOpen = false
@@ -266,17 +264,14 @@ struct MainView: View {
                     startNewConversation()
                     model.draft = question ?? ""
                 }
-                .dynamicTypeSize(deviceTextSize.shifted(by: .large))
-                .task(id: PageOnboardingReadiness(destination: destination, targets: Set(anchors.keys), pending: pageOnboarding.pending, allowed: onboarding.allowsPageOnboarding)) {
-                    pageOnboarding.startIfReady(on: destination, targets: Set(anchors.keys), allowed: onboarding.allowsPageOnboarding)
-                }
+                // The same text size as the rest of PAVE, as on the web.
+                .dynamicTypeSize(deviceTextSize.shifted(by: profile.textSize))
             }
             .ignoresSafeArea()
         }
         .task { onboarding.load() }
         .onChange(of: onboarding.isShowing) { _, isShowing in
             if isShowing {
-                pageOnboarding.cancel()
                 onboardingMenuWasOpen = isMenuOpen
                 onboardingSidebarWasHidden = isSidebarHidden
                 onboardingChatsWereShown = showsChats
@@ -286,14 +281,12 @@ struct MainView: View {
                 showsChats = onboardingChatsWereShown
             }
         }
+        // Each step opens the page it explains, so the tour shows the real screens.
+        .onChange(of: onboarding.page, initial: true) { _, page in
+            if page == .ayla { startNewConversation() } else if let page { open(page) }
+            updateOnboardingMenu()
+        }
         .onChange(of: onboarding.target) { updateOnboardingMenu() }
-        .onChange(of: onboarding.showsAylaPage, initial: true) { _, showsAyla in
-            if showsAyla { startNewConversation() }
-        }
-        .onChange(of: destination) { _, destination in pageOnboarding.navigated(to: destination) }
-        .onChange(of: onboarding.allowsPageOnboarding) { _, allowed in
-            if !allowed { pageOnboarding.cancel() }
-        }
         .onChange(of: isFolded) { updateOnboardingMenu() }
     }
 
@@ -750,14 +743,17 @@ struct MainView: View {
         isMenuOpen = false
         showsChats = false
         open(destination)
-        pageOnboarding.request(destination, allowed: onboarding.allowsPageOnboarding)
     }
 
     private func updateOnboardingMenu() {
         guard onboarding.isActive else { return }
         showsChats = false
         isSidebarHidden = false
-        isMenuOpen = onboarding.menuTarget != nil && !hasSidebar && !isFolded
+        // On a phone the menu opens for what is in it (the places, search, the bell, the chats beside it, your profile
+        // with Instellingen),
+        // over the page: the menu is how you get there.
+        let isInMenu = onboarding.target.map { ["search", "chats"].contains($0) || MainDestination(rawValue: $0) != nil } ?? false
+        isMenuOpen = isInMenu && !hasSidebar && !isFolded
     }
 
     /// Where Ayla points to: the vault, one item in it (it opens once the vault is there) or the settings.

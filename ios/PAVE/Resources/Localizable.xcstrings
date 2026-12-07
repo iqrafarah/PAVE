@@ -1,6 +1,295 @@
 {
   "sourceLanguage" : "nl",
   "strings" : {
+    "Hoger contrast" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Higher contrast"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontraste mas haltu"
+          }
+        }
+      }
+    },
+    "Open je eerdere gesprekken met Ayla, of begin met het potlood een nieuw gesprek." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open your earlier conversations with Ayla, or start a new one with the pencil."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habri bo kombersashonnan anterior ku Ayla, of kuminsá un kombersashon nobo ku e lapis."
+          }
+        }
+      }
+    },
+    "Ayla laat je in een paar korte stappen zien waar je alles vindt in PAVE." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In a few short steps, Ayla shows you where to find everything in PAVE."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den algun paso kortiku Ayla ta mustrabo unda bo ta haña tur kos den PAVE."
+          }
+        }
+      }
+    },
+    "Vind je gesprekken, bewijs, documenten en afbeeldingen snel terug, allemaal op één plek." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quickly find your chats, evidence, documents and images again, all in one place."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haña bo kombersashonnan, prueba, dokumentonan i imagennan lihé bèk, tur na un solo lugá."
+          }
+        }
+      }
+    },
+    "Je eigen plek voor wat je kunt, voor werk en voor je volgende stap. Jij bepaalt wie wat ziet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own place for what you can do, for work and for your next step. You decide who sees what."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo propio lugá pa loke bo sa hasi, pa trabou i pa bo siguiente paso. Abo ta disidí ken ta mira kiko."
+          }
+        }
+      }
+    },
+    "Ayla is je assistent. Stel je vraag in je eigen woorden; met de paperclip voeg je een bestand toe." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayla is your assistant. Ask your question in your own words; use the paperclip to add a file."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayla ta bo asistente. Hasi bo pregunta na bo propio palabranan; ku e klep bo ta añadí un dokumento."
+          }
+        }
+      }
+    },
+    "Bewaar diploma’s, certificaten en werkervaring. Met de plus voeg je iets toe; Ayla vult het in, jij controleert het." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep diplomas, certificates and work experience. Use the plus to add something; Ayla fills it in, you check it."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warda diploma, sertifikado i eksperensia di trabou. Ku e plus bo ta añadí algu; Ayla ta yen'é, abo ta kontrol'é."
+          }
+        }
+      }
+    },
+    "Het menu" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The menu"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E menu"
+          }
+        }
+      }
+    },
+    "Met deze knop open en sluit je het menu. Daarin vind je alle onderdelen van PAVE, die we nu langslopen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This button opens and closes the menu. It holds every part of PAVE, which we will go through now."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ku e boton akí bo ta habri i sera e menu. Einan bo ta haña tur parti di PAVE, ku nos ta pasa nan awor."
+          }
+        }
+      }
+    },
+    "Je vindt ze via je profiel onderin het menu. Pas er je kleur, taal en meldingen aan, of start deze uitleg opnieuw." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You find them through your profile at the bottom of the menu. Change your colour, language and notifications there, or restart this tour."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo ta haña nan via bo perfil abou den e menu. Kambia bo koló, idioma i notifikashon einan, of kuminsá e splikashon akí di nobo."
+          }
+        }
+      }
+    },
+    "Ayla zoekt vacatures die bij je passen. Bewaar wat je aanspreekt en volg je sollicitaties op één plek." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayla finds vacancies that suit you. Save what appeals to you and follow your applications in one place."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayla ta buska vakaturanan ku ta pas bo. Warda loke ta interesá bo i sigui bo solisitutnan na un solo lugá."
+          }
+        }
+      }
+    },
+    "Koppel je iCloud-mail en mail met werkgevers vanuit PAVE. Antwoorden komen hier binnen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link your iCloud Mail and email employers from PAVE. Replies arrive here."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konektá bo iCloud-mail i manda e-mail ku dunadónan di trabou for di PAVE. Kontestanan ta drenta akinan."
+          }
+        }
+      }
+    },
+    "Maak van een doel kleine, haalbare stappen en vink af wat klaar is. Ayla kan stappen voorstellen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn a goal into small, achievable steps and tick off what's done. Ayla can suggest steps."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kambia un meta den pasonan chikí ku bo por logra i marka loke ta kla. Ayla por proponé pasonan."
+          }
+        }
+      }
+    },
+    "Jij bepaalt wat je deelt en met wie. Je ziet wie je gegevens bekeek en stopt met delen wanneer je wilt." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You decide what you share and with whom. You see who viewed your details and stop sharing whenever you like."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abo ta disidí kiko bo ta kompartí i ku ken. Bo ta mira ken a wak bo datonan i bo ta stop di kompartí ora ku bo ke."
+          }
+        }
+      }
+    },
+    "Bij de bel zie je nieuws over je bewijs, sollicitaties en berichten. Het cijfer toont wat je nog niet las." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The bell shows news about your evidence, applications and messages. The number shows what you haven't read yet."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na e klòk bo ta mira notisia tokante bo pruebanan, solisitutnan i mensahenan. E number ta mustra loke bo no a lesa ainda."
+          }
+        }
+      }
+    },
+    "%@ items staan nu in %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ items are now in %@."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ item ta den %@ awor."
+          }
+        }
+      }
+    },
+    "Bestaand bewijs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Existing evidence"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba existente"
+          }
+        }
+      }
+    },
     "Gebruik je Gmail?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14,6 +303,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bo ta usa Gmail?"
+          }
+        }
+      }
+    },
+    "Nieuw bewijs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New evidence"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba nobo"
           }
         }
       }
@@ -4046,23 +4352,6 @@
         }
       }
     },
-    "Alles in PAVE blijft stil staan: geen bewegende overgangen, laders of golven. Geldt alleen op dit apparaat." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Everything in PAVE stays still: no moving transitions, loaders or waves. Only applies on this device."
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tur kos den PAVE ta keda keto: no tin transishon, kargadó òf ola ku ta move. Ta konta solamente riba e aparato aki."
-          }
-        }
-      }
-    },
     "Alles intrekken" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4722,23 +5011,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Outomátiko"
-          }
-        }
-      }
-    },
-    "Automatisch volgt de instelling van je apparaat." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Automatic follows your device's setting."
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Outomátiko ta sigui e konfigurashon di bo aparato."
           }
         }
       }
@@ -7174,23 +7446,6 @@
         }
       }
     },
-    "Ben je even weg uit PAVE, dan vraagt de app daarna weer om je pincode of Face ID. In de appwisselaar zie je alleen het PAVE-logo." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If you're away from PAVE for a while, the app asks for your PIN or Face ID again. In the app switcher you only see the PAVE logo."
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si bo ta un ratu leu di PAVE, e app ta pidi bo kódigo PIN òf Face ID atrobe. Den e kambiadó di app bo ta mira solamente e logo di PAVE."
-          }
-        }
-      }
-    },
     "Beoordelen werkt nu niet. Probeer het later opnieuw." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8058,19 +8313,19 @@
         }
       }
     },
-    "Bewaar hier je diploma's, certificaten, projecten en ervaringen. Dan heb je alles op één plek." : {
+    "Bewaar hier je diploma's, certificaten en projecten." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep your diplomas, certificates, projects and experience here. Then you have everything in one place."
+            "value" : "Keep your diplomas, certificates and projects here."
           }
         },
         "pap" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warda bo diploma, sertifikado, proyekto i eksperensianan aki. Asina bo tin tur kos na un lugá."
+            "value" : "Warda bo diploma, sertifikado i proyektonan aki."
           }
         }
       }
@@ -11645,19 +11900,19 @@
         }
       }
     },
-    "De titels van je chats met Ayla komen in de zoekfunctie van je iPhone, zodat je een chat snel terugvindt. Alleen de titels, niet wat erin staat. Zet je dit uit of log je uit, dan haalt PAVE ze er meteen weer uit." : {
+    "Alleen de titels, niet wat erin staat." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The titles of your chats with Ayla appear in your iPhone's search, so you can quickly find a chat. Only the titles, not what's in them. If you turn this off or sign out, PAVE removes them right away."
+            "value" : "Only the titles, not what's in them."
           }
         },
         "pap" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "E títulonan di bo chats ku Ayla ta aparesé den e buskadó di bo iPhone, pa bo haña un chat lihé. Solamente e títulonan, no loke ta aden. Si bo paga esaki òf sali, PAVE ta kita nan mesora."
+            "value" : "Solamente e títulonan, no loke ta aden."
           }
         }
       }
@@ -12457,57 +12712,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "E iPhone aki no tin boton di kámara."
-          }
-        }
-      }
-    },
-    "Deze keuze geldt alleen op dit apparaat." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This choice only applies on this device."
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "E eskoho aki ta konta solamente riba e aparato aki."
-          }
-        }
-      }
-    },
-    "Deze keuze volgt je account op al je apparaten." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This choice follows your account on all your devices."
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "E eskoho aki ta sigui bo kuenta riba tur bo aparatonan."
-          }
-        }
-      }
-    },
-    "Deze keuze volgt je account, ook op het web." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This choice follows your account, also on the web."
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "E eskoho aki ta sigui bo kuenta, tambe riba web."
           }
         }
       }
@@ -14263,23 +14467,6 @@
         }
       }
     },
-    "Een banner en een cijfer op het icoon van PAVE als je bewijs is beoordeeld of er een verificatieaanvraag binnenkomt. Er staat alleen een titel in, nooit je bewijs of je gesprekken." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A banner and a number on the PAVE icon when your evidence has been reviewed or a verification request comes in. It only contains a title, never your evidence or your conversations."
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un banner i un number riba e ikono di PAVE ora bo prueba a wòrdu evaluá òf un petishon di verifikashon drenta. E ta kontené solamente un título, nunka bo prueba òf bo kombersashonnan."
-          }
-        }
-      }
-    },
     "Eén bewijs" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14582,23 +14769,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un aviso pa notifikashonnan nobo?"
-          }
-        }
-      }
-    },
-    "Een selectie is wat je één keer kiest voor een soort ontvanger. Tik op een rij om hem samen te stellen of aan te passen, met Delen deel je hem." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A selection is what you choose once for a type of recipient. Tap a row to put it together or change it; share it with Share."
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un selekshon ta loke bo ta skohe un biaha pa un tipo di risibidó. Tok riba un fila pa kompon'é òf kambi'é; kompart'é ku Kompartí."
           }
         }
       }
@@ -15946,19 +16116,19 @@
         }
       }
     },
-    "Gaat PAVE dicht, dan kijkt iOS af en toe zelf of er iets nieuws is. Het kan daarom even duren voor je een melding ziet. Echte pushmeldingen komen later." : {
+    "Een melding kan even op zich laten wachten." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When PAVE closes, iOS checks now and then whether there's something new. So it may take a while before you see a notification. Real push notifications will come later."
+            "value" : "A notification may take a while to arrive."
           }
         },
         "pap" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ora PAVE sera, iOS ta kontrolá di tempu en tempu si tin algu nobo. P'esei por tarda un ratu promé ku bo mira un notifikashon. Notifikashonnan push di bèrdat ta bini despues."
+            "value" : "Un notifikashon por tarda un ratu."
           }
         }
       }
@@ -19448,19 +19618,19 @@
         }
       }
     },
-    "Iedere keer dat iemand iets opende wat je deelde, de afgelopen 30 dagen. Wat nog te zien is, stop je hier in één tik." : {
+    "De afgelopen 30 dagen." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Every time someone opened something you shared, in the last 30 days. Anything that can still be seen, you can stop here in one tap."
+            "value" : "The last 30 days."
           }
         },
         "pap" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kada biaha ku un hende a habri algu ku bo a kompartí, den e último 30 dianan. Loke ainda por wòrdu mirá, bo ta stop aki ku un tok."
+            "value" : "E último 30 dianan."
           }
         }
       }
@@ -23205,23 +23375,6 @@
         }
       }
     },
-    "Je leest zin voor zin mee met wat Ayla zegt, ook op je Apple Watch. Zet je dit uit, dan zie je alleen de orb." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You read along sentence by sentence with what Ayla says, also on your Apple Watch. If you turn this off, you only see the orb."
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bo ta lesa huntu frase pa frase loke Ayla ta bisa, tambe riba bo Apple Watch. Si bo paga esaki, bo ta mira solamente e orb."
-          }
-        }
-      }
-    },
     "Je microfoon staat uit" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -24242,23 +24395,6 @@
         }
       }
     },
-    "Jij bepaalt wat je deelt, met wie en hoe lang. Je kunt het altijd pauzeren of intrekken." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You decide what you share, with whom and for how long. You can always pause or revoke it."
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bo ta disidí kiko bo ta kompartí, ku ken i pa kuantu tempu. Bo por pousa òf retir'é semper."
-          }
-        }
-      }
-    },
     "Jij hebt %@ toegevoegd" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -24956,23 +25092,6 @@
         }
       }
     },
-    "Kies hieronder voor wie je iets wilt delen. Jij kiest per onderdeel wat erin staat." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose below who you want to share something with. You choose what goes in for each part."
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skohe aki bou ku ken bo ke kompartí algu. Bo ta skohe pa kada parti kiko ta drenta."
-          }
-        }
-      }
-    },
     "Kies je een logo, dan krijgt de band de sterkste kleur daaruit." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -25126,19 +25245,19 @@
         }
       }
     },
-    "Kies wat je in je kluis zet. Het komt erin als Geverifieerd, omdat je school of werkgever het al ondertekende." : {
+    "Dit komt erin als Geverifieerd." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose what goes into your vault. It goes in as Verified, because your school or employer already signed it."
+            "value" : "This goes in as Verified."
           }
         },
         "pap" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skohe kiko ta bai den bo kluis. E ta drenta komo Verifiká, pasobra bo skol of dunadó di trabou a firm'é kaba."
+            "value" : "Esaki ta drenta komo Verifiká."
           }
         }
       }
@@ -26877,19 +26996,19 @@
         }
       }
     },
-    "Leesbaar is Atkinson Hyperlegible: letters die je minder snel door elkaar haalt. Je keuze blijft op dit toestel." : {
+    "Leesbaar: letters die je minder snel door elkaar haalt." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Readable is Atkinson Hyperlegible: letters you're less likely to mix up. Your choice stays on this device."
+            "value" : "Readable: letters you're less likely to mix up."
           }
         },
         "pap" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lesabel ta Atkinson Hyperlegible: lèternan ku bo no ta konfundí asina lihé. Bo eskoho ta keda riba e aparato aki."
+            "value" : "Lesabel: lèternan ku bo no ta konfundí asina lihé."
           }
         }
       }
@@ -27591,19 +27710,19 @@
         }
       }
     },
-    "Maak een plan voor een doel waar je naartoe wilt werken. Ayla helpt je stap voor stap." : {
+    "Ayla helpt je stap voor stap." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Make a plan for a goal you want to work towards. Ayla helps you step by step."
+            "value" : "Ayla helps you step by step."
           }
         },
         "pap" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Traha un plan pa un meta ku bo ke traha bai. Ayla ta yuda bo paso pa paso."
+            "value" : "Ayla ta yuda bo paso pa paso."
           }
         }
       }
@@ -29223,19 +29342,19 @@
         }
       }
     },
-    "Na deze tijd verdwijnt een chat vanzelf. Verwijderd is definitief: je kunt een chat daarna niet terughalen." : {
+    "Daarna verdwijnt een chat definitief." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "After this time a chat disappears by itself. Deleted is permanent: you can't get a chat back afterwards."
+            "value" : "After that a chat is gone for good."
           }
         },
         "pap" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Despues di e tempu aki un chat ta disparsé su so. Kitá ta pa semper: bo no por trese un chat bèk despues."
+            "value" : "Despues un chat ta disparsé pa semper."
           }
         }
       }
@@ -33813,40 +33932,6 @@
         }
       }
     },
-    "Over de %@ vacatures die je vond, bewaarde of waarop je solliciteert: wat ze vragen, wat je al kunt laten zien en wat je nog mist." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "About the %@ vacancies you found, saved or are applying for: what they ask for, what you can already show and what you're still missing."
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tokante e %@ vakaturanan ku bo a haña, warda òf ta solisitá pa nan: kiko nan ta pidi, kiko bo por mustra kaba i kiko ainda ta falta bo."
-          }
-        }
-      }
-    },
-    "Over de vacature die je vond, bewaarde of waarop je solliciteert: wat ze vragen, wat je al kunt laten zien en wat je nog mist." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "About the vacancy you found, saved or are applying for: what it asks for, what you can already show and what you're still missing."
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tokante e vakatura ku bo a haña, warda òf ta solisitá pa dje: kiko e ta pidi, kiko bo por mustra kaba i kiko ainda ta falta bo."
-          }
-        }
-      }
-    },
     "Over jou" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -34357,19 +34442,19 @@
         }
       }
     },
-    "PAVE kijkt bij elk bewijsstuk of het echt is: wie het ondertekende, of die uitgever bekend is en of het nog geldt." : {
+    "PAVE controleert of het echt is." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For each piece of evidence PAVE checks whether it is real: who signed it, whether that issuer is known and whether it is still valid."
+            "value" : "PAVE checks whether it is real."
           }
         },
         "pap" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PAVE ta wak pa kada prueba si e ta real: ken a firm'é, si e emisor ta konosí i si e ta bal ainda."
+            "value" : "PAVE ta kontrolá si e ta real."
           }
         }
       }
@@ -34425,19 +34510,19 @@
         }
       }
     },
-    "PAVE verandert meteen van taal. Ayla antwoordt in de taal waarin je haar schrijft. Wat je zelf hebt gemaakt, zoals je chats en je kluis, blijft zoals het is." : {
+    "Ayla antwoordt in de taal waarin je schrijft." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PAVE changes language right away. Ayla answers in the language you write to her in. What you made yourself, like your chats and your vault, stays as it is."
+            "value" : "Ayla answers in the language you write in."
           }
         },
         "pap" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PAVE ta kambia di idioma mesora. Ayla ta kontestá den e idioma ku bo ta skirbi su. Loke bo mes a traha, manera bo chats i bo kaha fuerte, ta keda manera e ta."
+            "value" : "Ayla ta kontestá den e idioma ku bo ta skirbi."
           }
         }
       }
@@ -44659,23 +44744,6 @@
         }
       }
     },
-    "Wat Ayla laatst vond, wat je bewaarde en je sollicitaties." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What Ayla found recently, what you saved and your applications."
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Loke Ayla a haña resientemente, loke bo a warda i bo solisitutnan."
-          }
-        }
-      }
-    },
     "Wat Ayla over je weet" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -45131,23 +45199,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loke ainda ta falta bo"
-          }
-        }
-      }
-    },
-    "Wat je vandaag scande en waar je solliciteerde" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What you scanned today and where you applied"
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Loke bo a skèn awe i kaminda bo a solisitá"
           }
         }
       }
@@ -45947,23 +45998,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ken a wak kiko den e último 30 dianan."
-          }
-        }
-      }
-    },
-    "Wie wat van je zag en wanneer, en wat nog te zien is." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Who saw what of yours and when, and what can still be seen."
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ken a mira kiko di bo i ki ora, i kiko ainda por wòrdu mirá."
           }
         }
       }
@@ -47103,23 +47137,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Asina e hendenan ku bo agregá por lesa di kiko e tabata trata."
-          }
-        }
-      }
-    },
-    "Zo opent je kluis. In de kluis kun je even wisselen; de volgende keer opent hij weer zo." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This is how your vault opens. You can switch inside the vault for a moment; next time it opens like this again."
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Asina bo kaha fuerte ta habri. Den e kaha fuerte bo por kambia un ratu; e siguiente biaha e ta habri asina atrobe."
           }
         }
       }

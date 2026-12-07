@@ -36,13 +36,15 @@ struct AylaWelcome: View {
         VStack(spacing: 0) {
             AylaTypingTitle(text: title, isTyping: isTyping)
 
-            MaxWidthLayout(maxWidth: textWidth) {
-                Text(isAvailable ? "Ontdek kansen, krijg persoonlijk advies en werk met AI direct in jouw PAVE-omgeving. Van je kluis en ontwikkelplan tot vacatures en sollicitaties." : AylaMessages.notAvailableInDemo)
-                    .textStyle(.bodyMedium)
-                    .foregroundStyle(Color.inkMuted)
-                    .multilineTextAlignment(.center)
+            if !isAvailable {
+                MaxWidthLayout(maxWidth: textWidth) {
+                    Text(AylaMessages.notAvailableInDemo)
+                        .textStyle(.bodyMedium)
+                        .foregroundStyle(Color.inkMuted)
+                        .multilineTextAlignment(.center)
+                }
+                .padding(.top, 16)
             }
-            .padding(.top, 16)
 
             if isAvailable {
                 HStack(spacing: 14.5) {
@@ -52,7 +54,6 @@ struct AylaWelcome: View {
                     }
                 }
                 .padding(.top, 26)
-                .onboardingElement("ayla-shortcuts")
                 if let deadline {
                     AylaDeadlineCard(draft: deadline, action: onOpenDeadline)
                         .padding(.top, 22)

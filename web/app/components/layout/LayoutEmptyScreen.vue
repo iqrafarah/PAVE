@@ -14,7 +14,7 @@ useHead({ title: `${props.title} - PAVE` });
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface">
+  <div class="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable_both-edges] bg-surface">
     <LayoutPageHeader :title="title" />
     <div class="flex flex-1 items-center justify-center px-8 py-10">
       <LayoutEmptyState :icon="icon" :title="emptyTitle" :message="message" />

@@ -272,14 +272,10 @@ struct SettingsCameraControlScreen: View {
                         .padding(.horizontal, 4)
                         .background {
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .strokeBorder(Color.cardBorder, lineWidth: 1)
+                                .fill(Color.tileFill)
                             if isChosen {
                                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                                     .fill(Color.paveSurfaceTint)
-                                    .overlay {
-                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                            .strokeBorder(Color.paveAccent, lineWidth: 1.5)
-                                    }
                                     .matchedGeometryEffect(id: "fullPress", in: choice)
                             }
                         }
@@ -420,11 +416,7 @@ struct CameraControlPageTile: View {
             .frame(maxWidth: .infinity, minHeight: 82)
             .background {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(isOn ? Color.paveSurfaceTint : Color.canvas)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .strokeBorder(isOn ? Color.paveAccent.opacity(0.6) : Color.cardBorder, lineWidth: 1)
-                    }
+                    .fill(isOn ? Color.paveSurfaceTint : Color.tileFill)
             }
             .overlay(alignment: .topTrailing) {
                 Image(.iconCheckCircleSolid)

@@ -34,29 +34,38 @@ extension Color {
     /// widgets keep PAVE green. In dark mode a livelier shade that still carries white text (web darkThemeColours).
     /// In dark mode this is a light shade, for text, icons, lines and the focus ring (web --dark-accent-text); a filled
     /// control with white text on it uses `paveAccentFill`.
-    static var paveAccent: Color {
-        let accent = PaveThemeStore.shared.accent
+    static var paveAccent: Color { accentText(PaveThemeStore.shared.accent) }
+
+    /// The accent as text, icons and lines. With Hoger contrast it reaches 7:1 on white, or on a dark panel.
+    private static func accentText(_ accent: UInt32?) -> Color {
         let light = accent.map { UIColor(hex: $0) } ?? UIColor(resource: .brandGreen)
-        let dark = PaveDarkColors.text(for: accent ?? PaveDarkColors.green)
-        return Color(uiColor: .dynamic(light: light, dark: dark))
+        let darkHex = PaveDarkColors.textHex(for: accent ?? PaveDarkColors.green)
+        return Color(uiColor: .dynamic(
+            light: light,
+            dark: UIColor(hex: darkHex),
+            highLight: UIColor(hex: PaveContrast.reaching(PaveContrast.text, from: accent ?? PaveDarkColors.green, on: 0xFFFFFF)),
+            highDark: UIColor(hex: PaveContrast.reaching(PaveContrast.text, from: darkHex, on: PaveContrast.darkPanel))
+        ))
+    }
+
+    /// The accent behind white text. With Hoger contrast white text on it reaches 7:1.
+    private static func accentFill(_ accent: UInt32?) -> Color {
+        let light = accent.map { UIColor(hex: $0) } ?? UIColor(resource: .brandGreen)
+        let darkHex = PaveDarkColors.fillHex(for: accent ?? PaveDarkColors.green)
+        return Color(uiColor: .dynamic(
+            light: light,
+            dark: UIColor(hex: darkHex),
+            highLight: UIColor(hex: PaveContrast.reaching(PaveContrast.text, from: accent ?? PaveDarkColors.green, on: 0xFFFFFF)),
+            highDark: UIColor(hex: PaveContrast.reaching(PaveContrast.text, from: darkHex, on: 0xFFFFFF))
+        ))
     }
 
     /// The accent behind white text and icons: buttons, badges, selected chips. In dark mode the liveliest shade that
     /// still carries white text (web --dark-brand).
-    static var paveAccentFill: Color {
-        let accent = PaveThemeStore.shared.accent
-        let light = accent.map { UIColor(hex: $0) } ?? UIColor(resource: .brandGreen)
-        let dark = PaveDarkColors.fill(for: accent ?? PaveDarkColors.green)
-        return Color(uiColor: .dynamic(light: light, dark: dark))
-    }
+    static var paveAccentFill: Color { accentFill(PaveThemeStore.shared.accent) }
 
     /// The theme colour of PAVE, also on the eduID screens: for the logo and the background around the card.
-    static var paveThemeAccent: Color {
-        let accent = PaveThemeStore.shared.themeAccent
-        let light = accent.map { UIColor(hex: $0) } ?? UIColor(resource: .brandGreen)
-        let dark = PaveDarkColors.text(for: accent ?? PaveDarkColors.green)
-        return Color(uiColor: .dynamic(light: light, dark: dark))
-    }
+    static var paveThemeAccent: Color { accentText(PaveThemeStore.shared.themeAccent) }
 
     /// The theme colour behind content, for glows and gradients around the sign-in and loading screens.
     static var paveThemeAccentFill: Color {
@@ -76,15 +85,29 @@ extension Color {
     static let panel = Color(uiColor: .dynamic(light: .white, dark: UIColor(hex: 0x161616)))
 }
 
+/// Hoger contrast: the ratios of WCAG 2.2 level AAA for text (1.4.6) and AA for lines and controls (1.4.11).
+enum PaveContrast {
+    static let text = 7.0
+    static let lines = 3.0
+    /// The darkest surface text sits on in dark mode (Color.panel).
+    static let darkPanel: UInt32 = 0x161616
+
+    static func reaching(_ ratio: Double, from hex: UInt32, on background: UInt32) -> UInt32 {
+        PaveDarkColors.reaching(ratio, from: hex, on: background)
+    }
+}
+
 /// The dark versions of the theme colour, worked out as the web does (themeColours.ts, darkThemeColours): filled
 /// controls get the liveliest shade that still carries white text, tinted surfaces deep clean shades of the hue.
 enum PaveDarkColors {
     static let green: UInt32 = 0x355D4C
     private static let raised: UInt32 = 0x1F1F1F
 
-    static func fill(for hex: UInt32) -> UIColor {
+    static func fill(for hex: UInt32) -> UIColor { UIColor(hex: fillHex(for: hex)) }
+
+    static func fillHex(for hex: UInt32) -> UInt32 {
         let (hue, saturation, _) = hsl(hex)
-        guard saturation > 0.12 else { return UIColor(hex: hex) }
+        guard saturation > 0.12 else { return hex }
         let vivid = min(0.85, max(0.5, saturation * 1.25))
         var readable: UInt32?
         var lightness = 0.7
@@ -92,18 +115,34 @@ enum PaveDarkColors {
             let candidate = fromHsl(hue, vivid, lightness)
             if contrast(candidate, 0xFFFFFF) >= 4.6 {
                 readable = readable ?? candidate
-                if contrast(candidate, raised) >= 3 { return UIColor(hex: candidate) }
+                if contrast(candidate, raised) >= 3 { return candidate }
             }
             lightness -= 0.01
         }
-        return UIColor(hex: readable ?? hex)
+        return readable ?? hex
     }
 
     /// The accent as text and lines on dark surfaces, such as the focus ring.
-    static func text(for hex: UInt32) -> UIColor {
+    static func text(for hex: UInt32) -> UIColor { UIColor(hex: textHex(for: hex)) }
+
+    static func textHex(for hex: UInt32) -> UInt32 {
         let (hue, saturation, _) = hsl(hex)
-        guard saturation > 0.12 else { return UIColor(hex: hex) }
-        return UIColor(hex: fromHsl(hue, min(0.85, max(0.5, saturation * 1.25)), 0.7))
+        guard saturation > 0.12 else { return hex }
+        return fromHsl(hue, min(0.85, max(0.5, saturation * 1.25)), 0.7)
+    }
+
+    /// The same hue, made darker or lighter until it has `ratio` against `background`.
+    static func reaching(_ ratio: Double, from hex: UInt32, on background: UInt32) -> UInt32 {
+        guard contrast(hex, background) < ratio else { return hex }
+        let (hue, saturation, lightness) = hsl(hex)
+        let darker = luminance(background) > 0.18
+        var step = lightness
+        while darker ? step > 0 : step < 1 {
+            step += darker ? -0.01 : 0.01
+            let candidate = fromHsl(hue, saturation, min(max(step, 0), 1))
+            if contrast(candidate, background) >= ratio { return candidate }
+        }
+        return darker ? 0x000000 : 0xFFFFFF
     }
 
     /// A deep shade of the hue for tinted surfaces; `lightness` 0.1 to 0.2.
@@ -170,9 +209,22 @@ extension Color {
         return Color(uiColor: .dynamic(light: light, dark: night))
     }
 
+    /// The focus ring: a light tint, and with Hoger contrast the accent itself, so it stands out at 3:1 or more.
+    private static var focusRingTint: Color {
+        guard let accent = PaveThemeStore.shared.accent else { return .focusRing }
+        let light = UIColor(Color(uiColor: UIColor(hex: accent)).mix(with: .white, by: 0.67))
+        let night = PaveDarkColors.textHex(for: accent)
+        return Color(uiColor: .dynamic(
+            light: light,
+            dark: UIColor(hex: night),
+            highLight: UIColor(hex: PaveContrast.reaching(PaveContrast.text, from: accent, on: 0xFFFFFF)),
+            highDark: UIColor(hex: PaveContrast.reaching(PaveContrast.text, from: night, on: PaveContrast.darkPanel))
+        ))
+    }
+
     static var paveSurfaceTint: Color { paveTint(0.89, dark: 0.135, green: .surfaceTint) }
     static var paveDropZone: Color { paveTint(0.955, dark: 0.1, green: .dropZone) }
-    static var paveFocusRing: Color { paveTint(0.67, dark: nil, green: .focusRing) }
+    static var paveFocusRing: Color { focusRingTint }
     static var paveVerifiedSurface: Color { paveTint(0.93, dark: 0.115, green: .statusVerifiedSurface) }
     static var paveThinkingGlow: Color { paveTint(0.1, dark: nil, green: .thinkingGlow) }
 
@@ -188,8 +240,12 @@ extension Color {
 
 extension UIColor {
     /// A colour for light and one for dark mode. Nonisolated: UIKit and SwiftUI resolve it on any thread while drawing.
-    nonisolated static func dynamic(light: UIColor, dark: UIColor) -> UIColor {
-        UIColor { $0.userInterfaceStyle == .dark ? dark : light }
+    /// With Hoger contrast (or Verhoog contrast in iOS) `highLight` and `highDark` are used, when given.
+    nonisolated static func dynamic(light: UIColor, dark: UIColor, highLight: UIColor? = nil, highDark: UIColor? = nil) -> UIColor {
+        UIColor { traits in
+            let high = traits.accessibilityContrast == .high
+            return traits.userInterfaceStyle == .dark ? (high ? highDark ?? dark : dark) : (high ? highLight ?? light : light)
+        }
     }
 
     convenience init(hex: UInt32) {
@@ -207,6 +263,41 @@ enum PaveAppearance {
     static let displayModeKey = "paveDisplayMode"
     /// "Animaties uitzetten": on this device only, not in the account, as on the web.
     static let animationsOffKey = "paveAnimationsOff"
+    /// "Hoger contrast": on this device only, as Animaties uitzetten. Not set: PAVE follows Verhoog contrast in iOS.
+    static let highContrastKey = "paveHighContrast"
+
+    /// Hoger contrast as chosen in PAVE, or nil when PAVE follows iOS.
+    static var highContrast: Bool? {
+        UserDefaults.standard.object(forKey: highContrastKey) as? Bool
+    }
+
+    /// Hoger contrast for every window of PAVE, sheets included: the colours that have a high contrast version use it.
+    @MainActor
+    static func applyContrast() {
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            for window in scene.windows {
+                if let highContrast {
+                    window.traitOverrides.accessibilityContrast = highContrast ? .high : .normal
+                } else if window.traitOverrides.contains(UITraitAccessibilityContrast.self) {
+                    window.traitOverrides.remove(UITraitAccessibilityContrast.self)
+                }
+            }
+        }
+    }
+
+    @MainActor
+    static func setHighContrast(_ isOn: Bool) {
+        // The same as iOS: back to following iOS, so a later change there still counts.
+        if isOn == UIAccessibility.isDarkerSystemColorsEnabled {
+            UserDefaults.standard.removeObject(forKey: highContrastKey)
+        } else {
+            UserDefaults.standard.set(isOn, forKey: highContrastKey)
+        }
+        applyContrast()
+    }
+
+    @MainActor
+    static var isHighContrast: Bool { highContrast ?? UIAccessibility.isDarkerSystemColorsEnabled }
 
     /// Licht, Donker or Automatisch (the setting of the device). Kept here so PAVE starts in it before the account loads.
     static var displayMode: PaveDisplayMode {

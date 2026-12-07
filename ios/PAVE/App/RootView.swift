@@ -61,7 +61,10 @@ struct RootView: View {
             if phase != .signedOut { PaveThemeStore.shared.usesEduID = false }
         }
         // Licht or Donker as chosen in Instellingen, from the very first screen.
-        .onAppear { PaveAppearance.apply(PaveAppearance.displayMode) }
+        .onAppear {
+            PaveAppearance.apply(PaveAppearance.displayMode)
+            PaveAppearance.applyContrast()
+        }
         // Automatisch gives nil: the setting of the device, also when it changes while PAVE is open.
         .preferredColorScheme(colorScheme)
         .animation(.easeInOut(duration: 0.4), value: appState.phase)

@@ -42,6 +42,27 @@ function fromHsl(h: number, s: number, l: number): Rgb {
   return [f(0) * 255, f(8) * 255, f(4) * 255];
 }
 
+function contrastOf(a: Rgb, b: Rgb) {
+  return (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
+}
+
+/**
+ * Hoger contrast (WCAG 2.2 AAA, 1.4.6): the same hue, made darker or lighter until it has `ratio` against
+ * `background`. A colour that already reaches it stays as it is.
+ */
+export function reachingContrast(hex: string, background: string, ratio = 7): string {
+  const colour = toRgb(hex);
+  const back = toRgb(background);
+  if (contrastOf(colour, back) >= ratio) return toHex(colour);
+  const [hue, saturation, lightness] = toHsl(colour);
+  const darker = luminance(back) > 0.18;
+  for (let step = lightness; darker ? step > 0 : step < 1; step += darker ? -0.01 : 0.01) {
+    const candidate = fromHsl(hue, saturation, Math.min(Math.max(step, 0), 1)).map(Math.round) as Rgb;
+    if (contrastOf(candidate, back) >= ratio) return toHex(candidate);
+  }
+  return darker ? '#000000' : '#ffffff';
+}
+
 /**
  * The colours of a theme. The brand colour carries white text on buttons and is text itself on white, so a light
  * colour (gold, lime) is made darker until that is readable (4.5 to 1). The soft colours are the brand colour mixed
@@ -52,8 +73,13 @@ export function buildThemeColours(hex: string, originalHex = hex): Record<string
   let brand = toRgb(hex);
   while (1.05 / (luminance(brand) + 0.05) < 4.5) brand = brand.map((channel) => Math.floor(channel * 0.97)) as Rgb;
   const soft = (share: number) => toHex(mix(brand, WHITE, share));
+  const dark = darkThemeColours(originalHex);
   return {
-    ...darkThemeColours(originalHex),
+    ...dark,
+    // Hoger contrast: white text on the brand colour, and the brand colour as text, at 7:1 (main.css data-contrast).
+    '--hc-brand': reachingContrast(toHex(brand), '#ffffff'),
+    '--hc-dark-brand': reachingContrast(dark['--dark-brand']!, '#ffffff'),
+    '--hc-dark-accent-text': reachingContrast(dark['--dark-accent-text']!, '#161616'),
     '--color-brand': toHex(brand),
     '--color-brand-soft': soft(0.28),
     '--color-tint': soft(0.11),

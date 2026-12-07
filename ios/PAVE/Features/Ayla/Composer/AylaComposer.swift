@@ -68,7 +68,6 @@ struct AylaComposer: View {
         }
         .glassEffect(.clear, in: .rect(cornerRadius: 25))
         .matchedFrame("field", in: morph)
-        .onboardingElement("ayla-composer")
     }
 
     private var field: some View {
