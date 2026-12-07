@@ -13,14 +13,11 @@ export const MESSAGES_TITLE = 'Berichten';
 export const MESSAGES_SEARCH = 'Zoek in berichten';
 export const MESSAGES_LIST = 'Lijst met gesprekken';
 export const MESSAGES_EMPTY_TITLE = 'Geen berichten';
-export const MESSAGES_EMPTY_MESSAGE = 'E-mails van mensen die je kent staan hier. Begin een gesprek via Nieuw bericht.';
 export const MESSAGES_NO_ACCOUNT_TITLE = 'Je e-mail in PAVE';
-export const MESSAGES_NO_ACCOUNT_MESSAGE = 'Koppel iCloud Mail en beantwoord e-mails als een chat.';
 export const MESSAGES_CONNECT = 'Koppel iCloud Mail';
 export const MESSAGES_NONE_FOUND_TITLE = 'Niets gevonden';
 export const MESSAGES_NONE_FOUND_MESSAGE = 'Probeer een andere zoekterm.';
 export const MESSAGES_PICK_TITLE = 'Kies een gesprek';
-export const MESSAGES_PICK_MESSAGE = 'Kies links een gesprek om het hier te lezen.';
 export const MESSAGES_MARK_ALL_READ = 'Alles als gelezen markeren';
 export const MESSAGES_UNAVAILABLE = 'E-mail is nu niet beschikbaar in PAVE.';
 

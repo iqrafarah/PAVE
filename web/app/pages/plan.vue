@@ -61,7 +61,7 @@ onMounted(() => plans.load());
       <PlanDetail v-else-if="opened" :key="opened.id" :plan="opened" @back="open(null)" />
 
       <div v-else-if="!hasPlans" class="flex flex-col items-center gap-5 py-12">
-        <LayoutEmptyState icon="map" :title="PLAN_EMPTY_TITLE" :message="PLAN_EMPTY_MESSAGE" />
+        <LayoutEmptyState icon="map" :title="PLAN_EMPTY_TITLE" />
         <button
           type="button"
           class="flex min-h-11 items-center gap-1.5 rounded-pill bg-brand px-5 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"

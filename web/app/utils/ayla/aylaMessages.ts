@@ -151,8 +151,6 @@ export function getHomeHeading(firstName: string | null) {
 }
 
 // Written for the web (no iOS counterpart)
-export const AYLA_HOME_INTRO =
-  'Ontdek kansen, krijg persoonlijk advies en werk met AI direct in jouw PAVE-omgeving. Van je kluis en ontwikkelplan tot vacatures en sollicitaties.';
 export const AYLA_OFFLINE = 'Geen verbinding. Probeer het zo opnieuw.';
 export const AYLA_NEW_CHAT = 'Nieuwe chat';
 

@@ -42,7 +42,7 @@ function stop() {
         </div>
       </dl>
 
-      <ShareEmptyState v-if="!days.length" name="IconEyeSolid" :title="SHARE_REPORT_EMPTY_TITLE" :message="SHARE_REPORT_EMPTY" class="py-8" />
+      <ShareEmptyState v-if="!days.length" name="IconEyeSolid" :title="SHARE_REPORT_EMPTY_TITLE" class="py-8" />
       <SharePanel v-for="day in days" :key="day.start" :title="shareReportDay(day.start)">
         <button
           v-for="entry in day.entries"

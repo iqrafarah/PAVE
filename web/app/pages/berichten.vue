@@ -185,9 +185,9 @@ onBeforeUnmount(() => clearTimeout(undoTimer));
             />
             <EmailListSkeleton v-else-if="status === 'idle' || status === 'loading'" />
 
-            <!-- No mailbox yet: what Berichten is for, and connecting one. -->
+            <!-- No mailbox yet: connect one. -->
             <div v-else-if="!email.hasAccount.value" class="flex flex-1 flex-col items-center gap-4 py-16">
-              <LayoutEmptyState icon="IconEnvelopeSolid" :title="MESSAGES_NO_ACCOUNT_TITLE" :message="MESSAGES_NO_ACCOUNT_MESSAGE" />
+              <LayoutEmptyState icon="IconEnvelopeSolid" :title="MESSAGES_NO_ACCOUNT_TITLE" />
               <button
                 type="button"
                 class="h-11 rounded-xl bg-brand px-5 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
@@ -216,7 +216,7 @@ onBeforeUnmount(() => clearTimeout(undoTimer));
                     v-if="isEmpty"
                     :icon="isFiltered ? 'IconSearch' : 'IconEnvelopeOpenSolid'"
                     :title="isFiltered ? MESSAGES_NONE_FOUND_TITLE : MESSAGES_EMPTY_TITLE"
-                    :message="isFiltered ? MESSAGES_NONE_FOUND_MESSAGE : MESSAGES_EMPTY_MESSAGE"
+                    :message="isFiltered ? MESSAGES_NONE_FOUND_MESSAGE : undefined"
                     class="py-16"
                   />
                   <template v-else>
@@ -252,7 +252,7 @@ onBeforeUnmount(() => clearTimeout(undoTimer));
                   @delete="remove(selectedThreadId)"
                   @open-thread="open"
                 />
-                <LayoutEmptyState v-else icon="IconEnvelopeOpenSolid" :title="MESSAGES_PICK_TITLE" :message="MESSAGES_PICK_MESSAGE" class="h-full justify-center" />
+                <LayoutEmptyState v-else icon="IconEnvelopeOpenSolid" :title="MESSAGES_PICK_TITLE" class="h-full justify-center" />
               </section>
             </template>
           </div>

@@ -86,9 +86,9 @@ onMounted(() => {
 });
 
 const moreRows = computed(() => [
-  { pane: 'beursdag' as const, icon: 'IconQrcode' as const, title: SHARE_FAIR_DAY, detail: SHARE_FAIR_DAY_HINT },
-  { pane: 'wie-keek' as const, icon: 'IconClockSolid' as const, title: SHARE_REPORT, detail: SHARE_REPORT_HINT },
-  { pane: 'uitleg' as const, icon: 'IconShieldCheckSolid' as const, title: SHARE_PRIVACY, detail: null },
+  { pane: 'beursdag' as const, icon: 'IconQrcode' as const, title: SHARE_FAIR_DAY },
+  { pane: 'wie-keek' as const, icon: 'IconClockSolid' as const, title: SHARE_REPORT },
+  { pane: 'uitleg' as const, icon: 'IconShieldCheckSolid' as const, title: SHARE_PRIVACY },
 ]);
 
 const listRow =
@@ -148,7 +148,6 @@ const shareButton =
               <ShareRow v-for="share in sharing.live.value" :key="share.id" :share="share" @open="show({ deel: share.id })" />
               <div v-if="!sharing.live.value.length" class="flex flex-col items-center gap-1 px-4 py-8 text-center">
                 <h3 class="text-sm font-semibold text-heading">{{ SHARE_NOTHING_SHARED }}</h3>
-                <p class="text-xs text-subtle">{{ SHARE_NOTHING_SHARED_HINT }}</p>
               </div>
             </SharePanel>
           </template>
@@ -184,10 +183,7 @@ const shareButton =
                   @click="makeSelection(template)"
                 >
                   <ShareTileIcon :name="SHARE_TEMPLATE_ICONS[template]" />
-                  <span class="flex min-w-0 flex-col gap-0.5">
-                    <span class="text-sm font-semibold text-heading">{{ SHARE_TEMPLATE_TITLES[template] }}</span>
-                    <span class="text-xs text-subtle">{{ SHARE_TEMPLATE_HINTS[template] }}</span>
-                  </span>
+                  <span class="text-sm font-semibold text-heading">{{ SHARE_TEMPLATE_TITLES[template] }}</span>
                 </button>
                 <button
                   type="button"
@@ -205,10 +201,7 @@ const shareButton =
               <SharePanel :title="SHARE_MORE">
                 <button v-for="row in moreRows" :key="row.pane" type="button" :class="listRow" class="hover:bg-surface" @click="show({ toon: row.pane })">
                   <ShareTileIcon :name="row.icon" />
-                  <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span class="text-sm font-semibold text-heading">{{ row.title }}</span>
-                    <span v-if="row.detail" class="text-xs text-subtle">{{ row.detail }}</span>
-                  </span>
+                  <span class="min-w-0 flex-1 text-sm font-semibold text-heading">{{ row.title }}</span>
                   <PaveAssetIcon name="IconChevronRightSolid" class="size-4.5 shrink-0 text-subtle" />
                 </button>
               </SharePanel>

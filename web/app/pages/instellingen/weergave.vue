@@ -99,7 +99,6 @@ onMounted(personal.load);
           <PaveAssetIcon name="IconSquares2x2Solid" class="size-6" />
         </SettingsChoice>
       </div>
-      <p class="text-xs/normal text-subtle">{{ PERSONAL_VAULT_HINT }}</p>
     </section>
 
     <section :aria-labelledby="ids.shortcuts" :class="section">
