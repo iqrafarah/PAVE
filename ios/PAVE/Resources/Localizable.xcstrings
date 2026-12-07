@@ -18,6 +18,57 @@
         }
       }
     },
+    "Je keuze geldt nu alleen op dit toestel." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your choice only applies on this device for now."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo eskoho ta konta pa awor solamente riba e aparato aki."
+          }
+        }
+      }
+    },
+    "Je wachtwoord voldoet nog niet aan alle eisen. Kijk in de lijst hieronder wat er nog mist." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your password doesn't meet all the requirements yet. Check the list below to see what's still missing."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo kontraseña no ta kumpli ku tur rekisito ainda. Wak den e lista aki bou kiko ainda ta falta."
+          }
+        }
+      }
+    },
+    "Kies welke knoppen onder Ayla op je startscherm staan." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose which buttons appear under Ayla on your home screen."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skohe kua botonnan ta aparesé bou di Ayla riba bo pantaya di inisio."
+          }
+        }
+      }
+    },
     "Open je eerdere gesprekken met Ayla, of begin met het potlood een nieuw gesprek." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -48,6 +99,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Den algun paso kortiku Ayla ta mustrabo unda bo ta haña tur kos den PAVE."
+          }
+        }
+      }
+    },
+    "Snelkoppelingen op je startscherm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortcuts on your home screen"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atahonan riba bo pantaya di inisio"
           }
         }
       }
@@ -550,6 +618,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bo ta mira e-mail ku a manda pa bo i kombersashon ku hende ku bo konosé. Boletin i mensahe outomátiko no ta drenta."
+          }
+        }
+      }
+    },
+    "Vul je achternaam in." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your last name."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yena bo fam."
+          }
+        }
+      }
+    },
+    "Vul je voornaam in." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your first name."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yena bo nòmber."
+          }
+        }
+      }
+    },
+    "in orde" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "met"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "na òrdu"
+          }
+        }
+      }
+    },
+    "mist nog" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "still missing"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ainda ta falta"
           }
         }
       }
