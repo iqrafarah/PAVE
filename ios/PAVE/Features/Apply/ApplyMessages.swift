@@ -197,7 +197,7 @@ enum ApplyMessages {
 
     // The applications
     static let applicationsEmptyTitle = "Nog geen sollicitaties"
-    static let applicationsEmpty = "Tik bij een vacature op Solliciteren, of maak er zelf een. Hier houd je bij hoe het ermee staat."
+    static let applicationsEmpty = "Open een vacature en kies Cv en brief maken, of maak er zelf een. Hier houd je bij hoe het ermee staat."
     static func letterSubject(_ vacancy: Vacancy) -> String {
         vacancy.isOpenApplication ? "Betreft: open sollicitatie" : "Betreft: sollicitatie \(vacancy.title)"
     }

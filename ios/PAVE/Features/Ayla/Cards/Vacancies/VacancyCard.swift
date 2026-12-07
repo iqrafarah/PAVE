@@ -11,6 +11,8 @@ struct VacancyCard: View {
     /// Nil when vacancies cannot be kept (yet).
     var onToggleSave: (() -> Void)?
     var onAsk: (() -> Void)?
+    /// While vacancies are picked to compare: whether this one is picked. Nil when nothing is being compared.
+    var compareChoice: Bool?
 
     /// The tints in the order Figma uses them for a list of cards.
     static let tints: [Color] = [.cardTintRose, .cardTintGreen, .cardTintLavender, .cardTintApricot, .cardTintLime]
@@ -80,7 +82,14 @@ struct VacancyCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background { FigmaCardGradient(tint: tint, start: UnitPoint(x: 0.97, y: 1.08), end: UnitPoint(x: 0.03, y: -0.08)) }
         .clipShape(.rect(cornerRadius: 17))
-        .overlay { RoundedRectangle(cornerRadius: 17).strokeBorder(Color.cardBorder, lineWidth: 1) }
+        .overlay { RoundedRectangle(cornerRadius: 17).strokeBorder(compareChoice == true ? Color.paveAccent : Color.cardBorder, lineWidth: compareChoice == true ? 2.5 : 1) }
+        .overlay(alignment: .topLeading) {
+            if let compareChoice {
+                CompareMark(isChosen: compareChoice)
+                    .offset(x: -6, y: -6)
+            }
+        }
+        .accessibilityAddTraits(compareChoice == true ? .isSelected : [])
         .overlay(alignment: .topTrailing) {
             if let onToggleSave {
                 VacancySaveButton(isSaved: isSaved, action: onToggleSave)
@@ -88,6 +97,31 @@ struct VacancyCard: View {
                     .padding(.trailing, 6)
             }
         }
+    }
+}
+
+/// The circle on a card while comparing: empty when it can be picked, a check when it is picked.
+private struct CompareMark: View {
+    let isChosen: Bool
+
+    var body: some View {
+        Circle()
+            .fill(isChosen ? Color.paveAccentFill : Color.panel)
+            .frame(width: 26, height: 26)
+            .overlay {
+                if isChosen {
+                    Image(.iconCheckBadgeSolid)
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .paveIconFrame(14)
+                        .foregroundStyle(Color.white)
+                } else {
+                    Circle().strokeBorder(Color.inkMuted.opacity(0.6), lineWidth: 1.5)
+                }
+            }
+            .shadow(color: .black.opacity(0.1), radius: 3, y: 1)
+            .accessibilityHidden(true)
     }
 }
 

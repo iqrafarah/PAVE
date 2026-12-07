@@ -32,6 +32,8 @@ final class SignInTests: E2ETestCase {
             if button("Niet nu").waitForExistence(timeout: 3) { button("Niet nu").tap() }
         }
         step("Ingelogd, Ayla staat klaar") {
+            // A new account is invited to the introduction first.
+            if button("Nee, bedankt").waitForExistence(timeout: 8) { button("Nee, bedankt").tap() }
             waitFor(chatField, timeout: 30)
         }
         step("PAVE opnieuw geopend en vergrendeld") {
@@ -86,6 +88,8 @@ extension E2ETestCase {
             waitFor(text("Herhaal je pincode"))
             typeOnKeypad(SignInTests.pin)
             if button("Niet nu").waitForExistence(timeout: 3) { button("Niet nu").tap() }
+            // A new account is invited to the introduction first; the routes after this one are not about that.
+            if button("Nee, bedankt").waitForExistence(timeout: 8) { button("Nee, bedankt").tap() }
             waitFor(chatField, timeout: 30)
         }
     }

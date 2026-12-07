@@ -55,6 +55,7 @@ defineExpose({ tintOf });
           :vacancy="vacancy"
           :tint="tintOf(vacancy)"
           :is-chosen="chosenIds?.includes(vacancy.id)"
+          :is-comparing="Boolean(chosenIds?.length)"
           @open="emit('open', vacancy)"
           @ask="emit('ask', vacancy)"
         />

@@ -20128,23 +20128,6 @@
         }
       }
     },
-    "Ik kon geen sollicitatie vinden voor %@. Open eerst de vacature, dan begin ik er een." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I couldn't find an application for %@. Open the vacancy first, then I'll start one."
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mi no por a haña un solisitut pa %@. Habri e vakatura promé, anto mi ta kuminsá un."
-          }
-        }
-      }
-    },
     "Ik kon geen uitnodiging vinden van %@." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -25190,23 +25173,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skohe por lo ménos un prueba."
-          }
-        }
-      }
-    },
-    "Kies nog een vacature om te vergelijken" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose another vacancy to compare"
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skohe otro vakatura pa kompará"
           }
         }
       }
@@ -38964,23 +38930,6 @@
         }
       }
     },
-    "Tik bij een vacature op Solliciteren, of maak er zelf een. Hier houd je bij hoe het ermee staat." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap Apply on a vacancy, or create one yourself. This is where you keep track of how it's going."
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tok riba Solisitá na un vakatura, òf traha bo mes un. Aki bo ta tene kuenta kon e ta bayendo."
-          }
-        }
-      }
-    },
     "Tik en praat" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -41986,23 +41935,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kompará"
-          }
-        }
-      }
-    },
-    "Vergelijk %@ vacatures" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compare %@ vacancies"
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kompará %@ vakatura"
           }
         }
       }
@@ -48416,23 +48348,6 @@
         }
       }
     },
-    "Typ hier je vraag. Met de paperclip voeg je een bestand toe." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Type your question here. Use the paperclip to add a file."
-          }
-        },
-        "pap" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tektea bo pregunta aki. Ku e klip di papel bo ta añadí un archivo."
-          }
-        }
-      }
-    },
     "Hiermee open je snel je Kluis, Plan of Profiel." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -49432,6 +49347,210 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aki bo ta habri e menu i bo konversashonnan anterior."
+          }
+        }
+      }
+    },
+    "Voor welke vacature of welk bedrijf wil je een cv en brief maken? Zeg het maar, dan begin ik er een." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which vacancy or company do you want a CV and letter for? Just say, and I'll start one."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pa ki vakatura of ki kompania bo ke un CV i karta? Bisa nos, i mi ta kuminsá un."
+          }
+        }
+      }
+    },
+    "Typ hier je vraag. Met het plusje voeg je een bestand toe." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type your question here. Use the plus to add a file."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tektea bo pregunta aki. Ku e plus bo ta añadí un archivo."
+          }
+        }
+      }
+    },
+    "%@ geselecteerd" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ selected"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ skohé"
+          }
+        }
+      }
+    },
+    "Kies er nog één" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick one more"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skohe un mas"
+          }
+        }
+      }
+    },
+    "Cv en brief maken" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make CV and letter"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traha CV i karta"
+          }
+        }
+      }
+    },
+    "Open een vacature en kies Cv en brief maken, of maak er zelf een. Hier houd je bij hoe het ermee staat." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a vacancy and choose Make CV and letter, or make one yourself. This is where you keep track of how it is going."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habri un vakatura i skohe Traha CV i karta, of traha un bo mes. Aki bo ta tene kuenta di kon e ta bai."
+          }
+        }
+      }
+    },
+    "Delen vanaf je Watch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share from your Watch"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kompartí for di bo Watch"
+          }
+        }
+      }
+    },
+    "Je QR-code op je pols, na één Ja" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your QR code on your wrist, after one Yes"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo kòde QR riba bo polso, despues di un Si"
+          }
+        }
+      }
+    },
+    "Kies één keer wat je Apple Watch deelt. Vraag je daarna op je Watch om je QR-code, dan zeg je Ja en staat hij op je pols. De link stopt vanzelf." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose once what your Apple Watch shares. When you then ask for your QR code on your Watch, you say Yes and it is on your wrist. The link stops by itself."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skohe un biaha kiko bo Apple Watch ta kompartí. Ora bo puntra pa bo kòde QR riba bo Watch, bo ta bisa Si i e ta riba bo polso. E link ta stop su so."
+          }
+        }
+      }
+    },
+    "Bewaar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warda"
+          }
+        }
+      }
+    },
+    "Niet meer delen vanaf je Watch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop sharing from your Watch"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No kompartí mas for di bo Watch"
+          }
+        }
+      }
+    },
+    "Gedeeld vanaf je Watch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared from your Watch"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kompartí for di bo Watch"
           }
         }
       }

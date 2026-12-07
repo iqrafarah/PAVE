@@ -55,7 +55,7 @@ struct WatchEventCard: View {
         case .invitation: "Uitnodiging"
         case .standTip: "Gescand"
         case .handoff: "Op je iPhone"
-        case .plan: "Plan"
+        case .plan, .aylaContext: "Plan"
         }
     }
 
@@ -66,6 +66,7 @@ struct WatchEventCard: View {
         case .standTip(let employer, _): employer
         case .handoff(let title, _): title
         case .plan(let name, _, _, _): name
+        case .aylaContext: ""
         }
     }
 
@@ -78,6 +79,7 @@ struct WatchEventCard: View {
         case .standTip(_, let line): line
         case .handoff(_, let detail): detail
         case .plan(_, let done, let total, let current): "\(done) van \(total)" + (current.map { " · nu: \($0)" } ?? "")
+        case .aylaContext: nil
         }
     }
 

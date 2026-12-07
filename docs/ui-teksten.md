@@ -388,10 +388,10 @@ Onder een vacature staan vier acties. Tik je erop, dan komt de vraag als jouw be
 
 | Onderdeel | Tekst |
 | --- | --- |
-| Knoppen | Wat mis ik? / Solliciteren / Oefen gesprek / Vergelijk |
+| Knoppen | Wat mis ik? / Cv en brief maken / Oefen gesprek / Vergelijk |
 | Vergelijk gekozen | Gekozen |
-| Knop met 2 of 3 gekozen | Vergelijk {n} vacatures |
-| Met 1 gekozen | Kies nog een vacature om te vergelijken |
+| Pil onderaan met 1 tot 3 gekozen | {n} geselecteerd, met bij 2 of 3 de knop Vergelijk en een kruisje om te stoppen. Een vacature kiezen met Vergelijk brengt je terug naar de lijst; daar kies je de andere. Zolang er gekozen is, kies je een kaart door erop te tikken. |
+| Met 1 gekozen | Kies er nog één |
 | Al 3 gekozen | Je kunt er 3 tegelijk vergelijken |
 | Jouw bericht: vergelijken | Vergelijk {functie} bij {bedrijf} met {functie} bij {bedrijf}. Welke past het best bij mij? |
 | Jouw bericht: wat mis ik | Wat mis ik nog voor {functie} bij {bedrijf}, en hoe kom ik daar? |
@@ -418,7 +418,7 @@ Besloten op 2026-11-24: de conceptkaart van iOS met de keuzes van web. Ayla bouw
 
 ## Cv en motivatiebrief (iOS, vanuit een vacature)
 
-"Solliciteren" bij een vacature opent eerst een galerij met ontwerpen, al ingevuld met je eigen gegevens. Daarna kies je wat erin komt: Ayla's voorstel voor deze vacature staat al aangevinkt, met per bewijsstuk waarom, en mikt op één pagina. Dan kies je hoe je begint: Ayla vult het in, of je vult het zelf in (je profiel en brief schrijf je dan zelf, met hints). Daarna pas je elk onderdeel aan door erop te tikken; via Inhoud kies je opnieuw wat erop staat. Ayla schrijft alleen met het bewijs dat ze mag bekijken. Cv en brief hebben altijd hetzelfde ontwerp.
+"Cv en brief maken" bij een vacature opent eerst een galerij met ontwerpen, al ingevuld met je eigen gegevens. Daarna kies je wat erin komt: Ayla's voorstel voor deze vacature staat al aangevinkt, met per bewijsstuk waarom, en mikt op één pagina. Dan kies je hoe je begint: Ayla vult het in, of je vult het zelf in (je profiel en brief schrijf je dan zelf, met hints). Daarna pas je elk onderdeel aan door erop te tikken; via Inhoud kies je opnieuw wat erop staat. Ayla schrijft alleen met het bewijs dat ze mag bekijken. Cv en brief hebben altijd hetzelfde ontwerp.
 
 Het cv volgt wat op een cv gebruikelijk is: elk onderdeel met het nieuwste bovenaan, bij een diploma of certificaat alleen de naam, de school en het jaar, en een beschrijving alleen bij werk en projecten. Past het niet op één A4, dan loopt het door op een volgende pagina; een blok wordt nooit doormidden geknipt.
 
@@ -438,7 +438,7 @@ Het cv volgt wat op een cv gebruikelijk is: elk onderdeel met het nieuwste boven
 | Menu Vacatures (iOS, onder Kluis) | Vacatures / Vraag Ayla om vacatures te zoeken die bij je passen. Wat ze vindt, staat daarna ook hier. / Zoek met Ayla |
 | Deadline uit de vacature | In de vacature staat een sluitingsdatum / “{zin uit de vacature}” / Gebruik {datum} als deadline / Zet in je agenda (agenda-item: Deadline sollicitatie {functie} bij {bedrijf}, notitie: Bijgehouden in PAVE.) |
 | Op Ayla's start | Je deadline is vandaag / Je deadline is morgen / Je deadline is over {n} dagen, met {functie} bij {bedrijf} |
-| Tabblad Sollicitaties (in het vacaturepaneel, naast Gevonden en Bewaard) | Sollicitaties / Concept · {n}, Verstuurd · {n}, Gesprek · {n}, Aanbod · {n}, Afgewezen · {n} / Gewijzigd op {datum} / Nog geen sollicitaties / Tik bij een vacature op Solliciteren, of maak er zelf een. Hier houd je bij hoe het ermee staat. / Nieuwe sollicitatie / (lang indrukken) Verwijder sollicitatie / Sollicitatie bij {bedrijf} verwijderen? / Je cv, brief en wat je bijhield gaan weg van deze iPhone. Wat je al deelde, beheer je bij Profiel. |
+| Tabblad Sollicitaties (in het vacaturepaneel, naast Gevonden en Bewaard) | Sollicitaties / Concept · {n}, Verstuurd · {n}, Gesprek · {n}, Aanbod · {n}, Afgewezen · {n} / Gewijzigd op {datum} / Nog geen sollicitaties / Open een vacature en kies Cv en brief maken, of maak er zelf een. Hier houd je bij hoe het ermee staat. / Nieuwe sollicitatie / (lang indrukken) Verwijder sollicitatie / Sollicitatie bij {bedrijf} verwijderen? / Je cv, brief en wat je bijhield gaan weg van deze iPhone. Wat je al deelde, beheer je bij Profiel. |
 | Volgende stappen | Volgende stappen / {n} eis(en) staan nog niet op je cv / Wat kan ik doen? / Oefen het gesprek / Alles wat de vacature vraagt staat op je cv. |
 | Wat komt erin | Wat komt erin? / Ayla's voorstel voor {functie} bij {bedrijf}. Zet aan of uit wat je wilt laten zien. / (in de editor) Zet aan of uit wat op je cv staat. |
 | Lengte | Past op 1 pagina / {n} pagina's / Maak passend op 1 pagina / Terug naar Ayla's voorstel |
@@ -488,7 +488,7 @@ Web gebruikt de woorden van "Cv en motivatiebrief" en "Zelf een sollicitatie mak
 
 | Waar | Tekst |
 | --- | --- |
-| Lijst | Sollicitaties / Je sollicitaties worden geladen… / Je sollicitaties konden niet worden geladen. / Opnieuw proberen / Sollicitaties zijn hier nog niet beschikbaar. / Klik bij een vacature op Solliciteren, of maak er zelf een. Hier houd je bij hoe het ermee staat. |
+| Lijst | Sollicitaties / Je sollicitaties worden geladen… / Je sollicitaties konden niet worden geladen. / Opnieuw proberen / Sollicitaties zijn hier nog niet beschikbaar. / Open een vacature en kies Cv en brief maken, of maak er zelf een. Hier houd je bij hoe het ermee staat. |
 | Herkomst in de lijst | Alles / Ayla / Zelf |
 | Verwijderen | Verwijder sollicitatie / Sollicitatie bij {bedrijf} verwijderen? / Je cv, brief en wat je bijhield gaan weg uit je account, ook op je iPhone. Wat je al deelde, beheer je bij Profiel. / Verwijderen lukte niet. Probeer het zo opnieuw. |
 | Niet gevonden | Deze sollicitatie is er niet meer / Ze is verwijderd, of hoort bij een ander account. / Terug naar Sollicitaties |
@@ -839,7 +839,7 @@ De pagina Vacatures (`/vacatures`, in het menu onder Kluis) en de vacatures in d
 | Bewaard leeg | Nog niets bewaard - Klik op Bewaren bij een vacature om hem hier terug te vinden, ook op je andere apparaten. |
 | Nog niet vergeleken | Ayla heeft deze vacature nog niet met je kluis vergeleken. Vraag het haar met Vraag Ayla. |
 | Volgorde (keuzelijst) | Volgorde: Zoals gevonden / Beste match eerst |
-| Vergelijken (chat) | Vergelijk / Gekozen / Kies nog een vacature om te vergelijken / Je kunt er 3 tegelijk vergelijken / Vergelijk {n} vacatures / Stop met kiezen |
+| Vergelijken (chat) | Vergelijk / Gekozen / Kies er nog één / Je kunt er 3 tegelijk vergelijken / {n} geselecteerd / Stop met kiezen |
 | Oefengesprek (chat) | Oefengesprek · {bedrijf} / Stoppen (jouw bericht: Ik wil stoppen met oefenen.) |
 | Vacatures ingeklapt in de chat | 1 vacature gevonden / {n} vacatures gevonden |
 | Voorbeeldvacature | Voorbeeld / Voorbeeldvacature / Een verzonnen vacature, als voorbeeld. |
@@ -852,7 +852,7 @@ De pagina Vacatures (`/vacatures`, in het menu onder Kluis) en de vacatures in d
 | Waar | Tekst |
 | --- | --- |
 | Aantal | 1 vacature / {n} vacatures (of de titel van de open vacature) |
-| Knoppen | Plan maken · Solliciteren |
+| Knoppen | Plan maken · Cv en brief maken |
 | Bij meer vacatures | Klik op een vacature voor je plan · Klik op een vacature voor je cv en brief |
 | Stoppen met kiezen | Niet kiezen |
 
@@ -895,3 +895,8 @@ Na de gebruikerstest zijn op iOS uitlegteksten weggehaald of ingekort. Waar de t
 
 Een gekozen map of kaart in de kluis (met de cameraknop, of als je er een kaart boven houdt) krijgt geen gekleurde rand meer, maar wordt iets groter.
 
+## Vacatures: knop, vergelijken en match
+
+- De knop die de cv-maker opent heet Cv en brief maken. Solliciteren dacht de testers dat meteen solliciteren was; PAVE verstuurt zelf nooit een sollicitatie.
+- Een lage match (onder 40%) krijgt een rustige grijze kleur in plaats van de groene van een goede match. 0% betekent dat er nog niets in je kluis staat dat past, niet dat je niet geschikt bent.
+- Vraagt Ayla (of je Apple Watch) om een cv voor een bedrijf of vacature die PAVE niet kent, dan opent op de iPhone en op web het formulier Nieuwe sollicitatie met het bedrijf al ingevuld. Weet Ayla niet voor welk bedrijf, dan vraagt ze: Voor welke vacature of welk bedrijf wil je een cv en brief maken? Zeg het maar, dan begin ik er een.

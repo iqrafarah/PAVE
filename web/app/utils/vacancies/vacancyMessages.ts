@@ -45,11 +45,11 @@ export const VACANCY_GAP_ASK_HINT = 'Vraagt Ayla hoe je dit kunt halen';
 export const VACANCY_EXAMPLE = 'Voorbeeld';
 
 export const VACANCY_ACTION_GAPS = 'Wat mis ik?';
-export const VACANCY_ACTION_PREPARE = 'Solliciteren';
+export const VACANCY_ACTION_PREPARE = 'Cv en brief maken';
 export const VACANCY_ACTION_PRACTICE = 'Oefen gesprek';
 export const VACANCY_ACTION_COMPARE = 'Vergelijk';
 export const VACANCY_ACTION_COMPARE_CHOSEN = 'Gekozen';
-export const VACANCY_COMPARE_HINT = 'Kies nog een vacature om te vergelijken';
+export const VACANCY_COMPARE_HINT = 'Kies er nog één';
 export const VACANCY_COMPARE_FULL = 'Je kunt er 3 tegelijk vergelijken';
 export const VACANCY_COMPARE_CLEAR = 'Stop met kiezen';
 export const VACANCY_PRACTICE_STOP = 'Stoppen';
@@ -169,7 +169,7 @@ export const vacancyMatch = (percent: number) => `${percent}% match`;
 export const vacancyFilterCount = (count: number) => (count ? `${VACANCY_FILTER} (${count})` : VACANCY_FILTER);
 export const vacancyShown = (shown: number, total: number) =>
   shown === total ? vacancyCount(total) : `${shown} van ${total} vacatures`;
-export const vacancyCompareButton = (count: number) => `Vergelijk ${count} vacatures`;
+export const vacancyCompareChosen = (count: number) => `${count} geselecteerd`;
 export const vacancyTabLabel = (title: string, count: number) => (count > 0 ? `${title}, ${count}` : title);
 
 function nameOf(vacancy: Pick<Vacancy, 'title' | 'company'>) {
@@ -228,7 +228,7 @@ export const vacancyFoundCount = (count: number) => (count === 1 ? '1 vacature g
 // The strip above Ayla's field while a chat has vacancies (Figma Vacatureoverzicht: "2 vacatures", Plan maken, CV maken).
 export const vacancyTrayCount = (count: number) => (count === 1 ? '1 vacature' : `${count} vacatures`);
 export const VACANCY_TRAY_PLAN = 'Plan maken';
-export const VACANCY_TRAY_APPLY = 'Solliciteren';
+export const VACANCY_TRAY_APPLY = 'Cv en brief maken';
 export const VACANCY_TRAY_PICK_PLAN = 'Klik op een vacature voor je plan';
 export const VACANCY_TRAY_PICK_APPLY = 'Klik op een vacature voor je cv en brief';
 export const VACANCY_TRAY_CANCEL = 'Niet kiezen';

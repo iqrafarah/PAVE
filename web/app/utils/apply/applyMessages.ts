@@ -251,7 +251,7 @@ export const APPLY_CALENDAR_NOTES = 'Bijgehouden in PAVE.';
 
 // The applications
 export const APPLY_EMPTY_TITLE = 'Nog geen sollicitaties';
-export const APPLY_EMPTY = 'Klik bij een vacature op Solliciteren, of maak er zelf een. Hier houd je bij hoe het ermee staat.';
+export const APPLY_EMPTY = 'Open een vacature en kies Cv en brief maken, of maak er zelf een. Hier houd je bij hoe het ermee staat.';
 export function applyLetterSubject(vacancy: ApplyVacancy, isOpen: boolean) {
   return isOpen ? 'Betreft: open sollicitatie' : `Betreft: sollicitatie ${vacancy.title}`;
 }

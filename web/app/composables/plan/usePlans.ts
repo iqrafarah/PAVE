@@ -429,12 +429,13 @@ export function usePlans() {
   }
 
   /**
-   * A new chat with Ayla for this plan (and step): the start page opens with the plan's chip and, for a step, the
-   * question ready. In a plan of a project, the chat starts in that project.
+   * A new chat with Ayla for this plan (and step): the start page opens with the plan's chip. For a step the question
+   * goes to Ayla at once (iOS too): the user chose it, and she then does what she can of the step. In a plan of a
+   * project, the chat starts in that project.
    */
   async function startChat(plan: Plan, step: PlanStep | null) {
-    state.value.askAtOnce = null;
-    state.value.newChat = { planId: plan.id, stepId: step?.id ?? null, prompt: step ? PLAN_STEP_PROMPT(step.title) : null };
+    state.value.askAtOnce = step ? { conversationId: null, text: PLAN_STEP_PROMPT(step.title) } : null;
+    state.value.newChat = { planId: plan.id, stepId: step?.id ?? null, prompt: null };
     const projectId = planProjectId(plan);
     if (projectId) useAylaProjects().state.value.newChatProjectId = projectId;
     await navigateTo('/');

@@ -1,5 +1,6 @@
 import PAVECore
 import SwiftUI
+import WatchKit
 
 /// The menu behind a long press (or the list button): start a new conversation, or pick up a recent one, also one
 /// started on the iPhone or the web. Deleting, pinning and renaming stay on the iPhone; the Watch is a voice bot.
@@ -7,6 +8,8 @@ struct WatchMenuView: View {
     @Bindable var model: WatchAylaModel
     @Environment(\.dismiss) private var dismiss
     @Environment(WatchSessionStore.self) private var sessions
+    @State private var asksQuickShare = false
+    @State private var quickShareSaid: String?
 
     var body: some View {
         NavigationStack {
@@ -59,6 +62,24 @@ struct WatchMenuView: View {
                     .accessibilityElement(children: .combine)
                 }
 
+                // Your QR code from the wrist: Ja here, and the iPhone makes it as you set it up there.
+                Button {
+                    asksQuickShare = true
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(WatchMessages.quickShare)
+                        if let quickShareSaid {
+                            Text(quickShareSaid).font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .confirmationDialog(WatchMessages.quickShareQuestion, isPresented: $asksQuickShare, titleVisibility: .visible) {
+                    Button("Ja") { makeQuickShare() }
+                    Button("Nee", role: .cancel) {}
+                } message: {
+                    Text(WatchMessages.quickShareMessage)
+                }
+
                 let codes = sessions.sharedCodes.filter(\.isValid)
                 if !codes.isEmpty {
                     NavigationLink {
@@ -99,6 +120,15 @@ struct WatchMenuView: View {
             }
             .navigationTitle("Ayla")
             .task { await model.loadConversations() }
+        }
+    }
+
+    private func makeQuickShare() {
+        quickShareSaid = WatchMessages.quickShareBusy
+        Task {
+            let said = await sessions.send(.actions([AylaAppAction("quickShare")]))
+            quickShareSaid = said ?? WatchMessages.handoffQueued
+            WKInterfaceDevice.current().play(said == nil ? .retry : .success)
         }
     }
 

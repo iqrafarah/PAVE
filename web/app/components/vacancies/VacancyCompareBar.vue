@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// Under the vacancies while you pick some to compare (iOS VacancyCompareBar): with two or three, Ayla compares them.
+// A pill at the bottom while you pick vacancies to compare (iOS VacancyCompareBar): how many, and with two or three
+// one button to compare them.
 defineProps<{
   count: number;
 }>();
@@ -11,25 +12,28 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-2 rounded-2xl border border-card-line bg-white p-2 pl-4">
-    <p role="status" class="mr-auto text-sm font-medium text-subtle">
-      {{ count < 2 ? VACANCY_COMPARE_HINT : count >= VACANCY_COMPARE_MAX ? VACANCY_COMPARE_FULL : '' }}
+  <div class="sticky bottom-3 z-10 mx-auto flex w-full max-w-md items-center gap-2 rounded-full border border-card-line bg-white p-2 pl-5 shadow-lg">
+    <p role="status" class="mr-auto flex flex-col leading-tight">
+      <span class="text-sm font-semibold text-heading">{{ vacancyCompareChosen(count) }}</span>
+      <span v-if="count < 2" class="text-xs text-subtle">{{ VACANCY_COMPARE_HINT }}</span>
+      <span v-else-if="count >= VACANCY_COMPARE_MAX" class="text-xs text-subtle">{{ VACANCY_COMPARE_FULL }}</span>
     </p>
-    <button
-      type="button"
-      class="min-h-10 rounded-field px-2 text-sm font-semibold text-brand hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
-      @click="emit('clear')"
-    >
-      {{ VACANCY_COMPARE_CLEAR }}
-    </button>
     <button
       v-if="count >= 2"
       type="button"
-      class="inline-flex min-h-10 items-center gap-2 rounded-full bg-brand px-4 text-sm font-semibold text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+      class="inline-flex min-h-10 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       @click="emit('compare')"
     >
       <LayoutAylaGlyph class="h-3.5 w-3" />
-      {{ vacancyCompareButton(count) }}
+      {{ VACANCY_ACTION_COMPARE }}
+    </button>
+    <button
+      type="button"
+      :aria-label="VACANCY_COMPARE_CLEAR"
+      class="flex size-10 items-center justify-center rounded-full bg-surface text-subtle hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
+      @click="emit('clear')"
+    >
+      <PaveAssetIcon name="IconXMark" class="size-3" />
     </button>
   </div>
 </template>

@@ -120,7 +120,7 @@ onMounted(() => {
           <p class="max-w-100 text-sm text-subtle">{{ state.problem ?? APPLY_OPEN_FAILED }}</p>
           <button v-if="handedOver()" type="button" :class="APPLY_LINK_BUTTON" @click="startFor(handedOver()!)">{{ APPLY_RETRY }}</button>
         </div>
-        <ApplyNewForm v-else @start="startOwn" />
+        <ApplyNewForm v-else :company="typeof route.query.bedrijf === 'string' ? route.query.bedrijf : ''" @start="startOwn" />
       </div>
     </div>
     <LayoutConfirmSheet

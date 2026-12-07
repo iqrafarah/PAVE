@@ -3,9 +3,13 @@ import type { ApplyOwnApplication, ApplyVacancy } from '~/types/apply';
 
 // Applying somewhere PAVE did not find: a vacancy from elsewhere, or an open application to a company. Only the company
 // is needed; the designs come next, as from a vacancy (iOS ApplicationNewSheet).
+const props = defineProps<{
+  // Filled in already, such as when Ayla heard a name PAVE did not know.
+  company?: string;
+}>();
 const emit = defineEmits<{ start: [vacancy: ApplyVacancy] }>();
 
-const own = reactive<ApplyOwnApplication>({ company: '', title: '', city: '', link: '', text: '' });
+const own = reactive<ApplyOwnApplication>({ company: props.company ?? '', title: '', city: '', link: '', text: '' });
 const hasTried = ref(false);
 const leftLink = ref(false);
 const form = useTemplateRef<HTMLFormElement>('formRef');

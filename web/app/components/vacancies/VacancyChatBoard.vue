@@ -22,11 +22,20 @@ const plans = usePlans();
 /** A vacancy chosen with a button under the chat ("Plan maken", "Solliciteren") does that at once. */
 async function openOrPick(vacancy: Vacancy) {
   const picking = vacancyChat.state.value.picking;
+  // While vacancies are picked to compare, a tap picks one instead of opening it.
+  if (!picking && compareIds.value.length) return vacancyChat.toggleCompare(vacancy);
   if (!picking) return open(vacancy.id);
   vacancyChat.state.value.picking = null;
   if (picking === 'apply') return apply(vacancy);
   const plan = plans.planForVacancy(vacancy.id) ?? (await plans.planVacancy(vacancy));
   if (plan) await navigateTo({ path: '/plan', query: { plan: plan.id } });
+}
+
+/** Picked from the vacancy itself: back to the list, to pick the others there. */
+function toggleCompareFromDetail(vacancy: Vacancy) {
+  const isNew = !compareIds.value.includes(vacancy.id);
+  vacancyChat.toggleCompare(vacancy);
+  if (isNew) open(null);
 }
 
 function runTask(task: Exclude<VacancyTask, 'compare'>, vacancy: Vacancy) {
@@ -65,7 +74,7 @@ onBeforeUnmount(() => (vacancyChat.state.value.open = null));
       @ask="vacancyChat.ask(vacancyAsk(opened))"
       @ask-gap="vacancyChat.ask(vacancyGapAsk($event, opened))"
       @task="runTask($event, opened)"
-      @toggle-compare="vacancyChat.toggleCompare(opened)"
+      @toggle-compare="toggleCompareFromDetail(opened)"
     />
 
     <button
