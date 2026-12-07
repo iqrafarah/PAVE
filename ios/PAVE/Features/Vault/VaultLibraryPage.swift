@@ -110,10 +110,11 @@ struct VaultLibraryPage: View {
                         .accessibilityLabel(isSearching ? "Zoeken sluiten" : folder.map { "Zoeken in \($0.name)" } ?? "Zoeken in je kluis")
                     }
                     ToolbarSpacer(.fixed, placement: .topBarTrailing)
+                    // A filled accent circle of its own, not plain glass like search: adding is what you come here for.
                     ToolbarItem(placement: .topBarTrailing) {
                         addButton
-                            .onboardingElement("vault-add")
                     }
+                    .sharedBackgroundVisibility(.hidden)
                 }
             }
     }
@@ -168,16 +169,12 @@ struct VaultLibraryPage: View {
 
     @ViewBuilder
     private var plusIcon: some View {
-        if buttonsInPage {
-            Image(.iconPlus)
-                .renderingMode(.template)
-                .foregroundStyle(Color.ink)
-                .frame(width: 44, height: 44)
-                .contentShape(.circle)
-        } else {
-            Image(.iconPlus)
-                .paveToolbarHitArea()
-        }
+        Image(.iconPlus)
+            .renderingMode(.template)
+            .foregroundStyle(.white)
+            .frame(width: 44, height: 44)
+            .background(Color.paveAccentFill, in: .circle)
+            .contentShape(.circle)
     }
 
     @ViewBuilder
@@ -217,7 +214,6 @@ struct VaultLibraryPage: View {
                 .frame(maxWidth: .infinity)
             }
             .scrollDismissesKeyboard(.immediately)
-            .scrollsToOnboardingTarget()
             .refreshable { await model.load() }
         } else {
             VStack(spacing: 0) {
@@ -265,10 +261,8 @@ struct VaultLibraryPage: View {
                 }
             } else {
                 shelves
-                    .onboardingElement("vault-folders")
             }
             VaultFilterBar(filter: $filter, isGrid: $isGrid)
-                .onboardingElement("vault-filters")
         }
         .animation(.snappy(duration: 0.25), value: drag)
     }
@@ -523,13 +517,7 @@ struct VaultLibraryPage: View {
             actions.open(item)
         } label: {
             VaultLibraryCard(item: item, isGrid: isGrid)
-                .overlay {
-                    if chosenItemID == item.id {
-                        RoundedRectangle(cornerRadius: 16)
-                            .strokeBorder(Color.paveAccent, lineWidth: 3)
-                    }
-                }
-                .scaleEffect(chosenItemID == item.id ? 1.02 : 1)
+                .scaleEffect(chosenItemID == item.id ? 1.04 : 1)
                 .animation(.spring(duration: 0.3, bounce: 0.25), value: chosenItemID == item.id)
         }
         .buttonStyle(.pave)

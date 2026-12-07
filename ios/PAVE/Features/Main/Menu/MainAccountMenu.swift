@@ -30,7 +30,7 @@ struct MainAccountMenu: View {
         }
         .hoverEffect(.highlight)
         .accessibilityLabel("Je account")
-        .onboardingTarget(.settings)
+        .onboardingElement(MainDestination.settings.rawValue)
         .confirmationDialog("Wil je uitloggen?", isPresented: $confirmsSignOut, titleVisibility: .visible) {
             Button("Uitloggen", role: .destructive, action: onSignOut)
         } message: {

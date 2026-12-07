@@ -13,7 +13,6 @@ struct VacancyDetail: View {
     let onAskGap: ((String) -> Void)?
     /// What you can do with it: ask what you miss, apply, practise, compare.
     var actions: VacancyActions?
-    var compareBar: VacancyCompareBar?
 
     /// Where Ayla is, for looking up the company; absent in previews.
     @Environment(AylaChatModel.self) private var chat: AylaChatModel?
@@ -44,12 +43,9 @@ struct VacancyDetail: View {
                     }
                 }
 
-                if actions != nil || compareBar != nil {
-                    VStack(spacing: 8) {
-                        actions
-                        compareBar
-                    }
-                    .padding(.top, -12)
+                if let actions {
+                    actions
+                        .padding(.top, -12)
                 }
 
                 VacancyPlanLink(vacancy: vacancy)

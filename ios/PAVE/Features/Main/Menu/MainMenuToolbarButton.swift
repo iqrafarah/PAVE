@@ -17,6 +17,6 @@ struct MainMenuToolbarButton: View {
                 .paveToolbarHitArea()
         }
         .accessibilityLabel("Menu")
-        .onboardingElement("ayla-menu")
+        .onboardingElement("menu-button")
     }
 }

@@ -134,7 +134,7 @@ const label = 'text-sm font-semibold text-heading';
           :list="ids.people"
           :aria-describedby="ids.hint"
           :class="field"
-          class="h-11 [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-list-button]:hidden"
+          class="h-11"
         />
         <datalist :id="ids.people">
           <option v-for="person in people" :key="person.address" :value="person.address">{{ person.name ?? person.address }}</option>

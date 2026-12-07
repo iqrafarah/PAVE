@@ -18,6 +18,8 @@ export default defineNuxtPlugin(() => {
       htmlAttrs: {
         ...(style ? { style } : {}),
         ...(look.reduceMotion ? { 'data-reduce-motion': 'true' } : {}),
+        // Hoger contrast as chosen; when it follows the system, the script in app.vue sets it before the first paint.
+        ...(look.highContrast !== null ? { 'data-contrast': look.highContrast ? 'high' : 'normal' } : {}),
       },
       link: [{ id: THEME_ICON_ID, rel: 'icon', type: 'image/svg+xml', href: themeFaviconHref(themeColours(colour)['--color-brand']!) }],
     });

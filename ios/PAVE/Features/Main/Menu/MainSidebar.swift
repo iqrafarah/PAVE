@@ -67,7 +67,9 @@ struct MainSidebar: View {
 
             if style != .beside {
                 HStack(spacing: 12) {
+                    // On an iPad the introduction lights up a new chat here; on an iPhone the chat buttons beside the menu.
                     MainNewChatButton(action: onNewConversation)
+                        .onboardingElement(style == .docked || style == .pane ? "chats" : "")
                     if style == .docked || style == .pane {
                         MainAccountCapsule(axis: .horizontal, name: name, selection: selection, onSelect: onSelect, onSignOut: onSignOut, onSearch: onSearch)
                     } else {
@@ -90,7 +92,7 @@ struct MainSidebar: View {
         .glassEffect(.regular.interactive(), in: .circle)
         .hoverEffect(.highlight)
         .accessibilityLabel("Menu verbergen")
-        .onboardingElement("ayla-menu")
+        .onboardingElement("menu-button")
     }
 }
 

@@ -259,14 +259,23 @@ test('the iPhone and the web get a proposal for the vault too, with Ja and Nee',
   }
 })
 
-test('the Watch gets no vacancy cards', async () => {
-  const fake = model(say('', { vacancySearch: { what: 'developer', where: '' } }), say('Ze staan op je iPhone.'))
-  const reply = await answer({ request: { ...request, device: 'watch' }, conversationId: 'c', history: [] }, {
-    complete: fake.complete,
-    newId: ids(),
-    searchVacancies: async () => [{ vacancy: { id: 'a', title: 't', company: 'c', source: 'adzuna', matches: [], skillGap: [] }, snippet: '' }],
-  })
-  assert.deepEqual(reply.blocks, [])
+test('on the Watch the vacancies are kept for the iPhone; with the vault allowed, Ja on the wrist opens them there', async () => {
+  const vacancy = { vacancy: { id: 'a', title: 'Security engineer', company: 'Defensie', source: 'adzuna' as const, matches: [], skillGap: [] }, snippet: 'OT security' }
+  // Without the vault yet: the cards are kept, and she asks for the vault before she offers to open them.
+  const asks = model(say('', { vacancySearch: { what: 'security engineer', where: '' } }), say('Ik vond er één: Security engineer bij Defensie.'))
+  const first = await answer({ request: { ...request, device: 'watch' }, conversationId: 'c', history: [] }, { complete: asks.complete, newId: ids(), searchVacancies: async () => [vacancy] })
+  assert.equal(first.blocks[0]?.type, 'vacancies')
+  assert.ok(first.accessRequest)
+  assert.equal(first.actions?.some((a) => a.do === 'openVacancies'), undefined)
+  assert.match(asks.calls[1].at(-1)!.content, /Apple Watch en ziet ze niet/)
+  // With the vault allowed: which fits best and why, and the iPhone opens them after Ja.
+  const fits = model(say('', { vacancySearch: { what: 'security engineer', where: '' } }), say('Ik vond er één; die past door je stage.', { vacancyMatches: [] }))
+  const second = await answer({ request: { ...request, device: 'watch' }, conversationId: 'conv-7', history: allowedChat, vault: { status: 'on', items: [{ id: 'i1', kind: 'internships', category: 'Stage', title: 'Eindstage', status: 'niet geverifieerd', skills: [], files: [] }] } as never }, { complete: fits.complete, newId: ids(), searchVacancies: async () => [vacancy] })
+  assert.deepEqual(second.actions, [{ do: 'openVacancies', value: 'conv-7' }])
+  assert.equal(second.accessRequest, undefined)
+  assert.match(fits.calls[1].at(-1)!.content, /welke het best past en waarom/)
+  // The model never offers it itself.
+  assert.deepEqual(cleanActions([{ do: 'openVacancies', value: 'x' }], 'watch'), [])
 })
 
 test('choices are capped at three and unknown screens are dropped', async () => {
@@ -1691,11 +1700,11 @@ test('what already is so is not done again, and the Watch hears where the vacanc
   assert.equal(reply.actions, undefined)
   assert.equal(reply.text, 'Dat staat al zo.')
 
-  const watch = model(say('', { vacancySearch: { what: 'developer', where: '' } }), say('Ik vond er één; hij staat in de app op je iPhone.', { askVault: 'te laten zien welke vacatures bij je passen' }))
+  const watch = model(say('', { vacancySearch: { what: 'developer', where: '' } }), say('Ik vond er één: Junior developer bij Bedrijf.'))
   const onWatch = await answer({ request: { ...request, device: 'watch' }, conversationId: 'c', history: [] }, { complete: watch.complete, newId: ids(), searchVacancies: async () => found })
-  assert.match(watch.calls[1].at(-1)!.content, /Op het horloge zijn ze niet te zien/)
-  assert.equal(onWatch.accessRequest, undefined)
-  assert.deepEqual(onWatch.blocks, [])
+  assert.match(watch.calls[1].at(-1)!.content, /Apple Watch en ziet ze niet/)
+  assert.match(watch.calls[1].at(-1)!.content, /Zeg niet dat je ze op de iPhone opent/)
+  assert.equal(onWatch.blocks[0]?.type, 'vacancies')
 })
 
 test('an answer that only writes spaces any more is cut there, and what was whole is kept', async () => {
@@ -2156,3 +2165,26 @@ test('an appointment for a fair talk you said yes to becomes that talk in the ca
   assert.equal(acceptedInvitationFor('Open dag Fontys', invitations), null)
   assert.equal(acceptedInvitationFor('Gesprek Jumbo', undefined), null)
 })
+
+test('on the Watch a promise to do something on the iPhone without an action becomes where it can be done', async () => {
+  const fake = model(say('Ik open je kluis op je iPhone.'))
+  const reply = await answer({ request: { ...request, text: 'Open mijn kluis', device: 'watch', input: 'voice' }, conversationId: 'c', history: [] }, { complete: fake.complete, newId: ids() })
+  assert.equal(reply.text, 'Dat kan op je iPhone of op PAVE in de browser.')
+  const kept = model(say('Ik zet je cv voor Kade klaar op je iPhone.', { actions: [{ do: 'openApplication', target: 'Kade', value: null }] }))
+  const withAction = await answer({ request: { ...request, text: 'Maak een cv voor Kade', device: 'watch', input: 'voice' }, conversationId: 'c', history: [] }, { complete: kept.complete, newId: ids() })
+  assert.equal(withAction.text, 'Ik zet je cv voor Kade klaar op je iPhone.')
+})
+
+test('your QR code from the wrist is a Watch action only', () => {
+  assert.deepEqual(cleanActions([{ do: 'quickShare' }], 'watch'), [{ do: 'quickShare' }])
+  assert.deepEqual(cleanActions([{ do: 'quickShare' }], 'phone'), [])
+  assert.deepEqual(cleanActions([{ do: 'quickShare' }], 'web'), [])
+})
+
+test('reading evidence aloud on the Watch: the action waits for Ja there, and after it she reads what was asked', () => {
+  assert.deepEqual(cleanActions([{ do: 'readEvidence', target: 'Cijferlijst propedeuse' }], 'watch'), [{ do: 'readEvidence', target: 'Cijferlijst propedeuse' }])
+  assert.match(resultsMessage([{ do: 'readEvidence', ok: true }], true, 'watch'), /Ja op hardop voorlezen/)
+  assert.doesNotMatch(resultsMessage([{ do: 'readEvidence', ok: true }], true, 'phone'), /hardop voorlezen/)
+  assert.match(buildSystemPrompt({ device: 'watch', input: 'voice' }), /readEvidence \(target: de titel van het bewijs/)
+})
+

@@ -134,7 +134,8 @@ function daysAgo(isoDate: string, now: Date) {
   return Math.round((startOfDay(now) - startOfDay(new Date(isoDate))) / DAY_MS);
 }
 
-function sectionTitle(isoDate: string, now: Date) {
+/** Vandaag, Deze week or Eerder: the groups of Meldingen, also used by Berichten. */
+export function sectionTitle(isoDate: string, now: Date) {
   const days = daysAgo(isoDate, now);
   if (days <= 0) return NOTIFICATIONS_TODAY;
   if (days <= 6) return NOTIFICATIONS_THIS_WEEK;

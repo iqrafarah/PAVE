@@ -3,24 +3,21 @@ import SwiftUI
 
 struct OnboardingOverlay: View {
     @Bindable var model: OnboardingModel
-    @Bindable var pageModel: PageOnboardingModel
     let targets: [String: CGRect]
     var safeInsets = EdgeInsets()
     /// Room kept free on the right for the bar along the side of the closed iPhone Duo (clock, menu and chat buttons).
     var trailingReserve: CGFloat = 0
-    let onFinished: (String?) -> Void
-    @State private var cardHeight: CGFloat = 340
-    @State private var contentHeight: CGFloat = 340
+    /// After the last step: the example question the person chose, or nil for an empty chat.
+    var onFinish: (String?) -> Void = { _ in }
+    @State private var cardHeight: CGFloat = 280
+    @State private var contentHeight: CGFloat = 280
 
-    private var isShowing: Bool { model.isShowing || pageModel.isShowing }
+    private var isShowing: Bool { model.isShowing }
 
     var body: some View {
         GeometryReader { proxy in
             if isShowing {
-                let found = visibleTarget(in: proxy.size)
-                // A target that fills most of the screen (a whole list) is left in plain sight, with the card at the bottom.
-                let coversPage = found.map { $0.width * $0.height > proxy.size.width * proxy.size.height * 0.5 } ?? false
-                let target = coversPage ? nil : found
+                let target = visibleTarget(in: proxy.size)
                 let bounds = CGRect(
                     x: safeInsets.leading + 16, y: safeInsets.top + 16,
                     width: max(0, proxy.size.width - safeInsets.leading - max(safeInsets.trailing, trailingReserve) - 32),
@@ -28,35 +25,31 @@ struct OnboardingOverlay: View {
                 )
                 let cardWidth = width(in: bounds, target: target)
                 ZStack(alignment: .topLeading) {
-                    let highlights = visibleHighlights(in: proxy.size, primary: target)
-                    spotlight(highlights)
-                        .fill(coversPage ? Color.clear : Color.backdrop, style: FillStyle(eoFill: true))
+                    spotlight(target)
+                        .fill(Color.backdrop, style: FillStyle(eoFill: true))
                         .accessibilityHidden(true)
-                    ForEach(Array(highlights.enumerated()), id: \.offset) { _, frame in
-                        RoundedRectangle(cornerRadius: 12)
+                    if let target {
+                        // A light ring, so the place in the menu stands out on every background.
+                        RoundedRectangle(cornerRadius: 14)
                             .stroke(Color.panel, lineWidth: 3)
-                            .frame(width: frame.width + 12, height: frame.height + 12)
-                            .position(x: frame.midX, y: frame.midY)
-                            .shadow(color: .panel.opacity(0.8), radius: 12)
+                            .frame(width: target.width + 12, height: target.height + 12)
+                            .position(x: target.midX, y: target.midY)
                             .accessibilityHidden(true)
                     }
                     ScrollView {
                         VStack(spacing: 12) {
-                            if pageModel.isShowing {
+                            if let progress = model.progress {
                                 OnboardingCard(
-                                    step: pageModel.step, titles: pageModel.steps.map(\.title), descriptions: pageModel.steps.map(\.text),
-                                    finishLabel: PageOnboarding.finish,
-                                    onPrevious: { pageModel.previous() }, onNext: { pageModel.next() },
-                                    onSkip: { pageModel.cancel() }, onChoose: { _ in }
-                                )
-                            } else if let progress = model.progress {
-                                OnboardingCard(
-                                    step: progress.step, titles: OnboardingMessages.titles, descriptions: OnboardingMessages.descriptions,
-                                    questions: OnboardingMessages.starterQuestions,
+                                    step: progress.step,
                                     onPrevious: { Task { await model.previous() } },
-                                    onNext: { next() },
+                                    onNext: { Task { await model.next() } },
                                     onSkip: { Task { await model.skip() } },
-                                    onChoose: { next(question: $0) }
+                                    onFinish: { question in
+                                        Task {
+                                            await model.next()
+                                            if model.progress?.status == .completed { onFinish(question) }
+                                        }
+                                    }
                                 )
                             }
                             if model.problem != nil { problemNotice }
@@ -66,38 +59,37 @@ struct OnboardingOverlay: View {
                     .scrollBounceBehavior(.basedOnSize)
                     .frame(width: cardWidth, height: min(contentHeight, max(0, bounds.height)))
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
-                    .position(coversPage ? CGPoint(x: bounds.midX, y: bounds.maxY - cardHeight / 2) : position(in: bounds, target: target, width: cardWidth))
-                    .shadow(color: .panel.opacity(0.5), radius: 32)
+                    .position(position(in: bounds, target: target, width: cardWidth))
+                    // The soft shadow of the web card (shadow-modal).
+                    .shadow(color: Color(white: 0.45).opacity(0.25), radius: 2)
+                    if let target, side(in: bounds, target: target) == .trailing {
+                        // A small arrow from the card to the place in the menu, as on the web.
+                        let card = position(in: bounds, target: target, width: cardWidth)
+                        let top = card.y - cardHeight / 2
+                        OnboardingArrow()
+                            .fill(Color.panel)
+                            .frame(width: 8, height: 16)
+                            .position(x: card.x - cardWidth / 2 - 4, y: min(max(target.midY, top + 24), top + cardHeight - 24))
+                            .accessibilityHidden(true)
+                    }
                 }
                 .accessibilityAddTraits(.isModal)
-                .accessibilityAction(.escape) {
-                    if pageModel.isShowing { pageModel.cancel() } else { Task { await model.skip() } }
-                }
+                .accessibilityAction(.escape) { Task { await model.skip() } }
             } else if model.problem != nil {
                 problemNotice
                     .padding(16)
-                    .frame(maxWidth: 616)
+                    .frame(maxWidth: 440)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
         }
         .allowsHitTesting(isShowing || model.problem != nil)
     }
 
+    /// The place in the menu for this step, when it is on screen.
     private func visibleTarget(in size: CGSize) -> CGRect? {
-        let key = model.isShowing ? model.target : pageModel.target
-        return key.flatMap { visibleFrame(of: $0, in: size) }
-    }
-
-    private func visibleFrame(of key: String, in size: CGSize) -> CGRect? {
-        guard let frame = targets[key] else { return nil }
+        guard let key = model.target, let frame = targets[key] else { return nil }
         let visible = frame.intersection(CGRect(origin: .zero, size: size))
         return visible.isNull || visible.isEmpty ? nil : visible
-    }
-
-    /// The target the card sits next to, and the buttons that belong with it on this device, such as the menu button next to the chat button.
-    private func visibleHighlights(in size: CGSize, primary: CGRect?) -> [CGRect] {
-        let extra = model.isShowing ? model.extraTargets.compactMap { visibleFrame(of: $0, in: size) } : []
-        return (primary.map { [$0] } ?? []) + extra
     }
 
     private var problemNotice: some View {
@@ -118,21 +110,21 @@ struct OnboardingOverlay: View {
         .background(Color.panel, in: .rect(cornerRadius: 12))
     }
 
-    private func spotlight(_ frames: [CGRect]) -> Path {
+    private func spotlight(_ target: CGRect?) -> Path {
         Path { path in
             path.addRect(CGRect(x: -10_000, y: -10_000, width: 20_000, height: 20_000))
-            for frame in frames {
-                path.addRoundedRect(in: frame.insetBy(dx: -6, dy: -6), cornerSize: CGSize(width: 12, height: 12))
+            if let target {
+                path.addRoundedRect(in: target.insetBy(dx: -6, dy: -6), cornerSize: CGSize(width: 14, height: 14))
             }
         }
     }
 
     private func width(in bounds: CGRect, target: CGRect?) -> CGFloat {
-        guard let target else { return min(616, bounds.width) }
+        guard let target else { return min(440, bounds.width) }
         switch side(in: bounds, target: target) {
-        case .trailing: return min(616, bounds.maxX - target.maxX - 24)
-        case .leading: return min(616, target.minX - bounds.minX - 24)
-        case .overOrUnder: return min(616, bounds.width)
+        case .trailing: return min(440, bounds.maxX - target.maxX - 24)
+        case .leading: return min(440, target.minX - bounds.minX - 24)
+        case .overOrUnder: return min(440, bounds.width)
         }
     }
 
@@ -176,15 +168,20 @@ struct OnboardingOverlay: View {
         let clampedTop = max(bounds.minY, min(top, bounds.maxY - cardHeight))
         return CGPoint(x: left + width / 2, y: clampedTop + cardHeight / 2)
     }
+}
 
-    private func next(question: String? = nil) {
-        Task {
-            await model.next()
-            if model.progress?.status == .completed { onFinished(question) }
+/// Points left, from the card to the place in the menu.
+private nonisolated struct OnboardingArrow: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            path.closeSubpath()
         }
     }
 }
 
 #Preview {
-    OnboardingOverlay(model: OnboardingModel(), pageModel: PageOnboardingModel(), targets: [:], onFinished: { _ in })
+    OnboardingOverlay(model: OnboardingModel(), targets: [:])
 }

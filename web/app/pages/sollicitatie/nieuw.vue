@@ -104,7 +104,7 @@ onMounted(() => {
   <div class="contents">
     <ApplyWorkspace v-if="mode === 'studio'" :is-beginning="isBeginning" @begin="begin" />
 
-    <div v-else class="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface">
+    <div v-else class="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable_both-edges] bg-surface">
       <header class="flex shrink-0 items-center gap-3 px-4 pb-2 pt-5 sm:px-6">
         <LayoutMenuLogo />
         <NuxtLink :to="APPLY_LIST_ROUTE" :class="APPLY_ROUND_BUTTON" :aria-label="APPLY_BACK_TO_APPLICATIONS" :title="APPLY_BACK_TO_APPLICATIONS">
@@ -120,7 +120,7 @@ onMounted(() => {
           <p class="max-w-100 text-sm text-subtle">{{ state.problem ?? APPLY_OPEN_FAILED }}</p>
           <button v-if="handedOver()" type="button" :class="APPLY_LINK_BUTTON" @click="startFor(handedOver()!)">{{ APPLY_RETRY }}</button>
         </div>
-        <ApplyNewForm v-else @start="startOwn" />
+        <ApplyNewForm v-else :company="typeof route.query.bedrijf === 'string' ? route.query.bedrijf : ''" @start="startOwn" />
       </div>
     </div>
     <LayoutConfirmSheet

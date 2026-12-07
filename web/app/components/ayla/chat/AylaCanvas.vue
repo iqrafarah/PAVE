@@ -45,7 +45,7 @@ const hasExtras = computed(
 </script>
 
 <template>
-  <div class="ayla-canvas-scroll relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-6 sm:px-13.25">
+  <div class="ayla-canvas-scroll relative flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable_both-edges] px-4 pb-6 sm:px-13.25">
     <AylaDataLoader v-if="isReadingFiles" class="-mx-4 h-full sm:-mx-13.25" />
     <!-- Ayla's vacancies stay in the middle while the chat goes on about them; a vacancy opens in the same place. -->
     <template v-else>

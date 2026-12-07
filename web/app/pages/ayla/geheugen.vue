@@ -125,7 +125,7 @@ onMounted(() => {
       </LayoutEmptyState>
     </div>
 
-    <div v-else class="min-h-0 flex-1 overflow-y-auto">
+    <div v-else class="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges]">
       <div class="mx-auto w-full max-w-168 px-5.75 pb-8 pt-4 @container">
         <p v-if="problem" role="alert" class="mb-4 rounded-2xl bg-white px-4 py-3 text-sm font-medium text-critical">
           {{ problem }}

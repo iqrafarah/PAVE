@@ -1,13 +1,9 @@
 <script setup lang="ts">
 import { useAylaOnboarding } from '~/composables/ayla/useAylaOnboarding';
 import { ONBOARDING_MESSAGES, ONBOARDING_STEPS } from '~/utils/ayla/aylaOnboarding';
-import type { OnboardingStep } from '~/utils/ayla/aylaOnboarding';
 import { onboardingCardPosition } from '~/utils/ayla/aylaOnboardingLayout';
-import { PAGE_ONBOARDING_MESSAGES, pageOnboardingFor } from '~/utils/ayla/aylaPageOnboarding';
-import { useAylaPageOnboarding } from '~/composables/ayla/useAylaPageOnboarding';
 
 const onboarding = useAylaOnboarding();
-const pages = useAylaPageOnboarding();
 const route = useRoute();
 const conversation = useAylaConversation();
 const user = useSupabaseUser();
@@ -18,13 +14,11 @@ const card = useTemplateRef<HTMLDivElement>('card');
 const maskId = useId();
 const target = ref<DOMRect | null>(null);
 const viewport = ref({ width: 0, height: 0 });
-const cardHeight = ref(300);
-const isPageTour = computed(() => pages.state.value.active !== null);
-const steps = computed<readonly OnboardingStep[]>(() => pages.state.value.active?.steps ?? ONBOARDING_STEPS);
-const step = computed(() => pages.state.value.active?.step ?? onboarding.state.value.progress?.step ?? 0);
-const highlightsPage = computed(() => isPageTour.value || Boolean(steps.value[step.value]?.page));
-const isOpen = computed(() => onboarding.isTourActive.value || isPageTour.value);
-const problem = computed(() => pages.state.value.problem ?? onboarding.state.value.problem);
+const cardHeight = ref(240);
+const isWide = ref(false);
+const step = computed(() => onboarding.state.value.progress?.step ?? 0);
+const isOpen = computed(() => onboarding.isTourActive.value);
+const problem = computed(() => onboarding.state.value.problem);
 let previousFocus: HTMLElement | null = null;
 let previousMenu = false;
 let previousPanel = false;
@@ -37,6 +31,7 @@ const cardPosition = computed(() => {
   return onboardingCardPosition({ width, height, cardHeight: cardHeight.value, unit, anchor: target.value });
 });
 
+// A small arrow from the card to the place in the menu, when the card is beside it.
 const arrowPosition = computed(() => {
   const anchor = target.value;
   const left = parseFloat(cardPosition.value.left);
@@ -46,31 +41,34 @@ const arrowPosition = computed(() => {
   return { left: `${left}px`, top: `${center}px` };
 });
 
+/** The place for this step that is on screen: in the rail on a wide screen, in the opened menu on a phone. */
+function targetElement() {
+  const name = isOpen.value ? ONBOARDING_STEPS[step.value]?.target : null;
+  if (!name) return null;
+  return Array.from(document.querySelectorAll<HTMLElement>(`[data-onboarding~="${name}"]`)).find((element) => element.getBoundingClientRect().width > 0) ?? null;
+}
+
 function measure() {
   viewport.value = { width: window.innerWidth, height: window.innerHeight };
-  cardHeight.value = card.value?.firstElementChild?.getBoundingClientRect().height ?? 300;
-  const name = isOpen.value ? steps.value[step.value]?.target : null;
-  const attribute = highlightsPage.value ? 'data-page-onboarding' : 'data-onboarding';
-  const candidates = name ? document.querySelectorAll<HTMLElement>(`[${attribute}="${name}"]`) : [];
-  const element = Array.from(candidates).find((candidate) => candidate.getBoundingClientRect().width > 0);
-  target.value = element?.getBoundingClientRect() ?? null;
+  isWide.value = window.matchMedia('(min-width: 48rem)').matches;
+  cardHeight.value = card.value?.firstElementChild?.getBoundingClientRect().height ?? 240;
+  target.value = targetElement()?.getBoundingClientRect() ?? null;
 }
 
 async function showStep() {
   if (!isOpen.value) return;
-  const highlightsMenu = !highlightsPage.value && steps.value[step.value]!.target !== null;
-  menu.isMenuOpen.value = highlightsMenu && !window.matchMedia('(min-width: 48rem)').matches;
+  const current = ONBOARDING_STEPS[step.value]!;
+  // The chats panel stays closed, so the page of each step has the room.
   panel.isCollapsed.value = true;
-  const path = steps.value[step.value]?.page;
+  const path = current.page;
   if (path && route.path !== path) await navigateTo(path);
   await nextTick();
   if (!isOpen.value) return;
-  if (highlightsPage.value) {
-    const name = steps.value[step.value]?.target;
-    const element = name ? Array.from(document.querySelectorAll<HTMLElement>(`[data-page-onboarding="${name}"]`)).find((candidate) => candidate.getBoundingClientRect().width > 0) : null;
-    element?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
-    await nextTick();
-  }
+  // On a phone the menu opens for the places in it, over their page: the menu is how you get there.
+  menu.isMenuOpen.value = Boolean(current.menu) && !window.matchMedia('(min-width: 48rem)').matches;
+  await nextTick();
+  targetElement()?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+  await nextTick();
   observer?.disconnect();
   if (card.value) observer?.observe(card.value);
   if (card.value?.firstElementChild) observer?.observe(card.value.firstElementChild);
@@ -79,13 +77,8 @@ async function showStep() {
   dialog.value?.querySelector<HTMLElement>('#onboarding-title')?.focus({ preventScroll: true });
 }
 
-async function next() {
-  if (isPageTour.value) { pages.next(); return; }
-  if (step.value === ONBOARDING_STEPS.length - 1) return finish();
-  onboarding.next();
-}
-
-async function finish(question = '') {
+/** The last step: finish the tour and start a new chat with Ayla, with the chosen example question ready to send. */
+async function finish(question: string) {
   if (step.value !== ONBOARDING_STEPS.length - 1 || !onboarding.next()) return;
   conversation.questionForNewChat.value = question;
   await navigateTo('/');
@@ -93,40 +86,19 @@ async function finish(question = '') {
 
 function cancel(event: Event) {
   event.preventDefault();
-  skip();
+  onboarding.skip();
 }
-
-function skip() { if (isPageTour.value) pages.stop(); else onboarding.skip(); }
-function previous() { if (isPageTour.value) pages.previous(); else onboarding.previous(); }
-
-function startPage() {
-  if (!pages.state.value.pending || !onboarding.state.value.isReady || onboarding.canInvite.value || onboarding.isInvited.value || onboarding.isTourActive.value || onboarding.state.value.progress?.status === 'declined') return;
-  const page = pageOnboardingFor(route.path);
-  if (!page || !document.querySelector(`[data-page-tour="${page.id}"][data-page-tour-ready="true"]`)) return;
-  if (document.querySelector('dialog[open]')) return;
-  const visible = Array.from(document.querySelectorAll<HTMLElement>('[data-page-onboarding]')).filter((element) => element.getBoundingClientRect().width > 0).map((element) => element.dataset.pageOnboarding!);
-  pages.start(route.path, visible);
-}
-
-function retry() {
-  if (pages.state.value.problem) { pages.load(); pages.request(route.path); }
-  else onboarding.load();
-}
-function dismissProblem() { pages.state.value.problem = null; onboarding.state.value.problem = null; }
 
 onMounted(() => {
-  pages.load();
   observer = new ResizeObserver(measure);
   if (card.value) observer.observe(card.value);
   window.addEventListener('resize', showStep);
   window.addEventListener('scroll', measure, true);
   document.addEventListener('transitionend', measure);
-  pageObserver = new MutationObserver(() => { startPage(); if (isOpen.value && highlightsPage.value) measure(); });
-  pageObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-page-tour-ready', 'open'] });
-  watch(() => user.value?.sub, () => { pages.stop(); onboarding.reset(); void onboarding.load(); }, { immediate: true });
-  watch(() => route.path, (path) => { pages.leave(path); startPage(); }, { flush: 'post' });
-  watch([() => pages.state.value.pending, () => pages.state.value.isReady, () => onboarding.state.value.isReady, onboarding.canInvite, onboarding.isInvited], startPage, { flush: 'post' });
-  watch(onboarding.isTourActive, (active) => { if (active) pages.stop(); });
+  // The page of a step loads its content after navigating; find the target again once it is there.
+  pageObserver = new MutationObserver(() => { if (isOpen.value) measure(); });
+  pageObserver.observe(document.body, { childList: true, subtree: true });
+  watch(() => user.value?.sub, () => { onboarding.reset(); void onboarding.load(); }, { immediate: true });
   watch(isOpen, async (open) => {
     if (open) {
       previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -141,7 +113,7 @@ onMounted(() => {
       previousFocus?.focus();
     }
   }, { immediate: true });
-  watch([step, isPageTour], showStep);
+  watch(step, showStep);
 });
 
 onBeforeUnmount(() => {
@@ -154,31 +126,29 @@ onBeforeUnmount(() => {
     menu.isMenuOpen.value = previousMenu;
     panel.isCollapsed.value = previousPanel;
   }
-  pages.stop();
 });
 </script>
 
 <template>
-  <div v-if="problem" role="status" class="fixed inset-x-4 top-4 z-60 mx-auto flex max-w-154 flex-wrap items-center gap-3 rounded-xl border border-line bg-panel p-4 text-sm text-heading shadow-modal">
+  <div v-if="problem" role="status" class="fixed inset-x-4 top-4 z-60 mx-auto flex max-w-110 flex-wrap items-center gap-3 rounded-2xl bg-panel p-4 text-sm text-heading shadow-modal">
     <p class="flex-1">{{ problem }}</p>
-    <button type="button" class="min-h-11 rounded-lg px-3 font-semibold text-brand focus-visible:outline-2 focus-visible:outline-brand" @click="retry">{{ ONBOARDING_MESSAGES.retry }}</button>
-    <button type="button" aria-label="Melding sluiten" class="min-h-11 rounded-lg px-3 text-brand focus-visible:outline-2 focus-visible:outline-brand" @click="dismissProblem">Sluiten</button>
+    <button type="button" class="min-h-10 rounded-field px-3 font-medium text-brand hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand" @click="onboarding.load()">{{ ONBOARDING_MESSAGES.retry }}</button>
+    <button type="button" aria-label="Melding sluiten" class="min-h-10 rounded-field px-3 text-brand hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand" @click="onboarding.state.value.problem = null">Sluiten</button>
   </div>
-  <dialog ref="dialog" aria-labelledby="onboarding-title" aria-describedby="onboarding-description" class="onboarding-dialog fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-transparent p-0 text-heading backdrop:bg-transparent" @cancel="cancel" @keydown.esc.prevent.stop="skip">
+  <dialog ref="dialog" aria-labelledby="onboarding-title" aria-describedby="onboarding-description" class="onboarding-dialog fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-transparent p-0 text-heading backdrop:bg-transparent" @cancel="cancel">
     <svg aria-hidden="true" class="pointer-events-none absolute inset-0 size-full">
       <defs>
         <mask :id="maskId">
           <rect width="100%" height="100%" fill="white" />
-          <rect v-if="target" :x="target.x - 6" :y="target.y - 6" :width="target.width + 12" :height="target.height + 12" rx="12" fill="black" />
+          <rect v-if="target" :x="target.x - 6" :y="target.y - 6" :width="target.width + 12" :height="target.height + 12" rx="14" fill="black" />
         </mask>
       </defs>
       <rect width="100%" height="100%" class="fill-backdrop" :mask="`url(#${maskId})`" />
-      <rect v-if="target" :x="target.x - 6" :y="target.y - 6" :width="target.width + 12" :height="target.height + 12" rx="12" fill="none" class="stroke-panel" stroke-width="3" />
+      <rect v-if="target" :x="target.x - 6" :y="target.y - 6" :width="target.width + 12" :height="target.height + 12" rx="14" fill="none" class="stroke-panel" stroke-width="3" />
     </svg>
     <svg v-if="arrowPosition" aria-hidden="true" viewBox="0 0 8 16" :style="arrowPosition" class="pointer-events-none absolute h-4 w-2 -translate-x-full -translate-y-1/2 fill-panel"><path d="M0 8 8 0v16Z" /></svg>
-    <div ref="card" :style="cardPosition" class="absolute overflow-y-auto overscroll-contain rounded-xl shadow-onboarding">
-      <AylaOnboardingCard v-if="isOpen" :step="step" :steps="steps" :questions="isPageTour ? [] : undefined" :finish-label="isPageTour ? PAGE_ONBOARDING_MESSAGES.finish : ONBOARDING_MESSAGES.finish" @previous="previous" @next="next" @skip="skip" @choose="finish" />
-      <p v-if="problem" role="status" class="mt-3 rounded-xl bg-panel p-4 text-sm text-heading">{{ problem }}</p>
+    <div ref="card" :style="cardPosition" class="absolute overflow-y-auto overscroll-contain rounded-2xl">
+      <AylaOnboardingCard v-if="isOpen" :step="step" :wide="isWide" @previous="onboarding.previous()" @next="onboarding.next()" @skip="onboarding.skip()" @finish="finish" />
     </div>
   </dialog>
 </template>

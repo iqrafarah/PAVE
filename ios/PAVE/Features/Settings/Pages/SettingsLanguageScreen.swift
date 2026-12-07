@@ -18,7 +18,7 @@ struct SettingsLanguageScreen: View {
                     }
                     .environment(\.locale, language.locale)
                 }
-                Text("\(SettingsMessages.languageHint.translated) \((profile.savesLanguage ? SettingsMessages.languageSynced : SettingsMessages.displayLocal).translated)")
+                Text(SettingsMessages.languageHint)
                     .textStyle(.caption)
                     .foregroundStyle(Color.inkMuted)
                     .fixedSize(horizontal: false, vertical: true)

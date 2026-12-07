@@ -42,9 +42,6 @@ struct SettingsAylaScreen: View {
                 }
                 .tint(.paveAccent)
                 .onChange(of: showsVoiceText) { WatchBridge.shared.update() }
-                Text("Je leest zin voor zin mee met wat Ayla zegt, ook op je Apple Watch. Zet je dit uit, dan zie je alleen de orb.")
-                    .textStyle(.caption)
-                    .foregroundStyle(Color.inkMuted)
             }
             .padding(12)
             .background(Color.panel, in: .rect(cornerRadius: 14))

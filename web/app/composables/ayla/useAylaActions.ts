@@ -322,7 +322,13 @@ export function useAylaActions() {
         if (found) return open(AYLA_APPLICATION_PATH(found.id));
         // None yet: the CV maker starts one for the vacancy she means (iOS model.request(.application)).
         const meant = byPlace ?? (await vacancyMeant(action));
-        if (!meant || 'problem' in meant) return { outcome: failed(meant && 'problem' in meant ? meant.problem : AYLA_ACTION_NO_APPLICATION(target ?? 'die vacature')) };
+        if (meant && 'problem' in meant) return { outcome: failed(meant.problem) };
+        if (!meant) {
+          // A job or company PAVE has not seen: the form for a new application, with it filled in (iOS .newApplication).
+          const company = applyCompanyFromWords(target);
+          if (!company) return { outcome: failed(AYLA_ACTION_NO_APPLICATION) };
+          return open(APPLY_NEW_ROUTE, { path: APPLY_NEW_ROUTE, query: { zelf: '1', bedrijf: company } });
+        }
         const existing = await findApplication(`${meant.vacancy.title} ${meant.vacancy.company}`);
         if (existing && existing.id === meant.vacancy.id) return open(AYLA_APPLICATION_PATH(existing.id));
         try {

@@ -9,6 +9,8 @@ const props = defineProps<{
   tint?: string;
   // Picked to compare; undefined where comparing is not offered.
   isChosen?: boolean;
+  // Something is being compared: the card shows a circle to pick it, and a tap picks it.
+  isComparing?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -22,7 +24,7 @@ const percent = computed(() => vacancyMatchPercent(props.vacancy));
 
 <template>
   <article
-    :class="isChosen ? 'border-brand' : 'border-card-line'"
+    :class="isChosen ? 'border-2 border-brand' : 'border-card-line'"
     class="relative isolate flex h-full flex-col gap-3 rounded-2xl border bg-white p-4"
   >
     <!-- Capped in width, so a card as wide as the page keeps its colour in the corner. -->
@@ -49,11 +51,16 @@ const percent = computed(() => vacancyMatchPercent(props.vacancy));
     </button>
     <div class="flex items-center justify-between gap-2">
       <VacancyAskButton @ask="emit('ask')" />
-      <span v-if="isChosen" class="inline-flex items-center gap-1 text-xs font-semibold text-brand">
-        <PaveAssetIcon name="IconCheckBadgeOutline" class="size-4" />
-        {{ VACANCY_ACTION_COMPARE_CHOSEN }}
-      </span>
+      <span v-if="isChosen" class="sr-only">{{ VACANCY_ACTION_COMPARE_CHOSEN }}</span>
     </div>
     <VacancySaveButton :vacancy="vacancy" class="absolute right-2 top-2" />
+    <span
+      v-if="isComparing"
+      :class="isChosen ? 'bg-brand text-white' : 'border-2 border-subtle/60 bg-white'"
+      class="pointer-events-none absolute -left-1.5 -top-1.5 flex size-6.5 items-center justify-center rounded-full shadow"
+      aria-hidden="true"
+    >
+      <PaveAssetIcon v-if="isChosen" name="IconCheckBadgeOutline" class="size-3.5" />
+    </span>
   </article>
 </template>

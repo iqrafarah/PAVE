@@ -115,7 +115,7 @@ export const ACTIONS = [
   'newChat', 'openChat', 'renameChat', 'pinChat', 'archiveChat', 'setChatExpiry',
   'setTheme', 'setTextSize', 'setDisplayMode', 'setVaultLayout', 'setVoiceText', 'setChatsInSearch', 'setAnimations', 'setMemory',
   'createFolder', 'moveToFolder', 'archiveEvidence', 'allowAyla', 'requestVerification',
-  'openVacancy', 'saveVacancy',
+  'openVacancy', 'saveVacancy', 'openVacancies', 'quickShare',
   'openNotifications', 'openApplications', 'openApplication', 'openProject', 'setFontStyle',
   'openPlan', 'addPlanStep', 'markPlanStep', 'renamePlanStep', 'describePlanStep', 'linkPlanToProject', 'makeVacancyPlan',
   'addTalkToCalendar', 'addToCalendar', 'openMail', 'summarizeMail', 'replyMail', 'writeMail',

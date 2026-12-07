@@ -33,7 +33,6 @@ struct MainView: View {
     @State private var draftSync: ApplicationDraftSyncer?
     @State private var accountSync: AccountStateSync?
     @State private var onboarding = OnboardingModel()
-    @State private var pageOnboarding = PageOnboardingModel()
     @State private var onboardingMenuWasOpen = false
     @State private var onboardingSidebarWasHidden = false
     @State private var onboardingChatsWereShown = false
@@ -253,12 +252,11 @@ struct MainView: View {
     private var onboardingLayout: some View {
         framedLayout
         .environment(onboarding)
-        .environment(\.onboardingFocus, onboarding.isShowing ? onboarding.target : pageOnboarding.target)
-        .allowsHitTesting(!onboarding.isShowing && !pageOnboarding.isShowing)
-        .accessibilityHidden(onboarding.isShowing || pageOnboarding.isShowing)
+        .allowsHitTesting(!onboarding.isShowing)
+        .accessibilityHidden(onboarding.isShowing)
         .overlayPreferenceValue(OnboardingTargetKey.self) { anchors in
             GeometryReader { proxy in
-                OnboardingOverlay(model: onboarding, pageModel: pageOnboarding, targets: anchors.mapValues { proxy[$0] }, safeInsets: proxy.safeAreaInsets,
+                OnboardingOverlay(model: onboarding, targets: anchors.mapValues { proxy[$0] }, safeInsets: proxy.safeAreaInsets,
                     trailingReserve: MainMenuDrawer.isButtonBeside(menuButtonFrame) ? max(0, proxy.size.width - menuButtonFrame.minX + 8) : 0
                 ) { question in
                     onboardingMenuWasOpen = false
@@ -266,17 +264,14 @@ struct MainView: View {
                     startNewConversation()
                     model.draft = question ?? ""
                 }
-                .dynamicTypeSize(deviceTextSize.shifted(by: .large))
-                .task(id: PageOnboardingReadiness(destination: destination, targets: Set(anchors.keys), pending: pageOnboarding.pending, allowed: onboarding.allowsPageOnboarding)) {
-                    pageOnboarding.startIfReady(on: destination, targets: Set(anchors.keys), allowed: onboarding.allowsPageOnboarding)
-                }
+                // The same text size as the rest of PAVE, as on the web.
+                .dynamicTypeSize(deviceTextSize.shifted(by: profile.textSize))
             }
             .ignoresSafeArea()
         }
         .task { onboarding.load() }
         .onChange(of: onboarding.isShowing) { _, isShowing in
             if isShowing {
-                pageOnboarding.cancel()
                 onboardingMenuWasOpen = isMenuOpen
                 onboardingSidebarWasHidden = isSidebarHidden
                 onboardingChatsWereShown = showsChats
@@ -286,14 +281,12 @@ struct MainView: View {
                 showsChats = onboardingChatsWereShown
             }
         }
+        // Each step opens the page it explains, so the tour shows the real screens.
+        .onChange(of: onboarding.page, initial: true) { _, page in
+            if page == .ayla { startNewConversation() } else if let page { open(page) }
+            updateOnboardingMenu()
+        }
         .onChange(of: onboarding.target) { updateOnboardingMenu() }
-        .onChange(of: onboarding.showsAylaPage, initial: true) { _, showsAyla in
-            if showsAyla { startNewConversation() }
-        }
-        .onChange(of: destination) { _, destination in pageOnboarding.navigated(to: destination) }
-        .onChange(of: onboarding.allowsPageOnboarding) { _, allowed in
-            if !allowed { pageOnboarding.cancel() }
-        }
         .onChange(of: isFolded) { updateOnboardingMenu() }
     }
 
@@ -324,6 +317,8 @@ struct MainView: View {
         .task { await model.start() }
         .task { connectWatch() }
         .onChange(of: plans.plans) { _, all in sendPlanToWatch(all) }
+        // Ayla on the wrist also knows the invitations of the fair as they come in.
+        .onChange(of: sharing.fairApplications?.map(\.id)) { sendPlanToWatch(plans.plans) }
         .followsPlans(plans, chat: model)
         .keepsOpenChat(destination == .ayla && scenePhase == .active && appState.isOpen ? model.conversationID : nil, in: notificationsModel)
         .task { await memory.load() }
@@ -748,14 +743,17 @@ struct MainView: View {
         isMenuOpen = false
         showsChats = false
         open(destination)
-        pageOnboarding.request(destination, allowed: onboarding.allowsPageOnboarding)
     }
 
     private func updateOnboardingMenu() {
         guard onboarding.isActive else { return }
         showsChats = false
         isSidebarHidden = false
-        isMenuOpen = onboarding.menuTarget != nil && !hasSidebar && !isFolded
+        // On a phone the menu opens for what is in it (the places, search, the bell, the chats beside it, your profile
+        // with Instellingen),
+        // over the page: the menu is how you get there.
+        let isInMenu = onboarding.target.map { ["search", "chats"].contains($0) || MainDestination(rawValue: $0) != nil } ?? false
+        isMenuOpen = isInMenu && !hasSidebar && !isFolded
     }
 
     /// Where Ayla points to: the vault, one item in it (it opens once the vault is there) or the settings.
@@ -808,13 +806,13 @@ struct MainView: View {
         Task { await model.open(conversation) }
     }
 
-    /// "Nieuw gesprek" in a plan: an empty chat that joins the plan with its first message. For a step, the text field
-    /// already asks Ayla about it.
+    /// "Nieuw gesprek" in a plan: an empty chat that joins the plan with its first message. For a step, the tap asks
+    /// Ayla for help with it at once: the user chose to, and she then does what she can of the step.
     private func startConversation(in plan: PavePlan, for step: PavePlanStep?) {
         // A plan in a project starts its chats there, so Ayla has the project's instructions and sources.
         let project = model.conversationList.projects.first { $0.id == plan.projectID }
         model.newConversation(in: project, plan: plan.id, step: step?.id)
-        if let step { model.draft = PlanMessages.stepPrompt(step) }
+        if let step { model.send(PlanMessages.stepPrompt(step)) }
         destination = .ayla
         isMenuOpen = false
         if !isWide { showsChats = false }
@@ -872,13 +870,22 @@ extension MainView {
             return true
         }
         WatchEventBridge.onActions = { actions in await carryOutFromWatch(actions) }
+        WatchEventBridge.onRead = { title in await readForWatch(title) }
         sendPlanToWatch(plans.plans)
     }
 
     /// The plan you follow, or else the one changed last, for the wrist.
     func sendPlanToWatch(_ all: [PavePlan]) {
         let going = all.filter { !$0.isFinished }
-        guard let plan = going.first(where: { $0.id == plans.followedPlanID }) ?? going.max(by: { $0.updatedAt < $1.updatedAt }) else { return }
+        let followed = going.first(where: { $0.id == plans.followedPlanID }) ?? going.max(by: { $0.updatedAt < $1.updatedAt })
+        // Ayla on the wrist knows the same as on the iPhone: the plan you follow first, then the others.
+        let ordered = followed.map { plan in [plan] + going.filter { $0.id != plan.id } } ?? going
+        WatchEventBridge.send(.aylaContext(
+            plans: AylaPlanActions.lines(ordered),
+            invitations: AylaPlanActions.invitationLines(sharing.fairApplications ?? []),
+            applications: AylaPlanActions.applicationLines(ApplicationStore().all())
+        ))
+        guard let plan = followed else { return }
         WatchEventBridge.send(.plan(name: plan.name, done: plan.doneCount, total: plan.totalCount, current: plan.currentStep?.title))
     }
 
@@ -903,7 +910,15 @@ extension MainView {
                 said.append(AylaMessages.actionInvitationAnswered(FairApplicationDetail.employerName(application), accepted: accepted))
             case "openApplication", "makeVacancyPlan":
                 guard let vacancy = vacancyFromWatch(action.target) else {
-                    said.append(WatchHandoffMessages.noVacancy(action.target ?? ""))
+                    // A cv for a company PAVE did not know: the form waits on the iPhone with the company filled in.
+                    if action.kind == "openApplication", let company = AylaApplicationTarget.company(from: action.target) {
+                        handOff(title: WatchHandoffMessages.newApplicationReady(company), detail: WatchHandoffMessages.onIPhone)
+                        model.request(.newApplication(company: company))
+                        open(.ayla)
+                        said.append(WatchHandoffMessages.onIPhone)
+                    } else {
+                        said.append(WatchHandoffMessages.noVacancy(action.target ?? ""))
+                    }
                     continue
                 }
                 if action.kind == "makeVacancyPlan" {
@@ -927,6 +942,41 @@ extension MainView {
                 calendarFromWatch = moment
                 handOff(title: moment.title, detail: WatchHandoffMessages.calendarOnIPhone)
                 said.append(WatchHandoffMessages.calendarOnIPhone)
+            case "quickShare":
+                said.append(await quickShareFromWatch())
+            case "shareWith":
+                // Sharing is always chosen and confirmed on the iPhone: the share screen opens with the name filled in.
+                guard let who = action.value, !who.isEmpty else {
+                    said.append(WatchHandoffMessages.onlyOnIPhone)
+                    continue
+                }
+                let days = action.target.flatMap { Int($0.filter(\.isNumber)) }
+                let duration = days.map { days in ShareDuration.allCases.min { abs($0.days - days) < abs($1.days - days) } } ?? nil
+                sharing.reloadApplications()
+                aylaShare = ShareTemplateChoice(template: .employer, organisation: who, duration: duration, withApplication: false)
+                handOff(title: WatchHandoffMessages.shareReady(who), detail: WatchHandoffMessages.confirmOnIPhone)
+                said.append(WatchHandoffMessages.confirmOnIPhone)
+            case "openVacancies":
+                // The vacancies Ayla found on the wrist: the same conversation opens here, with them in it.
+                guard let id = action.value, !id.isEmpty else {
+                    said.append(WatchHandoffMessages.onlyOnIPhone)
+                    continue
+                }
+                openFromSearch(id)
+                handOff(title: WatchHandoffMessages.vacanciesReady, detail: WatchHandoffMessages.onIPhone)
+                said.append(WatchHandoffMessages.onIPhone)
+            case "setApplicationStatus":
+                let store = ApplicationStore()
+                guard let status = ApplicationStatus(rawValue: action.value ?? ""),
+                      var draft = AylaPlanActions.application(action.target, in: store.all()) else {
+                    said.append(AylaMessages.actionNoApplicationFound(action.target ?? ""))
+                    continue
+                }
+                var tracking = draft.progress
+                if status == .sent { tracking.send() } else { tracking.set(status) }
+                draft.tracking = tracking
+                store.save(draft)
+                said.append(WatchHandoffMessages.applicationUpdated(draft.vacancy))
             case "openPlan":
                 guard let plan = planActions.plan(named: action.target) else {
                     said.append(AylaMessages.actionNoPlan(action.target))
@@ -941,6 +991,48 @@ extension MainView {
             }
         }
         return said.joined(separator: " ")
+    }
+
+    /// The files of one piece of evidence, read on this iPhone for Ayla on the wrist, after Ja there that it may be read
+    /// aloud. Only evidence you let Ayla see; nothing is kept.
+    func readForWatch(_ title: String) async -> WatchReadEvidence {
+        if vault.state != .ready { await vault.load() }
+        let named = vault.items.map { AylaAppCommand.Named(id: $0.id, name: $0.title) }
+        guard let found = AylaAppAction.best(title, in: named).flatMap({ match in vault.items.first { $0.id == match.id } }) else {
+            return WatchReadEvidence(problem: AylaMessages.actionNoItem(title))
+        }
+        guard found.aylaAllowedAt != nil else { return WatchReadEvidence(problem: WatchHandoffMessages.notAllowed(found.title)) }
+        let files = Array((vault.documents(of: found) + [vault.cover(of: found)].compactMap { $0 }).prefix(4))
+        guard !files.isEmpty else { return WatchReadEvidence(problem: AylaMessages.actionNoFiles(found.title)) }
+        var read: [AylaAttachment] = []
+        for file in files {
+            guard let data = await vault.data(of: file),
+                  let attachment = try? await AttachmentReader.read(data: data, name: file.name, mimeType: file.mimeType) else { continue }
+            // Text only: a photo goes to the wrist as what was read from it, not as the picture.
+            if let textOnly = AylaAttachment(name: attachment.name, text: attachment.text) { read.append(textOnly) }
+        }
+        return read.isEmpty ? WatchReadEvidence(problem: AylaMessages.actionFilesUnreadable(found.title)) : WatchReadEvidence(files: read)
+    }
+
+    /// Your QR code for the wrist, as you set it up in Profiel › Delen vanaf je Watch; Ja on the Watch is the consent.
+    /// The code goes to the Watch as every share does.
+    func quickShareFromWatch() async -> String {
+        guard let setting = WatchQuickShare.load() else {
+            handOff(title: SharingMessages.watchShare, detail: WatchHandoffMessages.setUpWatchShare)
+            open(.profile)
+            return WatchHandoffMessages.setUpWatchShare
+        }
+        if vault.state != .ready { await vault.load() }
+        if sharing.profiles == nil { await sharing.load() }
+        let person = profile.profile
+        let name = person.fullName ?? person.displayName ?? ""
+        let draft = setting.draft(profiles: sharing.profiles ?? [], items: vault.items, name: name, hasPhoto: profile.avatar != nil)
+        guard let share = await sharing.create(draft, application: nil, photo: setting.includesPhoto ? profile.avatar : nil),
+              let url = sharing.link(for: share) else {
+            return WatchHandoffMessages.watchShareFailed
+        }
+        ShareWatchBridge.show(share, url: url)
+        return WatchHandoffMessages.watchShareReady
     }
 
     /// A vacancy by the words said on the Watch: an application you have, one you kept, or one Ayla found last.
@@ -977,6 +1069,15 @@ enum WatchHandoffMessages {
     static func stepMarked(_ title: String) -> String { "Ik heb de stap \(title) bijgewerkt." }
     static func noVacancy(_ words: String) -> String { "Ik vond geen vacature bij \(words). Open hem op je iPhone." }
     static func applicationReady(_ vacancy: Vacancy) -> String { "Je cv en brief voor \(vacancy.company)" }
+    static func newApplicationReady(_ company: String) -> String { "Je cv en brief voor \(company)" }
+    static let vacanciesReady = "Je vacatures van Ayla"
+    static func shareReady(_ who: String) -> String { "Delen met \(who)" }
+    static let confirmOnIPhone = "Kies en bevestig het op je iPhone."
+    static func notAllowed(_ title: String) -> String { "Ayla mag \(title) nog niet bekijken. Zet dat aan bij het bewijsstuk op je iPhone." }
+    static let setUpWatchShare = "Stel eerst op je iPhone in wat je Watch deelt, bij Profiel."
+    static let watchShareReady = "Je QR-code staat op je Watch."
+    static let watchShareFailed = "Je QR-code maken lukte niet. Probeer het op je iPhone."
+    static func applicationUpdated(_ vacancy: Vacancy) -> String { "Je sollicitatie bij \(vacancy.company) is bijgewerkt." }
     static func planReady(_ vacancy: Vacancy) -> String { "Je plan voor \(vacancy.company)" }
 }
 

@@ -37,13 +37,11 @@ struct AylaVacancyShelf: View {
                             .foregroundStyle(Color.inkMuted)
                     }
                     .padding(.top, 4)
-                    if !compareIDs.isEmpty {
-                        VacancyCompareBar(count: compareIDs.count, onCompare: onCompare, onClear: onClearCompare)
-                    }
                     VacancyList(
                         vacancies: vacancies, model: model, tab: $tab, search: search, usedData: usedData, onChooseData: onChooseData,
                         onOpenApplication: onOpenApplication,
-                        onOpen: { driver.vacancy = $0 }, onAsk: onAsk
+                        onOpen: { driver.vacancy = $0 }, onAsk: onAsk,
+                        compareIDs: compareIDs, onToggleCompare: onToggleCompare
                     )
                 }
                 .padding(.horizontal, 24)
@@ -68,13 +66,25 @@ struct AylaVacancyShelf: View {
                             isChosen: compareIDs.contains(vacancy.id),
                             canChoose: compareIDs.count < 3,
                             onTask: { onTask($0, vacancy) },
-                            onToggleCompare: { onToggleCompare(vacancy) }
+                            onToggleCompare: {
+                                // Picked from the vacancy itself: back to the list, to pick the others there.
+                                let isNew = !compareIDs.contains(vacancy.id)
+                                onToggleCompare(vacancy)
+                                if isNew { driver.vacancy = nil }
+                            }
                         )
-                    } : nil,
-                    compareBar: compareIDs.isEmpty ? nil : VacancyCompareBar(count: compareIDs.count, onCompare: onCompare, onClear: onClearCompare)
+                    } : nil
                 )
             }
         }
+        .safeAreaInset(edge: .bottom) {
+            if !compareIDs.isEmpty {
+                VacancyCompareBar(count: compareIDs.count, onCompare: onCompare, onClear: onClearCompare)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 8)
+            }
+        }
+        .animation(.snappy(duration: 0.25), value: compareIDs)
         .onChange(of: driver.vacancy, initial: true) { _, vacancy in model.showVacancy(vacancy) }
     }
 

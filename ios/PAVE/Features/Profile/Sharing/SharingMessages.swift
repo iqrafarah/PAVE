@@ -4,17 +4,15 @@ import PAVECore
 /// The words of Profiel en delen. Kept in docs/ui-teksten.md under "Profiel en delen".
 enum SharingMessages {
     static let title = "Profiel"
-    static let intro = "Jij bepaalt wat je deelt, met wie en hoe lang. Je kunt het altijd pauzeren of intrekken."
     static let live = "Nu gedeeld"
     static let earlier = "Eerder gedeeld"
     static let scan = "Scan een QR-code"
     static let scanHint = "Van een werkgever op een beurs, of een gedeeld profiel."
     static let report = "Wie keek er"
-    static let reportHint = "Wie wat van je zag en wanneer, en wat nog te zien is."
     static let whoLookedActive = "Nu gedeeld"
     static let whoLookedViews = "Bekeken"
     static let whoLookedDownloads = "Gedownload"
-    static let whoLookedIntro = "Iedere keer dat iemand iets opende wat je deelde, de afgelopen 30 dagen. Wat nog te zien is, stop je hier in één tik."
+    static let whoLookedIntro = "De afgelopen 30 dagen."
     static let whoLookedEmptyTitle = "Nog niemand keek"
     static let whoLookedEmpty = "Zodra iemand opent wat je deelde, zie je hier wie, wat en wanneer."
     static let whoLookedStillVisible = "Nog te zien"
@@ -40,7 +38,6 @@ enum SharingMessages {
     static let loadFailed = "Je gedeelde profielen konden niet worden geladen. Probeer het zo opnieuw."
     static let actionFailed = "Dat lukte niet. Probeer het zo opnieuw."
     static let nothingShared = "Je deelt nu niets"
-    static let nothingSharedHint = "Kies hieronder voor wie je iets wilt delen. Jij kiest per onderdeel wat erin staat."
 
     static func template(_ template: ShareTemplate) -> String {
         switch template {
@@ -99,7 +96,6 @@ enum SharingMessages {
     static let fairOpenVacancy = "Bekijk de vacature"
     static let fairFound = "Gevonden"
     static let fairDay = "Mijn beursdag"
-    static let fairDayHint = "Wat je vandaag scande en waar je solliciteerde"
     static let dayInvitations = "Uitnodigingen"
     static let dayLeft = "Hier liet je je kaartje achter"
     static let dayNext = "Nog te doen"
@@ -229,7 +225,6 @@ enum SharingMessages {
     static let detailBriefHint = "Alleen titel, organisatie, periode en status"
     static let detailExplained = "Kort: alleen titel, organisatie, periode en status. Uitgebreid: ook de beschrijving en vaardigheden. Een bestand gaat alleen mee als je dat aanzet."
     static let profiles = "Selecties"
-    static let profilesHint = "Een selectie is wat je één keer kiest voor een soort ontvanger. Tik op een rij om hem samen te stellen of aan te passen, met Delen deel je hem."
     static let newProfile = "Nieuwe selectie"
     static let editProfile = "Selectie aanpassen"
     static let profileName = "Naam van de selectie"
@@ -288,6 +283,12 @@ enum SharingMessages {
     static let quickShareHowLong = "Hoe lang?"
     static let quickShareMake = "Maak QR-code"
     static let quickShareRecipient = "Snel gedeeld"
+    static let watchShare = "Delen vanaf je Watch"
+    static let watchShareHint = "Je QR-code op je pols, na één Ja"
+    static let watchShareIntro = "Kies één keer wat je Apple Watch deelt. Vraag je daarna op je Watch om je QR-code, dan zeg je Ja en staat hij op je pols. De link stopt vanzelf."
+    static let watchShareSave = "Bewaar"
+    static let watchShareOff = "Niet meer delen vanaf je Watch"
+    static let watchShareRecipient = "Gedeeld vanaf je Watch"
     static func quickShareTitle(_ what: String) -> String { "\(what), snel gedeeld" }
     static let quickShareSeesLink = "Bekijk wat zij zien"
     static let quickShareWaiting = "Nog niet bekeken"

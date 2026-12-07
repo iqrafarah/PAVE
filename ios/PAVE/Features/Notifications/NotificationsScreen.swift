@@ -200,7 +200,6 @@ struct NotificationsScreen: View {
     @State private var undoIDs: [String] = []
     /// What was just done with a verification request, shown for a moment after coming back to the list.
     @State private var resolved: String?
-    @State private var isReadyForOnboarding = false
 
     /// Everything not deleted.
     private var inbox: [PaveNotification] {
@@ -264,7 +263,6 @@ struct NotificationsScreen: View {
                     ForEach(NotificationTab.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                .onboardingElement("notifications-filters")
                 .onChange(of: tab) { PaveHaptics.selection() }
                 }
                 .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
@@ -328,13 +326,11 @@ struct NotificationsScreen: View {
             }
             .background(Color.canvas.ignoresSafeArea())
             .mainScreenToolbar("Meldingen", onShowMenu: onShowMenu)
-            .onboardingElement("notifications-list")
-            .pageOnboardingReady(.notifications, when: isReadyForOnboarding && loadError == nil)
             // Knopmodus: the filter changes as you swipe; swipe through the meldingen and press to open one; a press
             // without a choice marks everything read.
             .cameraControlMenus("notifications", menus: cameraMenus, press: { markAllRead() }, pressTitle: "alles gelezen")
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { moreMenu.onboardingElement("notifications-more") }
+                ToolbarItem(placement: .topBarTrailing) { moreMenu }
             }
             .navigationDestination(isPresented: Binding(
                 get: { openedNotification != nil },
@@ -367,7 +363,6 @@ struct NotificationsScreen: View {
         .tint(.paveAccent)
         .task {
             await onRefresh?()
-            isReadyForOnboarding = true
         }
         .task { alertStatus = await NotificationAlerts.status() }
     }

@@ -21,12 +21,10 @@ enum SettingsMessages {
     static let fromOrganisation = "Komt van je school of organisatie en kun je hier niet aanpassen."
     static let appearance = "Weergave"
     static let language = "Taal"
-    static let languageSynced = "Deze keuze volgt je account op al je apparaten."
-    static let languageHint = "PAVE verandert meteen van taal. Ayla antwoordt in de taal waarin je haar schrijft. Wat je zelf hebt gemaakt, zoals je chats en je kluis, blijft zoals het is."
+    static let languageHint = "Ayla antwoordt in de taal waarin je schrijft."
     static let themeColor = "Themakleur"
     static let customColorHint = "Kies je eigen kleur"
     static let vaultLayout = "Weergave kluis"
-    static let vaultLayoutHint = "Zo opent je kluis. In de kluis kun je even wisselen; de volgende keer opent hij weer zo."
     // The same as on the web (PERSONAL_HOME_SHORTCUTS and PERSONAL_HOME_SHORTCUTS_HINT).
     static let homeShortcuts = "Snelkoppelingen op je startscherm"
     static let homeShortcutsHint = "Kies welke knoppen onder Ayla op je startscherm staan."
@@ -43,7 +41,7 @@ enum SettingsMessages {
     }
     static let textSize = "Tekstgrootte"
     static let fontStyle = "Lettertype"
-    static let fontStyleHint = "Leesbaar is Atkinson Hyperlegible: letters die je minder snel door elkaar haalt. Je keuze blijft op dit toestel."
+    static let fontStyleHint = "Leesbaar: letters die je minder snel door elkaar haalt."
     static func title(_ style: PaveFontStyle) -> String {
         switch style {
         case .pave: "PAVE"
@@ -53,8 +51,8 @@ enum SettingsMessages {
         case .readable: "Leesbaar"
         }
     }
+    static let highContrast = "Hoger contrast"
     static let animationsOff = "Animaties uitzetten"
-    static let animationsOffHint = "Alles in PAVE blijft stil staan: geen bewegende overgangen, laders of golven. Geldt alleen op dit apparaat."
     static let onThisDeviceOnly = "Je keuzes gelden nu alleen op dit toestel. Zodra PAVE er klaar voor is, gelden ze voor je hele account."
     static let notSetUp = "Je naam en foto aanpassen kan nog niet. Zodra PAVE er klaar voor is, kan het hier."
 
@@ -66,9 +64,6 @@ enum SettingsMessages {
     }
 
     static let displayMode = "Licht of donker"
-    static let displayAutoHint = "Automatisch volgt de instelling van je apparaat."
-    static let displaySynced = "Deze keuze volgt je account, ook op het web."
-    static let displayLocal = "Deze keuze geldt alleen op dit apparaat."
 
     static func title(_ mode: PaveDisplayMode) -> String {
         switch mode {

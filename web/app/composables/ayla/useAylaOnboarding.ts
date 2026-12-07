@@ -74,7 +74,7 @@ export function useAylaOnboarding() {
       state.value.problem = ONBOARDING_MESSAGES.saveFailed;
       return false;
     }
-    return save({ version: 6, status: 'inProgress', step: 0 });
+    return save({ version: 12, status: 'inProgress', step: 0 });
   }
 
   function save(progress: OnboardingProgress) {
@@ -91,9 +91,9 @@ export function useAylaOnboarding() {
     }
   }
 
-  const accept = () => isInvited.value && save({ version: 6, status: 'inProgress', step: 0 });
-  const decline = () => isInvited.value && save({ version: 6, status: 'declined', step: 0 });
-  const skip = () => isTourActive.value && save({ version: 6, status: 'skipped', step: state.value.progress!.step });
+  const accept = () => isInvited.value && save({ version: 12, status: 'inProgress', step: 0 });
+  const decline = () => isInvited.value && save({ version: 12, status: 'declined', step: 0 });
+  const skip = () => isTourActive.value && save({ version: 12, status: 'skipped', step: state.value.progress!.step });
   const next = () => isTourActive.value && save(advanceOnboarding(state.value.progress!));
   const previous = () => isTourActive.value && save({ ...state.value.progress!, step: Math.max(0, state.value.progress!.step - 1) });
 

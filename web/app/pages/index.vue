@@ -47,7 +47,7 @@ onMounted(async () => {
           <p class="mt-3 max-w-105.25 text-sm font-medium text-subtle">
             {{ AYLA_HOME_INTRO }}
           </p>
-          <ul v-if="shortcuts.length" data-page-onboarding="ayla-shortcuts" class="mt-5.75 flex flex-wrap justify-center gap-3.5">
+          <ul v-if="shortcuts.length" class="mt-5.75 flex flex-wrap justify-center gap-3.5">
             <li v-for="shortcut in shortcuts" :key="shortcut.id">
               <NuxtLink
                 :to="shortcut.path"

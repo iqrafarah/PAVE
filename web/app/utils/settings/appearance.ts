@@ -20,10 +20,12 @@ export interface Personalisation {
   displayMode: DisplayChoice;
   /** All animations off. Kept on this device only, not in the account. */
   reduceMotion: boolean;
+  /** Hoger contrast, on this device only. null: follows "meer contrast" in the system (prefers-contrast). */
+  highContrast: boolean | null;
 }
 
 export const APPEARANCE_DEFAULTS: Personalisation = {
-  theme: 'green', customColor: null, textSize: 'normal', workMode: 'ai', isVaultGrid: true, displayMode: 'auto', reduceMotion: false,
+  theme: 'green', customColor: null, textSize: 'normal', workMode: 'ai', isVaultGrid: true, displayMode: 'auto', reduceMotion: false, highContrast: null,
 };
 
 export function normaliseAppearance(value: Partial<Personalisation> | null): Personalisation {
@@ -38,6 +40,7 @@ export function normaliseAppearance(value: Partial<Personalisation> | null): Per
     isVaultGrid: typeof value?.isVaultGrid === 'boolean' ? value.isVaultGrid : true,
     displayMode: validDisplayChoice(value?.displayMode) ? value.displayMode : 'auto',
     reduceMotion: value?.reduceMotion === true,
+    highContrast: typeof value?.highContrast === 'boolean' ? value.highContrast : null,
   };
 }
 
@@ -70,7 +73,7 @@ export function validCustomColor(value: unknown): value is string {
 export const ROOT_TEXT_SIZES: Record<TextSize, string> = { small: '93.75%', normal: '', large: '112.5%' };
 
 /** What of the look is kept in a cookie, so the server can build the page in the right colour and text size. */
-export type KeptLook = Pick<Personalisation, 'theme' | 'customColor' | 'textSize' | 'isVaultGrid' | 'reduceMotion'>;
+export type KeptLook = Pick<Personalisation, 'theme' | 'customColor' | 'textSize' | 'isVaultGrid' | 'reduceMotion' | 'highContrast'>;
 
 /**
  * The look as style rules for the page itself (the html element): the colours of the theme and the size of the text.

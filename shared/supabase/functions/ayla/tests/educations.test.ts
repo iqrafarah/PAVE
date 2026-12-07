@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { answer, choicesInText, withoutNotes } from '../brain.ts'
+import { answer, asksAboutShownEducations, choicesInText, educationMeant, shownEducationNames, toPastMessage, withoutNotes } from '../brain.ts'
 import { describeEducations, type Education, fromEducationAnswer, withoutMarkup } from '../educations.ts'
 
 const ids = () => { let n = 0; return () => `id_${++n}` }
@@ -116,4 +116,65 @@ test('notes the model copied from what PAVE tells it never reach the user, and "
   const once = await answer({ request: { text: 'dank je', device: 'phone', input: 'text' }, conversationId: 'c', history: [] }, { complete: plain.complete, newId: ids() })
   assert.equal(once.text, 'Graag gedaan!')
   assert.equal(withoutNotes('Mooi doel.\n(Je onthoudt: Je wil'), 'Mooi doel.')
+})
+
+const shownCourses = toPastMessage({
+  role: 'ayla',
+  text: 'Ik vond drie cursussen.',
+  reply: { blocks: [{ type: 'educations', search: { what: 'OT security cursus', where: '' }, items: [
+    { id: 'e1', name: 'OT Security Fundamentals', school: 'Cyber Academy', level: 'cursus', city: 'Utrecht', duration: '8 weken', url: 'https://example.nl/1' },
+    { id: 'e2', name: 'Industrial Cyber Security', school: 'Hogeschool Noord', level: 'hbo', url: 'https://example.nl/2' },
+  ] }] },
+})
+
+test('the studies she showed go into the history, so a later "meer info" has something to point at', () => {
+  assert.equal(shownCourses.text, 'Ik vond drie cursussen.\n(Getoonde opleidingen, gezocht op "OT security cursus": 1. OT Security Fundamentals bij Cyber Academy [cursus] in Utrecht, 8 weken; 2. Industrial Cyber Security bij Hogeschool Noord [hbo])')
+  assert.deepEqual(shownEducationNames([shownCourses]), [
+    { name: 'OT Security Fundamentals', school: 'Cyber Academy' },
+    { name: 'Industrial Cyber Security', school: 'Hogeschool Noord' },
+  ])
+  assert.equal(withoutNotes(shownCourses.text), 'Ik vond drie cursussen.')
+})
+
+test('"Meer info" under shown studies is about them; more or other studies is a new search', () => {
+  for (const text of ['Meer info', 'Meer weten', 'meer informatie over de eerste', 'Wat kost de tweede?', 'Hoe lang duurt die cursus?', 'Vertel me meer over Cyber Academy']) {
+    assert.equal(asksAboutShownEducations(text, [shownCourses]), true, text)
+  }
+  for (const text of ['Meer cursussen', 'Zoek andere opleidingen', 'Plan maken', 'Zijn er nog meer opties?', 'Terug naar vacatures']) {
+    assert.equal(asksAboutShownEducations(text, [shownCourses]), false, text)
+  }
+  assert.equal(asksAboutShownEducations('Meer info', []), false)
+  assert.equal(educationMeant('Wat kost die van Hogeschool Noord?', [shownCourses])?.name, 'Industrial Cyber Security')
+  assert.equal(educationMeant('Meer info', [shownCourses])?.name, 'OT Security Fundamentals')
+})
+
+test('"Meer info" does not search again: she looks up the facts about the study', async () => {
+  const fake = model(
+    { intent: 'search', text: 'Ik zoek meer cursussen.', educationSearch: { what: 'OT security cursus', where: '' } },
+    { text: 'De cursus duurt 8 weken. Kijk op de site van Cyber Academy naar de kosten.', question: null },
+  )
+  let searched = 0
+  const asked: string[] = []
+  const reply = await answer(
+    { request: { text: 'Meer info', device: 'phone', input: 'text' }, conversationId: 'c', history: [shownCourses] },
+    { complete: fake.complete, newId: ids(), searchEducations: async () => { searched += 1; return [] }, lookUp: async (question) => { asked.push(question); return null } },
+  )
+  assert.equal(searched, 0)
+  assert.equal(asked.length, 1)
+  assert.match(asked[0], /OT Security Fundamentals/)
+  assert.match(asked[0], /Cyber Academy/)
+  assert.deepEqual(reply.blocks.filter((b) => b.type === 'educations'), [])
+})
+
+test('"Meer cursussen" under shown studies still searches', async () => {
+  const fake = model(
+    { intent: 'search', text: 'Ik zoek meer.', educationSearch: { what: 'OT security cursus', where: '' } },
+    { text: 'Dit zijn er meer.' },
+  )
+  let searched = 0
+  await answer(
+    { request: { text: 'Meer cursussen', device: 'phone', input: 'text' }, conversationId: 'c', history: [shownCourses] },
+    { complete: fake.complete, newId: ids(), searchEducations: async () => { searched += 1; return [] } },
+  )
+  assert.equal(searched, 1)
 })
