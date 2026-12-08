@@ -14,7 +14,9 @@ interface TitledItem {
 // The pages Ayla's chat sits on (useScreenChat): the open chat goes along to them in ?chat=<id>.
 const CHAT_CARRYING_PATHS = ['/kluis', '/vacatures', '/plan', '/berichten', '/profiel', '/meldingen', '/instellingen'];
 const CHAT_PAGE = /^\/ayla\/(?!geheugen$)([^/]+)$/;
-const OPENS = /\b(open|opent|openen|toon|tonen|laat|bekijk|bekijken)\b/i;
+const OPENS = /\b(open|opent|openen|toon|tonen|bekijk|bekijken)\b|\blaat\b.*\bzien\b|^\s*(ga |breng me )?naar\b/i;
+// A question longer than this is about more than opening one thing.
+const MAX_OPEN_QUESTION = 80;
 const EVIDENCE_WORDS = new Set(['bewijs', 'bewijsstuk', 'kluis', 'item', 'open', 'openen']);
 const SMALL_WORDS = new Set(['bij', 'van', 'voor', 'in', 'op', 'de', 'het', 'een', 'en', 'mijn', 'over', 'met', 'je', 'kun', 'wil']);
 
@@ -55,12 +57,17 @@ function plainWords(text: string) {
     .filter((word) => word.length >= 2 && !SMALL_WORDS.has(word));
 }
 
+/** A short question that asks to open or show something. */
+export function asksToOpen(text: string) {
+  return text.trim().length <= MAX_OPEN_QUESTION && OPENS.test(text);
+}
+
 /**
  * The piece of evidence "open mijn stage bij PLUS" names, by the words of its title and organisation. Null when the
  * question opens nothing, names no evidence, or fits two pieces equally well.
  */
 export function itemAskedFor<T extends TitledItem>(text: string, items: T[]): T | null {
-  if (!OPENS.test(text)) return null;
+  if (!asksToOpen(text)) return null;
   const asked = new Set(plainWords(text).filter((word) => !EVIDENCE_WORDS.has(word)));
   if (!asked.size) return null;
   const scored = items

@@ -349,8 +349,9 @@ export function useAylaConversation() {
   async function itemToOpen(navigation: { screen: AylaScreen | null; itemId?: string | null } | null | undefined, asked: string): Promise<string | null> {
     const screen = navigation?.screen ?? null;
     if (screen === 'vaultItem' && navigation?.itemId) return navigation.itemId;
-    const mayName = screen === 'vault' || screen === 'vaultItem' || (!screen && /\bbewijs(stuk)?\b/i.test(asked));
-    if (!mayName || screenAskedFor(asked)) return null;
+    // Also when she points nowhere: a short "open leidinggevende plus" names the evidence itself.
+    const mayName = !screen || screen === 'vault' || screen === 'vaultItem';
+    if (!mayName || !asksToOpen(asked) || screenAskedFor(asked) || pathAskedFor(asked)) return null;
     if (vault.state.value.status !== 'ready') await vault.load();
     return itemAskedFor(asked, vault.state.value.items)?.id ?? null;
   }

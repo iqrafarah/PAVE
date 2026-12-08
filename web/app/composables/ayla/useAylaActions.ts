@@ -532,7 +532,10 @@ export function useAylaActions() {
       }
       case 'openFolder': {
         const folder = folderNamed(target);
-        return folder ? { outcome: DONE, opens: folderPage(folder.id, conversationId) } : { outcome: failed(AYLA_ACTION_NO_FOLDER(target ?? '')) };
+        if (folder) return { outcome: DONE, opens: folderPage(folder.id, conversationId) };
+        // She cannot tell a folder from a piece of evidence by its name: no folder called this, then the evidence called this opens.
+        const item = itemNamed(target);
+        return item ? { outcome: DONE, opens: evidencePage(item.id, conversationId) } : { outcome: failed(AYLA_ACTION_NO_FOLDER(target ?? '')) };
       }
       case 'newChat': return { outcome: DONE, opens: '/' };
       case 'openChat': {
