@@ -24,8 +24,12 @@ const isAccountOpen = ref(false);
 const isComposeOpen = ref(false);
 const isTrashOpen = ref(false);
 const searchId = useId();
-// The conversation just deleted, while "Ongedaan maken" is on screen; it goes to the bin of the mailbox after that.
-const undoThreadId = ref<string | null>(null);
+// The conversations just deleted, while "Ongedaan maken" is on screen; they go to the bin of the mailbox after that.
+const undoThreadIds = ref<string[]>([]);
+// "Selecteren" in the …: ticks before the conversations, and a bar under the list that deletes the chosen ones in one
+// go. Pinned ones are not part of it: unpin one to delete it with others (iOS).
+const isSelecting = ref(false);
+const chosenIds = ref<string[]>([]);
 const problem = ref<string | null>(null);
 let undoTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -92,20 +96,65 @@ function open(threadId: string) {
 }
 
 function remove(threadId: string) {
+  removeAll([threadId]);
+}
+
+function removeAll(threadIds: string[]) {
+  if (!threadIds.length) return;
   problem.value = null;
-  if (selectedThreadId.value === threadId) select(null);
+  if (selectedThreadId.value && threadIds.includes(selectedThreadId.value)) select(null);
   clearTimeout(undoTimer);
-  undoThreadId.value = threadId;
-  undoTimer = setTimeout(() => (undoThreadId.value = null), UNDO_MS);
-  email.deleteThread(threadId, (message) => (problem.value = message));
+  undoThreadIds.value = threadIds;
+  undoTimer = setTimeout(() => (undoThreadIds.value = []), UNDO_MS);
+  for (const threadId of threadIds) email.deleteThread(threadId, (message) => (problem.value = message));
 }
 
 function undo() {
-  const threadId = undoThreadId.value;
+  const threadIds = undoThreadIds.value;
   clearTimeout(undoTimer);
-  undoThreadId.value = null;
-  if (threadId) email.undoDelete(threadId);
+  undoThreadIds.value = [];
+  for (const threadId of threadIds) email.undoDelete(threadId);
 }
+
+function startSelecting() {
+  chosenIds.value = [];
+  isSelecting.value = true;
+}
+
+function stopSelecting() {
+  isSelecting.value = false;
+  chosenIds.value = [];
+}
+
+function toggleChosen(threadId: string) {
+  chosenIds.value = chosenIds.value.includes(threadId)
+    ? chosenIds.value.filter((chosen) => chosen !== threadId)
+    : [...chosenIds.value, threadId];
+}
+
+function toggleAllChosen() {
+  const all = rows.value.map((thread) => thread.id);
+  chosenIds.value = chosenIds.value.length === all.length ? [] : all;
+}
+
+function deleteChosen() {
+  // In the order of the list, so "Ongedaan maken" puts them back as they were.
+  const threadIds = rows.value.map((thread) => thread.id).filter((id) => chosenIds.value.includes(id));
+  stopSelecting();
+  removeAll(threadIds);
+}
+
+/** A click on a row opens it, or chooses it while selecting. */
+function clickRow(threadId: string) {
+  if (isSelecting.value) toggleChosen(threadId);
+  else open(threadId);
+}
+
+// What left the list (a search, deleted elsewhere) is no longer chosen.
+watch(rows, (threads) => {
+  const shown = new Set(threads.map((thread) => thread.id));
+  if (chosenIds.value.some((id) => !shown.has(id))) chosenIds.value = chosenIds.value.filter((id) => shown.has(id));
+});
 
 function handleAction(thread: EmailThread, action: 'read' | 'pin' | 'mute' | 'delete') {
   if (action === 'read') email.markRead(thread.id);
@@ -119,8 +168,9 @@ function unpin(threadId: string) {
   if (thread) marks.togglePin(thread, pinned.value.length);
 }
 
-/** The … at the top, as on iOS: read them all, the bin and your account. */
+/** The … at the top, as on iOS: select several, read them all, the bin and your account. */
 const moreItems = computed<PaveMenuItem[]>(() => [
+  ...(rows.value.length ? [{ id: 'select', label: SELECT, icon: 'IconCheckCircleSolid' as const }] : []),
   { id: 'read', label: MESSAGES_MARK_ALL_READ, icon: 'IconEnvelopeOpenSolid', isDisabled: !email.unreadCount.value },
   {
     id: 'trash',
@@ -131,7 +181,8 @@ const moreItems = computed<PaveMenuItem[]>(() => [
 ]);
 
 function chooseMore(id: string) {
-  if (id === 'read') markAllRead();
+  if (id === 'select') startSelecting();
+  else if (id === 'read') markAllRead();
   else if (id === 'trash') isTrashOpen.value = true;
   else isAccountOpen.value = true;
 }
@@ -156,7 +207,15 @@ onBeforeUnmount(() => clearTimeout(undoTimer));
           <!-- As on iOS: the title, the … for the rest, and a round plus for a new message. -->
           <LayoutPageHeader :title="MESSAGES_TITLE" width="max-w-[68.375rem]">
             <template #end>
-              <template v-if="email.hasAccount.value">
+              <button
+                v-if="isSelecting"
+                type="button"
+                class="flex h-10 items-center rounded-full bg-white px-4 text-sm font-medium text-brand shadow-sm hover:bg-tile focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                @click="stopSelecting"
+              >
+                {{ SELECT_DONE }}
+              </button>
+              <template v-else-if="email.hasAccount.value">
                 <PaveMenu :items="moreItems" :label="EMAIL_MORE" @select="chooseMore">
                   <span class="flex size-10 items-center justify-center rounded-full bg-white text-heading shadow-sm hover:bg-tile">
                     <PaveAssetIcon name="IconEllipsis" class="size-4.5" />
@@ -199,7 +258,11 @@ onBeforeUnmount(() => clearTimeout(undoTimer));
 
             <template v-else>
               <!-- The list: search, the pinned ones as big photos, then every conversation in one panel. -->
-              <div :class="selected ? 'max-lg:hidden' : ''" class="flex w-full min-w-0 flex-col gap-3 lg:w-96 lg:shrink-0">
+              <div
+                :class="selected ? 'max-lg:hidden' : ''"
+                class="flex w-full min-w-0 flex-col gap-3 lg:w-96 lg:shrink-0"
+                @keydown.esc="isSelecting && stopSelecting()"
+              >
                 <label :for="searchId" class="flex h-10 shrink-0 items-center gap-2 rounded-full bg-white px-3.5 shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-brand">
                   <PaveAssetIcon name="IconSearch" class="size-4 shrink-0 text-subtle" />
                   <span class="sr-only">{{ MESSAGES_SEARCH }}</span>
@@ -211,7 +274,16 @@ onBeforeUnmount(() => clearTimeout(undoTimer));
                 </p>
 
                 <div :aria-label="MESSAGES_LIST" class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto rounded-b-2xl">
-                  <EmailPinnedGrid v-if="pinned.length" :threads="pinned" :selected-id="selectedThreadId" @open="open" @unpin="unpin" @delete="remove" />
+                  <EmailPinnedGrid
+                    v-if="pinned.length"
+                    :threads="pinned"
+                    :selected-id="selectedThreadId"
+                    :inert="isSelecting"
+                    :class="isSelecting ? 'opacity-40' : ''"
+                    @open="open"
+                    @unpin="unpin"
+                    @delete="remove"
+                  />
                   <LayoutEmptyState
                     v-if="isEmpty"
                     :icon="isFiltered ? 'IconSearch' : 'IconEnvelopeOpenSolid'"
@@ -232,7 +304,9 @@ onBeforeUnmount(() => clearTimeout(undoTimer));
                             :is-muted="marks.isMuted(thread)"
                             :is-locked="marks.isLocked(thread)"
                             :can-pin="pinned.length < EMAIL_MAX_PINNED"
-                            @open="open(thread.id)"
+                            :is-selecting="isSelecting"
+                            :is-chosen="chosenIds.includes(thread.id)"
+                            @open="clickRow(thread.id)"
                             @action="handleAction(thread, $event)"
                           />
                         </li>
@@ -240,6 +314,14 @@ onBeforeUnmount(() => clearTimeout(undoTimer));
                     </section>
                   </template>
                 </div>
+                <NotificationSelectionBar
+                  v-if="isSelecting"
+                  :count="chosenIds.length"
+                  :total="rows.length"
+                  :hint="MESSAGES_SELECT_HINT"
+                  @toggle-all="toggleAllChosen"
+                  @delete="deleteChosen"
+                />
               </div>
 
               <!-- The open conversation on its own card, as a chat. -->
@@ -258,7 +340,7 @@ onBeforeUnmount(() => clearTimeout(undoTimer));
           </div>
 
           <Transition name="motion-toast">
-            <AylaUndoToast v-if="undoThreadId" :message="EMAIL_DELETED" in-corner @undo="undo" />
+            <AylaUndoToast v-if="undoThreadIds.length" :message="EMAIL_DELETED_COUNT(undoThreadIds.length)" in-corner @undo="undo" />
           </Transition>
           <EmailAccountDialog v-model:open="isAccountOpen" />
           <EmailTrashDialog v-model:open="isTrashOpen" />

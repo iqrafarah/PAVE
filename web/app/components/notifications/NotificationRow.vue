@@ -4,11 +4,14 @@ import type { NotificationEntry } from '~/types/notifications';
 // One row of the list beside the opened notification (iOS NotificationInboxRow): flat inside its section's panel, a
 // coloured tile, the title in bold while unread, who or what it is about ("Ayla · 3 berichten" for a chat) and when. "Markeer als gelezen"
 // and "Verwijderen" appear on hover and keyboard focus. In "Recent verwijderd" the hint says how long it can come back.
+// While selecting, a tick comes before it and a click chooses it instead of opening it.
 const props = defineProps<{
   entry: NotificationEntry;
   hint?: string;
   isSelected?: boolean;
   isTrash?: boolean;
+  isSelecting?: boolean;
+  isChosen?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -32,11 +35,14 @@ const actionButton =
     <button
       type="button"
       data-notification-row
-      :aria-current="isSelected ? 'true' : undefined"
-      :class="[isSelected ? 'bg-tint' : 'hover:bg-surface', isTrash ? 'rounded-xl' : '']"
+      :aria-current="isSelected && !isSelecting ? 'true' : undefined"
+      :aria-pressed="isSelecting ? isChosen : undefined"
+      :aria-label="isSelecting ? SELECT_ROW(notification.title) : undefined"
+      :class="[(isSelecting ? isChosen : isSelected) ? 'bg-tint' : 'hover:bg-surface', isTrash ? 'rounded-xl' : '']"
       class="flex w-full items-start gap-3 pl-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
       @click="emit('open')"
     >
+      <NotificationCheckMark v-if="isSelecting" :is-on="Boolean(isChosen)" class="mt-5.5" />
       <NotificationKindIcon :kind="notification.kind" class="mt-3" />
       <span :class="isTrash ? '' : 'border-b border-card-line group-last/li:border-b-0'" class="flex min-w-0 flex-1 items-start gap-3 py-3 pr-4">
         <span class="min-w-0 flex-1">
@@ -46,7 +52,7 @@ const actionButton =
           <span v-if="subtitle" :translate="notification.kind === 'email' ? 'no' : undefined" class="mt-0.5 block truncate text-[0.8125rem] text-subtle">{{ subtitle }}</span>
           <span v-if="hint" class="mt-1 block text-xs font-medium text-brand">{{ hint }}</span>
         </span>
-        <span class="flex shrink-0 flex-col items-end gap-1.5 group-hover:invisible group-focus-within:invisible">
+        <span :class="isSelecting ? '' : 'group-hover:invisible group-focus-within:invisible'" class="flex shrink-0 flex-col items-end gap-1.5">
           <time :datetime="notification.date" :class="isUnread ? 'text-brand' : 'text-subtle'" class="text-xs">{{ time }}</time>
           <span v-if="isUnread" class="size-2 rounded-full bg-brand">
             <span class="sr-only">{{ NOTIFICATIONS_UNREAD }}</span>
@@ -56,7 +62,7 @@ const actionButton =
     </button>
 
     <div
-      v-if="!isTrash"
+      v-if="!isTrash && !isSelecting"
       class="absolute right-2 top-2 flex gap-0.5 rounded-lg bg-white opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:hidden"
     >
       <button
