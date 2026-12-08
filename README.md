@@ -412,7 +412,7 @@ Volgens [Conventions.md](Conventions.md):
 | **Database** | Migratie uit `shared/supabase/migrations/` uitvoeren in de SQL Editor van het gehoste project (na afstemming web/iOS). Daarna `shared/supabase/local/refresh.sh` voor de lokale dump. |
 | **Edge Functions** | Supabase CLI installeren en inloggen. Vanuit `shared/`: `supabase functions deploy <functie> --project-ref <ref>`. Secrets: `supabase secrets set --project-ref <ref> …`. Functies met `verify_jwt = false` staan in `config.toml`. |
 | **Supabase Auth** | Dashboardinstellingen volgens [docs/auth.md](docs/auth.md#supabase-dashboard-settings). |
-| **Web** | `npm run build` levert een Nitro-serverbuild in `.output/`. Vanwege de e-mailroutes is een Node-server nodig (geen statische hosting). Zet `NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_KEY` en `NUXT_EMAIL_SECRET` bij de hostingprovider. |
+| **Web** | Live op [pave.iqrafarah.nl](https://pave.iqrafarah.nl). `npm run build` levert een Nitro-serverbuild in `.output/`. Vanwege de e-mailroutes is een Node-server nodig (geen statische hosting). Zet `NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_KEY` en `NUXT_EMAIL_SECRET` bij de hostingprovider. |
 | **iOS** | Bouwen en installeren via Xcode. Distributie via TestFlight/App Store vereist een betaald Apple Developer-account. |
 
 TODO: hostingprovider en deploymentproces van de website vastleggen (de code bevat een verwijzing naar Netlify, maar er is geen configuratiebestand in de repository).
@@ -443,10 +443,10 @@ TODO: vastleggen of en hoe de iOS-app is verspreid (TestFlight of alleen via Xco
 | Wat | Link |
 | --- | --- |
 | GitHub | [github.com/iqrafarah/PAVE](https://github.com/iqrafarah/PAVE) |
-| Live webapplicatie | TODO: bevestigen (in `ios/Config/Local.xcconfig.example` staat `pave.iqrafarah.nl` als voorbeeld voor `PAVE_WEB_URL`) |
-| Figma | TODO: link toevoegen (documentatie verwijst naar bestand "FEDDIES") |
-| Notion | TODO: link toevoegen |
-| Supabase-project | TODO: alleen voor beheerders; niet publiek delen |
+| Live webapplicatie | [pave.iqrafarah.nl](https://pave.iqrafarah.nl) |
+| Figma | [FEDDIES](https://www.figma.com/design/BUWfw1yK963U7h2eQd9OCS/FEDDIES?node-id=906-5248) |
+| Notion | [PAVE Home](https://app.notion.com/p/Home-30a966164b7082409b2001f290d1025e) |
+| Supabase-project | Toegang via een uitnodiging van de projecteigenaar (TODO: naam). Project-ref en sleutels staan bewust niet in deze repository; vraag ze aan de beheerder. |
 
 ## 16. Team
 
