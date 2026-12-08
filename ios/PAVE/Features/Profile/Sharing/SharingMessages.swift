@@ -14,7 +14,6 @@ enum SharingMessages {
     static let whoLookedDownloads = "Gedownload"
     static let whoLookedIntro = "De afgelopen 30 dagen."
     static let whoLookedEmptyTitle = "Nog niemand keek"
-    static let whoLookedEmpty = "Zodra iemand opent wat je deelde, zie je hier wie, wat en wanneer."
     static let whoLookedStillVisible = "Nog te zien"
     static let whoLookedStop = "Stop"
     static let whoLookedStopQuestion = "Stoppen met delen?"

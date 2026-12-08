@@ -25,7 +25,6 @@ enum PlanMessages {
 
     static let title = "Plan"
     static let emptyTitle = "Je hebt nog geen plan"
-    static let emptyMessage = "Ayla helpt je stap voor stap."
     static let newPlan = "Nieuw plan"
     static let create = "Maken"
     static let edit = "Plan aanpassen"

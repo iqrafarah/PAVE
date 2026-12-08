@@ -270,7 +270,6 @@ enum AylaMessages {
     static let vacancySearchAsk = "Zoek vacatures die bij me passen"
     static let vacancySearchWithAyla = "Zoek met Ayla"
     static let vacancyFoundEmptyTitle = "Nog geen vacatures"
-    static let vacancyFoundEmptyOnPage = "Vraag Ayla om vacatures te zoeken die bij je passen. Wat ze vindt, staat daarna ook hier."
     static let vacancyFoundEmpty = "Vraag Ayla hieronder bijvoorbeeld: zoek vacatures die bij me passen."
     static let vacancySaved = "Vacature bewaard"
     static let vacancyUnsaved = "Niet meer bewaard"

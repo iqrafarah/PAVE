@@ -104,7 +104,7 @@ struct PlanScreen: View {
     private var empty: some View {
         ScrollView {
             VStack(spacing: 24) {
-                PaveEmptyState(icon: .iconMap, title: PlanMessages.emptyTitle, message: PlanMessages.emptyMessage)
+                PaveEmptyState(icon: .iconMap, title: PlanMessages.emptyTitle)
                 PavePrimaryButton(title: PlanMessages.newPlan) { createsPlan = true }
                     .frame(maxWidth: 280)
             }
