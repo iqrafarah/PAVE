@@ -23,9 +23,12 @@ final class MainJourneyTests: E2ETestCase {
             XCTAssertFalse(button("Bekijken").exists, "Het vacaturescherm hoort pas te openen na een tik op de kaart")
         }
         step("Vacatures geopend") {
-            // Ayla's steps are still there; the conversation makes room for them, so the card is not under them.
-            XCTAssertTrue(anyContaining("gedaan").exists, "Ayla's stappen horen nog in beeld te zijn")
-            waitFor(button("3 vacatures gevonden")).tap()
+            // Ayla's steps tick off and go 4 seconds after the search (finishSearchSteps), so whether they are still
+            // there depends on how fast the simulator is. What matters: the conversation keeps room for them, so the
+            // card never sits under them and can be tapped.
+            let card = waitFor(button("3 vacatures gevonden"))
+            XCTAssertTrue(card.isHittable, "De kaart hoort tikbaar te zijn, niet onder Ayla's stappen")
+            card.tap()
             waitFor(anyContaining("Planner logistiek"), timeout: 15)
             waitFor(button("Bekijken"))
         }
