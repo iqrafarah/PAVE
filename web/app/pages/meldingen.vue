@@ -25,8 +25,14 @@ const isTrashOpen = ref(false);
 const openedItemId = ref<string | null>(null);
 const editedItemId = ref<string | null>(null);
 const requestedItemId = ref<string | null>(null);
-// The notifications just deleted (a chat with several is one row), while "Ongedaan maken" is on screen.
+// The notifications just deleted (a chat with several is one row), while "Ongedaan maken" is on screen, and how many
+// rows that was.
 const undoIds = ref<string[]>([]);
+const undoRowCount = ref(0);
+// "Selecteren" in the …: ticks before the rows, and a bar under the list that deletes the chosen ones in one go. By the
+// id of each row's newest notification, as the list shows it.
+const isSelecting = ref(false);
+const chosenIds = ref<string[]>([]);
 const resolved = ref<string | null>(null);
 const problem = ref<string | null>(null);
 let undoTimer: ReturnType<typeof setTimeout> | undefined;
@@ -40,15 +46,22 @@ const visible = computed(() =>
   applyNotificationFilter(inbox.value, kinds.value, { tab: tab.value, searchText: searchText.value }),
 );
 const sections = computed(() => groupEntries(visible.value));
+const visibleEntries = computed(() => sections.value.flatMap((section) => section.entries));
 const unreadCount = computed(() => shownInbox.value.filter((entry) => entry.isUnread).length);
 const trash = computed(() => trashOf(state.value.notifications));
 const isFiltered = computed(() => Boolean(searchText.value.trim()));
 /** The fair's invitations above the list, under Alles and Werk, while not searching (iOS). */
-const showsFair = computed(() => !isFiltered.value && tabShowsApplications(tab.value) && fair.shown.value.length > 0);
+const showsFair = computed(
+  () => !isFiltered.value && !isSelecting.value && tabShowsApplications(tab.value) && fair.shown.value.length > 0,
+);
 /** "Van werkgevers" under the fair, on the same tabs and also not while searching (iOS). */
 const applications = useApplications();
 const showsEmployers = computed(
-  () => !isFiltered.value && tabShowsApplications(tab.value) && arrivedInvitations(applications.state.value.drafts).length > 0,
+  () =>
+    !isFiltered.value &&
+    !isSelecting.value &&
+    tabShowsApplications(tab.value) &&
+    arrivedInvitations(applications.state.value.drafts).length > 0,
 );
 /** Nothing at all, on any tab: one "Je bent helemaal bij" in the middle of the card, without the list and the tabs. */
 const isAllCaughtUp = computed(
@@ -82,16 +95,50 @@ function markAllRead() {
   notifications.markAllRead();
 }
 
-/** The … at the top, as on iOS: read them all, and "Recent verwijderd". */
+/** The … at the top, as on iOS: select several, read them all, and "Recent verwijderd". */
 const moreItems = computed<PaveMenuItem[]>(() => [
+  ...(visibleEntries.value.length ? [{ id: 'select', label: SELECT, icon: 'IconCheckCircleSolid' as const }] : []),
   { id: 'read', label: NOTIFICATIONS_MARK_ALL_READ_LABEL, icon: 'IconEnvelopeOpenSolid', isDisabled: !unreadCount.value },
   { id: 'trash', label: trash.value.length ? NOTIFICATIONS_TRASH_COUNT(trash.value.length) : NOTIFICATIONS_TRASH, icon: 'IconTrash' },
 ]);
 
 function chooseMore(id: string) {
-  if (id === 'read') markAllRead();
+  if (id === 'select') startSelecting();
+  else if (id === 'read') markAllRead();
   else isTrashOpen.value = true;
 }
+
+function startSelecting() {
+  chosenIds.value = [];
+  isSelecting.value = true;
+}
+
+function stopSelecting() {
+  isSelecting.value = false;
+  chosenIds.value = [];
+}
+
+function toggleChosen(entry: NotificationEntry) {
+  const id = entry.notification.id;
+  chosenIds.value = chosenIds.value.includes(id) ? chosenIds.value.filter((chosen) => chosen !== id) : [...chosenIds.value, id];
+}
+
+function toggleAllChosen() {
+  const all = visibleEntries.value.map((entry) => entry.notification.id);
+  chosenIds.value = chosenIds.value.length === all.length ? [] : all;
+}
+
+function deleteChosen() {
+  const entries = visibleEntries.value.filter((entry) => chosenIds.value.includes(entry.notification.id));
+  stopSelecting();
+  remove(entries.flatMap((entry) => entry.ids), entries.length);
+}
+
+// What left the list (another tab, a search, deleted elsewhere) is no longer chosen.
+watch(visibleEntries, (entries) => {
+  const shown = new Set(entries.map((entry) => entry.notification.id));
+  if (chosenIds.value.some((id) => !shown.has(id))) chosenIds.value = chosenIds.value.filter((id) => shown.has(id));
+});
 
 function select(id: string | null) {
   const query = { ...route.query };
@@ -102,6 +149,10 @@ function select(id: string | null) {
 
 /** A chat opens straight away, as on iOS; everything else in the pane beside the list. */
 function open(entry: NotificationEntry) {
+  if (isSelecting.value) {
+    toggleChosen(entry);
+    return;
+  }
   problem.value = null;
   markEntriesRead(entry.ids);
   const { notification } = entry;
@@ -112,11 +163,13 @@ function open(entry: NotificationEntry) {
   select(notification.id);
 }
 
-async function remove(ids: string[]) {
+async function remove(ids: string[], rowCount = 1) {
+  if (!ids.length) return;
   problem.value = null;
   if (selectedId.value && ids.includes(selectedId.value)) select(null);
   clearTimeout(undoTimer);
   undoIds.value = ids;
+  undoRowCount.value = rowCount;
   undoTimer = setTimeout(() => (undoIds.value = []), UNDO_MS);
   const { isFailed } = await notifications.setDeleted(ids, true);
   if (!isFailed) return;
@@ -194,7 +247,15 @@ onBeforeUnmount(() => {
           <!-- As on iOS: the title with the … for reading them all and the bin. -->
           <LayoutPageHeader :title="NOTIFICATIONS_TITLE" width="max-w-[68.375rem]">
             <template #end>
-              <PaveMenu :items="moreItems" :label="NOTIFICATIONS_MORE" @select="chooseMore">
+              <button
+                v-if="isSelecting"
+                type="button"
+                class="flex h-10 items-center rounded-full bg-white px-4 text-sm font-medium text-brand shadow-sm hover:bg-tile focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                @click="stopSelecting"
+              >
+                {{ SELECT_DONE }}
+              </button>
+              <PaveMenu v-else :items="moreItems" :label="NOTIFICATIONS_MORE" @select="chooseMore">
                 <span class="flex size-10 items-center justify-center rounded-full bg-white text-heading shadow-sm hover:bg-tile">
                   <PaveAssetIcon name="IconEllipsis" class="size-4.5" />
                 </span>
@@ -214,7 +275,11 @@ onBeforeUnmount(() => {
 
             <template v-else>
               <!-- The list: search, the tabs as a segmented control, then the sections in their panels. -->
-              <div :class="selected ? 'max-lg:hidden' : ''" class="flex w-full min-w-0 flex-col gap-3 lg:w-96 lg:shrink-0">
+              <div
+                :class="selected ? 'max-lg:hidden' : ''"
+                class="flex w-full min-w-0 flex-col gap-3 lg:w-96 lg:shrink-0"
+                @keydown.esc="isSelecting && stopSelecting()"
+              >
                 <NotificationToolbar v-model:tab="tab" v-model:search-text="searchText" />
 
                 <p v-if="problem" role="alert" class="rounded-xl bg-status-rejected-surface p-3 text-sm text-status-rejected">{{ problem }}</p>
@@ -245,9 +310,25 @@ onBeforeUnmount(() => {
                       :message="isFiltered ? NOTIFICATIONS_NONE_FOUND_MESSAGE : emptyText.message"
                       class="py-16"
                     />
-                    <NotificationList v-else-if="visible.length" :sections="sections" :selected-id="selectedId" @open="open" @action="handleAction" />
+                    <NotificationList
+                      v-else-if="visible.length"
+                      :sections="sections"
+                      :selected-id="selectedId"
+                      :is-selecting="isSelecting"
+                      :chosen-ids="chosenIds"
+                      @open="open"
+                      @action="handleAction"
+                    />
                   </template>
                 </div>
+                <NotificationSelectionBar
+                  v-if="isSelecting"
+                  :count="chosenIds.length"
+                  :total="visibleEntries.length"
+                  :hint="NOTIFICATIONS_SELECT_HINT"
+                  @toggle-all="toggleAllChosen"
+                  @delete="deleteChosen"
+                />
               </div>
 
               <!-- The opened melding on its own card. -->
@@ -269,7 +350,7 @@ onBeforeUnmount(() => {
           </div>
 
           <Transition name="motion-toast" mode="out-in">
-            <AylaUndoToast v-if="undoIds.length" :message="NOTIFICATIONS_DELETED" in-corner @undo="undo" />
+            <AylaUndoToast v-if="undoIds.length" :message="NOTIFICATIONS_DELETED_COUNT(undoRowCount)" in-corner @undo="undo" />
             <div
               v-else-if="resolved"
               role="status"

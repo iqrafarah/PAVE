@@ -81,6 +81,8 @@ export const EMAIL_DELETE_TITLE = 'Dit gesprek verwijderen?';
 export const EMAIL_DELETE_MESSAGE = 'Het gaat naar de prullenmand van je iCloud-mailbox. Daar kun je het in Mail nog terugzetten.';
 export const EMAIL_DELETE = 'Verwijderen';
 export const EMAIL_DELETED = 'Gesprek verwijderd';
+export const EMAIL_DELETED_COUNT = (count: number) => (count === 1 ? EMAIL_DELETED : `${count} gesprekken verwijderd`);
+export const MESSAGES_SELECT_HINT = 'Tik op de gesprekken die je wilt verwijderen.';
 export const EMAIL_DELETE_FAILED = 'Het gesprek kon niet worden verwijderd. Probeer het opnieuw.';
 export const EMAIL_BACK = 'Terug naar berichten';
 export const EMAIL_ATTACHMENT_OPEN = (name: string) => `${name} openen`;

@@ -3,10 +3,12 @@ import type { NotificationEntry, NotificationSection } from '~/types/notificatio
 
 // The inbox list (iOS NotificationsScreen, an inset grouped list): "Actie nodig" with its count first, then Vandaag,
 // Deze week and Eerder, each a small title above its own white panel. Arrow up and down move between notifications,
-// Enter opens.
+// Enter opens (or chooses, while selecting).
 defineProps<{
   sections: NotificationSection[];
   selectedId: string | null;
+  isSelecting?: boolean;
+  chosenIds?: string[];
 }>();
 
 const emit = defineEmits<{
@@ -43,6 +45,8 @@ function moveFocus(event: KeyboardEvent) {
           <NotificationRow
             :entry="entry"
             :is-selected="entry.ids.includes(selectedId ?? '')"
+            :is-selecting="isSelecting"
+            :is-chosen="chosenIds?.includes(entry.notification.id)"
             @open="emit('open', entry)"
             @action="emit('action', entry, $event)"
           />

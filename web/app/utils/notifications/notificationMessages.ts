@@ -46,6 +46,17 @@ export const ALERTS_CARD_TURN_ON = 'Zet aan';
 export const ALERTS_CARD_DISMISS = 'Niet nu';
 export const NOTIFICATIONS_DELETE = 'Verwijderen';
 export const NOTIFICATIONS_DELETED = 'Melding verwijderd';
+export const NOTIFICATIONS_DELETED_COUNT = (count: number) => (count === 1 ? NOTIFICATIONS_DELETED : `${count} meldingen verwijderd`);
+// Selecting several rows in Meldingen or Berichten to delete them in one go (iOS NotificationSelectionBar).
+export const SELECT = 'Selecteren';
+export const SELECT_DONE = 'Klaar';
+export const SELECT_ALL = 'Alles selecteren';
+export const SELECT_NONE = 'Niets selecteren';
+export const SELECT_DELETE = (count: number) => (count > 1 ? `Verwijder ${count}` : 'Verwijderen');
+export const SELECT_COUNT = (count: number) => `${count} geselecteerd`;
+export const SELECT_ROW = (title: string) => `${title} selecteren`;
+export const SELECT_BAR_LABEL = 'Geselecteerd';
+export const NOTIFICATIONS_SELECT_HINT = 'Tik op de meldingen die je wilt verwijderen.';
 export const NOTIFICATIONS_DELETE_FAILED = 'De melding kon niet worden verwijderd. Probeer het opnieuw.';
 export const NOTIFICATIONS_RESTORE_FAILED = 'De melding kon niet worden teruggezet. Probeer het opnieuw.';
 export const NOTIFICATIONS_EVIDENCE_GONE = 'Dit bewijs staat niet meer in je kluis.';

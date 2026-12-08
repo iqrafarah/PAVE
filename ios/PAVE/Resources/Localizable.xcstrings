@@ -41,6 +41,40 @@
         }
       }
     },
+    "%@ gesprekken verwijderd" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ conversations deleted"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kombersashon kitá"
+          }
+        }
+      }
+    },
+    "%@ meldingen verwijderd" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ notifications deleted"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ notifikashon kitá"
+          }
+        }
+      }
+    },
     ", wacht op antwoord" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -74,6 +108,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : ". %@ kompletá"
+          }
+        }
+      }
+    },
+    "Alles selecteren" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select all"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selektá tur"
+          }
+        }
+      }
+    },
+    "Niets selecteren" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select none"
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No selektá nada"
+          }
+        }
+      }
+    },
+    "Tik op de gesprekken die je wilt verwijderen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the conversations you want to delete."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tok riba e kombersashonnan ku bo ke kita."
+          }
+        }
+      }
+    },
+    "Tik op de meldingen die je wilt verwijderen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the notifications you want to delete."
+          }
+        },
+        "pap" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tok riba e notifikashonnan ku bo ke kita."
           }
         }
       }
