@@ -294,7 +294,7 @@ async function send(questionText: string, input: 'text' | 'voice' = 'text') {
       const askedScreen = props.screen ? null : screenAskedFor(questionText);
       const askedRoute = askedScreen && getScreenRoute(askedScreen);
       if (askedRoute && hasPageAt(router.getRoutes(), askedRoute.path)) {
-        navigateTo(askedScreen === 'vault' ? { path: askedRoute.path, query: { chat: newId } } : askedRoute.path);
+        navigateTo(askedRoute.path === '/' ? askedRoute.path : placeWithChat(askedRoute.path, { path: askedRoute.path, query: {} }, newId));
         return;
       }
       if (!props.screen) navigateTo(`/ayla/${newId}`);
@@ -367,7 +367,7 @@ async function confirmWaitingActions(yes: string) {
   // She only says it is done when it can be done: evidence that is not there, or a chat not in the list yet.
   const missing = await aylaActions.missingFor(waiting, chatId);
   conversation.confirmActions(yes, missing ?? aylaActionsDone(waiting));
-  if (!missing) await runActions({ id: replyId, actions: waiting, continues: false, screen: null }, true);
+  if (!missing) await runActions({ id: replyId, actions: waiting, continues: false, screen: null, itemId: null, asked: '' }, true);
 }
 
 function chooseItemsForAyla() {
@@ -405,7 +405,13 @@ async function runActions(request: AylaActionRequest, isConfirmed = false) {
     conversation.say(words);
   }
   const screenRoute = request.screen ? getScreenRoute(request.screen) : null;
-  const opens = run.opens ?? (screenRoute && hasPageAt(router.getRoutes(), screenRoute.path) ? screenRoute.path : null);
+  const itemId = run.opens ? null : await conversation.itemToOpen(request, request.asked);
+  const opens =
+    run.opens ??
+    (itemId ? evidencePage(itemId, chatId) : null) ??
+    (screenRoute && hasPageAt(router.getRoutes(), screenRoute.path)
+      ? screenRoute.path === '/' ? screenRoute.path : placeWithChat(screenRoute.path, { path: screenRoute.path, query: {} }, chatId)
+      : null);
   // Another chat or page was opened by the user meanwhile: her page no longer follows.
   if (!opens || conversationId.value !== chatId) return;
   await pause(hasFailed || words ? 2500 : 900);

@@ -308,10 +308,10 @@ export function useAylaActions() {
     switch (action.do) {
       case 'openSettingsPage': {
         const path = AYLA_SETTINGS_PAGES[value.toLowerCase()];
-        return path ? open(path) : { outcome: failed(AYLA_ACTION_UNKNOWN_VALUE) };
+        return path ? open(path, withChat(path, {}, conversationId)) : { outcome: failed(AYLA_ACTION_UNKNOWN_VALUE) };
       }
       case 'openMemory': return open(MEMORY_PAGE_PATH);
-      case 'openNotifications': return open(AYLA_NOTIFICATIONS_PATH);
+      case 'openNotifications': return open(AYLA_NOTIFICATIONS_PATH, withChat(AYLA_NOTIFICATIONS_PATH, {}, conversationId));
       case 'openSavedVacancies': return open(AYLA_VACANCIES_PATH, withChat(AYLA_VACANCIES_PATH, { tab: 'bewaard' }, conversationId));
       case 'openApplications': return open(AYLA_VACANCIES_PATH, withChat(AYLA_VACANCIES_PATH, { tab: 'sollicitaties' }, conversationId));
       case 'showShares': return open(AYLA_PROFILE_PATH, withChat(AYLA_PROFILE_PATH, {}, conversationId));
@@ -319,7 +319,7 @@ export function useAylaActions() {
         // By its job or company first; a place on the cards means that vacancy (iOS: known ?? counted ?? on the cards).
         const byPlace = target ? null : shownVacancy(value);
         const found = byPlace ? null : await findApplication(target);
-        if (found) return open(AYLA_APPLICATION_PATH(found.id));
+        if (found) return open(AYLA_APPLICATION_PATH(found.id), withChat(AYLA_APPLICATION_PATH(found.id), {}, conversationId));
         // None yet: the CV maker starts one for the vacancy she means (iOS model.request(.application)).
         const meant = byPlace ?? (await vacancyMeant(action));
         if (meant && 'problem' in meant) return { outcome: failed(meant.problem) };
@@ -330,7 +330,7 @@ export function useAylaActions() {
           return open(APPLY_NEW_ROUTE, { path: APPLY_NEW_ROUTE, query: { zelf: '1', bedrijf: company } });
         }
         const existing = await findApplication(`${meant.vacancy.title} ${meant.vacancy.company}`);
-        if (existing && existing.id === meant.vacancy.id) return open(AYLA_APPLICATION_PATH(existing.id));
+        if (existing && existing.id === meant.vacancy.id) return open(AYLA_APPLICATION_PATH(existing.id), withChat(AYLA_APPLICATION_PATH(existing.id), {}, conversationId));
         try {
           sessionStorage.setItem(VACANCY_APPLY_STORAGE_KEY, JSON.stringify(meant.vacancy));
         } catch {

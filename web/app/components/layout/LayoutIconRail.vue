@@ -22,6 +22,8 @@ function placeLabel(place: MainPlace) {
 }
 const router = useRouter();
 const { isCollapsed, toggleFromLogo } = useAylaPanel();
+// A chat that is open goes along to the next place, so you keep working in it there.
+const carry = useChatCarry();
 
 const hasChats = computed(() => route.meta.showsChats === true);
 const isChatsOpen = computed(() => hasChats.value && !isCollapsed.value);
@@ -60,7 +62,7 @@ function hasPage(path: string) {
     <ul class="mt-5.25 flex flex-col gap-3.75">
       <li>
         <NuxtLink
-          to="/"
+          :to="carry.to('/')"
           data-onboarding="ayla"
           :aria-current="isAylaActive ? 'page' : undefined"
           title="Ayla"
@@ -74,7 +76,7 @@ function hasPage(path: string) {
       <li v-for="place in LATER_PLACES" :key="place.label">
         <NuxtLink
           v-if="hasPage(place.path)"
-          :to="place.path"
+          :to="carry.to(place.path)"
           :data-onboarding="({ '/kluis': 'vault', '/vacatures': 'vacancies', '/plan': 'plan', '/berichten': 'messages', '/profiel': 'profile' } as Record<string, string>)[place.path]"
           :title="place.label"
           :aria-current="isPlaceActive(place, route.path) ? 'page' : undefined"
@@ -101,7 +103,7 @@ function hasPage(path: string) {
     <div class="mt-auto flex flex-col items-center gap-3.5">
       <!-- The bell above Instellingen, as in the menu on a phone and on iOS. -->
       <NuxtLink
-        to="/meldingen"
+        :to="carry.to('/meldingen')"
         data-onboarding="notifications"
         :title="MENU_NOTIFICATIONS"
         :aria-current="route.path === '/meldingen' ? 'page' : undefined"
@@ -113,7 +115,7 @@ function hasPage(path: string) {
         <LayoutUnreadBadge :count="unreadCount" />
       </NuxtLink>
       <NuxtLink
-        :to="SETTINGS_PATH"
+        :to="carry.to(SETTINGS_PATH)"
         data-onboarding="settings"
         :aria-current="isSettingsActive ? 'page' : undefined"
         :class="isSettingsActive ? 'bg-brand text-white' : 'bg-tile text-brand'"
