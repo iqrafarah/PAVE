@@ -42,7 +42,10 @@ final class EmailModel {
     /// The conversations Meldingen shows: only with people you know, without newsletters and automatic mail, and not
     /// the ones you are deleting right now.
     var visibleThreads: [EmailThread] {
-        threads.filter { !deletingThreadIDs.contains($0.id) && EmailThreading.isConversation($0, known: knownPeople) }
+        let mine = Set(otherAddresses + accounts.map { $0.address.lowercased() })
+        return threads.filter {
+            !deletingThreadIDs.contains($0.id) && EmailThreading.isConversation($0, known: knownPeople, myAddresses: mine)
+        }
     }
 
     // MARK: Deleting
@@ -158,7 +161,38 @@ final class EmailModel {
         if pinned != pinnedIDs { pinnedIDs = pinned }
         if muted != mutedIDs { mutedIDs = muted }
         if locked != lockedIDs { lockedIDs = locked }
+        let others = UserDefaults.standard.stringArray(forKey: Self.otherAddressesKey) ?? []
+        if others != learnedAddresses { learnedAddresses = others }
     }
+
+    // MARK: Other addresses
+
+    static var otherAddressesKey: String { PaveAccount.key("emailOtherAddresses") }
+    static let maxOtherAddresses = 5
+
+    /// The addresses that forward to iCloud as the mail itself told (ICloudMailbox: Gmail's X-Forwarded-For), kept and
+    /// synced with the account, so they still count once that mail is no longer among the newest.
+    private var learnedAddresses: [String] = UserDefaults.standard.stringArray(forKey: EmailModel.otherAddressesKey) ?? [] {
+        didSet { UserDefaults.standard.set(learnedAddresses, forKey: Self.otherAddressesKey) }
+    }
+
+    /// The address you sign in to PAVE with (often the Gmail that forwards to iCloud).
+    var loginAddress: String?
+
+    /// Your addresses besides iCloud: mail to them shows, and replies leave them out. Nothing to set up: PAVE finds them.
+    var otherAddresses: [String] {
+        let icloud = Set(accounts.map { $0.address.lowercased() })
+        var seen = Set<String>()
+        return (learnedAddresses + [loginAddress?.lowercased()].compactMap { $0 })
+            .filter { !$0.isEmpty && !icloud.contains($0) && seen.insert($0).inserted }
+    }
+
+    private func learn(_ addresses: [String]) {
+        let fresh = Set(addresses.map { $0.lowercased() }).subtracting(learnedAddresses).sorted()
+        guard !fresh.isEmpty else { return }
+        learnedAddresses = Array((learnedAddresses + fresh).suffix(Self.maxOtherAddresses))
+    }
+
 
     static var pinnedKey: String { PaveAccount.key("emailPinnedThreads") }
     /// As in Messages: at most nine conversations at the top.
@@ -417,7 +451,9 @@ final class EmailModel {
                 if try await mailbox.waitForNewMail() { await refreshAfterChange() }
             } catch {
                 guard !Task.isCancelled else { return }
-                // Offline, or iCloud closed the connection: try again in a bit; the regular look still runs.
+                // Offline, or iCloud closed the connection: look once anyway, so nothing waits for the two-minute
+                // look, then listen again in a bit.
+                await refreshAfterChange()
                 try? await Task.sleep(for: .seconds(30))
             }
         }
@@ -431,19 +467,30 @@ final class EmailModel {
         guard !mailboxes.isEmpty, !isRefreshing else { return }
         isRefreshing = true
         defer { isRefreshing = false }
-        var all: [EmailThread] = []
+        var fetched: [EmailProvider: [EmailMessage]] = [:]
         var failure: String?
         for (provider, mailbox) in mailboxes.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
             do {
                 let messages = try await mailbox.recentMessages().map(merged)
-                all += EmailThreading.threads(from: messages + pendingMessages(notIn: messages))
+                learn(messages.flatMap(\.forwardedFor))
+                fetched[provider] = messages
             } catch {
-                // Keep what was there, so a hiccup does not empty the list.
-                all += threads.filter { $0.provider == provider }
                 failure = Self.describe(error, provider: provider)
             }
         }
         contactPeople = await EmailContacts.people()
+        // Built only now, after the last wait: a reply sent while this refresh was waiting is in pendingSent by now,
+        // and would otherwise vanish from its conversation until the next refresh.
+        var all: [EmailThread] = []
+        for provider in mailboxes.keys.sorted(by: { $0.rawValue < $1.rawValue }) {
+            if let messages = fetched[provider] {
+                let messages = messages.map(takingOverSent)
+                all += EmailThreading.threads(from: messages + pendingMessages(notIn: messages))
+            } else {
+                // Keep what was there, so a hiccup does not empty the list.
+                all += threads.filter { $0.provider == provider }
+            }
+        }
         knownPeople = EmailThreading.knownAddresses(in: all.flatMap(\.messages)).union(contactPeople.map(\.address))
         threads = all.sorted { $0.date > $1.date }
         problem = failure
@@ -475,6 +522,20 @@ final class EmailModel {
 
     /// What you sent that the mailbox does not have yet, for a week at most. It is threaded together with the mailbox's
     /// own mail, so an answer to it (from Gmail, say) lands in the same conversation through its In-Reply-To header.
+    /// The copy in Verzonden takes the place of what you sent with its text and files at once (web withLocalMessages):
+    /// otherwise it shows as an empty, loading bubble for the seconds it takes to fetch them, as if it vanished.
+    private func takingOverSent(_ message: EmailMessage) -> EmailMessage {
+        guard !message.isLoaded, let id = message.messageID.map(EmailThreading.normalizedID),
+              let sent = pendingSent.first(where: { EmailThreading.normalizedID($0.key) == id })?.value.message,
+              sent.isLoaded else { return message }
+        var copy = message
+        copy.body = sent.body
+        if !sent.attachments.isEmpty { copy.attachments = sent.attachments }
+        copy.hasAttachments = copy.hasAttachments || !sent.attachments.isEmpty
+        loaded[copy.id] = copy
+        return copy
+    }
+
     private func pendingMessages(notIn messages: [EmailMessage]) -> [EmailMessage] {
         let onServer = Set(messages.compactMap(\.messageID).map(EmailThreading.normalizedID))
         let limit = Date.now.addingTimeInterval(-Double(EmailOutbox.keepDays) * 86_400)
@@ -579,13 +640,13 @@ final class EmailModel {
         let original = loaded[latest.id] ?? latest
         let account = mailbox.account
         var recipients = onlySender
-            ? EmailReplyRecipients(onlySenderOf: original, as: account.address)
-            : EmailReplyRecipients(replyingTo: original, as: account.address)
+            ? EmailReplyRecipients(onlySenderOf: original, as: account.address, also: otherAddresses)
+            : EmailReplyRecipients(replyingTo: original, as: account.address, also: otherAddresses)
         // Someone you added has not answered yet, so they are only on your own last message: keep them on the reply.
         if !onlySender, message == nil, let mine = thread.messages.last(where: \.isFromMe), mine.date > original.date {
-            recipients = recipients.adding(mine.to + mine.cc, as: account.address)
+            recipients = recipients.adding(mine.to + mine.cc, as: account.address, also: otherAddresses)
         }
-        recipients = recipients.adding(people, as: account.address)
+        recipients = recipients.adding(people, as: account.address, also: otherAddresses)
         guard !recipients.everyone.isEmpty else { throw EmailError.server("Er is niemand om aan te antwoorden.") }
         let history = withHistory && !people.isEmpty ? thread.messages.map { loaded[$0.id] ?? $0 } : []
         let result = try await mailbox.reply(

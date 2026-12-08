@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { PaveAssetIconName } from '~/utils/icons/paveAssetIcons';
 import type { MainPlace } from '~/utils/layout/mainMenu';
+import { useAylaOnboarding } from '~/composables/ayla/useAylaOnboarding';
 // The menu on small screens (iOS MainMenuDrawer with MainSidebar style .drawer): a panel against the left edge over
 // the dimmed screen. PAVE and the bell at the top, the places, and at the bottom "Nieuw gesprek" and your account.
 // Opened only with the PAVE logo at the top of a screen. Escape, a click next to it or a place closes it.
@@ -77,8 +78,10 @@ watch(isMenuOpen, async (isOpen) => {
   await nextTick();
   getFocusable()[0]?.focus();
 });
-// Going to another place closes the menu.
-watch(() => route.fullPath, closeMenu);
+// Going to another place closes the menu, but not during the tour: on a phone it keeps the menu open over each page,
+// and the route here updates only after the new page has loaded, which would close it again right away.
+const onboarding = useAylaOnboarding();
+watch(() => route.fullPath, () => { if (!onboarding.isTourActive.value) closeMenu(); });
 </script>
 
 <template>
@@ -105,6 +108,7 @@ watch(() => route.fullPath, closeMenu);
         <span class="flex-1" />
         <NuxtLink
           to="/meldingen"
+          data-onboarding="notifications"
           :aria-current="route.path === '/meldingen' ? 'page' : undefined"
           :class="route.path === '/meldingen' ? 'ring-2 ring-brand' : ''"
           class="relative flex size-11 items-center justify-center rounded-full bg-tile text-brand focus-visible:outline-2 focus-visible:outline-brand"
@@ -120,7 +124,7 @@ watch(() => route.fullPath, closeMenu);
           <NuxtLink
             v-if="hasPage(place.path)"
             :to="place.path"
-            :data-onboarding="({ '/': 'ayla', '/kluis': 'vault', '/vacatures': 'vacancies', '/plan': 'plan', '/profiel': 'profile' } as Record<string, string>)[place.path]"
+            :data-onboarding="({ '/': 'ayla', '/kluis': 'vault', '/vacatures': 'vacancies', '/plan': 'plan', '/berichten': 'messages', '/profiel': 'profile' } as Record<string, string>)[place.path]"
             :aria-current="isPlaceActive(place, route.path) ? 'page' : undefined"
             :class="isPlaceActive(place, route.path) ? 'bg-tint text-brand' : 'text-heading hover:bg-tile'"
             class="flex min-h-12 items-center gap-3.5 rounded-xl px-3 text-base font-semibold focus-visible:outline-2 focus-visible:outline-brand"
@@ -175,6 +179,7 @@ watch(() => route.fullPath, closeMenu);
           <PaveAssetIcon name="IconCompose" class="size-5" />
           {{ MENU_NEW_CONVERSATION }}
         </button>
+        <!-- Instellingen is in this menu: the tour lights it up, since people often do not find it there. -->
         <div data-onboarding="settings"><LayoutAccountMenu align="end" /></div>
       </div>
     </nav>

@@ -14,6 +14,7 @@ struct NewPasswordView: View {
     @State private var confirmationError: String?
     @State private var isSubmitting = false
     @State private var hasLeftConfirmation = false
+    @State private var hasTriedSubmit = false
     @FocusState private var focus: Field?
 
     var body: some View {
@@ -35,14 +36,14 @@ struct NewPasswordView: View {
                     focus: $focus,
                     field: .password,
                     errorMessage: passwordError,
-                    reservedErrors: [AuthMessages.passwordRulesNotMet] + AuthError.allMessages,
+                    reservedErrors: [AuthMessages.passwordRulesMissing] + AuthError.allMessages,
                     progress: isPasswordStrong ? .valid : .incomplete
                 )
                 .submitLabel(.next)
                 .onSubmit { focus = .confirmation }
                 .onChange(of: password) { passwordError = nil }
 
-                PasswordRequirementsList(password: password)
+                PasswordRequirementsList(password: password, showsErrors: hasTriedSubmit)
 
                 PaveTextField(
                     label: "Herhaal je nieuwe wachtwoord",
@@ -63,7 +64,6 @@ struct NewPasswordView: View {
                 .onChange(of: confirmation) { confirmationError = nil }
 
                 PavePrimaryButton(title: "Wachtwoord opslaan", loadingTitle: "Bezig met opslaan...", isLoading: isSubmitting, action: submit)
-                    .disabled(!canSubmit && !isSubmitting)
 
                 AuthReturnButton(action: flow.returnToLogin)
             }
@@ -84,10 +84,6 @@ struct NewPasswordView: View {
         password == confirmation
     }
 
-    private var canSubmit: Bool {
-        isPasswordStrong && doPasswordsMatch
-    }
-
     /// "Hetzelfde" as soon as they match. "Niet gelijk" once you are done with the repeat field: after leaving it, as
     /// on the web, or once it is as long as the password, because on an iPhone you rarely leave a field before saving.
     private var confirmationStatus: String? {
@@ -99,8 +95,9 @@ struct NewPasswordView: View {
 
     private func submit() {
         guard !isSubmitting else { return }
+        hasTriedSubmit = true
         guard PasswordRequirement.allMet(by: password) else {
-            passwordError = AuthMessages.passwordRulesNotMet
+            passwordError = AuthMessages.passwordRulesMissing
             PaveHaptics.error()
             focus = .password
             return

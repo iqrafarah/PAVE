@@ -81,7 +81,6 @@ onMounted(account.load);
                 {{ PERSONAL_PHOTO_REMOVE }}
               </button>
             </div>
-            <p class="text-xs/normal text-subtle">{{ PERSONAL_PHOTO_HINT }}</p>
           </template>
           <p v-else class="text-xs/normal text-subtle">{{ PERSONAL_NOT_READY }}</p>
         </div>
@@ -101,7 +100,6 @@ onMounted(account.load);
             <dd class="break-words text-sm font-medium text-heading">{{ detail.value }}</dd>
           </div>
         </dl>
-        <p class="text-xs/normal text-subtle">{{ PERSONAL_DETAILS_HINT }}</p>
       </section>
     </template>
     <p v-if="state.isSaving" role="status" class="px-2 text-xs text-subtle">Bezig met bewaren…</p>

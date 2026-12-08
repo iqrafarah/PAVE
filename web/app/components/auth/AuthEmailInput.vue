@@ -1,9 +1,12 @@
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
   id: string;
+  error?: string;
 }>();
 
 const email = defineModel<string>({ required: true });
+
+const errorId = computed(() => `${props.id}-error`);
 </script>
 
 <template>
@@ -16,7 +19,14 @@ const email = defineModel<string>({ required: true });
       required
       autocomplete="email"
       placeholder="E-mailadres"
-      class="mt-2 h-13 w-full rounded-lg border border-line px-3.5 text-base text-ink placeholder:text-muted focus-visible:outline-2 focus-visible:outline-brand"
+      :aria-invalid="Boolean(error)"
+      :aria-describedby="error ? errorId : undefined"
+      :class="error ? 'border-danger focus-visible:outline-danger' : 'border-line focus-visible:outline-brand'"
+      class="mt-2 h-13 w-full rounded-lg border px-3.5 text-base text-ink placeholder:text-muted focus-visible:outline-2"
     />
+    <p v-if="error" :id="errorId" role="alert" class="mt-2 flex items-center gap-1.5 text-sm text-danger">
+      <PaveAssetIcon name="IconExclamationCircle" class="size-4" />
+      {{ error }}
+    </p>
   </div>
 </template>

@@ -8,8 +8,9 @@ Hoe we de iOS-app van PAVE testen, wat eruit kwam, wat we verbeterden en wat dat
 - [Ronde 1: gebruikerstest inloggen (6 november)](#ronde-1-gebruikerstest-inloggen-6-november)
 - [Ronde 2: nalopen en lastige gegevens (25 november)](#ronde-2-nalopen-en-lastige-gegevens-25-november)
 - [Ronde 3: vertalingen (27 november)](#ronde-3-vertalingen-27-november)
+- [Ronde 4: gebruikerstest 2 (3 en 4 december)](#ronde-4-gebruikerstest-2-3-en-4-december)
 - [Overzicht van de rondes](#overzicht-van-de-rondes)
-- [Volgende ronde: gebruikerstest 2](#volgende-ronde-gebruikerstest-2)
+- [Volgende ronde: gebruikerstest 3](#volgende-ronde-gebruikerstest-3)
 - [Nog open](#nog-open)
 
 ## Drie manieren van testen
@@ -155,16 +156,82 @@ We testten op de iPhone, de dichte Duo en met grote tekst (Dynamic Type).
 
 **Nog open:** het Papiamentu is door AI vertaald en moet nog door iemand die de taal spreekt worden nagelezen (bijvoorbeeld "Mag baha", waar "Por baha" waarschijnlijk beter is).
 
+## Ronde 4: gebruikerstest 2 (3 en 4 december)
+
+**Opzet:** 5 testers uit de doelgroep. Suus, Moemima en Salahedinne testten op iOS, Michel en Jan op de website. Suus registreerde zelf; de anderen gebruikten een testaccount. Per opdracht noteerde een begeleider of er hulp nodig was en wat de tester zei. De iOS-testers gaven daarna een cijfer van 1 tot 5 per onderdeel. De test volgde het gezamenlijke testplan van het team: vacature zoeken en kiezen, cv maken, bewijs toevoegen en terugvinden, bevestiging aanvragen, plan, en instellingen. Het script hieronder ([Volgende ronde](#volgende-ronde-gebruikerstest-3)) is dus niet zo gedraaid. Inloggen met de code uit de authenticator-app is ook getest en ging goed: het effect van ronde 1. Delen op de banenbeurs is niet als aparte taak getest.
+
+**Cijfers (1 tot 5)**
+
+| Onderdeel | Suus | Moemima | Salahedinne | Gemiddeld |
+|---|---|---|---|---|
+| Vacatures vinden | 4,5 | 4 | 5 | 4,5 |
+| Cv maken | 4,5 | n.v.t. | 4 | 4,3 |
+| Bewijs toevoegen en terugvinden | 3 | 5 | 5 | 4,3 |
+| Plan | 4,5 | n.v.t. | n.v.t. | 4,5 |
+| Instellingen personaliseren | 4 | 5 | 4 | 4,3 |
+| Algemene gebruiksvriendelijkheid | 4 | 5 | 5 | 4,7 |
+
+Drie beoordelingen per onderdeel is weinig: de cijfers geven een richting, geen bewijs. Michel gaf geen cijfers. Jan gaf alleen een totaalcijfer (8,7 tot 9 van 10), dat niet in het gemiddelde zit. Wat testers deden en zeiden weegt daarom zwaarder.
+
+**Resultaat**
+
+| Opdracht | Wat ging goed | Waar liep het vast |
+|---|---|---|
+| Registratie (alleen Suus) | Gelukt, "allemaal duidelijk" | Niet alle wachtwoordeisen stonden er, en een fout was niet duidelijk |
+| 1. Vacature zoeken | Moemima en Michel zelfstandig, ook via Ayla en met stem | Suus en Salahedinne hadden een hint nodig. Suus vond Ayla traag, Salahedinne "heel snel". Michel: waarom staat Vacatures niet bij Ayla? |
+| 2. Vacature kiezen | Match en uitleg gewaardeerd (Moemima, Salahedinne) | Suus: "Compare" onduidelijk en te veel tekst. Jan: waarom staat een 0% match in de lijst? |
+| 3–4. Cv maken en controleren | Salahedinne maakte en deelde een cv | Suus: "Apply" voelt als meteen solliciteren. Michel: Ayla liep vast bij het cv, hij moest ernaartoe geleid worden. Salahedinne: mag ik de vraag overslaan? |
+| 5. Bewijs toevoegen | Lukte bij vier testers; Ayla vult gegevens en tags in | Suus en Salahedinne hadden hulp nodig; "Vault" was onduidelijk (Suus). Michel vond de toevoegknop niet en klikte op mappen; een datum typen is vervelend. |
+| 6. Bewijs terugvinden en aanpassen | Jan en Michel zonder problemen | Suus alleen met hulp. Jan: alleen maand en jaar kan niet. Michel: Enter gaat niet naar het volgende veld. |
+| 6a–b. Verificatie aanvragen en status | Jan en Michel vonden het makkelijk; Jan zag de melding meteen | Michel wist niet welke school hij moest invullen |
+| 7. Plan maken (alleen Suus) | Een plan vanuit een vacature was duidelijk | — |
+| 9–10. Instellingen en personaliseren | Iedereen paste kleur, letter of licht/donker aan | Suus zocht de instellingen bij Profiel en had hulp nodig |
+
+Testers wilden houden: Ayla die de best passende vacature aanwijst, het automatisch invullen van bewijs, de eigen themakleur, het dyslexielettertype en de duidelijke melding bij verificatie.
+
+**Verbetering** (prioriteiten en eigenaren uit het verbeterplan van het team; stand op 8 december)
+
+| Prioriteit | Wat | Gemeld door | Eigenaar | Wat we deden | Voldoende als |
+|---|---|---|---|---|---|
+| Must | Ayla loopt vast bij het cv | Michel | Daaf | Ayla kon alleen een cv maken voor een vacature op een kaart; bij een eigen bedrijf zei ze "Open eerst de vacature". Nu opent "Nieuwe sollicitatie" met het bedrijf (iPhone, web, Watch); zonder naam vraagt ze welk bedrijf. De end-to-end-route vond daarna dat het veld Bedrijf op iOS leeg bleef. Het herstel is getest, maar nog niet in `dev`. | 4 van 5 maken via Ayla zonder hulp een cv |
+| Must | Toevoegknop in de kluis | Michel, Suus | Iqra | | 4 van 5 voegen zonder hulp bewijs toe |
+| Must | Onboarding | Suus, Jan, Moemima | Iqra | Daaf hielp: de iOS-rondleiding licht op elk toestel het goede op, en de pagina scrolt mee (4 december) | Testers vinden instellingen en kluis zonder hulp; overslaan werkt |
+| Must | Te veel tekst en uitleg | Suus, Moemima, Jan | Yassine, Iqra | Daaf hielp: elke stap van de rondleiding is één of twee zinnen, op iOS en web hetzelfde | Niemand noemt tekst als grootste probleem |
+| Must | Wachtwoordeisen | Suus | Gianna | | 4 van 5 registreren zonder hulp |
+| Should | Knoppen en taal | Suus | Daaf | "Solliciteren" heet "Cv en brief maken". Vergelijken gaat vanuit de lijst, met "2 geselecteerd" onderin. De taal volgt de telefoon, wat bij Suus een mix van Engels en Nederlands gaf. Of PAVE standaard Nederlands wordt, beslist het team nog. | Testers voorspellen goed wat de knop doet |
+| Should | Ayla begint uit zichzelf, en reactietijd | Moemima, Suus | Daaf | In de code stuurt Ayla nergens uit zichzelf een bericht. Waarschijnlijk zagen testers de uitnodiging voor de rondleiding, die als Ayla-bericht met Ja/Nee in de chat staat. Dit vragen we nog na bij Suus en Moemima. De reactietijd is gemeten (zie hieronder). | Oorzaak bekend; Ayla begint niet ongevraagd |
+| Should | Een 0% match in de lijst | Jan | Daaf | Een match onder 40% is grijs in plaats van groen (iOS en web). Bewust niet verborgen: een lage match is eerlijke informatie, en de vacature zegt waarom. | Testers begrijpen de lijst |
+| Could | Datum bij bewijs, Enter naar volgend veld | Jan, Michel | Gianna | | Datum typen werkt, ook zonder dag |
+| Could | Hoger kleurcontrast | Jan | Iqra | | Contrast instelbaar, voldoet aan WCAG |
+| Could | Eigen snelkoppelingen, meer ruimte voor ingesproken tekst | Michel | Gianna | | Eerst bespreken met het team |
+
+**Reactietijd van Ayla**
+
+Suus vond Ayla traag, Salahedinne vond haar snel. De proeven met de echte modellen houden per situatie de tijd bij. Dezelfde vijf situaties liepen op 1 december via OpenRouter en op 2 december via de Fontys-gateway, een dag voor de test.
+
+![Reactietijd voor en na de Fontys-gateway](test/reactietijd-ayla.png)
+
+Via de gateway duurde elk antwoord langer, meestal 1 tot 2 seconden: Large 4 denkt eerst na. Een zoektocht naar vacatures duurt hoe dan ook 13 tot 15 seconden. Op 6 december was de mediaan van 44 proefgesprekken 6,3 seconden zonder zoektocht en 10,9 seconden met een zoektocht of opzoeking. Het is één meting per situatie in de proefopstelling, niet in de app.
+
+**Conclusie:** de basis werkt. Testers vonden vacatures en voegden bewijs toe, soms met hulp, en gaven gemiddeld 4,3 tot 4,7. Waar het vastliep, wijzen meerdere bronnen naar hetzelfde:
+- **Woorden die iets anders beloven dan ze doen.** "Apply", "Compare" en "Vault" kwamen uit de test, en de code bevestigde het: de knop maakt een cv en verstuurt niets.
+- **Ayla bij het cv.** Michel liep vast. De code liet de doodlopende melding zien, en de end-to-end-route liet zien dat de eerste fix nog niet af was.
+- **Snelheid.** Het gevoel van Suus en de metingen wijzen allebei naar zoektochten en de nieuwe gateway.
+
+Het inloggen, de verbetering uit ronde 1, ging deze keer goed. Het effect van de verbeteringen uit deze ronde meten we in gebruikerstest 3.
+
 ## Overzicht van de rondes
 
 | Ronde | Belangrijkste bevinding | Wat we verbeterden | Effect |
 |---|---|---|---|
-| 1 (6 nov) | 4 van 5 zochten de code in de mail | Titel, icoon en zin die zeggen dat de code uit de app komt | Meten in gebruikerstest 2 |
+| 1 (6 nov) | 4 van 5 zochten de code in de mail | Titel, icoon en zin die zeggen dat de code uit de app komt | In gebruikerstest 2 ging inloggen met de code uit de authenticator-app goed |
 | 2 (25 nov) | Schermen braken met lege of lange gegevens en op de dichte Duo | Lege staten, uitleg bij grijze knoppen, teksten die meegroeien, twee kolommen op brede schermen | Alle gevonden breuken weg in de stresstest; Demo-gegevens zien er hetzelfde uit |
 | 3 (27 nov) | De vertaler koos soms de verkeerde vertaling; 10 teksten zonder vertaling | Vertaler kiest de best passende tekst; ontbrekende vertalingen toegevoegd; `LocalizationTests` | Alle teksten in de code komen in het Engels uit |
-| 4 | Gebruikerstest 2 | — | — |
+| 4 (3–4 dec) | Basis werkt (gemiddeld 4,3–4,7 van 5), maar knoppen als "Apply" en "Compare" beloofden iets anders, Ayla liep vast bij het cv, er was te veel tekst en de toevoegknop in de kluis was niet te vinden | "Cv en brief maken", vergelijken vanuit de lijst, cv voor elk bedrijf, lage match grijs, kortere rondleiding; overige acties bij de eigenaren | Meten in gebruikerstest 3 |
 
-## Volgende ronde: gebruikerstest 2
+## Volgende ronde: gebruikerstest 3
+
+Dit script was gemaakt voor gebruikerstest 2, maar die volgde het gezamenlijke testplan (ronde 4). In gebruikerstest 3 draaien we het alsnog, samen met de criteria uit het verbeterplan van ronde 4, zoals "4 van 5 maken via Ayla zonder hulp een cv". Het inloggen (T1) ging in gebruikerstest 2 al goed.
 
 **Onderzoeksvraag:** kunnen studenten zonder uitleg solliciteren en hun profiel delen, ook op een banenbeurs?
 
@@ -179,7 +246,7 @@ We testten op de iPhone, de dichte Duo en met grote tekst (Dynamic Type).
 | T5. Hoe staat je sollicitatie bij Kade ervoor? | Wat de tester leest | Tijdlijn gevonden, "bekeken" begrepen |
 | T6. Stop met delen. | Tijd | Binnen 3 tikken gestopt |
 
-Na afloop vullen we het overzicht van de rondes aan met de cijfers (bijvoorbeeld "code in de goede app gezocht: 1/5 → x/5").
+Na afloop vullen we het overzicht van de rondes aan met de cijfers (bijvoorbeeld "cv via Ayla zonder hulp: x/5").
 
 ## Nog open
 - **Toegankelijkheid:** VoiceOver op Profiel, Delen en de tijdlijn; de Accessibility Inspector van Xcode op de nieuwe schermen. Grote tekst is deels getest (ronde 2).

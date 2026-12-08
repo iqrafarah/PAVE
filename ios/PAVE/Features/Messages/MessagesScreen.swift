@@ -6,6 +6,8 @@ struct MessagesScreen: View {
     let onShowMenu: (() -> Void)?
 
     @Environment(EmailModel.self) private var email
+    @Environment(\.toolbarIsBeside) private var toolbarIsBeside
+    @Environment(\.hidesScreenButtons) private var hidesScreenButtons
     @State private var searchText = ""
     @State private var showsAccounts = false
     @State private var composes = false
@@ -14,9 +16,6 @@ struct MessagesScreen: View {
     @State private var readIDs: Set<String> = []
     /// A conversation just deleted; it goes to the bin of the mailbox once "Ongedaan maken" is gone.
     @State private var undoThreadID: String?
-
-    /// Search only earns its place once the list is long enough to need it.
-    private static let searchThreshold = 8
 
     private var conversations: [PaveNotification] {
         let matches = email.threadIDs(matching: searchText)
@@ -43,7 +42,7 @@ struct MessagesScreen: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(Color.panel, in: .rect(cornerRadius: 12))
                     }
-                    if email.visibleThreads.count >= Self.searchThreshold || !searchText.isEmpty {
+                    if email.hasAccounts {
                         PaveSearchField(text: $searchText, prompt: "Zoek in berichten")
                     }
                 }
@@ -73,9 +72,12 @@ struct MessagesScreen: View {
             .refreshable { await email.refresh() }
             .safeAreaInset(edge: .bottom, spacing: 12) {
                 VStack(alignment: .trailing, spacing: 12) {
-                    if email.hasAccounts {
+                    if email.hasAccounts, !toolbarIsBeside {
+                        // Clear of the rounded bottom corner of the screen (it sat in it on iPhone Duo), not just
+                        // the home indicator.
                         newMessageButton
-                            .padding(.trailing, 20)
+                            .padding(.trailing, 24)
+                            .padding(.bottom, undoThreadID == nil ? 16 : 0)
                     }
                     if let id = undoThreadID {
                         AylaUndoBar(message: "Gesprek verwijderd") {
@@ -91,6 +93,12 @@ struct MessagesScreen: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
             }
+            .overlay {
+                // Outer display of iPhone Duo: in the bar along the side, under the menu buttons.
+                if email.hasAccounts, toolbarIsBeside, !hidesScreenButtons {
+                    sideNewMessageButton
+                }
+            }
             .animation(.snappy, value: undoThreadID)
             .task(id: undoThreadID) {
                 guard undoThreadID != nil else { return }
@@ -101,7 +109,9 @@ struct MessagesScreen: View {
             .background(Color.canvas.ignoresSafeArea())
             .mainScreenToolbar(MainDestination.messages.title, onShowMenu: onShowMenu)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { moreMenu }
+                ToolbarItem(placement: .topBarTrailing) {
+                    moreMenu
+                }
             }
             .navigationDestination(isPresented: Binding(
                 get: { openedThreadID != nil },
@@ -164,14 +174,52 @@ struct MessagesScreen: View {
             .frame(maxWidth: .infinity)
             .notificationListRow()
         } else {
-            Section {
-                ForEach(conversations) { row($0) }
+            // As in Meldingen and on the web: Vandaag, Deze week and Eerder, each a small title above its own panel.
+            ForEach(conversationSections, id: \.title) { section in
+                Section {
+                    ForEach(section.items) { row($0) }
+                } header: {
+                    Text(section.title)
+                        .textStyle(.caption)
+                        .foregroundStyle(Color.inkMuted)
+                        .textCase(nil)
+                        .accessibilityAddTraits(.isHeader)
+                }
             }
         }
     }
 
+    private var conversationSections: [(title: String, items: [PaveNotification])] {
+        let calendar = Calendar.current
+        let groups = Dictionary(grouping: conversations) { item -> String in
+            if calendar.isDateInToday(item.date) { return "Vandaag" }
+            if let week = calendar.date(byAdding: .day, value: -6, to: calendar.startOfDay(for: .now)), item.date >= week {
+                return "Deze week"
+            }
+            return "Eerder"
+        }
+        return ["Vandaag", "Deze week", "Eerder"].compactMap { title in
+            groups[title].map { (title: title, items: $0) }
+        }
+    }
+
+    /// On the outer display of iPhone Duo the plus sits at the bottom of the bar along the side, in line with the
+    /// menu buttons above it and where the open menu shows the bell and your account.
+    private var sideNewMessageButton: some View {
+        GeometryReader { proxy in
+            let insets = proxy.safeAreaInsets
+            newMessageButton(size: 48)
+                .position(
+                    x: proxy.size.width + insets.trailing / 2,
+                    y: proxy.size.height + insets.bottom - max(16, insets.bottom) - 26
+                )
+        }
+    }
+
     /// A new conversation, as in WhatsApp: a round green button at the bottom right, within reach of your thumb.
-    private var newMessageButton: some View {
+    private var newMessageButton: some View { newMessageButton(size: 56) }
+
+    private func newMessageButton(size: CGFloat) -> some View {
         Button {
             PaveHaptics.tap(.light)
             composes = true
@@ -182,7 +230,7 @@ struct MessagesScreen: View {
                 .scaledToFit()
                 .frame(width: 22, height: 22)
                 .foregroundStyle(Color.white)
-                .frame(width: 56, height: 56)
+                .frame(width: size, height: size)
                 .contentShape(.circle)
         }
         .buttonStyle(.pave)

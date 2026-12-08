@@ -1,4 +1,10 @@
 {
+"Gebruik je Gmail?": "Bo ta usa Gmail?",
+"Open Gmail › Instellingen › Doorsturen en POP/IMAP.": "Habri Gmail › Configurashon › Reenviá i POP/IMAP.",
+"Voeg je iCloud-adres toe en open de bevestigingsmail hier in PAVE.": "Añadí bo adrès di iCloud i habri e e-mail di konfirmashon aki den PAVE.",
+"Kies ‘Een kopie doorsturen’ en klik op Opslaan.": "Skohe ‘Reenviá un kopia’ i klek riba Warda.",
+"Je e-mail blijft in iCloud. PAVE bewaart die niet.": "Bo e-mail ta keda den iCloud. PAVE no ta warda e.",
+"Je bericht is verstuurd, maar iCloud heeft het niet in Verzonden gezet. Daarom zie je het hier straks niet meer.": "Bo mensahe a wordu manda, pero iCloud no a pon'é den Mandá. P'esei lo bo no mir'é aki mas despues.",
 "Niet geverifieerd": "No verifiká",
 "Wordt geverifieerd": "Ta wòrdu verifiká",
 "%@ berichten": "%@ mensahe",
@@ -132,7 +138,6 @@
 "Je taal kon niet in je account worden bewaard. Hij geldt nu alleen voor deze browser.": "No por a warda bo idioma den bo kuenta. Awor e ta konta só pa e browser aki.",
 "Je toestemming kon niet worden opgeslagen. Probeer het opnieuw.": "No por a warda bo permiso. Purba atrobe.",
 "Je voornaam of de naam die je liever gebruikt": "Bo nòmber òf e nòmber ku bo ta preferá usa",
-"Je ziet alleen gesprekken met mensen die je eerder mailde. Nieuwsbrieven en automatische berichten komen er niet in.": "Bo ta mira só kombersashonnan ku hende ku bo a manda e-mail kaba. Kòrantnan informativo i mensahenan outomátiko no ta drenta.",
 "Je ziet het ook als PAVE in een ander tabblad staat. Alleen de titel, nooit je bewijs.": "Bo ta miré tambe ora PAVE ta den otro tab. Só e título, nunka bo prueba.",
 "Kennismakingsgesprek, gepland in PAVE. Neem je cv mee.": "Entrevista di konosé otro, planiá den PAVE. Trese bo CV.",
 "Kies een JPG- of PNG-afbeelding van maximaal 5 MB.": "Skohe un imágen JPG òf PNG di máksimo 5 MB.",
@@ -533,5 +538,6 @@
 "Acties voor dit bericht": "Akshonnan pa e mensahe aki",
 "Gesprekken die je verwijdert, staan hier nog een week.": "Kombersashonnan ku bo kita ta keda akinan ainda un siman.",
 "Verwijderde gesprekken blijven 7 dagen staan. Daarna kun je ze alleen nog in Mail terugzetten.": "Kombersashonnan kitá ta keda 7 dia. Despues bo por pone nan bek te so den Mail.",
-"Zet terug": "Pone bek"
+"Zet terug": "Pone bek",
+"Met het tandwiel onderin het menu pas je je kleur, taal en meldingen aan, of start je deze uitleg opnieuw.": "Ku e rueda abou den e menu bo ta kambia bo koló, idioma i notifikashon, of kuminsá e splikashon akí di nobo."
 }

@@ -9,6 +9,7 @@
     --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
     --font-heading: "Sora", "Inter", ui-sans-serif, system-ui, sans-serif;
     --text-hero: 2rem;
+    /* Onboarding uses at least Groot (18px), and follows larger browser preferences. */
     --background-image-color-wheel: radial-gradient(circle, white, transparent 70%), conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
     --color-brand: #355d4c;
     --color-brand-soft: #c5ccc9;
@@ -80,7 +81,6 @@
     --radius-modal: 1.2rem;
     --radius-done: 2.5rem;
     --shadow-modal: 0 0 4px 0 rgb(114 114 114 / 0.25);
-    --shadow-onboarding: 0 0 70px 20px rgb(255 255 255 / 0.55);
     --color-danger: #b42318;
     /* iOS CriticalInk: Ayla's blocks and message when something went wrong */
     --color-critical: #5d3535;
@@ -240,6 +240,70 @@
     background: rgb(0 0 0 / 0.75);
 }
 
+/*
+ * Hoger contrast (Instellingen › Weergave, or "meer contrast" in the system): text at 7:1 (WCAG 2.2 AAA, 1.4.6) and
+ * lines, borders and controls at 3:1 or more (1.4.11), on every surface. The same colours as iOS (asset catalog,
+ * high contrast). The --hc-* colours of the theme come from themeColours.ts; these are PAVE green.
+ */
+:root[data-contrast="high"]:not([data-display-mode="dark"]) {
+    --hc-brand: #355d4c;
+    --color-brand: var(--hc-brand) !important;
+    --color-drop-line: var(--hc-brand) !important;
+    --color-canvas: #ffffff;
+    --color-surface: #ffffff;
+    --color-heading: #000000;
+    --color-ink: #000000;
+    --color-muted: #3d3d3d;
+    --color-subtle: #3d3d3d;
+    --color-ink-soft: #474747;
+    --color-line: #6e6e6e;
+    --color-rail-line: #6e6e6e;
+    --color-step-ring: #6e6e6e;
+    --color-card-line: #6e6e6e;
+    --color-card-border: #6e6e6e;
+    --color-toolbar-line: #6e6e6e;
+    --color-field-line: #6e6e6e;
+    --color-step-todo: #6e6e6e;
+    --color-checkbox: #575757;
+    --color-cover-selected-line: #3d3d3d;
+    --color-status-pending: #5c4318;
+    --color-status-rejected: #7a2828;
+    --color-danger: #8f1b12;
+    --color-critical: #4a2424;
+    --color-warning: #7c2808;
+}
+
+:root[data-contrast="high"][data-display-mode="dark"] {
+    --hc-dark-brand: #216347;
+    --hc-dark-accent-text: #8cd9b8;
+    --dark-accent-text: var(--hc-dark-accent-text) !important;
+    --color-brand: var(--hc-dark-brand) !important;
+    --color-drop-line: var(--hc-dark-accent-text) !important;
+    --color-canvas: #000000;
+    --color-surface: #000000;
+    --color-sidebar: #000000;
+    --color-heading: #ffffff;
+    --color-ink: #ffffff;
+    --color-muted: #dbdbdb;
+    --color-subtle: #dbdbdb;
+    --color-ink-soft: #d0d0d0;
+    --color-line: #8f8f8f;
+    --color-rail-line: #8f8f8f;
+    --color-step-ring: #8f8f8f;
+    --color-card-line: #8f8f8f;
+    --color-card-border: #8f8f8f;
+    --color-toolbar-line: #8f8f8f;
+    --color-field-line: #8f8f8f;
+    --color-step-todo: #8f8f8f;
+    --color-checkbox: #b8b8b8;
+    --color-cover-selected-line: #dbdbdb;
+    --color-status-pending: #edd2a3;
+    --color-status-rejected: #f7c9c5;
+    --color-danger: #ffc9c3;
+    --color-critical: #f7c9c5;
+    --color-warning: #f5cba0;
+}
+
 dialog.onboarding-dialog,
 dialog.onboarding-dialog[open] {
     transform: none;
@@ -326,6 +390,16 @@ dialog.onboarding-dialog::backdrop,
 .quiet-scroll.overflow-y-auto:hover,
 .quiet-scroll .overflow-y-auto:hover {
     scrollbar-color: color-mix(in srgb, var(--color-ink) 28%, transparent) transparent;
+}
+
+/*
+ * A field with suggestions (such as "Aan" in a new message) keeps them while typing, without the browser's arrow on
+ * the right: it looks like a dropdown, and Chrome and Safari only hide it when forced.
+ */
+input[list]::-webkit-calendar-picker-indicator,
+input[list]::-webkit-list-button {
+    display: none !important;
+    opacity: 0;
 }
 
 /* The strip above the tray (caption or files) opens and closes its space instead of jumping. */

@@ -50,6 +50,14 @@ const applications = useApplications();
 const showsEmployers = computed(
   () => !isFiltered.value && tabShowsApplications(tab.value) && arrivedInvitations(applications.state.value.drafts).length > 0,
 );
+/** Nothing at all, on any tab: one "Je bent helemaal bij" in the middle of the card, without the list and the tabs. */
+const isAllCaughtUp = computed(
+  () =>
+    state.value.status === 'ready' &&
+    !inbox.value.length &&
+    !fair.shown.value.length &&
+    !arrivedInvitations(applications.state.value.drafts).length,
+);
 /** "Je bent helemaal bij", or what the tab is for. */
 const emptyText = computed(() => {
   switch (tab.value) {
@@ -184,69 +192,80 @@ onBeforeUnmount(() => {
       <template #empty>
         <main class="quiet-scroll flex min-h-0 flex-1 flex-col bg-surface">
           <!-- As on iOS: the title with the … for reading them all and the bin. -->
-          <header class="flex shrink-0 items-center gap-2 px-4 pt-7.5 sm:px-13.25">
-            <LayoutMenuLogo />
-            <AylaSlashIcon class="h-7.5 w-4.5" />
-            <h1 class="min-w-0 flex-1 truncate text-3xl font-semibold text-brand">{{ NOTIFICATIONS_TITLE }}</h1>
-            <PaveMenu :items="moreItems" :label="NOTIFICATIONS_MORE" @select="chooseMore">
-              <span class="flex size-10 items-center justify-center rounded-full bg-white text-heading shadow-sm hover:bg-tile">
-                <PaveAssetIcon name="IconEllipsis" class="size-4.5" />
-              </span>
-            </PaveMenu>
-          </header>
+          <LayoutPageHeader :title="NOTIFICATIONS_TITLE" width="max-w-[68.375rem]">
+            <template #end>
+              <PaveMenu :items="moreItems" :label="NOTIFICATIONS_MORE" @select="chooseMore">
+                <span class="flex size-10 items-center justify-center rounded-full bg-white text-heading shadow-sm hover:bg-tile">
+                  <PaveAssetIcon name="IconEllipsis" class="size-4.5" />
+                </span>
+              </PaveMenu>
+            </template>
+          </LayoutPageHeader>
 
           <div class="mx-auto flex min-h-0 w-full max-w-300 flex-1 gap-5 px-4 pb-[max(9rem,var(--ayla-float-height,9rem))] pt-5 sm:px-13.25">
-            <!-- The list: search, the tabs as a segmented control, then the sections in their panels. -->
-            <div :class="selected ? 'max-lg:hidden' : ''" class="flex w-full min-w-0 flex-col gap-3 lg:w-96 lg:shrink-0">
-              <NotificationToolbar v-model:tab="tab" v-model:search-text="searchText" />
-
+            <!-- Nothing at all: the card stays, with "Je bent helemaal bij" in its middle. -->
+            <div v-if="isAllCaughtUp" class="flex min-w-0 flex-1 flex-col gap-3">
               <p v-if="problem" role="alert" class="rounded-xl bg-status-rejected-surface p-3 text-sm text-status-rejected">{{ problem }}</p>
-              <p
-                v-else-if="state.loadError && state.status === 'ready'"
-                role="alert"
-                class="rounded-xl bg-status-rejected-surface p-3 text-sm text-status-rejected"
-              >
-                {{ state.loadError }}
-              </p>
-
-              <div class="-mx-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 pb-1">
-                <NotificationAlertsCard />
-                <p v-if="state.status === 'idle' || state.status === 'loading'" role="status" class="p-4 text-sm text-subtle">{{ NOTIFICATIONS_LOADING }}</p>
-                <div v-else-if="state.status === 'failed'" role="alert" class="p-4 text-sm text-danger">
-                  {{ state.loadError }}
-                  <button type="button" class="ml-1 font-semibold underline" @click="notifications.load()">{{ NOTIFICATIONS_RETRY }}</button>
-                </div>
-                <template v-else>
-                  <NotificationFairSection v-show="showsFair" />
-                  <NotificationEmployerSection v-show="showsEmployers" />
-                  <!-- The invitations above are what there is: no "nothing here" under them. -->
-                  <LayoutEmptyState
-                    v-if="!visible.length && !((showsFair || showsEmployers) && tab === 'applications')"
-                    :icon="isFiltered ? 'IconSearch' : 'IconEnvelopeOpenSolid'"
-                    :title="isFiltered ? NOTIFICATIONS_NONE_FOUND_TITLE : emptyText.title"
-                    :message="isFiltered ? NOTIFICATIONS_NONE_FOUND_MESSAGE : emptyText.message"
-                    class="py-16"
-                  />
-                  <NotificationList v-else-if="visible.length" :sections="sections" :selected-id="selectedId" @open="open" @action="handleAction" />
-                </template>
-              </div>
+              <NotificationAlertsCard />
+              <section class="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto rounded-3xl bg-white px-6 py-16 shadow-sm">
+                <LayoutEmptyState icon="IconEnvelopeOpenSolid" :title="NOTIFICATIONS_EMPTY_TITLE" :message="NOTIFICATIONS_EMPTY_MESSAGE[state.audience]" />
+              </section>
             </div>
 
-            <!-- The opened melding on its own card. -->
-            <section :class="selected ? '' : 'max-lg:hidden'" class="flex min-w-0 flex-1 flex-col overflow-hidden rounded-3xl bg-white shadow-sm">
-              <div class="min-h-0 flex-1 overflow-y-auto">
-                <NotificationDetail
-                  v-if="selected"
-                  :key="selected.id"
-                  :notification="selected"
-                  :on-resolved="handleResolved"
-                  @back="select(null)"
-                  @delete="remove(idsOf(selected, inbox))"
-                  @open-item="openedItemId = $event"
-                />
-                <LayoutEmptyState v-else icon="IconBellSolid" :title="NOTIFICATIONS_PICK_TITLE" :message="NOTIFICATIONS_PICK_MESSAGE" class="h-full justify-center" />
+            <template v-else>
+              <!-- The list: search, the tabs as a segmented control, then the sections in their panels. -->
+              <div :class="selected ? 'max-lg:hidden' : ''" class="flex w-full min-w-0 flex-col gap-3 lg:w-96 lg:shrink-0">
+                <NotificationToolbar v-model:tab="tab" v-model:search-text="searchText" />
+
+                <p v-if="problem" role="alert" class="rounded-xl bg-status-rejected-surface p-3 text-sm text-status-rejected">{{ problem }}</p>
+                <p
+                  v-else-if="state.loadError && state.status === 'ready'"
+                  role="alert"
+                  class="rounded-xl bg-status-rejected-surface p-3 text-sm text-status-rejected"
+                >
+                  {{ state.loadError }}
+                </p>
+
+                <!-- Rounded at the bottom like its panels: where it stops above Ayla, it ends as a panel, not with a cut row. -->
+                <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto rounded-b-2xl">
+                  <NotificationAlertsCard />
+                  <p v-if="state.status === 'idle' || state.status === 'loading'" role="status" class="p-4 text-sm text-subtle">{{ NOTIFICATIONS_LOADING }}</p>
+                  <div v-else-if="state.status === 'failed'" role="alert" class="p-4 text-sm text-danger">
+                    {{ state.loadError }}
+                    <button type="button" class="ml-1 font-semibold underline" @click="notifications.load()">{{ NOTIFICATIONS_RETRY }}</button>
+                  </div>
+                  <template v-else>
+                    <NotificationFairSection v-show="showsFair" />
+                    <NotificationEmployerSection v-show="showsEmployers" />
+                    <!-- The invitations above are what there is: no "nothing here" under them. -->
+                    <LayoutEmptyState
+                      v-if="!visible.length && !((showsFair || showsEmployers) && tab === 'applications')"
+                      :icon="isFiltered ? 'IconSearch' : 'IconEnvelopeOpenSolid'"
+                      :title="isFiltered ? NOTIFICATIONS_NONE_FOUND_TITLE : emptyText.title"
+                      :message="isFiltered ? NOTIFICATIONS_NONE_FOUND_MESSAGE : emptyText.message"
+                      class="py-16"
+                    />
+                    <NotificationList v-else-if="visible.length" :sections="sections" :selected-id="selectedId" @open="open" @action="handleAction" />
+                  </template>
+                </div>
               </div>
-            </section>
+
+              <!-- The opened melding on its own card. -->
+              <section :class="selected ? '' : 'max-lg:hidden'" class="flex min-w-0 flex-1 flex-col overflow-hidden rounded-3xl bg-white shadow-sm">
+                <div class="min-h-0 flex-1 overflow-y-auto">
+                  <NotificationDetail
+                    v-if="selected"
+                    :key="selected.id"
+                    :notification="selected"
+                    :on-resolved="handleResolved"
+                    @back="select(null)"
+                    @delete="remove(idsOf(selected, inbox))"
+                    @open-item="openedItemId = $event"
+                  />
+                  <LayoutEmptyState v-else icon="IconBellSolid" :title="NOTIFICATIONS_PICK_TITLE" :message="NOTIFICATIONS_PICK_MESSAGE" class="h-full justify-center" />
+                </div>
+              </section>
+            </template>
           </div>
 
           <Transition name="motion-toast" mode="out-in">

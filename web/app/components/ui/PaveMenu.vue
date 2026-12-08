@@ -48,7 +48,14 @@ function closeOnScroll(event: Event) {
   isOpen.value = false;
 }
 
+/**
+ * Where the list floats: the body, or the open <dialog> the button is in. A modal dialog lies above everything else on
+ * the page (the browser's top layer), so a list in the body would open behind it, unseen.
+ */
+const target = ref<string | HTMLElement>('body');
+
 async function open() {
+  target.value = toggleRef.value?.closest('dialog') ?? 'body';
   place();
   isOpen.value = true;
   await nextTick();
@@ -116,7 +123,7 @@ watch(
     >
       <slot />
     </button>
-    <Teleport to="body">
+    <Teleport :to="target">
       <Transition name="motion-toast">
       <ul
         v-if="isOpen"

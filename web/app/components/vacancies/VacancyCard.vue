@@ -9,6 +9,8 @@ const props = defineProps<{
   tint?: string;
   // Picked to compare; undefined where comparing is not offered.
   isChosen?: boolean;
+  // Something is being compared: the card shows a circle to pick it, and a tap picks it.
+  isComparing?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -22,9 +24,15 @@ const percent = computed(() => vacancyMatchPercent(props.vacancy));
 
 <template>
   <article
-    :class="[tint ?? VACANCY_TINTS[0], isChosen ? 'border-brand' : 'border-card-line']"
-    class="relative flex h-full flex-col gap-3 rounded-2xl border bg-white bg-linear-to-bl to-transparent to-60% p-4"
+    :class="isChosen ? 'border-2 border-brand' : 'border-card-line'"
+    class="relative isolate flex h-full flex-col gap-3 rounded-2xl border bg-white p-4"
   >
+    <!-- Capped in width, so a card as wide as the page keeps its colour in the corner. -->
+    <span
+      :class="tint ?? VACANCY_TINTS[0]"
+      class="pointer-events-none absolute inset-y-0 left-0 -z-10 w-full max-w-80 rounded-2xl bg-linear-to-br to-transparent to-45% opacity-75"
+      aria-hidden="true"
+    />
     <!-- The whole card opens the vacancy; the bookmark and Vraag Ayla sit above this button. -->
     <button
       type="button"
@@ -43,11 +51,16 @@ const percent = computed(() => vacancyMatchPercent(props.vacancy));
     </button>
     <div class="flex items-center justify-between gap-2">
       <VacancyAskButton @ask="emit('ask')" />
-      <span v-if="isChosen" class="inline-flex items-center gap-1 text-xs font-semibold text-brand">
-        <PaveAssetIcon name="IconCheckBadgeOutline" class="size-4" />
-        {{ VACANCY_ACTION_COMPARE_CHOSEN }}
-      </span>
+      <span v-if="isChosen" class="sr-only">{{ VACANCY_ACTION_COMPARE_CHOSEN }}</span>
     </div>
     <VacancySaveButton :vacancy="vacancy" class="absolute right-2 top-2" />
+    <span
+      v-if="isComparing"
+      :class="isChosen ? 'bg-brand text-white' : 'border-2 border-subtle/60 bg-white'"
+      class="pointer-events-none absolute -left-1.5 -top-1.5 flex size-6.5 items-center justify-center rounded-full shadow"
+      aria-hidden="true"
+    >
+      <PaveAssetIcon v-if="isChosen" name="IconCheckBadgeOutline" class="size-3.5" />
+    </span>
   </article>
 </template>

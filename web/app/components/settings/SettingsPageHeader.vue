@@ -1,34 +1,23 @@
 <script setup lang="ts">
+// The top of a settings page: the way back to Instellingen and the title, both on the left like every page title.
 defineProps<{
   title: string;
-  wide?: boolean;
-  backTo?: string;
-  backLabel?: string;
+  backTo: string;
+  backLabel: string;
 }>();
 </script>
 
 <template>
-  <header class="sticky top-0 z-10 bg-surface/95 backdrop-blur">
-    <div
-      :class="[wide ? 'max-w-168' : 'max-w-140', backTo ? 'pb-2 pt-6' : 'pb-2 pt-10']"
-      class="mx-auto grid min-h-16 w-full grid-cols-[1fr_auto_1fr] items-center gap-2 px-4"
-    >
+  <header class="sticky top-0 z-10 -mx-4 bg-surface/95 px-4 pb-3 pt-6 backdrop-blur sm:-mx-13.25 sm:px-13.25">
+    <div class="mx-auto flex w-full max-w-240 flex-col items-start gap-1">
       <NuxtLink
-        v-if="backTo"
         :to="backTo"
-        :aria-label="backLabel"
-        class="flex min-h-11 min-w-11 items-center gap-1 justify-self-start rounded-lg px-1 text-sm font-medium text-brand hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
+        class="-ml-2 flex h-8 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-subtle hover:bg-tint hover:text-heading focus-visible:outline-2 focus-visible:outline-brand"
       >
-        <PaveAssetIcon name="IconChevronRightSolid" class="size-6 rotate-180" />
-        <span class="hidden sm:inline">{{ backLabel }}</span>
+        <PaveAssetIcon name="IconChevronRightSolid" class="size-4 rotate-180" />
+        {{ backLabel }}
       </NuxtLink>
-      <div v-else class="min-w-11 justify-self-start"><LayoutMenuLogo /></div>
-      <h1 v-if="backTo" class="text-center text-base font-semibold text-heading">{{ title }}</h1>
-      <div v-else class="flex items-center justify-center gap-2">
-        <AylaSlashIcon class="h-7.5 w-4.5" />
-        <h1 class="text-2xl font-semibold text-brand sm:text-3xl">{{ title }}</h1>
-      </div>
-      <span aria-hidden="true" class="min-w-11" />
+      <h1 class="max-w-full truncate text-2xl font-semibold text-brand">{{ title }}</h1>
     </div>
   </header>
 </template>

@@ -9,6 +9,8 @@ useHead({
   link: [{ key: 'pave-readable-font', rel: 'stylesheet', href: READABLE_FONT_HREF }],
 });
 const personal = usePersonalisation();
+const homeShortcuts = useHomeShortcuts();
+onMounted(homeShortcuts.load);
 const { mode } = useDisplayMode();
 const { style: fontStyle } = useFontStyle();
 const fontChoice = computed({
@@ -29,7 +31,7 @@ const syncMessage = computed(() => {
   if (sync.value.isSaving) return PERSONAL_SYNC_SAVING;
   return sync.value.canSave ? PERSONAL_SYNCED : PERSONAL_DEVICE_NOTE;
 });
-const ids = { theme: useId(), view: useId(), size: useId(), mode: useId(), font: useId() };
+const ids = { theme: useId(), view: useId(), size: useId(), mode: useId(), font: useId(), shortcuts: useId() };
 const TEXT_SIZE_ICONS: Record<TextSize, string> = { small: 'h-3 w-2.75', normal: 'h-4 w-3.5', large: 'h-5 w-4.5' };
 const theme = computed({
   get: () => personal.state.value.theme,
@@ -42,6 +44,10 @@ const vaultView = computed({
 const textSize = computed({
   get: () => personal.state.value.textSize,
   set: (value: string) => personal.set({ textSize: value as TextSize }),
+});
+const highContrast = computed({
+  get: () => isHighContrast(personal.state.value),
+  set: (value: boolean) => personal.set({ highContrast: highContrastChoice(value) }, { save: false }),
 });
 const reduceMotion = computed({
   get: () => personal.state.value.reduceMotion,
@@ -57,8 +63,9 @@ onMounted(personal.load);
 </script>
 
 <template>
-  <!-- The same order as iOS (SettingsAppearanceScreen): colour, light or dark, vault view, typeface, text size, motion. -->
-  <SettingsPage :title="PERSONAL_TITLE" wide>
+  <!-- The same order as iOS (SettingsAppearanceScreen): colour, light or dark, vault view, typeface, text size, motion.
+       Then the shortcuts on the home screen, as in SettingsAppearanceScreen. -->
+  <SettingsPage :title="PERSONAL_TITLE">
     <section :aria-labelledby="ids.theme" :class="section">
       <h2 :id="ids.theme" :class="heading">{{ PERSONAL_THEME }}</h2>
       <SettingsThemePicker v-model="theme" :custom-color="personal.state.value.customColor" @custom="setCustomColor" @commit="personal.saveAccount()" />
@@ -92,7 +99,24 @@ onMounted(personal.load);
           <PaveAssetIcon name="IconSquares2x2Solid" class="size-6" />
         </SettingsChoice>
       </div>
-      <p class="text-xs/normal text-subtle">{{ PERSONAL_VAULT_HINT }}</p>
+    </section>
+
+    <section :aria-labelledby="ids.shortcuts" :class="section">
+      <h2 :id="ids.shortcuts" :class="heading">{{ PERSONAL_HOME_SHORTCUTS }}</h2>
+      <div class="flex flex-col">
+        <SettingsSwitch
+          v-for="shortcut in HOME_SHORTCUTS"
+          :key="shortcut.id"
+          :title="shortcut.label"
+          :model-value="homeShortcuts.isChosen(shortcut.id)"
+          @update:model-value="homeShortcuts.setChosen(shortcut.id, $event)"
+        />
+      </div>
+      <p class="text-xs/normal text-subtle">
+        {{ PERSONAL_HOME_SHORTCUTS_HINT }}
+        <template v-if="homeShortcuts.account.value.isLoaded && !homeShortcuts.account.value.canSave">{{ ' ' }}{{ PERSONAL_DEVICE_NOTE }}</template>
+      </p>
+      <p v-if="homeShortcuts.account.value.problem" role="alert" class="text-xs/normal text-danger">{{ homeShortcuts.account.value.problem }}</p>
     </section>
 
     <section :aria-labelledby="ids.font" :class="section">
@@ -127,6 +151,7 @@ onMounted(personal.load);
         </SettingsChoice>
       </div>
     </section>
+    <SettingsSwitchCard v-model="highContrast" :title="PERSONAL_HIGH_CONTRAST" />
     <SettingsSwitchCard v-model="reduceMotion" :title="PERSONAL_REDUCE_MOTION" :explanation="PERSONAL_REDUCE_MOTION_HINT" />
     <p v-if="!sync.problem" role="status" class="px-2 text-xs/normal text-subtle">{{ syncMessage }}</p>
     <div v-if="sync.problem" class="flex flex-col gap-2 px-2">

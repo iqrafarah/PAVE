@@ -3,9 +3,8 @@ import type { RowMenuItem } from '~/types/ayla';
 import type { VaultFilter, VaultFolder, VaultItem, VaultShelf, VaultShelfEntry } from '~/types/vault';
 
 // Your vault (iOS VaultScreen, Figma 1209:55066 and 1209:53998): a row of folders on top that you can drag sideways,
-// then everything in it as tiles or a list. The folders and the filter bar stay in place; only the evidence scrolls.
-// On a low screen everything scrolls together. A folder opens on its own (?map= in the address, so the back button closes it
-// again). Every folder, the four example folders too, can be changed or removed. It reads and writes your own
+// then everything in it as tiles or a list. The whole page scrolls as one, folders and filter bar included. A folder works as a filter: picking it keeps you on this page and shows
+// only its evidence below (?map= in the address, replaced and not pushed); picking it again shows everything. Every folder, the four example folders too, can be changed or removed. It reads and writes your own
 // Supabase rows; adding goes through "Kluis aanvullen".
 const vault = useVault();
 const route = useRoute();
@@ -31,8 +30,6 @@ const shownCount = ref(PAGE_SIZE);
 const openedId = ref<string | null>(null);
 const editedId = ref<string | null>(null);
 const confirmedId = ref<string | null>(null);
-// The evidence moved under the folders and the filter bar: a thin line then separates them.
-const hasScrolled = ref(false);
 // The folder row has more to the left or right: its edge fades there, so a folder never looks cut off.
 const shelfFade = ref({ left: false, right: false });
 const folderSheet = ref<VaultFolder | 'new' | null>(null);
@@ -62,7 +59,13 @@ const shelves = computed(() => {
   if (!order) return vault.shelves.value;
   return order.flatMap((id) => vault.shelves.value.filter((entry) => entry.folder.id === id));
 });
-const rowShelves = computed(() => shelves.value.slice(0, ROW_FOLDERS));
+// A folder picked in "Alle mappen" that is not among the first ones still shows in the row, so you see it is on.
+const rowShelves = computed(() => {
+  const row = shelves.value.slice(0, ROW_FOLDERS);
+  const selectedId = selectedFolderId.value;
+  if (!selectedId || row.some((entry) => entry.folder.id === selectedId)) return row;
+  return [...row, ...shelves.value.filter((entry) => entry.folder.id === selectedId)];
+});
 const cards = computed(() => {
   const order = liveItems.value;
   if (!order) return shownItems.value;
@@ -79,7 +82,7 @@ function folderActions(folder: VaultFolder): RowMenuItem[] {
 }
 
 const shelfFolder = computed(() => (filter.value.shelf.kind === 'folder' ? vault.folder(filter.value.shelf.id) : null));
-const openEntry = computed(() => vault.shelves.value.find((entry) => entry.folder.id === shelfFolder.value?.id) ?? null);
+const selectedFolderId = computed(() => shelfFolder.value?.id ?? null);
 
 type EmptyKind = 'vault' | 'noResults' | 'folder';
 const emptyKind = computed<EmptyKind | null>(() => {
@@ -95,21 +98,42 @@ function shelfFromRoute(): VaultShelf {
   return map && vault.folder(map) ? { kind: 'folder', id: map } : { kind: 'all' };
 }
 
-// A folder opened from "Alle mappen" remembers that (?van=alle): back goes there and not to the vault.
-const cameFromAll = computed(() => route.query.van === ALL_FOLDERS);
+function selectFolder(folderId: string) {
+  router.replace({ query: { ...route.query, map: folderId } });
+}
 
-function openFolder(folderId: string) {
-  router.push({ query: { ...route.query, map: folderId, ...(isAllFolders.value ? { van: ALL_FOLDERS } : {}) } });
+/** A folder in the row filters the evidence; picking the one that is on shows everything again. */
+function toggleFolder(folderId: string) {
+  if (selectedFolderId.value === folderId) clearFolder();
+  else selectFolder(folderId);
 }
 
 function openAllFolders() {
   router.push({ query: { ...route.query, map: ALL_FOLDERS } });
 }
 
-function closeShelf() {
-  const { map: _, van: __, ...query } = route.query;
-  router.push({ query: cameFromAll.value ? { ...query, map: ALL_FOLDERS } : query });
+function clearFolder() {
+  const { map: _, ...query } = route.query;
+  router.replace({ query });
 }
+
+/** "Alle mappen" is a screen of its own, so its back button and a folder picked there go back to the vault. */
+function closeAllFolders() {
+  const { map: _, ...query } = route.query;
+  router.push({ query });
+}
+
+function pickFromAllFolders(folderId: string) {
+  router.push({ query: { ...route.query, map: folderId } });
+}
+
+// "Bestaand bewijs": the folder the list of evidence you already have is open for.
+const existingFolder = ref<VaultFolder | null>(null);
+// In a folder, "Toevoegen" first asks "Bestaand bewijs" or "Nieuw bewijs"; only when there is evidence outside it.
+const hasEvidenceOutsideFolder = computed(() => {
+  const folderId = shelfFolder.value?.id;
+  return !!folderId && state.value.items.some((item) => !item.folderIds.includes(folderId));
+});
 
 /** New evidence goes in the folder you look at, and in the folder of its kind (as on iOS). */
 function add() {
@@ -140,13 +164,14 @@ async function handleFolderAction(folder: VaultFolder, action: string) {
 async function deleteFolder() {
   const folder = deletedFolder.value;
   if (!folder) return;
-  if (shelfFolder.value?.id === folder.id) closeShelf();
+  if (selectedFolderId.value === folder.id) clearFolder();
   await vault.deleteFolder(folder.id);
 }
 
 function folderCreated(folder: VaultFolder) {
   folderSheet.value = null;
-  openFolder(folder.id);
+  if (isAllFolders.value) pickFromAllFolders(folder.id);
+  else selectFolder(folder.id);
 }
 
 // The folder row scrolls sideways by dragging it with the mouse, like swiping on a phone (touch already scrolls).
@@ -367,15 +392,21 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateShelfFade));
 
 <template>
   <div
-    class="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden px-4 pb-[max(10rem,var(--ayla-float-height,10rem))] sm:px-13.25"
-    @scroll.passive="hasScrolled = ($event.target as HTMLElement).scrollTop > 1"
+    class="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable_both-edges] overflow-x-hidden px-4 pb-[max(10rem,var(--ayla-float-height,10rem))] sm:px-13.25"
   >
-    <!-- As wide as the window allows up to 60rem, in the middle: with the sidebar closed the folders and cards do not stretch across the whole screen. -->
-    <div class="mx-auto flex w-full max-w-240 flex-col">
+    <!-- The page title scrolls away with the vault (it has the same side padding as this scroller). -->
+    <div class="-mx-4 shrink-0 sm:-mx-13.25">
+      <slot name="header" />
+    </div>
+
+    <!-- As wide as the window allows up to 60rem, in the middle: with the sidebar closed the folders and cards do not stretch across the whole screen.
+    At least as tall as the window (plus the 1rem above the folders), so a folder with only a few pieces of evidence still
+    scrolls far enough for the title to go and the folders and filters to stick at the top. -->
+    <div class="mx-auto flex min-h-[calc(100%+1rem)] w-full max-w-240 shrink-0 flex-col">
       <h2 class="sr-only">{{ VAULT_TITLE }}</h2>
 
       <!-- Loading: grey shapes where the folders and cards will appear. -->
-      <div v-if="state.status === 'loading'" class="flex animate-pulse flex-col gap-6 pt-25.25 motion-reduce:animate-none" role="status">
+      <div v-if="state.status === 'loading'" class="flex animate-pulse flex-col gap-6 pt-8 motion-reduce:animate-none" role="status">
         <span class="sr-only">{{ VAULT_LOADING }}</span>
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-hidden="true">
           <span v-for="index in 4" :key="index" class="h-27.5 rounded-2xl bg-tile" />
@@ -386,7 +417,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateShelfFade));
         </div>
       </div>
 
-      <div v-else-if="state.status === 'failed'" class="flex flex-col items-center gap-5 pb-16 pt-41.25">
+      <div v-else-if="state.status === 'failed'" class="flex flex-col items-center gap-5 pb-16 pt-24">
         <LayoutEmptyState icon="IconExclamationCircleSolid" :title="VAULT_LOAD_FAILED_TITLE" :message="state.loadError ?? VAULT_ERROR_GENERIC" />
         <button
           type="button"
@@ -398,13 +429,14 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateShelfFade));
       </div>
 
       <template v-else>
-        <!-- The folders and the filter bar stay in place (under the title); the evidence scrolls away under them. -->
+        <!-- The folders and the filter bar: scrolling down, they move up and then stay at the top while the evidence
+        scrolls on underneath, with a short fade below them. -->
         <div
-          :class="hasScrolled ? '[@media(min-height:44rem)]:border-card-line' : ''"
-          class="-mx-4 flex flex-col border-b border-transparent bg-canvas px-4 pb-3.5 pt-25.25 transition-colors sm:-mx-2 sm:px-2 [@media(min-height:44rem)]:sticky [@media(min-height:44rem)]:top-0 [@media(min-height:44rem)]:z-[5]"
+          v-if="!isAllFolders"
+          class="sticky top-0 z-5 -mx-2 mt-4 flex flex-col bg-canvas px-2 pb-3 pt-4 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-4 after:bg-linear-to-b after:from-canvas after:to-transparent"
         >
         <!-- Folders: standard ones first, then your own. Drag the row (or scroll it) to see the rest. -->
-        <section v-if="filter.shelf.kind === 'all' && !isAllFolders" class="flex flex-col gap-1" :aria-label="VAULT_FOLDERS">
+        <section class="flex flex-col gap-1" :aria-label="VAULT_FOLDERS">
           <div v-if="shelves.length" class="mb-1 flex items-center justify-between">
             <h3 class="text-sm font-semibold text-heading">{{ VAULT_FOLDERS }}</h3>
             <button
@@ -454,8 +486,9 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateShelfFade));
                 :surface="entry.surface"
                 :icon-color="entry.iconColor"
                 :is-pinned="Boolean(entry.folder.pinnedAt)"
+                :is-selected="selectedFolderId === entry.folder.id"
                 :count="entry.count"
-                @open="openFolder(entry.folder.id)"
+                @open="toggleFolder(entry.folder.id)"
               >
                 <template #actions>
                   <AylaRowMenu
@@ -470,12 +503,35 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateShelfFade));
           </ul>
         </section>
 
+        <VaultToolbar
+          v-model:filter="filter"
+          v-model:is-grid="isGrid"
+          v-model:is-searching="isSearching"
+          :folder-name="shelfFolder?.name ?? null"
+          :has-existing="hasEvidenceOutsideFolder"
+          class="mt-4"
+          @new-folder="folderSheet = 'new'"
+          @add="add"
+          @add-existing="existingFolder = shelfFolder"
+        />
+
+        <LayoutSearchInput
+          v-if="isSearching"
+          ref="search"
+          v-model="filter.searchText"
+          :label="VAULT_SEARCH"
+          :placeholder="VAULT_SEARCH_PLACEHOLDER"
+          class="mt-3"
+          @escape="isSearching = false"
+        />
+        </div>
+
         <!-- "Alle mappen": back to the whole vault, the title and a new folder. -->
-        <div v-else-if="isAllFolders" class="flex flex-col items-start gap-3">
+        <div v-else class="flex flex-col items-start gap-3 pt-8">
           <button
             type="button"
             class="-ml-2 flex h-8 items-center gap-2 rounded-lg px-2 text-sm font-medium text-subtle hover:bg-surface hover:text-heading focus-visible:outline-2 focus-visible:outline-brand"
-            @click="closeShelf"
+            @click="closeAllFolders"
           >
             <PaveAssetIcon name="IconArrowLeft" class="size-4" />
             {{ VAULT_BACK_TO_VAULT }}
@@ -489,54 +545,6 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateShelfFade));
           </div>
         </div>
 
-        <!-- An open folder: back to the whole vault, its name and how much is in it. -->
-        <div v-else class="flex flex-col items-start gap-3">
-          <button
-            type="button"
-            class="-ml-2 flex h-8 items-center gap-2 rounded-lg px-2 text-sm font-medium text-subtle hover:bg-surface hover:text-heading focus-visible:outline-2 focus-visible:outline-brand"
-            @click="closeShelf"
-          >
-            <PaveAssetIcon name="IconArrowLeft" class="size-4" />
-            {{ cameFromAll ? VAULT_BACK_TO_ALL_FOLDERS : VAULT_BACK_TO_VAULT }}
-          </button>
-          <div class="flex w-full items-center gap-3">
-            <VaultFolderBadge v-if="openEntry" :icon="openEntry.iconSrc" :color="openEntry.hex" :icon-color="openEntry.iconColor" size="large" />
-            <div class="flex min-w-0 flex-1 flex-col">
-              <h3 translate="no" class="truncate font-heading text-xl font-semibold text-heading">{{ shelfFolder?.name }}</h3>
-              <p class="text-xs font-medium text-ink-soft">{{ itemCount(vault.count(filter.shelf)) }}</p>
-            </div>
-            <AylaRowMenu
-              v-if="openEntry"
-              floats
-              :items="folderActions(openEntry.folder)"
-              :label="VAULT_FOLDER_ACTIONS(openEntry.folder.name)"
-              @select="handleFolderAction(openEntry.folder, $event)"
-            />
-          </div>
-        </div>
-
-        <VaultToolbar
-          v-if="!isAllFolders"
-          v-model:filter="filter"
-          v-model:is-grid="isGrid"
-          v-model:is-searching="isSearching"
-          class="mt-6"
-          @new-folder="folderSheet = 'new'"
-          @add="add"
-        />
-
-        <LayoutSearchInput
-          v-if="isSearching"
-          ref="search"
-          v-model="filter.searchText"
-          :label="VAULT_SEARCH"
-          :placeholder="VAULT_SEARCH_PLACEHOLDER"
-          class="mt-3"
-          @escape="isSearching = false"
-        />
-
-        </div>
-
         <p class="sr-only" aria-live="polite">{{ itemCount(visibleItems.length) }}</p>
         <p class="sr-only" role="status" aria-live="polite">{{ announcement }}</p>
 
@@ -544,7 +552,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateShelfFade));
           v-if="isAllFolders"
           :entries="shelves"
           :actions="folderActions"
-          @open="openFolder"
+          @open="pickFromAllFolders"
           @action="handleFolderAction"
         />
 
@@ -560,15 +568,15 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateShelfFade));
             <button type="button" :class="primaryButton" @click="clearFilters">{{ VAULT_FILTER_CLEAR }}</button>
           </template>
           <template v-else-if="shelfFolder">
+            <!-- No button of its own: "Toevoegen" above does it, with the choice between new and existing evidence. -->
             <LayoutEmptyState icon="IconFolderSolid" :title="VAULT_FOLDER_EMPTY_TITLE(shelfFolder.name)" :message="VAULT_EMPTY_FOLDER_MESSAGE" />
-            <button type="button" :class="primaryButton" @click="add">{{ VAULT_ADD_ITEM }}</button>
           </template>
         </div>
 
         <ul
           v-else
           :class="isGrid ? 'grid grid-cols-[repeat(auto-fill,minmax(13.5rem,1fr))] gap-4' : 'flex flex-col gap-2.5'"
-          class="mt-1.5"
+          class="mt-2"
         >
           <li
             v-for="item in cards"
@@ -606,6 +614,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateShelfFade));
     <VaultItemEditDialog :item-id="editedId" @close="editedId = null" />
     <VaultRequestDialog :item-id="confirmedId" @close="confirmedId = null" />
     <VaultFolderDialog :folder="folderSheet" @close="folderSheet = null" @created="folderCreated" />
+    <VaultFolderItemsDialog :folder="existingFolder" @close="existingFolder = null" @added="announcement = $event" />
     <LayoutConfirmSheet
       ref="confirmDeleteFolder"
       :title="VAULT_FOLDER_DELETE_TITLE"

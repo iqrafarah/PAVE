@@ -93,7 +93,7 @@ watch(
       organisationName: current.organisationName ?? '',
       startMonth: current.startDate?.slice(0, 7) ?? '',
       endMonth: current.isCurrent ? '' : (current.endDate?.slice(0, 7) ?? ''),
-      issuedMonth: current.issuedOn?.slice(0, 7) ?? '',
+      issuedDate: current.issuedOn?.slice(0, 10) ?? '',
       description: current.description ?? '',
       usesPeriod: current.startDate ? true : current.issuedOn ? false : null,
       organisationLocation: current.organisationLocation ?? '',

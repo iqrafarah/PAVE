@@ -16,6 +16,9 @@ public protocol ProfileService: Sendable {
     func language() async throws -> PaveAccountLanguage?
     /// A language code such as "en", or nil to follow the device again.
     func setLanguage(_ code: String?) async throws
+    /// The shortcuts on the home screen, the same on every device; nil before the migration (20261205120000).
+    func homeShortcuts() async throws -> [PaveHomeShortcut]?
+    func setHomeShortcuts(_ shortcuts: [PaveHomeShortcut]) async throws
     /// Uploads a JPEG as the new photo and returns its path; the old one is removed.
     func setAvatar(_ jpeg: Data, replacing oldPath: String?) async throws -> String
     func removeAvatar(_ path: String) async throws
@@ -105,6 +108,22 @@ public struct SupabaseProfileService: ProfileService {
 
     public func setLanguage(_ code: String?) async throws {
         try await patch(["language": code.map { $0 as Any } ?? NSNull()])
+    }
+
+    public func homeShortcuts() async throws -> [PaveHomeShortcut]? {
+        let userID = try await currentUserID()
+        do {
+            let data = try await send(try await request(profileURL(userID, select: "home_shortcuts")))
+            let rows = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]]
+            // Null until chosen: then Kluis, Plan and Profiel.
+            return PaveHomeShortcut.normalised(rows?.first?["home_shortcuts"] as? [String])
+        } catch ProfileError.notSetUp {
+            return nil
+        }
+    }
+
+    public func setHomeShortcuts(_ shortcuts: [PaveHomeShortcut]) async throws {
+        try await patch(["home_shortcuts": shortcuts.map(\.rawValue)])
     }
 
     public func setRetention(_ retention: PaveRetention) async throws {
@@ -238,6 +257,8 @@ public extension ProfileService {
     func setDisplayMode(_ mode: PaveDisplayMode) async throws { throw ProfileError.notSetUp }
     func language() async throws -> PaveAccountLanguage? { nil }
     func setLanguage(_ code: String?) async throws { throw ProfileError.notSetUp }
+    func homeShortcuts() async throws -> [PaveHomeShortcut]? { nil }
+    func setHomeShortcuts(_ shortcuts: [PaveHomeShortcut]) async throws { throw ProfileError.notSetUp }
 }
 
 /// The language saved in the account: a code such as "pap", or nil when none was chosen yet.

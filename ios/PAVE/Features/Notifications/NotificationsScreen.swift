@@ -201,9 +201,6 @@ struct NotificationsScreen: View {
     /// What was just done with a verification request, shown for a moment after coming back to the list.
     @State private var resolved: String?
 
-    /// Search only earns its place once the list is long enough to need it.
-    private static let searchThreshold = 8
-
     /// Everything not deleted.
     private var inbox: [PaveNotification] {
         notifications.filter { $0.deletedAt == nil && $0.kind != .email }
@@ -261,9 +258,7 @@ struct NotificationsScreen: View {
                 if alertStatus == .notDetermined || alertStatus == .denied {
                     alertsCard
                 }
-                if inbox.count >= Self.searchThreshold || !searchText.isEmpty {
-                    PaveSearchField(text: $searchText, prompt: "Zoek in meldingen")
-                }
+                PaveSearchField(text: $searchText, prompt: "Zoek in meldingen")
                 Picker("Toon", selection: $tab) {
                     ForEach(NotificationTab.allCases) { Text($0.title).tag($0) }
                 }
@@ -366,7 +361,9 @@ struct NotificationsScreen: View {
             }
         }
         .tint(.paveAccent)
-        .task { await onRefresh?() }
+        .task {
+            await onRefresh?()
+        }
         .task { alertStatus = await NotificationAlerts.status() }
     }
 

@@ -25,7 +25,6 @@ enum PlanMessages {
 
     static let title = "Plan"
     static let emptyTitle = "Je hebt nog geen plan"
-    static let emptyMessage = "Maak een plan voor een doel waar je naartoe wilt werken. Ayla helpt je stap voor stap."
     static let newPlan = "Nieuw plan"
     static let create = "Maken"
     static let edit = "Plan aanpassen"
@@ -84,7 +83,6 @@ enum PlanMessages {
     static let practiseTalk = "Oefen het gesprek met Ayla"
     static let project = "Project"
     static let compassTitle = "Wat werkgevers vragen"
-    static func compassIntro(_ count: Int) -> String { "Over \(count == 1 ? "de vacature" : "de \(count) vacatures") die je vond, bewaarde of waarop je solliciteert: wat ze vragen, wat je al kunt laten zien en wat je nog mist." }
     static let compassNext = "Hier haal je het meest uit"
     static func compassAskedIn(_ count: Int, of total: Int) -> String { "Gevraagd in \(count) van de \(total) vacatures, en nog niet in je kluis." }
     static func compassCount(_ count: Int, of total: Int) -> String { "\(count) van \(total)" }

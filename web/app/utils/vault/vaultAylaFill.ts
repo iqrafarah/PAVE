@@ -62,7 +62,7 @@ export async function readEvidence(files: File[]): Promise<VaultEvidenceReading>
   return { documents: [...documents, ...pictures] };
 }
 
-/** `YYYY-MM-DD` as the month an `<input type="month">` takes. */
+/** `YYYY-MM-DD` as the month of a period (`YYYY-MM`). */
 function month(day: string | null) {
   return day && /^\d{4}-\d{2}/.test(day) ? day.slice(0, 7) : '';
 }
@@ -78,7 +78,7 @@ export function applyProposal(proposal: VaultEvidenceProposal, draft: VaultItemD
     description: (proposal.description ?? '').slice(0, MAXIMUM_DESCRIPTION),
     startMonth: '',
     endMonth: '',
-    issuedMonth: '',
+    issuedDate: '',
     usesPeriod: null,
     days: { start: proposal.startDate, end: proposal.isCurrent ? null : proposal.endDate, issued: proposal.issuedOn },
   };
@@ -88,7 +88,7 @@ export function applyProposal(proposal: VaultEvidenceProposal, draft: VaultItemD
     result.endMonth = proposal.isCurrent ? '' : month(proposal.endDate);
   } else if (proposal.issuedOn) {
     result.usesPeriod = false;
-    result.issuedMonth = month(proposal.issuedOn);
+    result.issuedDate = proposal.issuedOn.slice(0, 10);
   }
   return result;
 }
@@ -117,7 +117,7 @@ export function isSameField(field: FilledField, draft: VaultItemDraft, filled: V
         draft.usesPeriod === filled.usesPeriod &&
         draft.startMonth === filled.startMonth &&
         draft.endMonth === filled.endMonth &&
-        draft.issuedMonth === filled.issuedMonth
+        draft.issuedDate === filled.issuedDate
       );
     case 'description':
       return draft.description === filled.description;

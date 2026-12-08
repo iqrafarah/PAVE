@@ -24,7 +24,15 @@ final class WatchSessionStore: NSObject, WCSessionDelegate {
     /// The plan you are on, as the iPhone last sent it.
     private(set) var plan: WatchEvent? = WatchSessionStore.loadPlan()
 
+    /// What Ayla on the wrist knows: your plans, invitations and applications, as the iPhone last sent them.
+    private(set) var aylaContext: WatchEvent? = WatchSessionStore.loadContext()
+
     private static let planKey = "watchPlan"
+    private static let contextKey = "watchAylaContext"
+
+    private static func loadContext() -> WatchEvent? {
+        UserDefaults.standard.data(forKey: contextKey).flatMap { WatchEvent.from([WatchEvent.key: $0]) }
+    }
 
     private static func loadPlan() -> WatchEvent? {
         UserDefaults.standard.data(forKey: planKey).flatMap { WatchEvent.from([WatchEvent.key: $0]) }
@@ -35,6 +43,11 @@ final class WatchSessionStore: NSObject, WCSessionDelegate {
         if case .plan = event {
             plan = event
             UserDefaults.standard.set(event.data, forKey: Self.planKey)
+            return
+        }
+        if case .aylaContext = event {
+            aylaContext = event
+            UserDefaults.standard.set(event.data, forKey: Self.contextKey)
             return
         }
         self.event = event
@@ -52,6 +65,15 @@ final class WatchSessionStore: NSObject, WCSessionDelegate {
         }
         let reply = await Self.ask(request.message)
         return reply?.value["said"] as? String ?? (reply?.value["ok"] as? Bool == true ? "" : nil)
+    }
+
+    /// The files of one piece of evidence, read on the iPhone after your Ja here; nil when the iPhone cannot be reached.
+    func read(_ title: String) async -> WatchReadEvidence? {
+        let connection = WCSession.default
+        guard connection.activationState == .activated, connection.isReachable else { return nil }
+        guard let reply = await Self.ask(WatchRequest.readEvidence(title: title).message),
+              let data = reply.value[WatchReadEvidence.key] as? Data else { return nil }
+        return try? JSONDecoder().decode(WatchReadEvidence.self, from: data)
     }
 
     @concurrent nonisolated private static func ask(_ message: [String: Any]) async -> Message? {
@@ -113,6 +135,9 @@ final class WatchSessionStore: NSObject, WCSessionDelegate {
             session = nil
             isSignedOut = true
             needsConnecting = false
+            // Another account may sign in next: what Ayla knew of this one goes.
+            aylaContext = nil
+            UserDefaults.standard.removeObject(forKey: Self.contextKey)
         case .notConnected:
             session = nil
             isSignedOut = true

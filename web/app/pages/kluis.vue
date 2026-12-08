@@ -11,12 +11,14 @@ useScreenChat();
 
 <template>
   <div class="relative flex min-h-0 flex-1 flex-col">
-    <!-- The title sits in the middle, as on every page; the vault scrolls on underneath it. -->
-    <!-- The vault always shows, also while you chat: the title has no background and the vault scrolls on underneath it. -->
-    <AylaTitleBar class="pointer-events-none absolute inset-x-0 top-0 z-10 [&_a,&_button]:pointer-events-auto" />
+    <!-- The vault always shows, also while you chat. The title scrolls away with the vault; the folders then stay on top. -->
     <AylaChatView screen="vault">
       <template #empty>
-        <VaultLibrary />
+        <VaultLibrary>
+          <template #header>
+            <LayoutPageHeader :title="VAULT_TITLE" />
+          </template>
+        </VaultLibrary>
       </template>
     </AylaChatView>
   </div>

@@ -160,8 +160,13 @@ struct MainMenuDrawer: View {
         let x = size.width - insets.trailing - Self.inset - Self.buttonSize / 2
         let y = menuButton.isEmpty ? insets.top + 8 + Self.buttonSize / 2 : menuButton.midY
         return ZStack(alignment: .topLeading) {
-            chatsButton.position(x: x, y: y)
-            newChatButton.position(x: x, y: y + Self.buttonSize + 12)
+            // One group, so the introduction lights up both.
+            VStack(spacing: 12) {
+                chatsButton
+                newChatButton
+            }
+            .onboardingElement("chats")
+            .position(x: x, y: y + (Self.buttonSize + 12) / 2)
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
     }
@@ -185,10 +190,12 @@ struct MainMenuDrawer: View {
 
             // Under the close button, where the chat button was (that one and the menu button hide while the menu is
             // open, so no second glass circle shows underneath): the chats, and a new chat under it.
-            chatsButton
-                .position(x: menuButton.midX, y: menuButton.midY + Self.buttonSize + 16)
-            newChatButton
-                .position(x: menuButton.midX, y: menuButton.midY + 2 * (Self.buttonSize + 16))
+            VStack(spacing: 16) {
+                chatsButton
+                newChatButton
+            }
+            .onboardingElement("chats")
+            .position(x: menuButton.midX, y: menuButton.midY + 1.5 * (Self.buttonSize + 16))
 
             MainAccountCapsule(
                 axis: .vertical,

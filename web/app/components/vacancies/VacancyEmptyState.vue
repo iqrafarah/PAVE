@@ -7,7 +7,7 @@ defineProps<{
   icon: PaveAssetIconName;
   iconClass?: string;
   title: string;
-  message: string;
+  message?: string;
 }>();
 </script>
 
@@ -17,7 +17,7 @@ defineProps<{
       <PaveAssetIcon :name="icon" :class="iconClass ?? 'size-7.5'" />
     </span>
     <h2 class="mt-5.5 font-heading text-xl font-semibold text-heading">{{ title }}</h2>
-    <p class="mt-2 text-sm font-medium text-subtle">{{ message }}</p>
+    <p v-if="message" class="mt-2 text-sm font-medium text-subtle">{{ message }}</p>
     <slot />
   </div>
 </template>

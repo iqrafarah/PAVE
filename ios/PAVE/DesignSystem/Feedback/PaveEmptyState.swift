@@ -4,7 +4,8 @@ import SwiftUI
 struct PaveEmptyState: View {
     let icon: ImageResource
     let title: String
-    let message: String
+    /// Nil shows only the title.
+    var message: String? = nil
 
     var body: some View {
         VStack(spacing: 0) {
@@ -20,10 +21,12 @@ struct PaveEmptyState: View {
             Text(title)
                 .textStyle(.emptyTitle)
                 .foregroundStyle(Color.ink)
-                .padding(.bottom, 8)
-            Text(message)
-                .textStyle(.bodyMedium)
-                .foregroundStyle(Color.inkMuted)
+            if let message {
+                Text(message)
+                    .textStyle(.bodyMedium)
+                    .foregroundStyle(Color.inkMuted)
+                    .padding(.top, 8)
+            }
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: 313)

@@ -65,9 +65,6 @@ struct EmailAccountsScreen: View {
                     }
                 } header: {
                     sectionTitle("E-mailaccount koppelen")
-                } footer: {
-                    Text("Je e-mails verschijnen bij je meldingen. Je kunt ze daar lezen en beantwoorden.")
-                        .textStyle(.caption)
                 }
             }
 
@@ -80,17 +77,38 @@ struct EmailAccountsScreen: View {
                 Section {
                     contactsRow
                         .listRowBackground(Color.panel)
+                }
+            }
+
+            if email.hasAccounts {
+                // How to forward Gmail to iCloud: Google only lets the owner turn it on, so PAVE can only say how.
+                Section {
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(Array(Self.gmailSteps.enumerated()), id: \.offset) { index, step in
+                            HStack(alignment: .top, spacing: 12) {
+                                Text(verbatim: "\(index + 1)")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 24, height: 24)
+                                    .background(Color.paveAccent, in: .circle)
+                                    .accessibilityHidden(true)
+                                Text(step)
+                                    .textStyle(.caption)
+                                    .foregroundStyle(Color.ink)
+                                    .padding(.top, 3)
+                            }
+                        }
+                    }
+                    .padding(.vertical, 4)
+                    .listRowBackground(Color.panel)
                 } header: {
-                    sectionTitle("Welke e-mails zie je?")
-                } footer: {
-                    Text("Je ziet alleen gesprekken met mensen die je eerder mailde of die in je contacten staan. Nieuwsbrieven en automatische berichten komen er niet in.")
-                        .textStyle(.caption)
+                    sectionTitle("Gebruik je Gmail?")
                 }
             }
 
             Section {
                 Label {
-                    Text("PAVE haalt je e-mail live op bij je provider en bewaart die niet op een server. Je inloggegevens staan alleen in de sleutelhanger van deze iPhone en blijven daar tot je ontkoppelt.")
+                    Text("Je e-mail blijft in iCloud. PAVE bewaart die niet.")
                         .textStyle(.caption)
                         .foregroundStyle(Color.inkMuted)
                 } icon: {
@@ -126,6 +144,13 @@ struct EmailAccountsScreen: View {
             Text("PAVE vergeet je wachtwoord. Je e-mails blijven gewoon in je mailbox. Trek het app-specifieke wachtwoord ook in bij account.apple.com als je het niet meer gebruikt.")
         }
     }
+
+    /// How to forward Gmail to iCloud (web EMAIL_GMAIL_STEPS).
+    private static let gmailSteps: [LocalizedStringKey] = [
+        "Open Gmail › Instellingen › Doorsturen en POP/IMAP.",
+        "Voeg je iCloud-adres toe en open de bevestigingsmail hier in PAVE.",
+        "Kies ‘Een kopie doorsturen’ en klik op Opslaan.",
+    ]
 
     @ViewBuilder
     private var contactsRow: some View {
@@ -186,14 +211,18 @@ struct EmailICloudSheet: View {
     }
 
     static let icloudDomains: Set<String> = ["icloud.com", "me.com", "mac.com"]
+    static let gmailDomains: Set<String> = ["gmail.com", "googlemail.com"]
     private static let outlookDomains: Set<String> = ["hotmail.com", "hotmail.nl", "outlook.com", "outlook.nl", "live.com", "live.nl", "msn.com"]
 
     /// Why this address cannot be an iCloud Mail address, or nil when it can.
     static func addressProblem(_ address: String) -> String? {
         let domain = address.split(separator: "@").last.map { $0.lowercased().trimmingCharacters(in: .whitespaces) } ?? ""
         if icloudDomains.contains(domain) { return nil }
+        if gmailDomains.contains(domain) {
+            return "Dit is een Gmail-adres. PAVE werkt alleen met iCloud Mail: vul je iCloud-adres in en stuur je Gmail daarheen door."
+        }
         if outlookDomains.contains(domain) {
-            return "Dit is een Hotmail- of Outlook-adres. PAVE werkt alleen met iCloud Mail: een @icloud.com-, @me.com- of @mac.com-adres."
+            return "Dit is een Hotmail- of Outlook-adres. PAVE werkt alleen met iCloud Mail: vul je iCloud-adres in en stuur je Outlook daarheen door."
         }
         return "iCloud Mail werkt alleen met een @icloud.com-, @me.com- of @mac.com-adres. Je gewone Apple-inlogadres werkt hier niet als het van een andere provider is."
     }

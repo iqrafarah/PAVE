@@ -31,27 +31,24 @@ onMounted(() => plans.load());
   <div class="relative flex min-h-0 flex-1 flex-col">
     <AylaChatView screen="plans">
       <template #empty>
-  <div class="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface pb-[max(10rem,var(--ayla-float-height,10rem))]">
-    <header class="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pt-7.5 sm:px-13.25">
-      <div class="justify-self-start"><LayoutMenuLogo /></div>
-      <div class="flex items-center justify-center gap-2">
-        <AylaSlashIcon class="h-7.5 w-4.5" />
-        <h1 class="text-3xl font-semibold text-brand max-sm:text-2xl">{{ PLAN_TITLE }}</h1>
-      </div>
-      <div class="justify-self-end">
+  <div class="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable_both-edges] bg-surface pb-[max(10rem,var(--ayla-float-height,10rem))]">
+    <LayoutPageHeader :title="PLAN_TITLE">
+      <template #end>
         <button
           v-if="state.status === 'ready' && hasPlans && !opened"
           type="button"
-          class="flex min-h-10 items-center gap-1.5 rounded-pill bg-brand px-4 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          class="flex min-h-10 shrink-0 items-center gap-1.5 rounded-pill bg-brand px-4 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           @click="isCreating = true"
         >
           <PaveAssetIcon name="IconPlus" class="size-3.5" />
           {{ PLAN_NEW }}
         </button>
-      </div>
-    </header>
+      </template>
+    </LayoutPageHeader>
 
-    <div class="mx-auto flex w-full max-w-170 flex-1 flex-col gap-6 px-4 pb-10 pt-8 sm:px-6">
+    <!-- As wide as the vault and in the middle: each plan one long row. -->
+    <div class="flex flex-1 flex-col px-4 sm:px-13.25">
+    <div class="mx-auto flex w-full max-w-240 flex-1 flex-col gap-8 pb-10 pt-8">
       <p v-if="state.problem" role="alert" class="rounded-xl bg-status-rejected-surface p-3 text-sm text-status-rejected">{{ state.problem }}</p>
 
       <p v-if="state.status === 'idle' || state.status === 'loading'" role="status" class="py-10 text-center text-sm text-subtle">{{ PLAN_LOADING }}</p>
@@ -64,7 +61,7 @@ onMounted(() => plans.load());
       <PlanDetail v-else-if="opened" :key="opened.id" :plan="opened" @back="open(null)" />
 
       <div v-else-if="!hasPlans" class="flex flex-col items-center gap-5 py-12">
-        <LayoutEmptyState icon="map" :title="PLAN_EMPTY_TITLE" :message="PLAN_EMPTY_MESSAGE" />
+        <LayoutEmptyState icon="map" :title="PLAN_EMPTY_TITLE" />
         <button
           type="button"
           class="flex min-h-11 items-center gap-1.5 rounded-pill bg-brand px-5 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
@@ -76,15 +73,16 @@ onMounted(() => plans.load());
       </div>
 
       <template v-else>
-        <section v-if="plans.activePlans.value.length" :aria-labelledby="ids.active" class="flex flex-col gap-2.5">
+        <section v-if="plans.activePlans.value.length" :aria-labelledby="ids.active" class="flex flex-col gap-3">
           <h2 :id="ids.active" class="px-1 text-sm font-semibold text-subtle">{{ PLAN_ACTIVE_SECTION }}</h2>
           <PlanCard v-for="plan in plans.activePlans.value" :key="plan.id" :plan="plan" @open="open(plan.id)" />
         </section>
-        <section v-if="plans.finishedPlans.value.length" :aria-labelledby="ids.finished" class="flex flex-col gap-2.5">
+        <section v-if="plans.finishedPlans.value.length" :aria-labelledby="ids.finished" class="flex flex-col gap-3">
           <h2 :id="ids.finished" class="px-1 text-sm font-semibold text-subtle">{{ PLAN_FINISHED_SECTION }}</h2>
           <PlanCard v-for="plan in plans.finishedPlans.value" :key="plan.id" :plan="plan" @open="open(plan.id)" />
         </section>
       </template>
+    </div>
     </div>
 
     <PlanEditorDialog v-model:open="isCreating" :plan="null" @created="open" />

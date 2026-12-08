@@ -47,4 +47,16 @@ import Testing
         #expect(!opening.contains("vacature"))
         #expect(opening.contains("Jumbo"))
     }
+
+    @Test func aNameThatPaveDoesNotKnowBecomesTheCompanyOfANewApplication() {
+        #expect(AylaApplicationTarget.company(from: "Albert Heijn") == "Albert Heijn")
+        #expect(AylaApplicationTarget.company(from: "  Albert Heijn ") == "Albert Heijn")
+        #expect(AylaApplicationTarget.company(from: "Magazijnmedewerker Olympia") == "Magazijnmedewerker Olympia")
+    }
+
+    @Test func wordsThatPointAtTheOpenVacancyAreNoCompany() {
+        for words in [nil, "", "  ", "die vacature", "Deze vacature", "de sollicitatie", "A"] as [String?] {
+            #expect(AylaApplicationTarget.company(from: words) == nil)
+        }
+    }
 }

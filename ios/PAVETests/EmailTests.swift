@@ -147,6 +147,32 @@ struct EmailTests {
         #expect(stage?.participants.map(\.address) == ["renee@fontys.nl"])
     }
 
+    @MainActor @Test func findsTheAddressesThatForwardToICloud() {
+        let gmail = MIMEMessage(data: Data("X-Forwarded-For: Ravi@gmail.com ravi@icloud.com\r\nSubject: Hoi\r\n\r\n".utf8))
+        #expect(ICloudMailbox.forwardingAddresses(gmail.root, me: "ravi@icloud.com") == ["ravi@gmail.com"])
+        let outlook = MIMEMessage(data: Data("X-MS-Exchange-Inbox-Rules-Loop: ravi@outlook.com\r\n\r\n".utf8))
+        #expect(ICloudMailbox.forwardingAddresses(outlook.root, me: "ravi@icloud.com") == ["ravi@outlook.com"])
+        let plain = MIMEMessage(data: Data("Subject: Hoi\r\n\r\n".utf8))
+        #expect(ICloudMailbox.forwardingAddresses(plain.root, me: "ravi@icloud.com").isEmpty)
+    }
+
+    @Test func mailThatCameBackIntoTheInboxShowsOnce() {
+        // Sent to yourself: in Verzonden and in the inbox, with the same Message-ID.
+        let inbox = message(id: "7", from: "ravi@icloud.com", subject: "Test", messageID: "<s@icloud.com>", date: 1, isFromMe: true)
+        let sent = EmailMessage(
+            id: "icloud:Sent Messages:3", provider: .icloud, location: .imap(folder: "Sent Messages", uid: 3),
+            messageID: "<S@icloud.com>", from: EmailAddress(name: nil, address: "ravi@icloud.com"),
+            to: [EmailAddress(name: nil, address: "ravi@icloud.com")], subject: "Test",
+            date: Date(timeIntervalSince1970: 1), isRead: true, isFromMe: true
+        )
+        let other = message(id: "8", from: "renee@fontys.nl", subject: "Stage", messageID: "<a@x>", date: 2)
+
+        let kept = EmailThreading.withoutDuplicates([inbox, other, sent])
+        #expect(kept.map(\.id) == ["icloud:Sent Messages:3", "8"])
+        #expect(kept.first?.copies == [.imap(folder: "INBOX", uid: 7)])
+        #expect(EmailThreading.threads(from: kept).first { $0.subject == "Test" }?.messages.count == 1)
+    }
+
     @Test func messagesWithoutHeadersJoinBySubjectAndPerson() {
         let a = message(id: "1", from: "x@y.nl", subject: "Vraag", date: 1)
         let b = message(id: "2", from: "x@y.nl", subject: "Re: Vraag", date: 2)
@@ -211,11 +237,40 @@ struct EmailTests {
         #expect(EmailReplyRecipients.replySubject("RE: Stage") == "Re: Stage")
     }
 
+    @Test func aReplyToForwardedMailDoesNotGoBackToYourOtherAddress() {
+        let forwarded = message(id: "1", from: "renee@fontys.nl", subject: "Stage", to: ["Ravi@Gmail.com", "noor@x.nl"])
+        let all = EmailReplyRecipients(replyingTo: forwarded, as: "ravi@icloud.com", also: ["ravi@gmail.com"])
+        #expect(all.to.map(\.address) == ["renee@fontys.nl", "noor@x.nl"])
+        let added = all.adding([EmailAddress(name: nil, address: "ravi@gmail.com"), EmailAddress(name: nil, address: "docent@x.nl")], as: "ravi@icloud.com", also: ["ravi@gmail.com"])
+        #expect(added.cc.map(\.address) == ["docent@x.nl"])
+
+        let mine = message(id: "2", from: "ravi@icloud.com", subject: "Stage", isFromMe: true, to: ["ravi@gmail.com", "renee@fontys.nl"])
+        #expect(EmailReplyRecipients(onlySenderOf: mine, as: "ravi@icloud.com", also: ["ravi@gmail.com"]).to.map(\.address) == ["renee@fontys.nl"])
+    }
+
+    @Test func mailToYourOtherAddressShowsUpFromAnyone() {
+        let forwarded = message(id: "1", from: "recruiter@bedrijf.nl", subject: "Vacature", to: ["ravi@gmail.com"])
+        var newsletter = message(id: "2", from: "nieuws@winkel.nl", subject: "Aanbieding", to: ["ravi@gmail.com"])
+        newsletter.isAutomated = true
+        func shows(_ item: EmailMessage, others: Set<String>) -> Bool {
+            EmailThreading.isConversation(EmailThread(id: item.id, provider: .icloud, messages: [item]), known: [], myAddresses: others)
+        }
+        #expect(shows(forwarded, others: ["ravi@gmail.com"]))
+        #expect(!shows(forwarded, others: []))
+        #expect(!shows(newsletter, others: ["ravi@gmail.com"]))
+
+        // A first mail from a classmate, straight to your iCloud address; not when you only got it in Bcc.
+        let classmate = message(id: "3", from: "noor@icloud.com", subject: "Project", to: ["Ravi@iCloud.com"])
+        let bcc = message(id: "4", from: "iemand@x.nl", subject: "Hoi", to: ["lijst@x.nl"])
+        #expect(shows(classmate, others: ["ravi@icloud.com"]))
+        #expect(!shows(bcc, others: ["ravi@icloud.com"]))
+    }
+
     @Test func onlyApplesOwnAddressesCanUseICloudMail() {
         #expect(EmailICloudSheet.addressProblem("ravi@icloud.com") == nil)
         #expect(EmailICloudSheet.addressProblem("Ravi@Me.com") == nil)
         #expect(EmailICloudSheet.addressProblem("ravi@hotmail.com")?.contains("Hotmail") == true)
-        #expect(EmailICloudSheet.addressProblem("ravi@gmail.com") != nil)
+        #expect(EmailICloudSheet.addressProblem("ravi@gmail.com")?.contains("Gmail") == true)
     }
 
     @Test func onlyConversationsWithPeopleYouKnowShowUp() {

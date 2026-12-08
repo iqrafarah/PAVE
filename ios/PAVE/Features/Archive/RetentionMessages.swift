@@ -12,7 +12,7 @@ enum RetentionMessages {
     static let followsSettings = "Zoals in Instellingen"
     static let never = "Nooit"
 
-    static let expiryHint = "Na deze tijd verdwijnt een chat vanzelf. Verwijderd is definitief: je kunt een chat daarna niet terughalen."
+    static let expiryHint = "Daarna verdwijnt een chat definitief."
     static let neverExpires = "Chats in een project en chats in je archief vervallen nooit."
     static let archiveHint = "Wat je archiveert verdwijnt uit beeld, maar blijft bewaard tot je het terugzet of verwijdert. Gearchiveerde bewijsstukken kun je niet delen."
     static let aylaArchiveHint = "Staat dit uit, dan gebruikt Ayla niets uit je archief, ook niet als ze een bewijsstuk eerder mocht zien."

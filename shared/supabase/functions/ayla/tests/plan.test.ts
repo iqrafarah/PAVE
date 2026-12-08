@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { answer } from '../brain.ts'
 import { parseRequest } from '../contract.ts'
 import { buildSystemPrompt, MODEL_OUTPUT_SCHEMA } from '../prompt.ts'
-import { newPlanProposal, type PlanContext, planChange, planEditProposal, planLayer, toPlan } from '../plan.ts'
+import { newPlanProposal, type PlanContext, planChange, planEditProposal, planLayer, stepAskedFor, stepHelpSearch, STEP_HELP_RULE, toPlan } from '../plan.ts'
 
 const PLAN_ID = '11111111-1111-4111-8111-111111111111'
 const STEP_ID = '22222222-2222-4222-8222-222222222222'
@@ -258,4 +258,65 @@ test('the plan card goes to the iPhone and the web in a plan, never to the Watch
   assert.match(buildSystemPrompt({ device: 'phone', plan }), /planEdit: stel wijzigingen aan het plan voor/)
   assert.match(buildSystemPrompt({ device: 'watch', plan }), /planEdit is altijd null/)
   assert.ok(MODEL_OUTPUT_SCHEMA.required.includes('planEdit'))
+})
+
+// Helping with a step: what she can do of it, she does.
+const otPlan = {
+  id: 'p1', name: 'Security engineer bij Defensie', goal: 'Security engineer worden bij Defensie, met OT security',
+  vacancy: { title: 'Security engineer', company: 'Defensie', missing: ['OT security certificering'] },
+  steps: [
+    { id: 's1', title: 'Onderzoek welke OT-security-certificatie vraagt', summary: '', kind: 'research', status: 'active' as const },
+    { id: 's2', title: 'Zoek een training of cursus', summary: '', kind: 'general', status: 'upcoming' as const },
+    { id: 's3', title: 'Meld je aan voor een cursus', summary: '', kind: 'action', status: 'upcoming' as const },
+    { id: 's4', title: 'Haal het certificaat en zet het in je kluis', summary: '', kind: 'evidence', status: 'upcoming' as const },
+    { id: 's5', title: 'Sorteer de functies', summary: '', kind: 'general', status: 'upcoming' as const },
+  ],
+}
+
+test('the plan layer tells her to do a step herself where she can', () => {
+  assert.match(planLayer(otPlan, 'phone') ?? '', /doe die stap dan zelf/)
+  assert.match(STEP_HELP_RULE, /webLookup/)
+  assert.match(STEP_HELP_RULE, /educationSearch/)
+  assert.match(STEP_HELP_RULE, /Aanmelden of inschrijven kun je niet/)
+})
+
+test('help with a step: a research step looks something up, a course step searches, signing up only talks', () => {
+  const ask = (title: string) => stepAskedFor(`Help me met de stap "${title}".`, otPlan)
+  assert.equal(ask('Zoek een training of cursus')?.id, 's2')
+  assert.equal(stepAskedFor('Hallo', otPlan), null)
+  assert.equal(stepAskedFor('Help me met de stap "Bestaat niet".', otPlan), null)
+  assert.deepEqual(stepHelpSearch(ask('Onderzoek welke OT-security-certificatie vraagt')!, otPlan), {
+    webLookup: { question: 'Onderzoek welke OT-security-certificatie vraagt: Security engineer worden bij Defensie, met OT security (vacature Security engineer bij Defensie)' },
+  })
+  assert.deepEqual(stepHelpSearch(ask('Zoek een training of cursus')!, otPlan), { educationSearch: { what: 'OT security certificering', where: '' } })
+  assert.deepEqual(stepHelpSearch(ask('Sorteer de functies')!, otPlan), { vacancySearch: { what: 'Security engineer', where: '', also: null } })
+  assert.equal(stepHelpSearch(ask('Meld je aan voor een cursus')!, otPlan), null)
+  assert.equal(stepHelpSearch(ask('Haal het certificaat en zet het in je kluis')!, otPlan), null)
+})
+
+test('asked for help with a course step, she searches even when the model only talked', async () => {
+  const calls: { role: string; content: string }[][] = []
+  const complete = async (messages: { role: string; content: string }[]) => {
+    calls.push(messages)
+    return { model: 'fake', content: JSON.stringify(calls.length === 1 ? { intent: 'answer', text: 'Een cursus zoeken doe je zo.' } : { text: 'Dit zijn cursussen.' }) }
+  }
+  const searched: string[] = []
+  const reply = await answer(
+    { request: { text: 'Help me met de stap "Zoek een training of cursus".', device: 'phone', input: 'text' }, conversationId: 'c', history: [], plan: otPlan },
+    { complete, newId: (() => { let n = 0; return () => `id_${++n}` })(), searchEducations: async (what) => { searched.push(what); return [{ id: 'e1', name: 'OT Security Fundamentals', school: 'Cyber Academy', url: 'https://example.nl/1' }] } },
+  )
+  assert.deepEqual(searched, ['OT security certificering'])
+  assert.equal(reply.blocks.some((b) => b.type === 'educations'), true)
+})
+
+test('on the Watch she knows the plans, invitations and applications the iPhone sent, and no settings', () => {
+  const app = { theme: 'green', plans: ['Security engineer bij Defensie (1 van 5 stappen, nu: Zoek een training of cursus)'], invitations: ['Kade, Junior developer, nog niet beantwoord'], applications: ['iOS developer bij Appwerk, concept'] }
+  const watch = buildSystemPrompt({ device: 'watch', input: 'voice', app })
+  assert.match(watch, /Wat de gebruiker heeft, van de iPhone/)
+  assert.match(watch, /nu: Zoek een training of cursus/)
+  assert.match(watch, /Uitnodigingen van de banenbeurs: "Kade/)
+  assert.match(watch, /markPlanStep of addPlanStep/)
+  assert.doesNotMatch(watch, /Thema:/)
+  assert.doesNotMatch(buildSystemPrompt({ device: 'watch', input: 'voice' }), /Wat de gebruiker heeft, van de iPhone/)
+  assert.match(buildSystemPrompt({ device: 'watch', input: 'voice', app: { plans: [] } }), /nog geen plan/)
 })

@@ -42,6 +42,16 @@ const rows = computed(() =>
     .sort((a, b) => (latestMessage(b)?.date ?? '').localeCompare(latestMessage(a)?.date ?? '')),
 );
 const isEmpty = computed(() => !rows.value.length && !pinned.value.length);
+/** As in Meldingen: Vandaag, Deze week and Eerder, each a small title above its own white panel. */
+const sections = computed(() => {
+  const now = new Date();
+  const groups = new Map<string, EmailThread[]>();
+  for (const thread of rows.value) {
+    const title = sectionTitle(latestMessage(thread)?.date ?? '', now);
+    groups.set(title, [...(groups.get(title) ?? []), thread]);
+  }
+  return Array.from(groups, ([title, threads]) => ({ title, threads }));
+});
 const selectedThreadId = computed(() => (typeof route.query[QUERY_KEY] === 'string' ? route.query[QUERY_KEY] : null));
 const selected = computed(() => (selectedThreadId.value ? email.threadById(selectedThreadId.value) ?? null : null));
 /** For Ayla's chat under the list: the page, and the conversation that is open. */
@@ -87,7 +97,7 @@ function remove(threadId: string) {
   clearTimeout(undoTimer);
   undoThreadId.value = threadId;
   undoTimer = setTimeout(() => (undoThreadId.value = null), UNDO_MS);
-  email.deleteThread(threadId, () => (problem.value = EMAIL_DELETE_FAILED));
+  email.deleteThread(threadId, (message) => (problem.value = message));
 }
 
 function undo() {
@@ -144,27 +154,26 @@ onBeforeUnmount(() => clearTimeout(undoTimer));
       <template #empty>
         <main class="quiet-scroll flex min-h-0 flex-1 flex-col bg-surface">
           <!-- As on iOS: the title, the … for the rest, and a round plus for a new message. -->
-          <header class="flex shrink-0 items-center gap-2 px-4 pt-7.5 sm:px-13.25">
-            <LayoutMenuLogo />
-            <AylaSlashIcon class="h-7.5 w-4.5" />
-            <h1 class="min-w-0 flex-1 truncate text-3xl font-semibold text-brand">{{ MESSAGES_TITLE }}</h1>
-            <template v-if="email.hasAccount.value">
-              <PaveMenu :items="moreItems" :label="EMAIL_MORE" @select="chooseMore">
-                <span class="flex size-10 items-center justify-center rounded-full bg-white text-heading shadow-sm hover:bg-tile">
-                  <PaveAssetIcon name="IconEllipsis" class="size-4.5" />
-                </span>
-              </PaveMenu>
-              <button
-                type="button"
-                :aria-label="EMAIL_NEW_MESSAGE"
-                :title="EMAIL_NEW_MESSAGE"
-                class="flex size-10 items-center justify-center rounded-full bg-brand text-white shadow-sm hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                @click="isComposeOpen = true"
-              >
-                <PaveAssetIcon name="IconPlus" class="size-4.5" />
-              </button>
+          <LayoutPageHeader :title="MESSAGES_TITLE" width="max-w-[68.375rem]">
+            <template #end>
+              <template v-if="email.hasAccount.value">
+                <PaveMenu :items="moreItems" :label="EMAIL_MORE" @select="chooseMore">
+                  <span class="flex size-10 items-center justify-center rounded-full bg-white text-heading shadow-sm hover:bg-tile">
+                    <PaveAssetIcon name="IconEllipsis" class="size-4.5" />
+                  </span>
+                </PaveMenu>
+                <button
+                  type="button"
+                  :aria-label="EMAIL_NEW_MESSAGE"
+                  :title="EMAIL_NEW_MESSAGE"
+                  class="flex size-10 items-center justify-center rounded-full bg-brand text-white shadow-sm hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                  @click="isComposeOpen = true"
+                >
+                  <PaveAssetIcon name="IconPlus" class="size-4.5" />
+                </button>
+              </template>
             </template>
-          </header>
+          </LayoutPageHeader>
 
           <div class="mx-auto flex min-h-0 w-full max-w-300 flex-1 gap-5 px-4 pb-[max(9rem,var(--ayla-float-height,9rem))] pt-5 sm:px-13.25">
             <LayoutEmptyState
@@ -174,9 +183,9 @@ onBeforeUnmount(() => clearTimeout(undoTimer));
               :message="MESSAGES_UNAVAILABLE"
               class="flex-1 py-16"
             />
-            <p v-else-if="status === 'idle' || status === 'loading'" role="status" class="p-4 text-sm text-subtle">{{ EMAIL_LOADING }}</p>
+            <EmailListSkeleton v-else-if="status === 'idle' || status === 'loading'" />
 
-            <!-- No mailbox yet: what Berichten is for, and connecting one. -->
+            <!-- No mailbox yet: connect one. -->
             <div v-else-if="!email.hasAccount.value" class="flex flex-1 flex-col items-center gap-4 py-16">
               <LayoutEmptyState icon="IconEnvelopeSolid" :title="MESSAGES_NO_ACCOUNT_TITLE" :message="MESSAGES_NO_ACCOUNT_MESSAGE" />
               <button
@@ -201,7 +210,7 @@ onBeforeUnmount(() => clearTimeout(undoTimer));
                   {{ problem ?? email.state.value.problem }}
                 </p>
 
-                <div :aria-label="MESSAGES_LIST" class="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-1">
+                <div :aria-label="MESSAGES_LIST" class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto rounded-b-2xl">
                   <EmailPinnedGrid v-if="pinned.length" :threads="pinned" :selected-id="selectedThreadId" @open="open" @unpin="unpin" @delete="remove" />
                   <LayoutEmptyState
                     v-if="isEmpty"
@@ -210,21 +219,26 @@ onBeforeUnmount(() => clearTimeout(undoTimer));
                     :message="isFiltered ? MESSAGES_NONE_FOUND_MESSAGE : MESSAGES_EMPTY_MESSAGE"
                     class="py-16"
                   />
-                  <ul v-else-if="rows.length" class="overflow-hidden rounded-2xl bg-white shadow-sm">
-                    <li v-for="thread in rows" :key="thread.id" class="group/li">
-                      <EmailListRow
-                        :thread="thread"
-                        :preview="isHidden(thread) ? null : previewOf(thread)"
-                        :is-selected="selectedThreadId === thread.id"
-                        :is-pinned="marks.isPinned(thread)"
-                        :is-muted="marks.isMuted(thread)"
-                        :is-locked="marks.isLocked(thread)"
-                        :can-pin="pinned.length < EMAIL_MAX_PINNED"
-                        @open="open(thread.id)"
-                        @action="handleAction(thread, $event)"
-                      />
-                    </li>
-                  </ul>
+                  <template v-else>
+                    <section v-for="section in sections" :key="section.title" :aria-label="section.title">
+                      <h3 class="mb-1.5 px-4 text-[0.8125rem] font-medium text-subtle">{{ section.title }}</h3>
+                      <ul class="overflow-hidden rounded-2xl bg-white shadow-sm">
+                        <li v-for="thread in section.threads" :key="thread.id" class="group/li">
+                          <EmailListRow
+                            :thread="thread"
+                            :preview="isHidden(thread) ? null : previewOf(thread)"
+                            :is-selected="selectedThreadId === thread.id"
+                            :is-pinned="marks.isPinned(thread)"
+                            :is-muted="marks.isMuted(thread)"
+                            :is-locked="marks.isLocked(thread)"
+                            :can-pin="pinned.length < EMAIL_MAX_PINNED"
+                            @open="open(thread.id)"
+                            @action="handleAction(thread, $event)"
+                          />
+                        </li>
+                      </ul>
+                    </section>
+                  </template>
                 </div>
               </div>
 

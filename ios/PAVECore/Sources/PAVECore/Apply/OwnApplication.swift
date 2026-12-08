@@ -63,3 +63,20 @@ public struct OwnApplication: Equatable, Sendable {
 private extension String {
     var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
 }
+
+/// What an `openApplication` action from Ayla or the Watch means by its target ("Albert Heijn", "de vacature").
+public enum AylaApplicationTarget {
+    /// Words that point at "the one that is open", not at a name.
+    private static let generic: Set<String> = [
+        "", "die vacature", "deze vacature", "de vacature", "vacature", "die", "deze", "dit", "die baan", "deze baan",
+        "die sollicitatie", "deze sollicitatie", "de sollicitatie", "sollicitatie",
+    ]
+
+    /// The company to put in a new application, for a target that names something PAVE does not know. Nil when the
+    /// words only point at "the open one".
+    public static func company(from target: String?) -> String? {
+        let words = (target ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !generic.contains(words.lowercased()), words.count >= 2 else { return nil }
+        return words
+    }
+}

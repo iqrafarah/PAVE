@@ -82,6 +82,12 @@ nonisolated struct EmailMessage: Identifiable, Hashable, Sendable {
     /// The HTML of the message, kept when it has formatting the text loses (a table, a list, pictures).
     var html: String?
     var attachments: [EmailAttachment] = []
+    /// Other copies of this same message in the mailbox (same Message-ID), left out of the list: mail you sent yourself
+    /// that came back into the inbox. Deleting or reading the message does the same to these.
+    var copies: [EmailLocation] = []
+    /// The addresses that forwarded this message to iCloud (Gmail's X-Forwarded-For, Outlook's
+    /// X-MS-Exchange-Inbox-Rules-Loop): yours, so PAVE knows them without asking.
+    var forwardedFor: [String] = []
 
     var isLoaded: Bool { body != nil }
 }

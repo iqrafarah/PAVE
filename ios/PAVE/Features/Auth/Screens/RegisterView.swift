@@ -15,6 +15,12 @@ struct RegisterView: View {
     @State private var password = ""
     @State private var confirmation = ""
     @State private var hasLeftConfirmation = false
+    @State private var hasTriedSubmit = false
+    @State private var emailError: String?
+    @State private var firstNameError: String?
+    @State private var lastNameError: String?
+    @State private var passwordError: String?
+    @State private var confirmationError: String?
     @State private var isSubmitting = false
     @State private var error: AuthError?
     @FocusState private var focus: Field?
@@ -27,9 +33,19 @@ struct RegisterView: View {
         } content: {
             VStack(alignment: .leading, spacing: 24) {
                 VStack(alignment: .leading, spacing: 20) {
-                PaveTextField(label: "E-mailadres", placeholder: "E-mailadres", text: $email, kind: .email, focus: $focus, field: .email)
-                    .submitLabel(.next)
-                    .onSubmit { focus = .firstName }
+                PaveTextField(
+                    label: "E-mailadres",
+                    placeholder: "E-mailadres",
+                    text: $email,
+                    kind: .email,
+                    focus: $focus,
+                    field: .email,
+                    errorMessage: emailError,
+                    reservedErrors: [AuthMessages.emailMissing]
+                )
+                .submitLabel(.next)
+                .onSubmit { focus = .firstName }
+                .onChange(of: email) { emailError = nil }
 
                 // Under each other, as on the web.
                 nameFields
@@ -41,12 +57,15 @@ struct RegisterView: View {
                     kind: .newPassword,
                     focus: $focus,
                     field: .password,
+                    errorMessage: passwordError,
+                    reservedErrors: [AuthMessages.passwordRulesMissing],
                     progress: isPasswordStrong ? .valid : .incomplete
                 )
                 .submitLabel(.next)
                 .onSubmit { focus = .confirmation }
+                .onChange(of: password) { passwordError = nil }
 
-                PasswordRequirementsList(password: password)
+                PasswordRequirementsList(password: password, showsErrors: hasTriedSubmit)
 
                 PaveTextField(
                     label: "Herhaal je wachtwoord",
@@ -55,6 +74,8 @@ struct RegisterView: View {
                     kind: .newPassword,
                     focus: $focus,
                     field: .confirmation,
+                    errorMessage: confirmationError,
+                    reservedErrors: [AuthMessages.passwordsDiffer],
                     progress: doPasswordsMatch ? .valid : .incomplete,
                     status: confirmationStatus,
                     reservedStatuses: [AuthMessages.passwordsMatch, AuthMessages.passwordsNotEqual],
@@ -62,12 +83,12 @@ struct RegisterView: View {
                 )
                 .submitLabel(.done)
                 .onSubmit(submit)
+                .onChange(of: confirmation) { confirmationError = nil }
                 }
 
                 MessageSlot(message: error?.message, reserving: Self.errors) { PaveNotice(message: $0, tone: .critical) }
 
                 PavePrimaryButton(title: "Account aanmaken", loadingTitle: "Bezig met aanmaken...", isLoading: isSubmitting, action: submit)
-                    .disabled(!canSubmit && !isSubmitting)
 
                 HStack(spacing: 4) {
                     Text("Heb je al een eduID?")
@@ -96,23 +117,36 @@ struct RegisterView: View {
 
     @ViewBuilder
     private var nameFields: some View {
-        PaveTextField(label: "Voornaam", placeholder: "Voornaam", text: $firstName, kind: .name(.givenName), focus: $focus, field: .firstName)
-            .submitLabel(.next)
-            .onSubmit { focus = .lastName }
-        PaveTextField(label: "Achternaam", placeholder: "Achternaam", text: $lastName, kind: .name(.familyName), focus: $focus, field: .lastName)
-            .submitLabel(.next)
-            .onSubmit { focus = .password }
+        PaveTextField(
+            label: "Voornaam",
+            placeholder: "Voornaam",
+            text: $firstName,
+            kind: .name(.givenName),
+            focus: $focus,
+            field: .firstName,
+            errorMessage: firstNameError,
+            reservedErrors: [AuthMessages.firstNameMissing]
+        )
+        .submitLabel(.next)
+        .onSubmit { focus = .lastName }
+        .onChange(of: firstName) { firstNameError = nil }
+        PaveTextField(
+            label: "Achternaam",
+            placeholder: "Achternaam",
+            text: $lastName,
+            kind: .name(.familyName),
+            focus: $focus,
+            field: .lastName,
+            errorMessage: lastNameError,
+            reservedErrors: [AuthMessages.lastNameMissing]
+        )
+        .submitLabel(.next)
+        .onSubmit { focus = .password }
+        .onChange(of: lastName) { lastNameError = nil }
     }
 
     private var isPasswordStrong: Bool { PasswordRequirement.allMet(by: password) }
     private var doPasswordsMatch: Bool { password == confirmation }
-
-    private var canSubmit: Bool {
-        !email.trimmingCharacters(in: .whitespaces).isEmpty
-            && !firstName.trimmingCharacters(in: .whitespaces).isEmpty
-            && !lastName.trimmingCharacters(in: .whitespaces).isEmpty
-            && isPasswordStrong && doPasswordsMatch
-    }
 
     private var confirmationStatus: String? {
         if doPasswordsMatch, !confirmation.isEmpty { return AuthMessages.passwordsMatch }
@@ -121,8 +155,27 @@ struct RegisterView: View {
         return nil
     }
 
+    /// Every field gets its own message, and the first one that is not right yet gets the focus, as on the web.
+    private func validate() -> Bool {
+        hasTriedSubmit = true
+        emailError = email.trimmingCharacters(in: .whitespaces).isEmpty ? AuthMessages.emailMissing : nil
+        firstNameError = firstName.trimmingCharacters(in: .whitespaces).isEmpty ? AuthMessages.firstNameMissing : nil
+        lastNameError = lastName.trimmingCharacters(in: .whitespaces).isEmpty ? AuthMessages.lastNameMissing : nil
+        passwordError = isPasswordStrong ? nil : AuthMessages.passwordRulesMissing
+        confirmationError = doPasswordsMatch ? nil : AuthMessages.passwordsDiffer
+
+        let fields: [(Field, String?)] = [
+            (.email, emailError), (.firstName, firstNameError), (.lastName, lastNameError),
+            (.password, passwordError), (.confirmation, confirmationError),
+        ]
+        guard let firstInvalid = fields.first(where: { $0.1 != nil }) else { return true }
+        focus = firstInvalid.0
+        PaveHaptics.error()
+        return false
+    }
+
     private func submit() {
-        guard !isSubmitting, canSubmit else { return }
+        guard !isSubmitting, validate() else { return }
         focus = nil
         Task {
             isSubmitting = true

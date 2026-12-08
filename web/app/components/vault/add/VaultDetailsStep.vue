@@ -5,7 +5,7 @@ import type { DraftField } from '~/utils/vault/vaultAdd';
 // The details of evidence (Figma 1167:11759, iOS VaultEvidenceForm): the chosen files and what the evidence is about,
 // with the folders it goes in. Every field but the folders is required, as in the design; what is missing shows once
 // you press Volgende. Used for adding and for changing evidence.
-withDefaults(
+const props = withDefaults(
   defineProps<{
     files?: File[];
     problems: Partial<Record<DraftField, string>>;
@@ -40,6 +40,13 @@ const withPeriod = computed(() => draftHasPeriod(draft.value));
 function choosePeriod(isPeriod: boolean) {
   draft.value = { ...draft.value, usesPeriod: isPeriod };
 }
+
+// What is wrong with a date while you type it (31-02-2026), before you press Volgende. It goes first, because it
+// names the part that is wrong.
+const typedProblems = reactive({ start: '', end: '', issued: '' });
+const periodProblem = computed(
+  () => (withPeriod.value ? typedProblems.start || typedProblems.end : typedProblems.issued) || props.problems.period,
+);
 
 const fieldClass =
   'h-9.75 w-full min-w-0 rounded-field border border-field-line bg-white px-3 text-sm font-medium text-heading focus:border-subtle focus:outline-none aria-invalid:border-danger';
@@ -121,9 +128,10 @@ function focusFirstProblem(field: DraftField) {
       <VaultField
         :label="withPeriod ? VAULT_FIELD_PERIOD : VAULT_FIELD_ISSUED"
         :for="ids.period"
-        :problem="problems.period"
+        :problem="periodProblem"
         :problem-id="problemId(ids.period)"
         is-group
+        is-optional
         :note="notes.period"
       >
         <!-- A period or one date, for any kind; the kind only decides which comes first (as on iOS). It sits beside
@@ -148,38 +156,43 @@ function focusFirstProblem(field: DraftField) {
           v-if="withPeriod"
           role="group"
           :aria-labelledby="`${ids.period}-label`"
-          :aria-describedby="problems.period ? problemId(ids.period) : undefined"
-          :class="problems.period ? 'border-danger' : 'border-field-line focus-within:border-subtle'"
-          class="flex h-9.75 items-center gap-1 rounded-field border bg-white px-2"
+          :aria-describedby="periodProblem ? problemId(ids.period) : undefined"
+          :class="periodProblem ? 'border-danger' : 'border-field-line focus-within:border-subtle'"
+          class="flex h-9.75 items-center gap-1 rounded-field border bg-white px-1"
         >
           <label :for="ids.period" class="sr-only">{{ VAULT_FIELD_START }}</label>
-          <input
+          <VaultDateInput
             :id="ids.period"
             v-model="draft.startMonth"
-            type="month"
+            mode="month"
             :max="draft.endMonth || undefined"
-            class="min-w-0 flex-1 bg-transparent text-xs font-medium text-heading focus:outline-none"
+            root-class="flex-1"
+            class="h-full w-full min-w-0 bg-transparent pl-1.5 pr-8 text-xs font-medium text-heading placeholder:text-subtle/60 focus:outline-none"
+            @problem="typedProblems.start = $event"
           />
           <span class="text-subtle" aria-hidden="true">–</span>
           <label :for="`${ids.period}-end`" class="sr-only">{{ VAULT_FIELD_END }} ({{ VAULT_FIELD_END_HINT }})</label>
-          <input
+          <VaultDateInput
             :id="`${ids.period}-end`"
             v-model="draft.endMonth"
-            type="month"
+            mode="month"
             :min="draft.startMonth || undefined"
             :title="VAULT_FIELD_END_HINT"
-            class="min-w-0 flex-1 bg-transparent text-xs font-medium text-heading focus:outline-none"
+            root-class="flex-1"
+            class="h-full w-full min-w-0 bg-transparent pl-1.5 pr-8 text-xs font-medium text-heading placeholder:text-subtle/60 focus:outline-none"
+            @problem="typedProblems.end = $event"
           />
         </div>
-        <input
+        <VaultDateInput
           v-else
           :id="ids.period"
-          v-model="draft.issuedMonth"
-          type="month"
+          v-model="draft.issuedDate"
+          mode="day"
           :aria-labelledby="`${ids.period}-label`"
-          :aria-invalid="Boolean(problems.period)"
-          :aria-describedby="problems.period ? problemId(ids.period) : undefined"
-          :class="fieldClass"
+          :aria-invalid="Boolean(periodProblem)"
+          :aria-describedby="periodProblem ? problemId(ids.period) : undefined"
+          :class="[fieldClass, 'pr-10 placeholder:text-subtle/60']"
+          @problem="typedProblems.issued = $event"
         />
       </VaultField>
     </div>

@@ -51,6 +51,7 @@ function hasPage(path: string) {
       :aria-expanded="isChatsOpen"
       class="flex h-12.25 w-12.75 items-center justify-center rounded-md bg-tint hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-brand"
       data-panel-opener
+      data-onboarding="menu-button"
       @click="toggleFromLogo(hasChats)"
     >
       <LayoutPaveLogo decorative class="h-5.5 w-10.5" />
@@ -74,7 +75,7 @@ function hasPage(path: string) {
         <NuxtLink
           v-if="hasPage(place.path)"
           :to="place.path"
-          :data-onboarding="({ '/kluis': 'vault', '/vacatures': 'vacancies', '/plan': 'plan', '/profiel': 'profile' } as Record<string, string>)[place.path]"
+          :data-onboarding="({ '/kluis': 'vault', '/vacatures': 'vacancies', '/plan': 'plan', '/berichten': 'messages', '/profiel': 'profile' } as Record<string, string>)[place.path]"
           :title="place.label"
           :aria-current="isPlaceActive(place, route.path) ? 'page' : undefined"
           :class="isPlaceActive(place, route.path) ? 'bg-brand text-white' : 'bg-tile text-brand'"
@@ -98,6 +99,19 @@ function hasPage(path: string) {
     </ul>
 
     <div class="mt-auto flex flex-col items-center gap-3.5">
+      <!-- The bell above Instellingen, as in the menu on a phone and on iOS. -->
+      <NuxtLink
+        to="/meldingen"
+        data-onboarding="notifications"
+        :title="MENU_NOTIFICATIONS"
+        :aria-current="route.path === '/meldingen' ? 'page' : undefined"
+        :class="route.path === '/meldingen' ? 'bg-brand text-white' : 'bg-tile text-brand'"
+        class="relative flex size-9 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+      >
+        <PaveAssetIcon name="IconBellSolid" class="size-5" />
+        <span class="sr-only">{{ notificationsLabel }}</span>
+        <LayoutUnreadBadge :count="unreadCount" />
+      </NuxtLink>
       <NuxtLink
         :to="SETTINGS_PATH"
         data-onboarding="settings"
@@ -108,17 +122,6 @@ function hasPage(path: string) {
       >
         <PaveAssetIcon name="IconSettings" class="size-6" />
         <span class="sr-only">{{ SETTINGS_TITLE }}</span>
-      </NuxtLink>
-      <NuxtLink
-        to="/meldingen"
-        :title="MENU_NOTIFICATIONS"
-        :aria-current="route.path === '/meldingen' ? 'page' : undefined"
-        :class="route.path === '/meldingen' ? 'bg-brand text-white' : 'bg-tile text-brand'"
-        class="relative flex size-9 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-      >
-        <PaveAssetIcon name="IconBellSolid" class="size-5" />
-        <span class="sr-only">{{ notificationsLabel }}</span>
-        <LayoutUnreadBadge :count="unreadCount" />
       </NuxtLink>
       <!-- Your photo, or the first letter of your name when there is no photo yet (iOS AccountBadge). -->
       <LayoutAccountMenu class="mt-0.75" />

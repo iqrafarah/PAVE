@@ -134,6 +134,12 @@ const PLAN_STEPS_WORK: Record<'phone' | 'watch' | 'web', string> = {
   web: 'Je loopt samen met de gebruiker door de stappen en houdt het doel in het oog: stappen toevoegen, weghalen of verplaatsen stel je voor met planEdit, ook als de gebruiker zelf om één stap vraagt, en de gebruiker beslist op de kaart. Hernoemen doet de gebruiker zelf bij Plan.',
 }
 
+/**
+ * Helping with a step means doing what she can of it herself, with her own tools, and not only explaining it.
+ * What she cannot do (sign up, fetch a certificate) she says, and she makes the next small step clear.
+ */
+export const STEP_HELP_RULE = 'Vraagt de gebruiker hulp bij een stap (zoals "Help me met de stap …"), doe die stap dan zelf zover je kunt, met je eigen gereedschap, in plaats van alleen uit te leggen. Uitzoeken of onderzoeken wat iets vraagt of eist: doe webLookup met een concrete vraag over het doel of de vacature, en vat de uitkomst samen. Een training, cursus of opleiding zoeken: doe educationSearch, met als what het onderwerp uit het doel of uit wat de vacature vraagt (zoals "OT security certificering"), niet de titel van de stap. Functies of vacatures zoeken, sorteren of vergelijken: doe vacancySearch, of vergelijk de getoonde vacatures. Aanmelden of inschrijven kun je niet voor de gebruiker doen: noem de gekozen cursus uit "(Getoonde opleidingen …)", wat de gebruiker op die pagina nodig heeft, en bied aan een deadline in de stap te zetten. Een certificaat halen en in de kluis zetten kun je niet voor de gebruiker doen: heeft de gebruiker het al, help het dan in de kluis te zetten (vaultItem); anders zeg je de eerstvolgende kleine handeling. Zeg na elke stap wat er nu klaar is en vraag of de stap af mag; zet planStep pas op done als de gebruiker het zegt of het zeker is.'
+
 export function planLayer(plan: PlanContext | undefined, device: 'phone' | 'watch' | 'web' = 'phone'): string | null {
   if (!plan) return null
   const current = plan.steps.findIndex((step) => step.status === 'active')
@@ -155,6 +161,7 @@ export function planLayer(plan: PlanContext | undefined, device: 'phone' | 'watc
     focus >= 0
       ? `Help de gebruiker vooral met stap ${focus + 1} ("${clean(plan.steps[focus].title)}"), tenzij de gebruiker iets anders vraagt. Verwijs naar de stappen bij hun naam, niet bij hun nummer.`
       : 'Alle stappen zijn afgerond of overgeslagen: help de gebruiker terugkijken of een volgende stap kiezen.',
+    STEP_HELP_RULE,
     'planStep: zegt de gebruiker dat een stap klaar is, of is het in dit gesprek zeker dat een stap af is, zet dan planStep op het nummer van die stap met status "done". Wil de gebruiker een stap overslaan: "skipped". Wil de gebruiker met een andere stap verder: "active". Alleen voor een stap uit deze lijst die nog niet zo staat, en alleen als de gebruiker het zegt of het zeker is; vraag het anders eerst. Anders is planStep null. Zeg in text kort wat je in het plan hebt bijgewerkt. Rond je een stap af, noem dan in hetzelfde antwoord de volgende stap en begin die meteen met één concrete vraag of handeling: zo lopen jullie samen naar het doel.',
   ].join('\n')
 }
@@ -357,4 +364,39 @@ export function planEditProposal(raw: unknown, plan: PlanContext | undefined, id
     if (out.length === MAX_PLAN_EDITS) break
   }
   return out.length ? { id, planId: plan.id, changes: out } : undefined
+}
+
+/** "Help me met de stap "Zoek een training of cursus"": the step the user asks help for, when it is one of the plan. */
+export function stepAskedFor(text: string, plan: PlanContext | undefined): PlanStep | null {
+  const title = text.trim().match(/^Help me met de stap "(.+)"\.?$/s)?.[1]
+  if (!title || !plan) return null
+  return plan.steps.find((step) => step.title.trim() === title.trim()) ?? null
+}
+
+/** What the plan is about, as search words: what the vacancy asks and the user misses, else the goal. */
+function planTopic(plan: PlanContext): string {
+  return plan.vacancy?.missing[0]?.trim() || plan.goal.trim() || plan.name.trim()
+}
+
+const RESEARCH_STEP = /\b(onderzoek\w*|uitzoeken|zoek (uit|op)|wat (vraagt|vragen|eist|eisen)|welke \w+ (vraagt|eist)|eisen|vereist\w*)\b/i
+const COURSE_STEP = /\b(zoek|vind|kies|vergelijk)\w*\b[^.?!]{0,30}\b(training|cursus|opleiding|workshop)\w*|\b(training|cursus|opleiding)\w*\b[^.?!]{0,20}\b(zoeken|kiezen|vinden)\b/i
+const VACANCY_STEP = /\b(zoek|sorteer|vergelijk|bekijk|kies)\w*\b[^.?!]{0,30}\b(functies?|vacatures?|banen?)\b/i
+
+/**
+ * What she looks up when the user asks help with a step and the model did none of it: a look-up for a research step,
+ * a search for a course, a search for vacancies. Nothing for steps she can only talk about.
+ */
+export function stepHelpSearch(step: PlanStep, plan: PlanContext):
+  | { webLookup: { question: string } }
+  | { educationSearch: { what: string; where: string } }
+  | { vacancySearch: { what: string; where: string; also: null } }
+  | null {
+  const text = `${step.title} ${step.summary}`
+  const topic = planTopic(plan)
+  if (COURSE_STEP.test(step.title)) return { educationSearch: { what: topic, where: '' } }
+  if (VACANCY_STEP.test(step.title)) return { vacancySearch: { what: plan.vacancy?.title || topic, where: '', also: null } }
+  if (step.kind === 'research' || RESEARCH_STEP.test(text)) {
+    return { webLookup: { question: `${step.title.replace(/[.!?]+$/, '')}: ${plan.goal.trim() || plan.name.trim()}${plan.vacancy ? ` (vacature ${plan.vacancy.title}${plan.vacancy.company ? ` bij ${plan.vacancy.company}` : ''})` : ''}` } }
+  }
+  return null
 }

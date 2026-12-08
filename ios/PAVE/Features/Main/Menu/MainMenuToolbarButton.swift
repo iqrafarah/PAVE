@@ -17,5 +17,6 @@ struct MainMenuToolbarButton: View {
                 .paveToolbarHitArea()
         }
         .accessibilityLabel("Menu")
+        .onboardingElement("menu-button")
     }
 }

@@ -20,6 +20,7 @@ const disconnectRef = useTemplateRef<{ open: () => void }>('disconnectSheet');
 const account = computed(() => email.state.value.account);
 const domainProblem = computed(() => {
   const kind = addressProblem(address.value);
+  if (kind === 'gmail') return EMAIL_NOT_ICLOUD_GMAIL;
   if (kind === 'outlook') return EMAIL_NOT_ICLOUD_OUTLOOK;
   return kind === 'other' ? EMAIL_NOT_ICLOUD : null;
 });
@@ -70,7 +71,8 @@ const primaryButton =
 
 <template>
   <VaultSheet v-model:open="isOpen" :title="account ? EMAIL_ACCOUNT_TITLE : EMAIL_CONNECT_TITLE" width="narrow">
-    <div class="flex flex-col gap-6 pb-2">
+    <!-- Connected there is no button below, which gave the room under the last line: then it gets that room itself. -->
+    <div :class="account ? 'pb-7 max-sm:pb-5' : 'pb-2'" class="flex flex-col gap-6">
       <template v-if="account">
         <section class="flex flex-col gap-1.5">
           <h3 :class="sectionTitle">{{ EMAIL_CONNECTED }}</h3>
@@ -92,14 +94,21 @@ const primaryButton =
         </section>
 
         <section class="flex flex-col gap-1.5">
-          <h3 :class="sectionTitle">{{ EMAIL_WHICH_TITLE }}</h3>
-          <p :class="caption">{{ EMAIL_WHICH_MESSAGE }}</p>
+          <h3 :class="sectionTitle">{{ EMAIL_GMAIL_TITLE }}</h3>
+          <ol :class="card" class="flex flex-col gap-3 p-3.5">
+            <li v-for="(step, index) in EMAIL_GMAIL_STEPS" :key="step" class="flex items-start gap-3">
+              <span aria-hidden="true" class="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-semibold text-white">
+                {{ index + 1 }}
+              </span>
+              <span class="pt-0.5 text-[0.8125rem] leading-snug text-heading">{{ step }}</span>
+            </li>
+          </ol>
         </section>
 
-        <div :class="card" class="flex items-start gap-3 p-3.5">
-          <PaveAssetIcon name="IconShieldCheckSolid" class="mt-0.5 size-5 shrink-0 text-brand" />
-          <p class="text-[0.8125rem] leading-relaxed text-subtle">{{ EMAIL_PRIVACY }}</p>
-        </div>
+        <p class="flex items-center gap-2 px-1 text-[0.8125rem] text-subtle">
+          <PaveAssetIcon name="IconShieldCheckSolid" class="size-4 shrink-0 text-brand" />
+          {{ EMAIL_PRIVACY }}
+        </p>
       </template>
 
       <form v-else id="email-connect" class="flex flex-col gap-1.5" @submit.prevent="connect">

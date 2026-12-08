@@ -2,14 +2,24 @@
 import type { VaultFilter, VaultOrder, VaultOrigin, VaultStatus } from '~/types/vault';
 
 // The bar above the vault items (Figma 1209:55066): Alle, Status, Bron and Volgorde on the left; grid or list, search and
-// "Toevoegen" on the right. "Toevoegen" opens "Item toevoegen" and "Map aanmaken", like the plus menu on iOS.
+// "Toevoegen" on the right. "Toevoegen" opens "Item toevoegen" and "Map aanmaken", like the plus menu on iOS. In an open
+// folder it asks "Bestaand bewijs" or "Nieuw bewijs" for that folder; when there is no evidence outside the folder, it
+// adds new evidence straight away, as the plus in a folder on iOS.
 const filter = defineModel<VaultFilter>('filter', { required: true });
 const isGrid = defineModel<boolean>('isGrid', { required: true });
 const isSearching = defineModel<boolean>('isSearching', { required: true });
 
+const props = defineProps<{
+  // The folder you are in, or null in the whole vault.
+  folderName?: string | null;
+  // There is evidence outside that folder, which you could put in it.
+  hasExisting?: boolean;
+}>();
+
 const emit = defineEmits<{
   newFolder: [];
   add: [];
+  addExisting: [];
 }>();
 
 const ADD_OPTIONS = [
@@ -17,8 +27,14 @@ const ADD_OPTIONS = [
   { id: 'folder', label: VAULT_FOLDER_CREATE, icon: '/images/icons/IconFolderPlusSolid.svg' },
 ];
 
+const FOLDER_ADD_OPTIONS = [
+  { id: 'existing', label: VAULT_ADD_EXISTING, icon: '/images/icons/IconDocumentDuplicate.svg' },
+  { id: 'new', label: VAULT_ADD_NEW, icon: '/images/icons/IconDocumentPlusSolid.svg' },
+];
+
 function chooseAdd(id: string) {
   if (id === 'folder') emit('newFolder');
+  else if (id === 'existing') emit('addExisting');
   else emit('add');
 }
 
@@ -57,6 +73,8 @@ const iconButton =
   'flex size-9 shrink-0 items-center justify-center rounded-field border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
 const offButton = 'border-toolbar-line bg-surface text-heading hover:bg-tint';
 const onButton = 'border-transparent bg-brand text-white';
+const addButton =
+  'flex h-9 items-center gap-2 rounded-lg bg-brand pl-2.75 pr-3.25 text-[0.9375rem] font-medium text-surface hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
 </script>
 
 <template>
@@ -123,10 +141,34 @@ const onButton = 'border-transparent bg-brand text-white';
         <PaveAssetIcon :name="isSearching ? 'IconXMark' : 'IconSearch'" class="size-5" />
       </button>
       <VaultMenu
+        v-if="props.folderName && props.hasExisting"
+        :label="VAULT_ADD_TO_FOLDER_LABEL(props.folderName)"
+        :options="FOLDER_ADD_OPTIONS"
+        align="right"
+        :toggle-class="addButton"
+        @select="chooseAdd"
+      >
+        <template #label>
+          <PaveAssetIcon name="IconPlus" class="size-3.25" />
+          {{ VAULT_ADD_BUTTON }}
+        </template>
+      </VaultMenu>
+      <button
+        v-else-if="props.folderName"
+        type="button"
+        :aria-label="VAULT_ADD_TO_FOLDER_LABEL(props.folderName)"
+        :class="addButton"
+        @click="emit('add')"
+      >
+        <PaveAssetIcon name="IconPlus" class="size-3.25" />
+        {{ VAULT_ADD_BUTTON }}
+      </button>
+      <VaultMenu
+        v-else
         :label="VAULT_ADD_BUTTON"
         :options="ADD_OPTIONS"
         align="right"
-        toggle-class="flex h-9 items-center gap-2 rounded-lg bg-brand pl-2.75 pr-3.25 text-[0.9375rem] font-medium text-surface hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        :toggle-class="addButton"
         @select="chooseAdd"
       >
         <template #label>

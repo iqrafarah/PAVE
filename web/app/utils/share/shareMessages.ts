@@ -5,7 +5,6 @@ import type { ShareSelectionProblem } from '~/utils/share/share';
 // "Profiel en delen".
 
 export const SHARE_PAGE_TITLE = 'Profiel';
-export const SHARE_INTRO = 'Jij bepaalt wat je deelt, met wie en hoe lang. Je kunt het altijd pauzeren of intrekken.';
 export const SHARE_LIVE = 'Nu gedeeld';
 export const SHARE_EARLIER = 'Eerder gedeeld';
 export const SHARE_MORE = 'Meer';
@@ -15,7 +14,6 @@ export const SHARE_LOAD_FAILED = 'Je gedeelde profielen konden niet worden gelad
 export const SHARE_ACTION_FAILED = 'Dat lukte niet. Probeer het zo opnieuw.';
 export const SHARE_TRY_AGAIN = 'Opnieuw proberen';
 export const SHARE_NOTHING_SHARED = 'Je deelt nu niets';
-export const SHARE_NOTHING_SHARED_HINT = 'Kies hieronder voor wie je iets wilt delen. Jij kiest per onderdeel wat erin staat.';
 export const SHARE_BACK = 'Terug';
 export const SHARE_BACK_TO_PROFILE = 'Terug naar Profiel';
 export const SHARE_CANCEL = 'Annuleer';
@@ -101,8 +99,6 @@ export const SHARE_NAME_MISSING = 'Nog niet ingevuld bij Instellingen › Accoun
 
 // Selecties
 export const SHARE_SELECTIONS = 'Selecties';
-export const SHARE_SELECTIONS_HINT =
-  'Een selectie is wat je één keer kiest voor een soort ontvanger. Klik op een rij om hem samen te stellen of aan te passen, met Delen deel je hem.';
 export const SHARE_SELECTION_NEW = 'Nieuwe selectie';
 export const SHARE_SELECTION_EDIT = 'Selectie aanpassen';
 export const SHARE_SELECTION_NAME = 'Naam van de selectie';
@@ -314,10 +310,8 @@ export const SHARE_REPORT_HINT = 'Wie wat van je zag en wanneer, en wat nog te z
 export const SHARE_REPORT_ACTIVE = 'Nu gedeeld';
 export const SHARE_REPORT_VIEWS = 'Bekeken';
 export const SHARE_REPORT_DOWNLOADS = 'Gedownload';
-export const SHARE_REPORT_INTRO =
-  'Iedere keer dat iemand iets opende wat je deelde, de afgelopen 30 dagen. Wat nog te zien is, stop je hier in één klik.';
+export const SHARE_REPORT_INTRO = 'Afgelopen 30 dagen';
 export const SHARE_REPORT_EMPTY_TITLE = 'Nog niemand keek';
-export const SHARE_REPORT_EMPTY = 'Zodra iemand opent wat je deelde, zie je hier wie, wat en wanneer.';
 export const SHARE_REPORT_STILL_VISIBLE = 'Nog te zien';
 export const SHARE_REPORT_STOP = 'Stop';
 export const SHARE_REPORT_STOP_QUESTION = 'Stoppen met delen?';

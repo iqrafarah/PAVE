@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { EmailMessage } from '#shared/types/email';
+import type { PaveMenuItem } from '~/types/menu';
 
 // "Nieuw bericht" (iOS EmailComposeSheet): the first e-mail to someone. The people you wrote to before are suggested in
 // "Aan". After sending, the conversation opens in Berichten like any other. "Doorsturen" opens it too, with the
@@ -26,6 +27,20 @@ const isSending = ref(false);
 const problem = ref<string | null>(null);
 const ids = { to: useId(), people: useId(), subject: useId(), text: useId(), hint: useId() };
 const fileInputRef = useTemplateRef<HTMLInputElement>('fileInput');
+const photoInputRef = useTemplateRef<HTMLInputElement>('photoInput');
+const isChoosingFromVault = ref(false);
+/** As iOS EmailComposeSheet and the reply field: Foto's, Bestand, Uit je kluis. */
+const attachItems: PaveMenuItem[] = [
+  { id: 'photos', label: EMAIL_ATTACH_PHOTOS, icon: 'IconPhotoSolid' },
+  { id: 'file', label: EMAIL_ATTACH_FILE, icon: 'IconPaperclip' },
+  { id: 'vault', label: EMAIL_ATTACH_VAULT, icon: 'IconFolder' },
+];
+
+function chooseAttach(id: string) {
+  if (id === 'photos') photoInputRef.value?.click();
+  else if (id === 'file') fileInputRef.value?.click();
+  else isChoosingFromVault.value = true;
+}
 const discardRef = useTemplateRef<{ open: () => void }>('discard');
 
 const people = computed(() => email.state.value.people);
@@ -166,14 +181,13 @@ const label = 'text-sm font-semibold text-heading';
           </li>
         </ul>
         <input ref="fileInput" type="file" multiple class="sr-only" tabindex="-1" @change="addFiles" />
-        <button
-          type="button"
-          class="flex min-h-9 items-center gap-1.5 self-start rounded-field px-2 text-sm font-semibold text-brand hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
-          @click="fileInputRef?.click()"
-        >
-          <PaveAssetIcon name="IconPaperclipSolid" class="size-4" />
-          {{ EMAIL_ADD_ATTACHMENT }}
-        </button>
+        <input ref="photoInput" type="file" accept="image/*" multiple class="sr-only" tabindex="-1" @change="addFiles" />
+        <PaveMenu :items="attachItems" :label="EMAIL_ADD_ATTACHMENT" aligns-left @select="chooseAttach">
+          <span class="flex min-h-9 items-center gap-1.5 rounded-field px-2 text-sm font-semibold text-brand hover:bg-tint">
+            <PaveAssetIcon name="IconPaperclipSolid" class="size-4" />
+            {{ EMAIL_ADD_ATTACHMENT }}
+          </span>
+        </PaveMenu>
       </div>
 
       <p v-if="address" class="text-xs text-subtle">{{ EMAIL_COMPOSE_FROM(address) }}</p>
@@ -191,6 +205,8 @@ const label = 'text-sm font-semibold text-heading';
       </button>
     </template>
   </VaultSheet>
+
+  <EmailVaultPickerDialog v-model:open="isChoosingFromVault" @add="files = [...files, ...$event]" />
 
   <LayoutConfirmSheet
     ref="discard"

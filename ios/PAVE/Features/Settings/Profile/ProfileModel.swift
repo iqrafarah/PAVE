@@ -35,6 +35,12 @@ final class ProfileModel {
     private(set) var savesDisplayMode = false
     /// Instellingen › Taal is saved in the account, so every device opens in the same language.
     private(set) var savesLanguage = false
+    /// The shortcuts under Ayla on the home screen, kept in the account and on this device, the same as on the web.
+    private(set) var homeShortcuts: [PaveHomeShortcut]
+    /// False until the account can keep them (migration 20261205120000); they are then kept on this device only.
+    private(set) var savesHomeShortcuts = false
+
+    static let homeShortcutsKey = "paveHomeShortcuts"
 
     private let service: (any ProfileService)?
     private let defaults: UserDefaults
@@ -49,6 +55,7 @@ final class ProfileModel {
         self.service = service
         self.defaults = defaults
         self.onThemeChosen = onThemeChosen
+        homeShortcuts = PaveHomeShortcut.normalised(defaults.stringArray(forKey: Self.homeShortcutsKey))
         if service == nil { state = .unavailable }
     }
 
@@ -80,6 +87,10 @@ final class ProfileModel {
                 applyDisplayMode(mode)
             }
             await loadLanguage(from: service)
+            if let shortcuts = try? await service.homeShortcuts() {
+                savesHomeShortcuts = true
+                applyHomeShortcuts(shortcuts)
+            }
             await loadAvatar()
         } catch {
             if state != .ready { state = .failed }
@@ -125,6 +136,27 @@ final class ProfileModel {
             store.select(before)
             problem = SettingsMessages.message(for: ProfileError(error))
         }
+    }
+
+    /// Turns a shortcut on or off; it shows at once and goes back when saving in the account fails.
+    func setHomeShortcut(_ shortcut: PaveHomeShortcut, isOn: Bool) async {
+        let before = homeShortcuts
+        let others = before.filter { $0 != shortcut }
+        let chosen = PaveHomeShortcut.normalised((isOn ? others + [shortcut] : others).map(\.rawValue))
+        guard chosen != before else { return }
+        applyHomeShortcuts(chosen)
+        guard let service, savesHomeShortcuts else { return }
+        do {
+            try await service.setHomeShortcuts(chosen)
+        } catch {
+            applyHomeShortcuts(before)
+            problem = SettingsMessages.message(for: ProfileError(error))
+        }
+    }
+
+    private func applyHomeShortcuts(_ shortcuts: [PaveHomeShortcut]) {
+        homeShortcuts = shortcuts
+        defaults.set(shortcuts.map(\.rawValue), forKey: Self.homeShortcutsKey)
     }
 
     private func applyDisplayMode(_ mode: PaveDisplayMode) {

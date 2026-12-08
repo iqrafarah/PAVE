@@ -130,6 +130,7 @@ let knownIds: Set<string> | null = null;
 let pollTimer: ReturnType<typeof setInterval> | undefined;
 let channel: RealtimeChannel | null = null;
 let isRunning = false;
+let channelCount = 0;
 const pendingChanges = new Map<string, Promise<unknown>>();
 
 /**
@@ -322,8 +323,9 @@ export function useNotifications() {
     const { data } = await supabase.auth.getUser();
     const userId = data.user?.id;
     if (!userId || !isRunning) return;
+    // A name of its own, so a channel from before a quick stop and start never gets in the way (see useAylaChats).
     channel = supabase
-      .channel(`user-notifications-${userId}`)
+      .channel(`user-notifications-${userId}-${++channelCount}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'user_notifications', filter: `recipient_id=eq.${userId}` }, () => load())
       .subscribe();
   }

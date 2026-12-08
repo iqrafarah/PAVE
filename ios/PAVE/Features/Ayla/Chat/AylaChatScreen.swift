@@ -139,6 +139,9 @@ struct AylaChatScreen: View {
     @State private var reportVacancy: Vacancy?
     /// Making a CV and a letter for a vacancy ("Solliciteren").
     @State private var application: ApplicationStudioModel?
+    /// A new application for a company PAVE did not know, asked by Ayla or the Watch: the form, then the studio.
+    @State private var newApplication: NewApplicationRequest?
+    @State private var newApplicationVacancy: Vacancy?
     /// The application a task came from, offered at the top until the user goes back or moves on.
     @State private var backToApplication: Vacancy?
     /// An application that is still a concept with its deadline within three days.
@@ -458,6 +461,14 @@ struct AylaChatScreen: View {
                     model.forgetFinishedPractice()
                 }
             }
+        }
+        // The studio opens once this sheet is gone, so the two are never on screen together.
+        .sheet(item: $newApplication, onDismiss: {
+            guard let vacancy = newApplicationVacancy else { return }
+            newApplicationVacancy = nil
+            openApplication(for: vacancy)
+        }) { request in
+            ApplicationNewSheet(company: request.company) { newApplicationVacancy = $0 }
         }
         .sheet(item: $calendarMoment) { moment in
             AylaCalendarEditor(moment: moment) { calendarMoment = nil }
@@ -818,6 +829,9 @@ struct AylaChatScreen: View {
             case .ask(let vacancy): askAyla(AylaMessages.vacancyAsk(vacancy))
             case .askGap(let skill, let vacancy): askAyla(AylaMessages.vacancyGapAsk(skill, for: vacancy))
             case .application(let vacancy): openApplication(for: vacancy)
+            case .newApplication(let company):
+                if isTalking { stopVoice() }
+                newApplication = NewApplicationRequest(company: company)
             case .search: askAyla(AylaMessages.vacancySearchAsk)
             }
         }
@@ -848,7 +862,8 @@ struct AylaChatScreen: View {
         } else if model.entries.isEmpty, !model.isLoadingConversation {
             ScrollView {
                 AylaWelcome(
-                    firstName: model.firstName, isAvailable: model.isAvailable, isTyping: model.isGreetingReady, onStarter: openShelf,
+                    firstName: model.firstName, isAvailable: model.isAvailable, isTyping: model.isGreetingReady,
+                    shortcuts: profile?.homeShortcuts ?? PaveHomeShortcut.defaults, onShortcut: openShortcut,
                     deadline: nearDeadline, onOpenDeadline: { if let nearDeadline { openApplication(for: nearDeadline.vacancy) } }
                 )
                     .padding(.top, (height * 0.174).rounded())
@@ -2688,6 +2703,21 @@ struct AylaChatScreen: View {
         if shelf != .vacancies { openShelf(.vacancies) }
     }
 
+    /// A shortcut on the home screen: Kluis, Plan and Profiel over the chat, Vacatures and Berichten in the menu.
+    private func openShortcut(_ shortcut: PaveHomeShortcut) {
+        switch shortcut {
+        case .vault: openShelf(.vault)
+        case .plan: openShelf(.plan)
+        case .profile: openShelf(.profile)
+        case .vacancies:
+            PaveHaptics.selection()
+            openDestination?(.vacancies)
+        case .messages:
+            PaveHaptics.selection()
+            openDestination?(.messages)
+        }
+    }
+
     private func openShelf(_ next: AylaShelf) {
         PaveHaptics.selection()
         if let shelf { model.hideScreen(shelf.screen) }
@@ -3140,7 +3170,11 @@ struct AylaChatScreen: View {
             let onCards = AylaAppAction.best(action.target, in: shown.map { AylaAppCommand.Named(id: $0.id, name: "\($0.title) \($0.company)") })
                 .flatMap { found in shown.first { $0.id == found.id } }
             guard let vacancy = known ?? counted ?? onCards ?? pageDriver.vacancy ?? (drafts.count == 1 ? drafts[0].vacancy : nil) else {
-                return .failed(AylaMessages.actionNoApplication(action.target ?? "die vacature"))
+                // A job or company PAVE has not seen, such as one found elsewhere: the form for a new application, with it filled in.
+                guard let company = AylaApplicationTarget.company(from: action.target) else { return .failed(AylaMessages.actionNoApplication) }
+                closeShelf()
+                model.request(.newApplication(company: company))
+                return .done
             }
             closeShelf()
             model.request(.application(vacancy))
@@ -3582,4 +3616,10 @@ struct EvidenceEdit: Identifiable {
     let item: VaultItem
     let changes: String?
     var id: String { item.id }
+}
+
+/// A new application for a company PAVE did not know; the sheet is built from it, so it always has the company.
+private struct NewApplicationRequest: Identifiable {
+    let id = UUID()
+    let company: String
 }

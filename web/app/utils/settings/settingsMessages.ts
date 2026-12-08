@@ -51,7 +51,7 @@ export const LANGUAGE_SAVE_FAILED = 'Je taal kon niet in je account worden bewaa
 
 // Instellingen › Weergave › Lettertype (iOS SettingsAppearanceScreen).
 export const FONT_STYLE_TITLE = 'Lettertype';
-export const FONT_STYLE_HINT = 'Leesbaar is Atkinson Hyperlegible: letters die je minder snel door elkaar haalt. Je keuze blijft in deze browser.';
+export const FONT_STYLE_HINT = 'Je lettertypekeuze blijft in deze browser.';
 export const FONT_STYLE_NAMES = {
   pave: 'PAVE',
   system: 'Systeem',
@@ -78,10 +78,12 @@ export const PERSONAL_THEME = 'Themakleur';
 export const PERSONAL_CUSTOM_COLOR = 'Eigen kleur';
 export const PERSONAL_CUSTOM_COLOR_HINT = 'Kies je eigen kleur';
 export const PERSONAL_VAULT_VIEW = 'Weergave kluis';
+export const PERSONAL_HOME_SHORTCUTS = 'Snelkoppelingen op je startscherm';
+export const PERSONAL_HOME_SHORTCUTS_HINT = 'Kies welke knoppen onder Ayla op je startscherm staan.';
 export const PERSONAL_VIEW_LIST = 'Lijstweergave';
 export const PERSONAL_VIEW_GRID = 'Rasterweergave';
-export const PERSONAL_VAULT_HINT = 'Zo ziet je kluis eruit als je hem opent. In de kluis kun je dit tijdelijk veranderen. De volgende keer ziet hij er weer zo uit.';
 export const PERSONAL_TEXT_SIZE = 'Tekstgrootte';
+export const PERSONAL_HIGH_CONTRAST = 'Hoger contrast';
 export const PERSONAL_REDUCE_MOTION = 'Animaties uitzetten';
 export const PERSONAL_REDUCE_MOTION_HINT = 'Alles in PAVE blijft stil staan: geen bewegende overgangen, laders of golven. Geldt alleen voor deze browser.';
 export const PERSONAL_DEVICE_NOTE = 'Je keuzes gelden voor deze browser.';
@@ -106,7 +108,6 @@ export const PERSONAL_PHOTO_CHANGE = 'Wijzigen';
 export const PERSONAL_PHOTO_CHOOSE = 'Foto kiezen';
 export const PERSONAL_PHOTO_REMOVE = 'Verwijderen';
 export const PERSONAL_PHOTO_REMOVE_QUESTION = 'Profielafbeelding verwijderen?';
-export const PERSONAL_PHOTO_HINT = 'Kies een foto en verplaats die in de cirkel.';
 export const PERSONAL_PHOTO_SAVING = 'Je foto wordt bewaard…';
 export const PERSONAL_PHOTO_TYPE = 'Kies een JPG- of PNG-afbeelding van maximaal 5 MB.';
 export const PERSONAL_NOT_READY = 'Je naam en foto aanpassen kan nog niet. Zodra PAVE er klaar voor is, kan het hier.';
@@ -118,7 +119,6 @@ export const PERSONAL_NAME_HINT = 'Leeg laten? Dan gebruikt PAVE je voornaam.';
 export const PERSONAL_SAVE = 'Bewaren';
 export const PERSONAL_FULL_NAME = 'Volledige naam';
 export const PERSONAL_EMAIL = 'E-mailadres';
-export const PERSONAL_DETAILS_HINT = 'Deze gegevens kun je hier niet aanpassen.';
 export const SETTINGS_PRIVACY_DEVICE_NOTE = 'Opnieuw vergrendelen met je pincode of Face ID en chats vindbaar maken in iPhone-zoeken stel je in via de PAVE-app op je iPhone.';
 
 export const PERSONAL_SYNCED = 'Je keuzes worden bewaard in je account en gelden ook op je iPhone.';

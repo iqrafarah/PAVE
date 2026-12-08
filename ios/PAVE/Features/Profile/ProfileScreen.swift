@@ -16,6 +16,7 @@ struct ProfileScreen: View {
     /// Chosen after scanning an employer: the composer opens once the scanner has gone.
     @State private var sharesBack: FairEmployer?
     @State private var showsReport = false
+    @State private var showsWatchShare = false
     @State private var showsQuickShare = false
     @State private var quickStart = QuickShareSheet.Start.profile
     @State private var quickRecipient: String?
@@ -34,12 +35,7 @@ struct ProfileScreen: View {
                 PaveColumns(minColumnWidth: 330, spacing: 22) {
                     VStack(alignment: .leading, spacing: 22) {
                         ShareProfileCard { share(.profile) }
-                        Text(SharingMessages.intro)
-                            .textStyle(.caption)
-                            .foregroundStyle(Color.inkMuted)
-                            .padding(.horizontal, 8)
-                            .fixedSize(horizontal: false, vertical: true)
-                        content
+                        VStack(alignment: .leading, spacing: 22) { content }
                     }
                     VStack(alignment: .leading, spacing: 22) {
                         making
@@ -115,6 +111,7 @@ struct ProfileScreen: View {
             ShareScanSheet(model: model) { sharesBack = $0 }
         }
         .sheet(isPresented: $showsReport) { ShareReportSheet(model: model) }
+        .sheet(isPresented: $showsWatchShare) { WatchQuickShareSheet(model: model).paveSheet() }
         .sheet(item: $editing) { profile in
             SavedProfileEditor(model: model, profile: profile) { editing = nil }
         }
@@ -174,13 +171,15 @@ struct ProfileScreen: View {
         sharingList(model.profiles ?? [])
         SharePanel(title: SharingMessages.more) {
             NavigationLink { FairDayView(model: model) } label: {
-                ShareLinkRow.label(icon: .iconQrcode, title: SharingMessages.fairDay, detail: SharingMessages.fairDayHint)
+                ShareLinkRow.label(icon: .iconQrcode, title: SharingMessages.fairDay, detail: nil)
             }
             .buttonStyle(.pave)
             ShareRowDivider()
-            ShareLinkRow(icon: .iconCamera, title: SharingMessages.scan, detail: SharingMessages.scanHint) { showsScanner = true }
+            ShareLinkRow(icon: .iconCamera, title: SharingMessages.scan) { showsScanner = true }
             ShareRowDivider()
-            ShareLinkRow(icon: .iconClockSolid, title: SharingMessages.report, detail: SharingMessages.reportHint) { showsReport = true }
+            ShareLinkRow(icon: .iconClockSolid, title: SharingMessages.report) { showsReport = true }
+            ShareRowDivider()
+            ShareLinkRow(icon: .iconWatchSolid, title: SharingMessages.watchShare, detail: SharingMessages.watchShareHint) { showsWatchShare = true }
             ShareRowDivider()
             ShareLinkRow(icon: .iconShieldCheckSolid, title: SharingMessages.howItWorks) { showsPrivacy = true }
         }
@@ -211,10 +210,7 @@ struct ProfileScreen: View {
     @ViewBuilder
     private var live: some View {
         if model.live.isEmpty {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(SharingMessages.nothingShared).textStyle(.listTitle).foregroundStyle(Color.ink)
-                Text(SharingMessages.nothingSharedHint).textStyle(.caption).foregroundStyle(Color.inkMuted)
-            }
+            Text(SharingMessages.nothingShared).textStyle(.listTitle).foregroundStyle(Color.ink)
         } else {
             SharePanel(title: SharingMessages.live) {
                 ForEach(Array(model.live.enumerated()), id: \.element.id) { index, share in
@@ -305,11 +301,6 @@ struct ProfileScreen: View {
                 }
             }
             .disabled(!canShare)
-            Text(SharingMessages.profilesHint)
-                .textStyle(.caption)
-                .foregroundStyle(Color.inkMuted)
-                .padding(.horizontal, 8)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

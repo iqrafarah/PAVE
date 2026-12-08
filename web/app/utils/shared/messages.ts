@@ -50,17 +50,18 @@ export function getResendCountdownLabel(secondsLeft: number) {
   return `Nieuwe code versturen kan over ${secondsLeft} seconden`;
 }
 
-export const PASSWORD_RULES_ALL_MET_MESSAGE = 'Je wachtwoord voldoet aan alle eisen';
 export const PASSWORDS_MATCH_MESSAGE = 'De wachtwoorden zijn hetzelfde.';
 export const PASSWORDS_NOT_EQUAL_MESSAGE = 'De wachtwoorden zijn niet gelijk.';
 export const REPEAT_PASSWORD_HINT = 'Typ je wachtwoord nog een keer. Plakken kan hier niet.';
 export const CAPS_LOCK_ON_MESSAGE = 'Caps Lock staat aan';
 
-export function getRemainingRulesMessage(remainingCount: number) {
-  if (remainingCount === 0) return PASSWORD_RULES_ALL_MET_MESSAGE;
-  if (remainingCount === 1) return 'Nog 1 eis te gaan';
-  return `Nog ${remainingCount} eisen te gaan`;
-}
+export const PASSWORD_RULES_MISSING_MESSAGE =
+  'Je wachtwoord voldoet nog niet aan alle eisen. Kijk in de lijst hieronder wat er nog mist.';
+export const EMAIL_MISSING_MESSAGE = 'Vul je e-mailadres in.';
+export const FIRST_NAME_MISSING_MESSAGE = 'Vul je voornaam in.';
+export const LAST_NAME_MISSING_MESSAGE = 'Vul je achternaam in.';
+export const REQUIREMENT_MET_LABEL = 'in orde';
+export const REQUIREMENT_MISSING_LABEL = 'mist nog';
 
 export const SIGNUP_DISABLED_MESSAGE = `Account aanmaken is op dit moment niet mogelijk. Neem contact op via ${SUPPORT_EMAIL}.`;
 export const INVALID_EMAIL_MESSAGE = 'Dit e-mailadres klopt niet. Controleer het en probeer het opnieuw.';

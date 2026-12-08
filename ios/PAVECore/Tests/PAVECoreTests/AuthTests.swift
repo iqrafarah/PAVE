@@ -13,11 +13,19 @@ struct PasswordRequirementTests {
         ("ALLUPPERCASE!2026", .mixedCase),
         ("NoSymbolsHere2026", .symbol),
         ("No Symbols Here 2026", .symbol),
+        ("NoSymbolsHere2026€§°×", .symbol),
         ("NoNumbersHere!!!", .number),
     ])
     func weakPasswordMissesRequirement(password: String, requirement: PasswordRequirement) {
         #expect(!requirement.isMet(by: password))
         #expect(!PasswordRequirement.allMet(by: password))
+    }
+
+    @Test func everyListedSymbolCounts() {
+        #expect(PasswordRequirement.symbols.count == 32)
+        for symbol in PasswordRequirement.symbols {
+            #expect(PasswordRequirement.symbol.isMet(by: "Brightfuture2026\(symbol)"), "\(symbol)")
+        }
     }
 }
 

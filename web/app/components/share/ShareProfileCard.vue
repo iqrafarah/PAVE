@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // iOS ShareProfileCard: who you are as others will see you, how much of your evidence is verified, and Snel delen:
-// a QR code or link in one step, for anyone.
+// a QR code or link in one step, for anyone. On a wide screen Snel delen sits beside your name.
 defineProps<{ canShare: boolean }>();
 
 defineEmits<{ quickShare: [] }>();
@@ -14,8 +14,8 @@ const verified = computed(() => vault.state.value.items.filter((item) => item.st
 </script>
 
 <template>
-  <section class="flex flex-col gap-4 rounded-xl border border-card-line bg-white p-4">
-    <div class="flex items-center gap-3.5">
+  <section class="flex flex-col gap-4 rounded-2xl border border-card-line bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 items-center gap-3.5">
       <SettingsAccountBadge :name="name" :avatar-url="account.state.value.avatarUrl" size="large" />
       <div class="flex min-w-0 flex-col gap-0.5">
         <p class="font-heading text-xl font-semibold text-heading">{{ name || SHARE_YOU }}</p>
@@ -28,7 +28,7 @@ const verified = computed(() => vault.state.value.items.filter((item) => item.st
     <button
       type="button"
       :disabled="!canShare"
-      class="flex min-h-12 items-center justify-center gap-2 rounded-full bg-tint px-4 text-sm font-semibold text-brand hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50"
+      class="flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-tint px-5 text-sm font-semibold text-brand hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50"
       @click="$emit('quickShare')"
     >
       <PaveAssetIcon name="IconQrcode" class="size-4.5" />

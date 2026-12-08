@@ -1,6 +1,6 @@
 # UI-teksten
 
-## Onboarding via AYLA (web en iOS)
+## Onboarding via Ayla (web en iOS)
 
 | Onderdeel | Tekst |
 | --- | --- |
@@ -8,32 +8,34 @@
 | Keuzes | Ja, graag / Nee, bedankt |
 | Instellingen › Algemeen | Uitleg opnieuw bekijken |
 | Bevestiging herstarten | Wil je de uitleg opnieuw bekijken? |
-| Uitleg bij bevestiging | AYLA laat je in acht stappen zien waar je alles kunt vinden in PAVE en helpt je met je eerste vraag. |
+| Uitleg bij bevestiging | Ayla laat je in een paar korte stappen zien waar je alles vindt in PAVE. |
 | Keuzes bij herstarten | Annuleren / Start uitleg |
 | Knoppen | Vorige / Volgende / Overslaan |
-| Laatste knop | Naar AYLA |
-| Stap | {stap}/8 |
+| Laatste stap | drie voorbeeldvragen / Vorige / Naar Ayla |
+| Voorbeeldvragen | Help me ontdekken welke opleiding of welk werk bij me past. · Hoe maak ik een plan voor mijn volgende stap? · Wat kan ik in mijn kluis bewaren om te laten zien wat ik kan? |
+| Stappen | Streepjes in de themakleur tot en met de huidige stap (toegankelijke naam: Stap {stap} van 12) |
 | Ophalen mislukt | Je keuze voor de uitleg kon niet worden opgehaald. Probeer het opnieuw. |
 | Opslaan mislukt | Je keuze kon niet worden bewaard. Probeer het opnieuw. |
 | Opnieuw proberen | Opnieuw proberen |
 | Melding sluiten | Sluiten (toegankelijke naam: Melding sluiten) |
 
-| Stap | Titel | Tekst |
-| --- | --- | --- |
-| 1 | Welkom bij PAVE | In PAVE verzamel je jouw ontwikkelgegevens, maak je plannen en ontdek je kansen voor studie en werk. We laten je kort zien waar je alles kunt vinden. |
-| 2 | Dit is AYLA | AYLA is je AI-assistent binnen PAVE. Ze helpt je met vragen, inspiratie en persoonlijke suggesties op basis van jouw doelen en gegevens. |
-| 3 | Dit is je Kluis | Hier bewaar je certificaten, bewijsstukken en andere ontwikkelgegevens. Zo heb je alles op één plek en kun je snel terugvinden wat je nodig hebt. |
-| 4 | Dit zijn je vacatures | Hier vind je vacatures die bij je passen. Bewaar interessante vacatures en houd je sollicitaties bij. Zo zie je welke kansen je wilt volgen en hoe je sollicitaties ervoor staan. |
-| 5 | Dit is je Plan | In Plan werk je gericht toe naar een doel, zoals een opleiding of sollicitatie. Je kunt hier stappen aanmaken en je voortgang bijhouden. |
-| 6 | Dit is je Profiel | In je profiel beheer je welke informatie je over jezelf laat zien. Zo bepaal je zelf wat je deelt en hoe je jezelf presenteert. |
-| 7 | Dit zijn je instellingen | Via de instellingen kun je jouw PAVE-omgeving personaliseren. Denk aan voorkeuren, meldingen en hoe jouw dashboard eruitziet. |
-| 8 | Beginnen met AYLA | AYLA helpt je op weg met je volgende stap. Kies een voorbeeldvraag om klaar te zetten in de chat. Je kunt de vraag daar aanpassen en versturen, of zelf iets vragen. |
+| Stap | Licht op | Titel | Tekst |
+| --- | --- | --- | --- |
+| 1 | – | Welkom bij PAVE | Je eigen plek voor wat je kunt, voor werk en voor je volgende stap. Jij bepaalt wie wat ziet. |
+| 2 | PAVE-knop (menu nog dicht) | Het menu | Met deze knop open en sluit je het menu. Daarin vind je alle onderdelen van PAVE, die we nu langslopen. |
+| 3 | zoeken (alleen iOS) | Zoeken | Vind je gesprekken, bewijs, documenten en afbeeldingen snel terug, allemaal op één plek. |
+| 4 | de bel (op web stap 9, vlak voor Instellingen) | Meldingen | Bij de bel zie je nieuws over je bewijs, sollicitaties en berichten. Het cijfer toont wat je nog niet las. |
+| 5 | Ayla | Ayla | Ayla is je assistent. Stel je vraag in je eigen woorden; met de paperclip voeg je een bestand toe. |
+| 6 | chats en nieuw gesprek naast het menu (alleen iOS) | Gesprekken | Open je eerdere gesprekken met Ayla, of begin met het potlood een nieuw gesprek. |
+| 7 | Kluis | Kluis | Bewaar diploma’s, certificaten en werkervaring. Met de plus voeg je iets toe; Ayla vult het in, jij controleert het. |
+| 8 | Vacatures | Vacatures | Ayla zoekt vacatures die bij je passen. Bewaar wat je aanspreekt en volg je sollicitaties op één plek. |
+| 9 | Plan | Plan | Maak van een doel kleine, haalbare stappen en vink af wat klaar is. Ayla kan stappen voorstellen. |
+| 10 | Berichten | Berichten | Koppel je iCloud-mail en mail met werkgevers vanuit PAVE. Antwoorden komen hier binnen. |
+| 11 | Profiel | Profiel | Jij bepaalt wat je deelt en met wie. Je ziet wie je gegevens bekeek en stopt met delen wanneer je wilt. |
+| 12 | je profiel (Instellingen zit in dat menu); op een breed webscherm het tandwiel | Instellingen | Je vindt ze via je profiel onderin het menu. Pas er je kleur, taal en meldingen aan, of start deze uitleg opnieuw. Breed webscherm: Met het tandwiel onderin het menu pas je je kleur, taal en meldingen aan, of start je deze uitleg opnieuw. |
+| 13 | – | Beginnen met Ayla | Kies een voorbeeldvraag om te beginnen, of stel zelf een vraag. |
 
-Voorbeeldvragen bij de laatste stap:
-
-- Help me ontdekken welke opleiding of welk werk bij me past.
-- Hoe maak ik een plan voor mijn volgende stap?
-- Wat kan ik in mijn kluis bewaren om te laten zien wat ik kan?
+Web en iOS tonen dezelfde stappen, behalve zoeken en Gesprekken (alleen iOS; op web staat zoeken in het gesprekkenpaneel, niet in het menu) en Meldingen (op web vlak voor Instellingen, zoals de bel in de zijbalk): eerst de knop die het menu opent en sluit (op web het PAVE-logo), dan het menu van boven naar beneden. Elke stap opent de pagina en laat oplichten wat hij uitlegt. Er is geen aparte uitleg per pagina. De voorbeeldvragen staan op de laatste stap in een rustige lijst met lijntjes en een pijltje. De Papiaments-vertalingen van de nieuwe teksten moeten nog door een moedertaalspreker worden nagekeken.
 
 ## Statussen van bewijs (web en iOS)
 
@@ -127,14 +129,14 @@ Een eigen route binnen Bewijs toevoegen, met de stappen Kiezen, Controleren en T
 | Uitleg bij die keuze | Diploma's, certificaten en badges die je school of werkgever al ondertekende. Ze komen geverifieerd in je kluis. |
 | Titel, met label | Uit je wallet · Demo |
 | Stappen | Kiezen / Controleren / Toestemming |
-| Kiezen, bovenaan | Kies wat je in je kluis zet. Het komt erin als Geverifieerd, omdat je school of werkgever het al ondertekende. |
+| Kiezen, bovenaan | Web: Kies wat je in je kluis zet. Het komt erin als Geverifieerd, omdat je school of werkgever het al ondertekende. iOS: Dit komt erin als Geverifieerd. |
 | Kiezen, onderaan | Dit is een demo: de wallet en de controle zijn nagemaakt, met verzonnen bewijs. Er gaat niets naar of uit een echte wallet. |
 | Laden (voorgelezen) | Je wallet openen… |
 | Alles al in de kluis | Alles uit je wallet staat al in je kluis. |
 | Kaart, voorgelezen (web) | Gekozen / Niet gekozen / In je kluis |
 | Knop zonder keuze | Kies eerst iets |
 | Knop | Voeg {n} toe |
-| Controleren, bovenaan | PAVE kijkt bij elk bewijsstuk of het echt is: wie het ondertekende, of die uitgever bekend is en of het nog geldt. |
+| Controleren, bovenaan | Web: PAVE kijkt bij elk bewijsstuk of het echt is: wie het ondertekende, of die uitgever bekend is en of het nog geldt. iOS: PAVE controleert of het echt is. |
 | Label op de kaart tijdens de controle | Controleren (wordt Geverifieerd) |
 | Regel op de kaart | Handtekening controleren… / Uitgever opzoeken… / Kijken of het nog geldt… |
 | Knop tijdens de controle | Controleren… |
@@ -386,10 +388,10 @@ Onder een vacature staan vier acties. Tik je erop, dan komt de vraag als jouw be
 
 | Onderdeel | Tekst |
 | --- | --- |
-| Knoppen | Wat mis ik? / Solliciteren / Oefen gesprek / Vergelijk |
+| Knoppen | Wat mis ik? / Cv en brief maken / Oefen gesprek / Vergelijk |
 | Vergelijk gekozen | Gekozen |
-| Knop met 2 of 3 gekozen | Vergelijk {n} vacatures |
-| Met 1 gekozen | Kies nog een vacature om te vergelijken |
+| Pil onderaan met 1 tot 3 gekozen | {n} geselecteerd, met bij 2 of 3 de knop Vergelijk en een kruisje om te stoppen. Een vacature kiezen met Vergelijk brengt je terug naar de lijst; daar kies je de andere. Zolang er gekozen is, kies je een kaart door erop te tikken. |
+| Met 1 gekozen | Kies er nog één |
 | Al 3 gekozen | Je kunt er 3 tegelijk vergelijken |
 | Jouw bericht: vergelijken | Vergelijk {functie} bij {bedrijf} met {functie} bij {bedrijf}. Welke past het best bij mij? |
 | Jouw bericht: wat mis ik | Wat mis ik nog voor {functie} bij {bedrijf}, en hoe kom ik daar? |
@@ -416,7 +418,7 @@ Besloten op 2026-11-24: de conceptkaart van iOS met de keuzes van web. Ayla bouw
 
 ## Cv en motivatiebrief (iOS, vanuit een vacature)
 
-"Solliciteren" bij een vacature opent eerst een galerij met ontwerpen, al ingevuld met je eigen gegevens. Daarna kies je wat erin komt: Ayla's voorstel voor deze vacature staat al aangevinkt, met per bewijsstuk waarom, en mikt op één pagina. Dan kies je hoe je begint: Ayla vult het in, of je vult het zelf in (je profiel en brief schrijf je dan zelf, met hints). Daarna pas je elk onderdeel aan door erop te tikken; via Inhoud kies je opnieuw wat erop staat. Ayla schrijft alleen met het bewijs dat ze mag bekijken. Cv en brief hebben altijd hetzelfde ontwerp.
+"Cv en brief maken" bij een vacature opent eerst een galerij met ontwerpen, al ingevuld met je eigen gegevens. Daarna kies je wat erin komt: Ayla's voorstel voor deze vacature staat al aangevinkt, met per bewijsstuk waarom, en mikt op één pagina. Dan kies je hoe je begint: Ayla vult het in, of je vult het zelf in (je profiel en brief schrijf je dan zelf, met hints). Daarna pas je elk onderdeel aan door erop te tikken; via Inhoud kies je opnieuw wat erop staat. Ayla schrijft alleen met het bewijs dat ze mag bekijken. Cv en brief hebben altijd hetzelfde ontwerp.
 
 Het cv volgt wat op een cv gebruikelijk is: elk onderdeel met het nieuwste bovenaan, bij een diploma of certificaat alleen de naam, de school en het jaar, en een beschrijving alleen bij werk en projecten. Past het niet op één A4, dan loopt het door op een volgende pagina; een blok wordt nooit doormidden geknipt.
 
@@ -433,10 +435,10 @@ Het cv volgt wat op een cv gebruikelijk is: elk onderdeel met het nieuwste boven
 | Na een taak voor je sollicitatie (in de Ayla-chat) | Terug naar je sollicitatie bij {bedrijf} |
 | Deadline | Vandaag / Morgen / Over {n} dagen / Verlopen, {n} dag(en) geleden |
 | Meldingen | Morgen is de deadline / Vandaag is de deadline: Je sollicitatie voor {functie} bij {bedrijf} staat nog op concept. / Al iets gehoord?: Je solliciteerde een week geleden op {functie} bij {bedrijf}. Zet de status bij als er nieuws is. |
-| Menu Vacatures (iOS, onder Kluis) | Vacatures / Wat Ayla laatst vond, wat je bewaarde en je sollicitaties. / Vraag Ayla om vacatures te zoeken die bij je passen. Wat ze vindt, staat daarna ook hier. / Zoek met Ayla |
+| Menu Vacatures (iOS, onder Kluis) | Vacatures / Vraag Ayla om vacatures te zoeken die bij je passen. Wat ze vindt, staat daarna ook hier. / Zoek met Ayla |
 | Deadline uit de vacature | In de vacature staat een sluitingsdatum / “{zin uit de vacature}” / Gebruik {datum} als deadline / Zet in je agenda (agenda-item: Deadline sollicitatie {functie} bij {bedrijf}, notitie: Bijgehouden in PAVE.) |
 | Op Ayla's start | Je deadline is vandaag / Je deadline is morgen / Je deadline is over {n} dagen, met {functie} bij {bedrijf} |
-| Tabblad Sollicitaties (in het vacaturepaneel, naast Gevonden en Bewaard) | Sollicitaties / Concept · {n}, Verstuurd · {n}, Gesprek · {n}, Aanbod · {n}, Afgewezen · {n} / Gewijzigd op {datum} / Nog geen sollicitaties / Tik bij een vacature op Solliciteren, of maak er zelf een. Hier houd je bij hoe het ermee staat. / Nieuwe sollicitatie / (lang indrukken) Verwijder sollicitatie / Sollicitatie bij {bedrijf} verwijderen? / Je cv, brief en wat je bijhield gaan weg van deze iPhone. Wat je al deelde, beheer je bij Profiel. |
+| Tabblad Sollicitaties (in het vacaturepaneel, naast Gevonden en Bewaard) | Sollicitaties / Concept · {n}, Verstuurd · {n}, Gesprek · {n}, Aanbod · {n}, Afgewezen · {n} / Gewijzigd op {datum} / Nog geen sollicitaties / Open een vacature en kies Cv en brief maken, of maak er zelf een. Hier houd je bij hoe het ermee staat. / Nieuwe sollicitatie / (lang indrukken) Verwijder sollicitatie / Sollicitatie bij {bedrijf} verwijderen? / Je cv, brief en wat je bijhield gaan weg van deze iPhone. Wat je al deelde, beheer je bij Profiel. |
 | Volgende stappen | Volgende stappen / {n} eis(en) staan nog niet op je cv / Wat kan ik doen? / Oefen het gesprek / Alles wat de vacature vraagt staat op je cv. |
 | Wat komt erin | Wat komt erin? / Ayla's voorstel voor {functie} bij {bedrijf}. Zet aan of uit wat je wilt laten zien. / (in de editor) Zet aan of uit wat op je cv staat. |
 | Lengte | Past op 1 pagina / {n} pagina's / Maak passend op 1 pagina / Terug naar Ayla's voorstel |
@@ -486,7 +488,7 @@ Web gebruikt de woorden van "Cv en motivatiebrief" en "Zelf een sollicitatie mak
 
 | Waar | Tekst |
 | --- | --- |
-| Lijst | Sollicitaties / Je sollicitaties worden geladen… / Je sollicitaties konden niet worden geladen. / Opnieuw proberen / Sollicitaties zijn hier nog niet beschikbaar. / Klik bij een vacature op Solliciteren, of maak er zelf een. Hier houd je bij hoe het ermee staat. |
+| Lijst | Sollicitaties / Je sollicitaties worden geladen… / Je sollicitaties konden niet worden geladen. / Opnieuw proberen / Sollicitaties zijn hier nog niet beschikbaar. / Open een vacature en kies Cv en brief maken, of maak er zelf een. Hier houd je bij hoe het ermee staat. |
 | Herkomst in de lijst | Alles / Ayla / Zelf |
 | Verwijderen | Verwijder sollicitatie / Sollicitatie bij {bedrijf} verwijderen? / Je cv, brief en wat je bijhield gaan weg uit je account, ook op je iPhone. Wat je al deelde, beheer je bij Profiel. / Verwijderen lukte niet. Probeer het zo opnieuw. |
 | Niet gevonden | Deze sollicitatie is er niet meer / Ze is verwijderd, of hoort bij een ander account. / Terug naar Sollicitaties |
@@ -502,13 +504,22 @@ Web gebruikt de woorden van "Cv en motivatiebrief" en "Zelf een sollicitatie mak
 | Bewerken | Klik op een onderdeel om het aan te passen. / {onderdeel} aanpassen (naam van een blok voor de schermlezer) / Omhoog / Omlaag (volgorde van onderdelen) / Paneel sluiten / Stappen en gesprek openen |
 | Pdf | Cv als pdf / Brief als pdf / Kies in het afdrukvenster "Opslaan als pdf". |
 
+## Hoger contrast (web en iOS, Instellingen › Weergave)
+
+| Onderdeel | Tekst |
+| --- | --- |
+| Schakelaar | Hoger contrast (EN: Higher contrast, PAP: Kontraste mas haltu) |
+| Uitleg | Geen |
+
+Staat vanzelf aan als het toestel om meer contrast vraagt (iOS: Verhoog contrast; web: `prefers-contrast: more`). Zet je hem anders dan het toestel, dan geldt jouw keuze; alleen op dit apparaat of in deze browser. Met Hoger contrast is tekst minimaal 7:1 (WCAG 2.2 AAA, 1.4.6) en zijn lijnen, randen en bedieningselementen minimaal 3:1 (1.4.11), in licht en donker en met elke themakleur. Op iOS staan de kleuren in de asset catalog (variant Hoog contrast), op web in `main.css` (`data-contrast="high"`).
+
 ## Animaties uitzetten (web en iOS, Instellingen › Weergave)
 
 | Onderdeel | Tekst |
 | --- | --- |
 | Schakelaar | Animaties uitzetten |
 | Uitleg (web) | Alles in PAVE blijft stil staan: geen bewegende overgangen, laders of golven. Geldt alleen voor deze browser. |
-| Uitleg (iOS) | Alles in PAVE blijft stil staan: geen bewegende overgangen, laders of golven. Geldt alleen op dit apparaat. |
+| Uitleg (iOS) | Geen uitleg: de naam van de schakelaar zegt genoeg. |
 
 ## Chatlijst (web en iOS)
 
@@ -529,6 +540,42 @@ Een foto of bestand op het klembord plak je in het tekstveld van de chat; een be
 | --- | --- |
 | Tijdens het slepen, onder het veld | Laat los om het bestand toe te voegen |
 | Naam van een geplakte schermafdruk | Geplakte foto.png, Geplakte foto 2.png |
+
+## Eisen voor het wachtwoord (web en iOS)
+
+Web `AuthPasswordRules` (`/register`, `/set-password`), iOS `PasswordRequirementsList` (`RegisterView`, `NewPasswordView`). Alleen voor het wachtwoord, niet voor het e-mailadres. Alle eisen staan er al voordat je begint met typen, rustig met een bolletje. Zodra je typt, valt een eis die je nog mist op: rood kruisje en rode, vette tekst. Een eis waar je al aan voldoet krijgt een vinkje en grijze tekst. Druk je op de knop terwijl er nog iets mist, dan staat er een melding onder het veld en gaat de cursor naar het eerste veld dat nog niet klopt. De knop is dus niet meer grijs.
+
+| Onderdeel | Tekst |
+| --- | --- |
+| Eisen wachtwoord | Minimaal 12 tekens / Hoofdletters en kleine letters / Minimaal één cijfer / Minimaal één speciaal teken |
+| Voor schermlezers, per eis | in orde / mist nog |
+| Fout e-mail (leeg veld) | Vul je e-mailadres in. |
+| Fout wachtwoord | Je wachtwoord voldoet nog niet aan alle eisen. Kijk in de lijst hieronder wat er nog mist. |
+| Fout herhaling | De wachtwoorden zijn niet hetzelfde. Vul je nieuwe wachtwoord opnieuw in. |
+| Fout naam | Vul je voornaam in. / Vul je achternaam in. |
+
+## Datum bij bewijs typen (web)
+
+`VaultDateInput` in het bewijsformulier. De datum is op web niet verplicht (geen sterretje): leeg laten mag, maar wat je typt moet kloppen, en een einddatum vraagt ook een begindatum ("Vul ook in wanneer het begon."). Een periode is van maand tot maand (mm-jjjj), één datum is een hele dag (dd-mm-jjjj), net als de datumkiezer op iOS. Je kunt de datum gewoon typen: de streepjes komen vanzelf (15032026 wordt 15-03-2026, 5-3-2026 wordt 05-03-2026). Met het kalendertje rechts in het veld kies je hem in de kalender van de browser; Firefox en Safari hebben geen maandkalender, daar typ je de maand.
+
+| Onderdeel | Tekst |
+| --- | --- |
+| Kop bij één datum | Behaald op |
+| Voorbeeld in het veld | dd-mm-jjjj / mm-jjjj |
+| Knop | Kies in de kalender |
+| Niet af (na het verlaten van het veld of bij Volgende) | Typ de datum als dd-mm-jjjj, bijvoorbeeld 15-03-2026. / Typ de maand als mm-jjjj, bijvoorbeeld 03-2026. |
+| Bestaat niet (meteen), het foute deel genoemd | Deze dag bestaat niet in die maand. Kijk de dag na. / Deze maand klopt niet. / Dit jaar klopt niet. (een jaar van 1900 tot en met dit jaar) |
+| Meer dan één deel fout | Deze datum klopt niet. |
+
+## Snelkoppelingen op het startscherm (web en iOS)
+
+Instellingen › Weergave (web `weergave.vue`, iOS `SettingsAppearanceScreen`). Je kiest welke knoppen onder Ayla op het startscherm staan: Kluis, Vacatures, Plan, Berichten en Profiel (de plekken uit het hoofdmenu, in die volgorde). Standaard Kluis, Plan en Profiel. Alles uit mag; dan staan er geen knoppen. De keuze staat in je account (`profiles.home_shortcuts`, migratie `20261205120000`), dus elke browser en de iPhone tonen dezelfde knoppen. Zonder die migratie geldt de keuze alleen voor de browser of het toestel. Op iOS openen Kluis, Plan en Profiel boven het gesprek; Vacatures en Berichten gaan naar hun plek in het menu. Op een smal scherm lopen de knoppen door op een volgende regel.
+
+| Onderdeel | Tekst |
+| --- | --- |
+| Kopje | Snelkoppelingen op je startscherm |
+| Uitleg | Kies welke knoppen onder Ayla op je startscherm staan. |
+| Zonder migratie (web / iOS) | Je keuzes gelden voor deze browser. / Je keuze geldt nu alleen op dit toestel. |
 
 ## Sessie elders beëindigd (web en iOS)
 
@@ -613,9 +660,9 @@ Delen is tijdelijk, per onderdeel te kiezen, te pauzeren en in te trekken (kick-
 
 | Onderdeel | Tekst |
 | --- | --- |
-| Pagina | Profiel / Jij bepaalt wat je deelt, met wie en hoe lang. Je kunt het altijd pauzeren of intrekken. |
+| Pagina | Profiel |
 | Secties | Nu gedeeld / Iets delen / Meer / Eerder gedeeld |
-| Leeg | Je deelt nu niets / Kies hieronder voor wie je iets wilt delen. Jij kiest per onderdeel wat erin staat. |
+| Leeg | Je deelt nu niets |
 | Voor wie | Werkgever: Cv, brief en wat je hebt gedaan, voor een sollicitatie. / Onderwijs: Diploma's, certificaten en projecten, voor een opleiding. / Gemeente: Wat je hebt behaald en gewerkt, voor de gemeente. / Banenbeurs: Een korte kaart om te laten scannen op een beurs. |
 | Rij | {ontvanger} ({organisatie}) / Nog {n} dagen, Nog {n} uur, Gepauzeerd, Verlopen, Ingetrokken / Nog niet bekeken, {n} keer bekeken |
 | Stappen | Wat deel je? / Met wie en waarvoor? / Hoe lang? / Controleer en deel / Volgende / Terug / Annuleer / Weggooien / Wil je stoppen met delen? Er is nog niets gedeeld. |
@@ -671,7 +718,7 @@ Delen is tijdelijk, per onderdeel te kiezen, te pauzeren en in te trekken (kick-
 
 | Waar | Tekst |
 |---|---|
-| Selecties | Selecties / je eigen selecties, daarna Werkgever, Onderwijs, Gemeente en Banenbeurs als je daar nog geen selectie voor hebt / Delen / Nieuwe selectie / Selectie aanpassen / Naam van de selectie / Bewaar selectie / Verwijder selectie / Over jou (niet verplicht): Twee of drie zinnen die ze als eerste lezen / Hoe lang? / {n} onderdelen · {m} met bestand · {k} kort / Een selectie is wat je één keer kiest voor een soort ontvanger. Tik op een rij om hem samen te stellen of aan te passen, met Delen deel je hem. |
+| Selecties | Selecties / je eigen selecties, daarna Werkgever, Onderwijs, Gemeente en Banenbeurs als je daar nog geen selectie voor hebt / Delen / Nieuwe selectie / Selectie aanpassen / Naam van de selectie / Bewaar selectie / Verwijder selectie / Over jou (niet verplicht): Twee of drie zinnen die ze als eerste lezen / Hoe lang? / {n} onderdelen · {m} met bestand · {k} kort |
 | Tijdlijn | Tijdlijn / Komt eraan / Op {status} gezet / Gedeeld met {ontvanger} / {naam} heeft je sollicitatie bekeken / {naam} heeft je cv of brief gedownload / Delen met {ontvanger} gestopt / Uitnodiging voor een kennismaking (demo) / Kennismakingsgesprek / Deadline om te versturen / Vandaag, Gisteren, Morgen {tijd} / Toon alles ({n}) |
 | Watch | Volgende stap / Gesprek bij {bedrijf} / Uitnodiging van {bedrijf} / Deadline {bedrijf} / {dag} {tijd} · antwoord op je iPhone / Je kaartje / Tot {moment} |
 
@@ -738,7 +785,7 @@ Een flow met stappen heeft linksboven een pijl terug naar de vorige stap, en op 
 | Banenbeurs, echte werkgevers | Echte vacatures van {bedrijf}, opgehaald op {datum}. {bedrijf} doet niet mee aan PAVE en ziet niets van wat je hier doet. / Bekijk de vacature / web: Lees de hele vacature / pdf: Banenbeurs · demo van PAVE, Stand A–E, Scan met PAVE: Profiel › Scan een QR-code |
 | Beurs, code gevonden | Gevonden / Even laden… / {bedrijf} / {stand} / Niet gevonden / Deze werkgever kon niet worden geladen. Probeer het opnieuw. / De beurs werkt alleen met een echt account, niet in de demo. / pdf: Scan met je camera of in PAVE (Profiel › Scan een QR-code) |
 | Snel solliciteren (beurs, poster) | Snel solliciteren / Naam / School of opleiding (Bijvoorbeeld: havo 4, Lorentz Casimir Lyceum) / Waarom deze bijbaan (Twee of drie zinnen, in je eigen woorden) / Ayla schrijft mee, Ayla schrijft… / Wanneer kun je werken: ma–zo, Hoeveel uur per week, hoogstens: 8–32 uur / Vertel het liever? (niet verplicht): Spreek je pitch in, Stop — Vertel in een halve minuut wie je bent. Het wordt tekst die je kunt aanpassen; de opname zelf wordt niet bewaard. / Je kaartje blijft in PAVE. {bedrijf} doet niet echt mee: in de demo bekijkt een medespeler het als werkgever. / Laat achter bij {bedrijf} / Achtergelaten — Je kaartje voor {vacature} staat klaar bij {bedrijf}. Je krijgt een melding als je wordt uitgenodigd; alles staat in Mijn beursdag. |
-| Mijn beursdag | Mijn beursdag / Wat je vandaag scande en waar je solliciteerde / Uitnodigingen: Gesprek: {vacature}, {moment}, Ik kom, Kan niet, Je hebt gezegd dat je komt., Oefen met Ayla / Hier liet je je kaartje achter: Achtergelaten, Uitgenodigd, Je komt, Afgezegd / Nog te doen: Je scande {bedrijf} (Stand X), maar solliciteerde nog niet / Nog niets vandaag / melding: Je bent uitgenodigd — Voor een gesprek over {vacature} op {moment}. |
+| Mijn beursdag | Mijn beursdag / Uitnodigingen: Gesprek: {vacature}, {moment}, Ik kom, Kan niet, Je hebt gezegd dat je komt., Oefen met Ayla / Hier liet je je kaartje achter: Achtergelaten, Uitgenodigd, Je komt, Afgezegd / Nog te doen: Je scande {bedrijf} (Stand X), maar solliciteerde nog niet / Nog niets vandaag / melding: Je bent uitgenodigd — Voor een gesprek over {vacature} op {moment}. |
 | Werkgever-modus (demo, app en web /inbox/{slug}?sleutel=) | Werkgever-modus · demo / Zo ziet de werkgever wie er bij de stand solliciteerde. In de demo speelt een medespeler de recruiter. / Nog niemand / Uitnodigen voor een gesprek / Wanneer, Bericht (Bijvoorbeeld: meld je bij de servicebalie), Verstuur / Uitgenodigd voor {moment}, wacht op antwoord / Komt op {moment} / Kan niet op dat moment / Deze werkgeverssleutel klopt niet. |
 | Posters (pdf) | Wij zoeken jou! / Scan met je camera en solliciteer in één minuut met PAVE / Geen cv nodig: laat je kaartje achter, met wanneer je kunt werken. |
 
@@ -747,7 +794,7 @@ Een flow met stappen heeft linksboven een pijl terug naar de vorige stap, en op 
 | Onderdeel | Tekst |
 | --- | --- |
 | Leeg scherm | Je hebt nog geen plan |
-| Uitleg leeg scherm | Maak een plan voor een doel waar je naartoe wilt werken. Ayla helpt je stap voor stap. |
+| Uitleg leeg scherm | Ayla helpt je stap voor stap. |
 | Knop | Nieuw plan |
 | Velden | Naam / Doel / Beginnen met |
 | Uitleg doel | Waar wil je naartoe werken? Ayla gebruikt dit in de gesprekken van dit plan. |
@@ -783,7 +830,7 @@ Een flow met stappen heeft linksboven een pijl terug naar de vorige stap, en op 
 | Sollicitatie, stappen | Ontwerp / Inhoud / Schrijven / Delen (ook boven het overzicht en het deelscherm) / in de editor: Solliciteren bij {bedrijf} · stap 3 van 4: schrijven |
 | Sollicitatie van de beurs (uit de lijst Sollicitaties) | Sollicitatie van de beurs / Uitnodiging / Wat je achterliet / Waarom deze bijbaan / Je pitch / Wanneer kun je werken / Je profiel met bewijs: Meegestuurd. Stoppen kan bij Profiel, onder wat je deelt. of Niet meegestuurd. / Achtergelaten op {datum}. Alles van je beursdag staat bij Profiel › Mijn beursdag. / Niet meer gevonden — Deze sollicitatie staat niet meer in je lijst. |
 | Delen, per bestand | Met de {n} bestanden, daaronder elk bestand met zijn naam en een vinkje (VoiceOver: Bestand {naam} meesturen) |
-| Instellingen › Weergave, lettertype | Lettertype / PAVE, Systeem, Rond, Schreef, Leesbaar / Leesbaar is Atkinson Hyperlegible: letters die je minder snel door elkaar haalt. Je keuze blijft op dit toestel. |
+| Instellingen › Weergave, lettertype | Lettertype / PAVE, Systeem, Rond, Schreef, Leesbaar / Leesbaar: letters die je minder snel door elkaar haalt. |
 | Meldingen, filters en groepen | Alles / Gesprekken / Werk / Bewijs — Werk: Geen uitnodigingen, Nodigt een werkgever je uit, dan staat dat hier. / Van de beurs en Van werkgevers klappen in: {titel} · {n} (VoiceOver: Ingeklapt, {n} / Uitgeklapt) / rij van de beurs opent je sollicitatie |
 | Zonder het woord demo | Van werkgevers / Uitnodiging voor een kennismaking / Dit bericht is nagespeeld: er is geen echte werkgever bij betrokken. / Kennismakingsgesprek, gepland in PAVE. Neem je cv mee. / Werkgever-modus — Hier speelt een medespeler de recruiter. / Knopmodus / Voorbeeldaccount. Er wordt geen echte verificatiecode gemaakt. / Geen kluis bij dit voorbeeldaccount / Geen apparaten bij dit voorbeeldaccount / Delen werkt alleen met een echt account. / De beurs werkt alleen met een echt account. |
 | Plan, stappen van Ayla | Laat Ayla stappen voorstellen / Voorstel van Ayla / Ayla denkt na over je stappen… / Voeg {n} stappen toe / Andere stappen voorstellen / Probeer opnieuw / Ayla kon nu geen stappen voorstellen. Probeer het opnieuw. / Ayla heeft geen nieuwe stappen voor dit plan. Vul je doel aan en probeer het opnieuw, of voeg zelf een stap toe. / Ayla gebruikt de naam en het doel van je plan (en de vacature waar het om gaat). Van je kluis ziet ze alleen de titels van de {n} bewijsstukken die ze mag bekijken. Er wordt niets toegevoegd tot jij kiest. / Ze ziet geen bewijs uit je kluis: daar gaf je geen toestemming voor. / nieuw plan: Stappen van Ayla — Ayla stelt stappen voor bij je doel. Jij kiest welke je houdt. |
@@ -796,8 +843,8 @@ Een flow met stappen heeft linksboven een pijl terug naar de vorige stap, en op 
 | Ayla, uitnodigingen | Ik heb {werkgever} laten weten dat je komt. / Ik heb {werkgever} laten weten dat je niet kunt. / Ik kon geen uitnodiging vinden van {naam}. / Zeg eerst dat je komt, dan zet ik het gesprek in je agenda. / Dit gesprek hoort niet bij een project. Zeg in welk project het moet. |
 | Werkgever op de beurs, profiel achterlaten | Laat je profiel achter / {werkgever} ziet je kaartje en je profiel in de postbus van de stand, ook zonder vacature. / Of deel met een QR-code / Profiel achterlaten / Open sollicitatie / Wat zoek je? (niet verplicht) / Laat achter bij {werkgever} |
 | Ayla en mail | Ik weet niet welke mail je bedoelt. Noem de naam of het onderwerp. / Ik kon geen mail vinden van of over {woorden}. / Er is nog geen e-mail gekoppeld. Dat doe je bij Meldingen, onder de drie puntjes. |
-| Wie keek er (Profiel) | Wie keek er / Wie wat van je zag en wanneer, en wat nog te zien is. / Nu gedeeld, Bekeken, Gedownload / Iedere keer dat iemand iets opende wat je deelde, de afgelopen 30 dagen. Wat nog te zien is, stop je hier in één tik. / Vandaag, Gisteren, {dag} / Bekeek {titel} / Downloadde je cv of brief · {titel} / Noemde zichzelf zo; je deelde dit met {ontvanger}. / Nog te zien: Tot {datum} · {n} keer bekeken, Stop / Stoppen met delen? — {ontvanger} kan het daarna niet meer openen. Wat al gedownload is, kan PAVE niet terughalen. / Nog niemand keek — Zodra iemand opent wat je deelde, zie je hier wie, wat en wanneer. |
-| Wat werkgevers vragen (Vacatures) | Wat werkgevers vragen / Meest gevraagd wat je mist: {vaardigheid} ({n} van {m}) / Over de {n} vacatures die je vond, bewaarde of waarop je solliciteert: wat ze vragen, wat je al kunt laten zien en wat je nog mist. / Hier haal je het meest uit / Gevraagd in {n} van de {m} vacatures, en nog niet in je kluis. / Wat je nog mist / Wat je al kunt laten zien / Geverifieerd: {bewijs} / Bewijs: {bewijs} / Past volgens de vacature; zet er bewijs van in je kluis. / Zet in een plan, In je plan, Nieuw plan, Vraag Ayla / stap: Werk aan {vaardigheid} — {n} vacatures die je bekeek vragen hierom. |
+| Wie keek er (Profiel) | Wie keek er / Nu gedeeld, Bekeken, Gedownload / De afgelopen 30 dagen. / Vandaag, Gisteren, {dag} / Bekeek {titel} / Downloadde je cv of brief · {titel} / Noemde zichzelf zo; je deelde dit met {ontvanger}. / Nog te zien: Tot {datum} · {n} keer bekeken, Stop / Stoppen met delen? — {ontvanger} kan het daarna niet meer openen. Wat al gedownload is, kan PAVE niet terughalen. / Nog niemand keek — Zodra iemand opent wat je deelde, zie je hier wie, wat en wanneer. |
+| Wat werkgevers vragen (Vacatures) | Wat werkgevers vragen / Meest gevraagd wat je mist: {vaardigheid} ({n} van {m}) / Hier haal je het meest uit / Gevraagd in {n} van de {m} vacatures, en nog niet in je kluis. / Wat je nog mist / Wat je al kunt laten zien / Geverifieerd: {bewijs} / Bewijs: {bewijs} / Past volgens de vacature; zet er bewijs van in je kluis. / Zet in een plan, In je plan, Nieuw plan, Vraag Ayla / stap: Werk aan {vaardigheid} — {n} vacatures die je bekeek vragen hierom. |
 | Oefengesprek, verslag | Oefengesprek klaar · Bekijk verslag / Verslag van je oefengesprek / Oefengesprek voor {functie} bij {bedrijf} / Wat goed ging / Wat beter kan / Zo kun je het zeggen / Ayla schrijft je verslag… / Ayla kon nu geen verslag maken. Probeer het opnieuw. / Bewaar bij je sollicitatie / Bewaard bij je sollicitatie / op de sollicitatie: Oefengesprekken |
 | Watch, wat er op je iPhone gebeurt | Er kijkt iemand — {wie} · Opent nu {wat} / Uitnodiging — {werkgever}: {functie} · Gesprek {moment}. Kom je? · Nee / Ja · Je komt. Het staat op je iPhone. / Doorgegeven dat je niet kunt. / Gaat mee zodra je iPhone in de buurt is. / Gescand — {werkgever} · Zoekt: {functies} / Op je iPhone — {titel} · Het staat klaar op je iPhone. / Sluit |
 | Watch, Ayla zet iets klaar | Op je iPhone / Stap {titel} toevoegen / Stap {titel} afronden / {werkgever} laten weten dat je komt / Je cv en brief voor {bedrijf} klaarzetten / Een plan voor {bedrijf} maken / Plan {naam} openen / Nee, Ja / Niets gedaan / Klaar op je iPhone. |
@@ -828,7 +875,7 @@ De pagina Vacatures (`/vacatures`, in het menu onder Kluis) en de vacatures in d
 | Bewaard leeg | Nog niets bewaard - Klik op Bewaren bij een vacature om hem hier terug te vinden, ook op je andere apparaten. |
 | Nog niet vergeleken | Ayla heeft deze vacature nog niet met je kluis vergeleken. Vraag het haar met Vraag Ayla. |
 | Volgorde (keuzelijst) | Volgorde: Zoals gevonden / Beste match eerst |
-| Vergelijken (chat) | Vergelijk / Gekozen / Kies nog een vacature om te vergelijken / Je kunt er 3 tegelijk vergelijken / Vergelijk {n} vacatures / Stop met kiezen |
+| Vergelijken (chat) | Vergelijk / Gekozen / Kies er nog één / Je kunt er 3 tegelijk vergelijken / {n} geselecteerd / Stop met kiezen |
 | Oefengesprek (chat) | Oefengesprek · {bedrijf} / Stoppen (jouw bericht: Ik wil stoppen met oefenen.) |
 | Vacatures ingeklapt in de chat | 1 vacature gevonden / {n} vacatures gevonden |
 | Voorbeeldvacature | Voorbeeld / Voorbeeldvacature / Een verzonnen vacature, als voorbeeld. |
@@ -841,7 +888,7 @@ De pagina Vacatures (`/vacatures`, in het menu onder Kluis) en de vacatures in d
 | Waar | Tekst |
 | --- | --- |
 | Aantal | 1 vacature / {n} vacatures (of de titel van de open vacature) |
-| Knoppen | Plan maken · Solliciteren |
+| Knoppen | Plan maken · Cv en brief maken |
 | Bij meer vacatures | Klik op een vacature voor je plan · Klik op een vacature voor je cv en brief |
 | Stoppen met kiezen | Niet kiezen |
 
@@ -863,3 +910,29 @@ De pagina Vacatures (`/vacatures`, in het menu onder Kluis) en de vacatures in d
 | Gedeelde pagina, downloaden zonder cv of brief | Je mag de bestanden downloaden. |
 | Mijn sollicitatie, tijdlijn | Gedeeld met {naam} / {naam of Iemand} heeft je sollicitatie bekeken / {naam of Iemand} heeft je cv of brief gedownload / Delen met {naam} gestopt (zoals iOS) |
 | /beurs, /werkgever, /inbox | Even laden… / Nog geen werkgevers — Er staan nog geen werkgevers op de beurs. / Niet gevonden — Deze werkgever staat niet op de beurs. / Geen toegang — Deze werkgeverssleutel klopt niet. (ook zonder sleutel in de link) |
+
+## Minder tekst (iOS)
+
+Na de gebruikerstest zijn op iOS uitlegteksten weggehaald of ingekort. Waar de titel, het kopje of de knop al zegt wat iets doet, staat er geen uitleg meer. Wat blijft, is uitleg over privacy of over iets dat je niet kunt terugdraaien. Web houdt voorlopig de langere teksten.
+
+| Scherm | Nu op iOS |
+| --- | --- |
+| Startscherm (Ayla) | Alleen de titel en de knoppen; de uitleg is weg. In de demo blijft "niet beschikbaar" staan. |
+| Vacatures | Geen uitleg bovenaan. Wat werkgevers vragen: geen uitleg bovenaan. |
+| Profiel | Geen uitleg onder de kaart en onder Selecties. Leeg: alleen "Je deelt nu niets". Mijn beursdag, Scan een QR-code en Wie keek er zonder tweede regel. |
+| Wie keek er | De afgelopen 30 dagen. |
+| Kluis, leeg | Bewaar hier je diploma's, certificaten en projecten. |
+| Instellingen › Taal | Ayla antwoordt in de taal waarin je schrijft. |
+| Instellingen › Weergave | Geen uitleg bij Licht of donker, Weergave kluis en Animaties uitzetten. Lettertype: Leesbaar: letters die je minder snel door elkaar haalt. |
+| Instellingen › Meldingen | Geen uitleg bij de schakelaar. Onderaan: Een melding kan even op zich laten wachten. |
+| Instellingen › Privacy | Geen uitleg bij Opnieuw vergrendelen. Chats vindbaar in iPhone-zoeken: Alleen de titels, niet wat erin staat. |
+| Instellingen › Ayla | Geen uitleg bij Tekst bij praten met Ayla. |
+| Instellingen › Bewaren | Chats laten vervallen: Daarna verdwijnt een chat definitief. |
+
+Een gekozen map of kaart in de kluis (met de cameraknop, of als je er een kaart boven houdt) krijgt geen gekleurde rand meer, maar wordt iets groter.
+
+## Vacatures: knop, vergelijken en match
+
+- De knop die de cv-maker opent heet Cv en brief maken. Solliciteren dacht de testers dat meteen solliciteren was; PAVE verstuurt zelf nooit een sollicitatie.
+- Een lage match (onder 40%) krijgt een rustige grijze kleur in plaats van de groene van een goede match. 0% betekent dat er nog niets in je kluis staat dat past, niet dat je niet geschikt bent.
+- Vraagt Ayla (of je Apple Watch) om een cv voor een bedrijf of vacature die PAVE niet kent, dan opent op de iPhone en op web het formulier Nieuwe sollicitatie met het bedrijf al ingevuld. Weet Ayla niet voor welk bedrijf, dan vraagt ze: Voor welke vacature of welk bedrijf wil je een cv en brief maken? Zeg het maar, dan begin ik er een.

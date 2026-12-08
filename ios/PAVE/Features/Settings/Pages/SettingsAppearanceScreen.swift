@@ -1,11 +1,13 @@
 import PAVECore
 import SwiftUI
+import UIKit
 
-/// Instellingen › Weergave (Figma FEDDIES 1393:5359): theme colour, how the vault opens, text size and turning the
-/// animations off. Every choice shows at once; Werkwijze from the design is left out.
+/// Instellingen › Weergave (Figma FEDDIES 1393:5359): theme colour, how the vault opens, the shortcuts on the home
+/// screen, text size and turning the animations off. Every choice shows at once; Werkwijze from the design is left out.
 struct SettingsAppearanceScreen: View {
     @Environment(ProfileModel.self) private var profile
     @AppStorage(PaveAppearance.animationsOffKey) private var animationsOff = false
+    @State private var highContrast = PaveAppearance.isHighContrast
 
     var body: some View {
         SettingsPage(title: SettingsMessages.appearance, cameraMenus: cameraMenus) {
@@ -23,17 +25,25 @@ struct SettingsAppearanceScreen: View {
                     HStack(spacing: 10) { displayModeOptions }
                     VStack(spacing: 10) { displayModeOptions }
                 }
-                Text("\(SettingsMessages.displayAutoHint) \(profile.savesDisplayMode ? SettingsMessages.displaySynced : SettingsMessages.displayLocal)")
-                    .textStyle(.caption)
-                    .foregroundStyle(Color.inkMuted)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             card(SettingsMessages.vaultLayout) {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 10) { vaultLayoutOptions }
                     VStack(spacing: 10) { vaultLayoutOptions }
                 }
-                Text(SettingsMessages.vaultLayoutHint)
+            }
+            card(SettingsMessages.homeShortcuts) {
+                ForEach(PaveHomeShortcut.allCases, id: \.self) { shortcut in
+                    Toggle(isOn: homeShortcutBinding(shortcut)) {
+                        Text(SettingsMessages.title(shortcut))
+                            .textStyle(.listTitle)
+                            .foregroundStyle(Color.ink)
+                    }
+                    .tint(.paveAccent)
+                }
+                Text(profile.savesHomeShortcuts || profile.state != .ready
+                    ? SettingsMessages.homeShortcutsHint
+                    : "\(SettingsMessages.homeShortcutsHint) \(SettingsMessages.homeShortcutsLocal)")
                     .textStyle(.caption)
                     .foregroundStyle(Color.inkMuted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -42,7 +52,7 @@ struct SettingsAppearanceScreen: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 132), spacing: 10)], spacing: 10) {
                     ForEach(PaveFontStyle.allCases) { style in
                         SettingsOptionCard(title: SettingsMessages.title(style), isSelected: PaveFontStore.shared.style == style) {
-                            FontStyleGlyph(style: style)
+                            FontStyleGlyph(style: style, isSelected: PaveFontStore.shared.style == style)
                         } action: {
                             PaveFontStore.shared.style = style
                         }
@@ -60,16 +70,28 @@ struct SettingsAppearanceScreen: View {
                 }
             }
             VStack(alignment: .leading, spacing: 8) {
+                Toggle(isOn: $highContrast) {
+                    Text(SettingsMessages.highContrast)
+                        .textStyle(.listTitle)
+                        .foregroundStyle(Color.ink)
+                }
+                .tint(.paveAccent)
+                .onChange(of: highContrast) { _, isOn in
+                    if isOn != PaveAppearance.isHighContrast { PaveAppearance.setHighContrast(isOn) }
+                }
+                .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.darkerSystemColorsStatusDidChangeNotification)) { _ in
+                    highContrast = PaveAppearance.isHighContrast
+                }
+            }
+            .padding(12)
+            .background(Color.panel, in: .rect(cornerRadius: 14))
+            VStack(alignment: .leading, spacing: 8) {
                 Toggle(isOn: $animationsOff) {
                     Text(SettingsMessages.animationsOff)
                         .textStyle(.listTitle)
                         .foregroundStyle(Color.ink)
                 }
                 .tint(.paveAccent)
-                Text(SettingsMessages.animationsOffHint)
-                    .textStyle(.caption)
-                    .foregroundStyle(Color.inkMuted)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(12)
             .background(Color.panel, in: .rect(cornerRadius: 14))
@@ -158,9 +180,18 @@ struct SettingsAppearanceScreen: View {
 
     private func textSizeOption(_ size: PaveTextSize) -> some View {
         SettingsOptionCard(title: SettingsMessages.title(size), isSelected: profile.textSize == size) {
-            TextSizeGlyph(size: size)
+            TextSizeGlyph(size: size, isSelected: profile.textSize == size)
         } action: {
             Task { await profile.setTextSize(size) }
+        }
+    }
+
+    /// On or off for one shortcut; the same list shows on the web, as the account keeps it.
+    private func homeShortcutBinding(_ shortcut: PaveHomeShortcut) -> Binding<Bool> {
+        Binding {
+            profile.homeShortcuts.contains(shortcut)
+        } set: { isOn in
+            Task { await profile.setHomeShortcut(shortcut, isOn: isOn) }
         }
     }
 

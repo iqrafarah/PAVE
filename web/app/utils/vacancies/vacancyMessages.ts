@@ -3,7 +3,6 @@ import type { AylaStatus, Vacancy, VacancySearch } from '~/types/ayla';
 // The words of Vacatures (iOS AylaMessages, EmployerMessages and the compass in PlanMessages). Kept in docs/ui-teksten.md.
 
 export const VACANCIES_TITLE = 'Vacatures';
-export const VACANCIES_PAGE_HINT = 'Wat Ayla laatst vond, wat je bewaarde en je sollicitaties.';
 export const VACANCY_TITLE = 'Vacature';
 export const VACANCY_BACK = 'Terug naar de vacatures';
 export const VACANCIES_LOADING = 'Vacatures laden…';
@@ -24,8 +23,6 @@ export const VACANCY_FOUND_LOAD_FAILED = 'Wat Ayla laatst vond kon niet worden g
 export const VACANCY_RETRY = 'Opnieuw proberen';
 
 export const VACANCY_FOUND_EMPTY_TITLE = 'Nog geen vacatures';
-export const VACANCY_FOUND_EMPTY_ON_PAGE =
-  'Vraag Ayla om vacatures te zoeken die bij je passen. Wat ze vindt, staat daarna ook hier.';
 export const VACANCY_SAVED_EMPTY_TITLE = 'Nog niets bewaard';
 export const VACANCY_SAVED_EMPTY =
   'Klik op Bewaren bij een vacature om hem hier terug te vinden, ook op je andere apparaten.';
@@ -46,11 +43,11 @@ export const VACANCY_GAP_ASK_HINT = 'Vraagt Ayla hoe je dit kunt halen';
 export const VACANCY_EXAMPLE = 'Voorbeeld';
 
 export const VACANCY_ACTION_GAPS = 'Wat mis ik?';
-export const VACANCY_ACTION_PREPARE = 'Solliciteren';
+export const VACANCY_ACTION_PREPARE = 'Cv en brief maken';
 export const VACANCY_ACTION_PRACTICE = 'Oefen gesprek';
 export const VACANCY_ACTION_COMPARE = 'Vergelijk';
 export const VACANCY_ACTION_COMPARE_CHOSEN = 'Gekozen';
-export const VACANCY_COMPARE_HINT = 'Kies nog een vacature om te vergelijken';
+export const VACANCY_COMPARE_HINT = 'Kies er nog één';
 export const VACANCY_COMPARE_FULL = 'Je kunt er 3 tegelijk vergelijken';
 export const VACANCY_COMPARE_CLEAR = 'Stop met kiezen';
 export const VACANCY_PRACTICE_STOP = 'Stoppen';
@@ -73,7 +70,6 @@ export const VACANCY_FILTER_CLEAR = 'Wis filters';
 export const VACANCY_FILTER_NONE = 'Geen vacature past bij deze filters.';
 export const VACANCY_FILTER_NONE_HINT = 'Zet een filter weer op Alle om meer te zien.';
 export const VACANCY_MATCH_HINT = 'Een inschatting uit een stukje van de vacaturetekst';
-export const VACANCY_NO_DATA = 'Zonder je kluis';
 
 export const EMPLOYER_LOOK_UP = 'Laat Ayla opzoeken';
 export const EMPLOYER_TRY_AGAIN = 'Opnieuw opzoeken';
@@ -171,7 +167,7 @@ export const vacancyMatch = (percent: number) => `${percent}% match`;
 export const vacancyFilterCount = (count: number) => (count ? `${VACANCY_FILTER} (${count})` : VACANCY_FILTER);
 export const vacancyShown = (shown: number, total: number) =>
   shown === total ? vacancyCount(total) : `${shown} van ${total} vacatures`;
-export const vacancyCompareButton = (count: number) => `Vergelijk ${count} vacatures`;
+export const vacancyCompareChosen = (count: number) => `${count} geselecteerd`;
 export const vacancyTabLabel = (title: string, count: number) => (count > 0 ? `${title}, ${count}` : title);
 
 function nameOf(vacancy: Pick<Vacancy, 'title' | 'company'>) {
@@ -230,7 +226,7 @@ export const vacancyFoundCount = (count: number) => (count === 1 ? '1 vacature g
 // The strip above Ayla's field while a chat has vacancies (Figma Vacatureoverzicht: "2 vacatures", Plan maken, CV maken).
 export const vacancyTrayCount = (count: number) => (count === 1 ? '1 vacature' : `${count} vacatures`);
 export const VACANCY_TRAY_PLAN = 'Plan maken';
-export const VACANCY_TRAY_APPLY = 'Solliciteren';
+export const VACANCY_TRAY_APPLY = 'Cv en brief maken';
 export const VACANCY_TRAY_PICK_PLAN = 'Klik op een vacature voor je plan';
 export const VACANCY_TRAY_PICK_APPLY = 'Klik op een vacature voor je cv en brief';
 export const VACANCY_TRAY_CANCEL = 'Niet kiezen';
