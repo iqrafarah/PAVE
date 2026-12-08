@@ -14,8 +14,11 @@ struct MessagesScreen: View {
     @State private var showsTrash = false
     @State private var openedThreadID: String?
     @State private var readIDs: Set<String> = []
-    /// A conversation just deleted; it goes to the bin of the mailbox once "Ongedaan maken" is gone.
-    @State private var undoThreadID: String?
+    /// The conversations just deleted; they go to the bin of the mailbox once "Ongedaan maken" is gone.
+    @State private var undoThreadIDs: [String] = []
+    /// "Selecteren" in the …: tap conversations to delete several at once.
+    @State private var isSelecting = false
+    @State private var selection: Set<String> = []
 
     private var conversations: [PaveNotification] {
         let matches = email.threadIDs(matching: searchText)
@@ -61,6 +64,9 @@ struct MessagesScreen: View {
                     .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
+                    // Pinned ones are not part of a selection: unpin one to delete it with others.
+                    .disabled(isSelecting)
+                    .opacity(isSelecting ? 0.4 : 1)
                 }
 
                 content
@@ -72,22 +78,33 @@ struct MessagesScreen: View {
             .refreshable { await email.refresh() }
             .safeAreaInset(edge: .bottom, spacing: 12) {
                 VStack(alignment: .trailing, spacing: 12) {
-                    if email.hasAccounts, !toolbarIsBeside {
+                    if email.hasAccounts, !toolbarIsBeside, !isSelecting {
                         // Clear of the rounded bottom corner of the screen (it sat in it on iPhone Duo), not just
                         // the home indicator.
                         newMessageButton
                             .padding(.trailing, 24)
-                            .padding(.bottom, undoThreadID == nil ? 16 : 0)
+                            .padding(.bottom, undoThreadIDs.isEmpty ? 16 : 0)
                     }
-                    if let id = undoThreadID {
-                        AylaUndoBar(message: "Gesprek verwijderd") {
+                    if !undoThreadIDs.isEmpty {
+                        AylaUndoBar(message: undoThreadIDs.count == 1 ? "Gesprek verwijderd" : "\(undoThreadIDs.count) gesprekken verwijderd") {
                             PaveHaptics.success()
-                            withAnimation(.snappy) { email.undoDelete(id) }
-                            undoThreadID = nil
+                            let ids = undoThreadIDs
+                            withAnimation(.snappy) { ids.forEach(email.undoDelete) }
+                            undoThreadIDs = []
                         }
                         .padding(.horizontal, 16)
                         .frame(maxWidth: 560)
                         .frame(maxWidth: .infinity)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
+                    if isSelecting {
+                        NotificationSelectionBar(
+                            count: selection.count,
+                            total: selectableIDs.count,
+                            hint: "Tik op de gesprekken die je wilt verwijderen.",
+                            onToggleAll: toggleAll,
+                            onDelete: deleteSelection
+                        )
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
                 }
@@ -95,22 +112,33 @@ struct MessagesScreen: View {
             }
             .overlay {
                 // Outer display of iPhone Duo: in the bar along the side, under the menu buttons.
-                if email.hasAccounts, toolbarIsBeside, !hidesScreenButtons {
+                if email.hasAccounts, toolbarIsBeside, !hidesScreenButtons, !isSelecting {
                     sideNewMessageButton
                 }
             }
-            .animation(.snappy, value: undoThreadID)
-            .task(id: undoThreadID) {
-                guard undoThreadID != nil else { return }
+            .animation(.snappy, value: undoThreadIDs)
+            .animation(.snappy, value: isSelecting)
+            .task(id: undoThreadIDs) {
+                guard !undoThreadIDs.isEmpty else { return }
                 try? await Task.sleep(for: .seconds(EmailModel.undoSeconds))
                 guard !Task.isCancelled else { return }
-                undoThreadID = nil
+                undoThreadIDs = []
             }
+            .onChange(of: isSelecting) { _, selecting in
+                PaveHaptics.tap(.light)
+                if !selecting { selection = [] }
+            }
+            // What left the list (deleted elsewhere, or a search) is no longer chosen.
+            .onChange(of: selectableIDs) { _, ids in selection.formIntersection(ids) }
             .background(Color.canvas.ignoresSafeArea())
             .mainScreenToolbar(MainDestination.messages.title, onShowMenu: onShowMenu)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    moreMenu
+                    if isSelecting {
+                        Button("Klaar") { withAnimation(.snappy) { isSelecting = false } }
+                    } else {
+                        moreMenu
+                    }
                 }
             }
             .navigationDestination(isPresented: Binding(
@@ -239,10 +267,15 @@ struct MessagesScreen: View {
         .accessibilityLabel("Nieuw bericht")
     }
 
-    /// Everything that is not about one conversation: read them all, the bin and your accounts.
+    /// Everything that is not about one conversation: select several, read them all, the bin and your accounts.
     private var moreMenu: some View {
         Menu {
             Section {
+                if !conversations.isEmpty {
+                    Button { withAnimation(.snappy) { isSelecting = true } } label: {
+                        Label("Selecteren", tinted: .iconCheckCircleSolid)
+                    }
+                }
                 Button { markAllRead() } label: {
                     Label("Alles als gelezen markeren", tinted: .iconEnvelopeOpenSolid)
                 }
@@ -271,35 +304,49 @@ struct MessagesScreen: View {
         .accessibilityLabel("Meer")
     }
 
-    /// Opens the conversation; swipe left or hold it to delete.
+    /// Opens the conversation; swipe left or hold it to delete. While selecting, a tap chooses it instead.
     private func row(_ conversation: PaveNotification) -> some View {
-        Button { open(conversation) } label: {
-            NotificationInboxRow(notification: conversation, isUnread: isUnread(conversation))
+        let isChosen = conversation.emailThreadID.map(selection.contains) ?? false
+        return Button {
+            if isSelecting { toggle(conversation) } else { open(conversation) }
+        } label: {
+            HStack(spacing: 12) {
+                if isSelecting {
+                    PaveCheckbox(isOn: isChosen, size: 22)
+                        .transition(.move(edge: .leading).combined(with: .opacity))
+                }
+                NotificationInboxRow(notification: conversation, isUnread: isUnread(conversation))
+            }
         }
         .buttonStyle(.plain)
         .listRowBackground(Color.panel)
         .listRowInsets(EdgeInsets(top: 10, leading: 14, bottom: 10, trailing: 14))
+        .accessibilityAddTraits(isSelecting && isChosen ? .isSelected : [])
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-            Button(role: .destructive) { deleteRow(conversation) } label: {
-                Label("Verwijderen", tinted: .iconTrash)
+            if !isSelecting {
+                Button(role: .destructive) { deleteRow(conversation) } label: {
+                    Label("Verwijderen", tinted: .iconTrash)
+                }
+                .tint(.red)
             }
-            .tint(.red)
         }
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
-            if let id = conversation.emailThreadID, email.canPinMore, !conversation.emailIsLocked {
-                Button { pin(id) } label: { Label("Vastzetten", tinted: .iconBookmarkSolid) }
-                    .tint(.paveAccent)
-            }
-            if isUnread(conversation) {
-                Button { markRead(conversation) } label: {
-                    Label("Gelezen", tinted: .iconEnvelopeOpenSolid)
+            if !isSelecting {
+                if let id = conversation.emailThreadID, email.canPinMore, !conversation.emailIsLocked {
+                    Button { pin(id) } label: { Label("Vastzetten", tinted: .iconBookmarkSolid) }
+                        .tint(.paveAccent)
                 }
-                .tint(.paveAccent)
+                if isUnread(conversation) {
+                    Button { markRead(conversation) } label: {
+                        Label("Gelezen", tinted: .iconEnvelopeOpenSolid)
+                    }
+                    .tint(.paveAccent)
+                }
             }
         }
-        .contextMenu { menu(for: conversation) }
+        .contextMenu { if !isSelecting { menu(for: conversation) } }
         .accessibilityElement(children: .combine)
-        .accessibilityActions { menu(for: conversation) }
+        .accessibilityActions { if !isSelecting { menu(for: conversation) } }
     }
 
     @ViewBuilder
@@ -323,6 +370,9 @@ struct MessagesScreen: View {
                     Label("Dempen", tinted: .iconBellSlashSolid)
                 }
             }
+        }
+        Button { startSelecting(with: conversation.emailThreadID) } label: {
+            Label("Selecteren", tinted: .iconCheckCircleSolid)
         }
         Button(role: .destructive) { deleteRow(conversation) } label: {
             Label("Verwijderen", tinted: .iconTrash)
@@ -364,7 +414,43 @@ struct MessagesScreen: View {
 
     /// Goes to the bin of your mailbox, after the few seconds of "Ongedaan maken".
     private func delete(_ threadID: String) {
-        withAnimation(.snappy) { email.delete(threadID) }
-        undoThreadID = threadID
+        delete([threadID])
+    }
+
+    private func delete(_ threadIDs: [String]) {
+        guard !threadIDs.isEmpty else { return }
+        withAnimation(.snappy) { threadIDs.forEach(email.delete) }
+        undoThreadIDs = threadIDs
+    }
+
+    // MARK: Selecting
+
+    /// From the menu of a row: selecting starts with that row already chosen.
+    private func startSelecting(with id: String?) {
+        withAnimation(.snappy) { isSelecting = true }
+        selection = id.map { [$0] } ?? []
+    }
+
+    /// The conversations in the list as it is shown now (pinned ones not, and only what the search finds).
+    private var selectableIDs: Set<String> {
+        Set(conversations.compactMap(\.emailThreadID))
+    }
+
+    private func toggle(_ conversation: PaveNotification) {
+        guard let id = conversation.emailThreadID else { return }
+        PaveHaptics.selection()
+        if selection.contains(id) { selection.remove(id) } else { selection.insert(id) }
+    }
+
+    private func toggleAll() {
+        PaveHaptics.selection()
+        selection = selection == selectableIDs ? [] : selectableIDs
+    }
+
+    private func deleteSelection() {
+        PaveHaptics.tap(.medium)
+        // In the order of the list, so "Ongedaan maken" puts them back as they were.
+        delete(conversations.compactMap(\.emailThreadID).filter(selection.contains))
+        withAnimation(.snappy) { isSelecting = false }
     }
 }

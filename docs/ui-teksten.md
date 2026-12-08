@@ -190,6 +190,19 @@ Een eigen route binnen Bewijs toevoegen, met de stappen Kiezen, Controleren en T
 | Verwijderen mislukt | De melding kon niet worden verwijderd. Probeer het opnieuw. |
 | Terugzetten mislukt | De melding kon niet worden teruggezet. Probeer het opnieuw. |
 
+## Meerdere meldingen of berichten verwijderen (web en iOS)
+
+Via Selecteren in het … rechtsboven in Meldingen en Berichten (iOS: ook bij lang indrukken op een rij, die dan al gekozen is). Vastgezette gesprekken doen niet mee.
+
+| Onderdeel | Tekst |
+| --- | --- |
+| Menu | Selecteren |
+| Knop rechtsboven tijdens kiezen | Klaar |
+| Hint (nog niets gekozen) | Tik op de meldingen die je wilt verwijderen. / Tik op de gesprekken die je wilt verwijderen. |
+| Aantal gekozen (web) | {n} geselecteerd |
+| Knoppen | Alles selecteren, Niets selecteren / Verwijderen, Verwijder {n} |
+| Balk na verwijderen | {n} meldingen verwijderd / {n} gesprekken verwijderd · Ongedaan maken |
+
 ## E-mail in Meldingen (iOS)
 
 | Onderdeel | Tekst |

@@ -198,6 +198,11 @@ struct NotificationsScreen: View {
     @State private var readIDs: Set<String> = []
     /// The meldingen just deleted (a chat with several is one row), while "Ongedaan maken" is on screen.
     @State private var undoIDs: [String] = []
+    /// How many rows that was, for "Melding verwijderd" or "3 meldingen verwijderd".
+    @State private var undoRowCount = 0
+    /// "Selecteren" in the …: tap meldingen to delete several at once.
+    @State private var isSelecting = false
+    @State private var selection: Set<String> = []
     /// What was just done with a verification request, shown for a moment after coming back to the list.
     @State private var resolved: String?
 
@@ -268,10 +273,10 @@ struct NotificationsScreen: View {
                 .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
-                if let sharing, searchText.isEmpty, tab.showsApplications {
+                if let sharing, searchText.isEmpty, tab.showsApplications, !isSelecting {
                     NotificationFairSection(sharing: sharing, isCollapsed: $fairCollapsed)
                 }
-                if !invitations.isEmpty, searchText.isEmpty, tab.showsApplications {
+                if !invitations.isEmpty, searchText.isEmpty, tab.showsApplications, !isSelecting {
                     Section {
                         if !employersCollapsed {
                         ForEach(invitations) { draft in
@@ -298,19 +303,38 @@ struct NotificationsScreen: View {
             .animation(.snappy, value: visibleNotifications.map(\.id))
             .refreshable { await onRefresh?() }
             .safeAreaInset(edge: .bottom, spacing: 12) {
-                if !undoIDs.isEmpty {
-                    AylaUndoBar(message: "Melding verwijderd") { undoDelete() }
-                        .padding(.horizontal, 16)
-                        .frame(maxWidth: 560)
+                VStack(spacing: 12) {
+                    if !undoIDs.isEmpty {
+                        AylaUndoBar(message: undoRowCount > 1 ? "\(undoRowCount) meldingen verwijderd" : "Melding verwijderd") { undoDelete() }
+                            .padding(.horizontal, 16)
+                            .frame(maxWidth: 560)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    } else if let resolved {
+                        NotificationResolvedBar(message: resolved)
+                            .padding(.horizontal, 16)
+                            .frame(maxWidth: 560)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
+                    if isSelecting {
+                        NotificationSelectionBar(
+                            count: selection.count,
+                            total: selectableIDs.count,
+                            hint: "Tik op de meldingen die je wilt verwijderen.",
+                            onToggleAll: toggleAll,
+                            onDelete: deleteSelection
+                        )
                         .transition(.move(edge: .bottom).combined(with: .opacity))
-                } else if let resolved {
-                    NotificationResolvedBar(message: resolved)
-                        .padding(.horizontal, 16)
-                        .frame(maxWidth: 560)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
                 }
             }
             .animation(.snappy, value: undoIDs)
+            .animation(.snappy, value: isSelecting)
+            .onChange(of: isSelecting) { _, selecting in
+                PaveHaptics.tap(.light)
+                if !selecting { selection = [] }
+            }
+            // What left the list (another tab, a search, deleted elsewhere) is no longer chosen.
+            .onChange(of: selectableIDs) { _, ids in selection.formIntersection(ids) }
             .animation(.snappy, value: resolved)
             .task(id: resolved) {
                 guard resolved != nil else { return }
@@ -330,7 +354,13 @@ struct NotificationsScreen: View {
             // without a choice marks everything read.
             .cameraControlMenus("notifications", menus: cameraMenus, press: { markAllRead() }, pressTitle: "alles gelezen")
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { moreMenu }
+                ToolbarItem(placement: .topBarTrailing) {
+                    if isSelecting {
+                        Button("Klaar") { withAnimation(.snappy) { isSelecting = false } }
+                    } else {
+                        moreMenu
+                    }
+                }
             }
             .navigationDestination(isPresented: Binding(
                 get: { openedNotification != nil },
@@ -407,10 +437,15 @@ struct NotificationsScreen: View {
         .overlay { RoundedRectangle(cornerRadius: 13).strokeBorder(Color.cardBorder) }
     }
 
-    /// Everything that is not about one melding: read them all, and the bin.
+    /// Everything that is not about one melding: select several, read them all, and the bin.
     private var moreMenu: some View {
         Menu {
             Section {
+                if !visibleNotifications.isEmpty {
+                    Button { withAnimation(.snappy) { isSelecting = true } } label: {
+                        Label("Selecteren", tinted: .iconCheckCircleSolid)
+                    }
+                }
                 Button {
                     markAllRead()
                 } label: {
@@ -501,32 +536,44 @@ struct NotificationsScreen: View {
         }
     }
 
-    /// Opens the notification; swipe left or hold it to delete.
+    /// Opens the notification; swipe left or hold it to delete. While selecting, a tap chooses it instead.
     private func row(_ notification: PaveNotification) -> some View {
-        Button { open(notification) } label: {
-            NotificationInboxRow(notification: notification, isUnread: isUnread(notification), count: ids(of: notification).count)
+        let isChosen = selection.contains(notification.id)
+        return Button {
+            if isSelecting { toggle(notification) } else { open(notification) }
+        } label: {
+            HStack(spacing: 12) {
+                if isSelecting {
+                    PaveCheckbox(isOn: isChosen, size: 22)
+                        .transition(.move(edge: .leading).combined(with: .opacity))
+                }
+                NotificationInboxRow(notification: notification, isUnread: isUnread(notification), count: ids(of: notification).count)
+            }
         }
         .buttonStyle(.plain)
         .listRowBackground(Color.panel)
         .listRowInsets(EdgeInsets(top: 10, leading: 14, bottom: 10, trailing: 14))
+        .accessibilityAddTraits(isSelecting && isChosen ? .isSelected : [])
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-            Button(role: .destructive) { delete(notification) } label: {
-                Label("Verwijderen", tinted: .iconTrash)
+            if !isSelecting {
+                Button(role: .destructive) { delete(notification) } label: {
+                    Label("Verwijderen", tinted: .iconTrash)
+                }
+                // Red, not the app's green tint.
+                .tint(.red)
             }
-            // Red, not the app's green tint.
-            .tint(.red)
         }
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
-            if isUnread(notification) {
+            if !isSelecting, isUnread(notification) {
                 Button { markRead(notification) } label: {
                     Label("Gelezen", tinted: .iconEnvelopeOpenSolid)
                 }
                 .tint(.paveAccent)
             }
         }
-        .contextMenu { menu(for: notification) }
+        .contextMenu { if !isSelecting { menu(for: notification) } }
         .accessibilityElement(children: .combine)
-        .accessibilityActions { menu(for: notification) }
+        .accessibilityActions { if !isSelecting { menu(for: notification) } }
     }
 
     @ViewBuilder
@@ -535,6 +582,9 @@ struct NotificationsScreen: View {
             Button { markRead(notification) } label: {
                 Label("Markeer als gelezen", tinted: .iconEnvelopeOpenSolid)
             }
+        }
+        Button { startSelecting(with: notification.id) } label: {
+            Label("Selecteren", tinted: .iconCheckCircleSolid)
         }
         Button(role: .destructive) { delete(notification) } label: {
             Label("Verwijderen", tinted: .iconTrash)
@@ -556,7 +606,14 @@ struct NotificationsScreen: View {
 
     private func delete(_ notification: PaveNotification) {
         PaveHaptics.tap(.medium)
-        let all = ids(of: notification)
+        delete(rows: [notification])
+    }
+
+    /// Every row with all the meldingen behind it; one "Ongedaan maken" brings them all back.
+    private func delete(rows: [PaveNotification]) {
+        let all = rows.flatMap(ids(of:))
+        guard !all.isEmpty else { return }
+        undoRowCount = rows.count
         undoIDs = all
         Task {
             guard let onDelete else { return }
@@ -565,6 +622,35 @@ struct NotificationsScreen: View {
                 undoIDs = undoIDs.filter { $0 != id }
             }
         }
+    }
+
+    // MARK: Selecting
+
+    /// From the menu of a row: selecting starts with that row already chosen.
+    private func startSelecting(with id: String?) {
+        withAnimation(.snappy) { isSelecting = true }
+        selection = id.map { [$0] } ?? []
+    }
+
+    /// The rows in the list as it is shown now: this tab and what the search finds.
+    private var selectableIDs: Set<String> {
+        Set(visibleNotifications.map(\.id))
+    }
+
+    private func toggle(_ notification: PaveNotification) {
+        PaveHaptics.selection()
+        if selection.contains(notification.id) { selection.remove(notification.id) } else { selection.insert(notification.id) }
+    }
+
+    private func toggleAll() {
+        PaveHaptics.selection()
+        selection = selection == selectableIDs ? [] : selectableIDs
+    }
+
+    private func deleteSelection() {
+        PaveHaptics.tap(.medium)
+        delete(rows: visibleNotifications.filter { selection.contains($0.id) })
+        withAnimation(.snappy) { isSelecting = false }
     }
 
     private func undoDelete() {

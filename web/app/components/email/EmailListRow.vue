@@ -5,7 +5,8 @@ import type { PaveMenuItem } from '~/types/menu';
 // One conversation in Berichten, read as in Messages (iOS NotificationInboxRow.emailRow): their photo with a dot before
 // it while unread, who, the subject, the start of the last message, and the time. A lock or a crossed-out bell after the
 // name when locked or muted; a locked one shows nothing else. The … holds Markeer als gelezen, Vastzetten, Dempen and
-// Verwijderen. Rows sit in one panel, divided by a line that starts after the photo.
+// Verwijderen. Rows sit in one panel, divided by a line that starts after the photo. While selecting, a tick comes
+// before it, the … goes, and a click chooses it instead of opening it.
 const props = defineProps<{
   thread: EmailThread;
   preview: string | null;
@@ -14,6 +15,8 @@ const props = defineProps<{
   isMuted: boolean;
   isLocked: boolean;
   canPin: boolean;
+  isSelecting?: boolean;
+  isChosen?: boolean;
 }>();
 
 const emit = defineEmits<{ open: []; action: [id: 'read' | 'pin' | 'mute' | 'delete'] }>();
@@ -36,13 +39,16 @@ const items = computed<PaveMenuItem[]>(() => [
     <button
       type="button"
       data-notification-row
-      :aria-current="isSelected ? 'true' : undefined"
-      :class="isSelected ? 'bg-tint' : 'hover:bg-surface'"
+      :aria-current="isSelected && !isSelecting ? 'true' : undefined"
+      :aria-pressed="isSelecting ? isChosen : undefined"
+      :aria-label="isSelecting ? SELECT_ROW(isLocked ? EMAIL_LOCKED_THREAD : participantNames(thread)) : undefined"
+      :class="(isSelecting ? isChosen : isSelected) ? 'bg-tint' : 'hover:bg-surface'"
       class="flex w-full items-start gap-3 pl-5 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
       @click="emit('open')"
     >
+      <NotificationCheckMark v-if="isSelecting" :is-on="Boolean(isChosen)" class="mt-6" />
       <span class="relative mt-3 shrink-0">
-        <span v-if="isUnread" class="absolute -left-3.5 top-1/2 size-2.25 -translate-y-1/2 rounded-full bg-brand">
+        <span v-if="isUnread && !isSelecting" class="absolute -left-3.5 top-1/2 size-2.25 -translate-y-1/2 rounded-full bg-brand">
           <span class="sr-only">{{ NOTIFICATIONS_UNREAD }}</span>
         </span>
         <span v-if="isLocked" class="flex size-11 items-center justify-center rounded-full bg-tint text-brand">
@@ -61,8 +67,8 @@ const items = computed<PaveMenuItem[]>(() => [
           <time
             v-if="latest"
             :datetime="latest.date"
-            :class="isUnread ? 'text-brand' : 'text-subtle'"
-            class="shrink-0 text-xs group-hover:invisible group-focus-within:invisible [@media(hover:none)]:invisible"
+            :class="[isUnread ? 'text-brand' : 'text-subtle', isSelecting ? '' : 'group-hover:invisible group-focus-within:invisible [@media(hover:none)]:invisible']"
+            class="shrink-0 text-xs"
           >
             {{ notificationTime(latest.date) }}
           </time>
@@ -75,6 +81,7 @@ const items = computed<PaveMenuItem[]>(() => [
       </span>
     </button>
     <PaveMenu
+      v-if="!isSelecting"
       :items="items"
       :label="EMAIL_MORE"
       class="absolute right-2 top-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100"
