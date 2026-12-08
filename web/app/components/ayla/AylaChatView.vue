@@ -64,6 +64,7 @@ const proposalPlan = computed(() => plans.find(proposalPlanId.value));
 const { readDraft, saveDraft } = useAylaDraft();
 // A question from a vacancy ("Wat mis ik?", "Vraag Ayla"), asked here or on Vacatures: sent once this chat is on screen.
 const vacancyChat = useVacancyChat();
+const chatVacancies = useChatVacancies();
 
 const text = ref('');
 const attachments = ref<AylaAttachment[]>([]);
@@ -139,6 +140,27 @@ const SCREEN_PILLS: Partial<Record<AylaScreen, { label: string; icon: PaveAssetI
   settings: { label: SETTINGS_TITLE, icon: 'IconSettings' },
 };
 const screenPill = computed(() => props.pill ?? (props.screen ? SCREEN_PILLS[props.screen] ?? null : null));
+// What is open on this page, in a few words for Ayla (iOS seeingNow): the page, and that a folder, a piece of
+// evidence or a plan is open. Names from the vault stay here; a plan's name she already knows.
+const { onScreen } = useAylaOnScreen();
+const seeingNow = computed(() => {
+  if (props.seeing) return props.seeing;
+  if (props.screen === 'vault') {
+    if (onScreen.value.itemId) return 'de kluis, met één bewijsstuk open';
+    if (onScreen.value.folderId) return 'de kluis, in een map';
+    return 'de kluis';
+  }
+  if (props.screen === 'plans') {
+    const plan = plans.find(onScreen.value.planId);
+    return plan ? `het plan "${plan.name.replace(/"/g, "'")}", helemaal open` : 'de lijst met plannen';
+  }
+  return null;
+});
+// One piece of evidence open in the vault goes along as itself: Ayla sees it when she may, and "dit" is about it.
+const screenContext = computed(() => {
+  if (!props.screen) return null;
+  return props.screen === 'vault' && onScreen.value.itemId ? { screen: 'vaultItem' as const, itemId: onScreen.value.itemId } : { screen: props.screen };
+});
 const errorMessage = computed(() => (state.value.error ? getAylaErrorMessage(state.value.error) : null));
 const errorAction = computed(() => (state.value.error ? ERROR_ACTIONS[state.value.error] : undefined));
 // The user's question that Ayla's newest answer is about.
@@ -236,7 +258,7 @@ function restoreFailed(failedText: string | null, failedAttachments: AylaAttachm
 }
 
 /** What you type and send: a short yes to "Wil je dit aan je kluis toevoegen?" saves it, as Ja does (iOS isConfirmation). */
-function sendTyped(questionText: string, input: 'text' | 'voice' = 'text') {
+async function sendTyped(questionText: string, input: 'text' | 'voice' = 'text') {
   if (!attachments.value.length && waitingActions.value.length && isConfirmation(questionText)) {
     text.value = '';
     return confirmWaitingActions(questionText.trim());
@@ -245,11 +267,65 @@ function sendTyped(questionText: string, input: 'text' | 'voice' = 'text') {
     text.value = '';
     return chooseItemsForAyla();
   }
+  if (await runAppCommand(questionText)) return;
   const isYesToVault =
     !attachments.value.length && isVaultOffer.value && asksToPutInVault(latestAnswer.value?.reply) && isConfirmation(questionText);
   if (!isYesToVault) return send(questionText, input);
   text.value = '';
   addToVault(questionText.trim(), getSuggestedSkills(latestAnswer.value?.reply), latestAnswer.value?.reply?.proposedAction?.vaultItem);
+}
+
+/**
+ * "Open leidinggevende plus", "zet het thema op blauw", "ga terug": your own instruction in so many words is carried
+ * out at once, without a round of Ayla's brain (iOS runAppCommand). False when the words are for Ayla.
+ */
+async function runAppCommand(questionText: string) {
+  const asked = questionText.trim();
+  if (!asked || asked.length > 120 || attachments.value.length || state.value.isWriting || isSavingToVault.value) return false;
+  // Names of folders and evidence are looked up in the vault; it is read when the chat opens, and waited for here
+  // only when the words open something.
+  if (vault.state.value.status !== 'ready' && /\b(open|opent|openen|toon|bekijk|bekijken|naar|zien)\b/i.test(asked)) await vault.load();
+  const command = appCommandIn(asked, {
+    folders: vault.state.value.folders.map((folder) => ({ id: folder.id, name: folder.name })),
+    items: vault.state.value.items.map((item) => ({ id: item.id, name: item.title })),
+    inSettings: props.screen === 'settings',
+  });
+  if (!command) return false;
+  const chatId = conversationId.value;
+  const here = router.currentRoute.value;
+  // Nothing is open beside the chat: "terug" and "sluit" are words for Ayla.
+  const closes = command.kind === 'action' && ['back', 'close'].includes(command.action.do);
+  if (closes && isOnAylaScreen(here.path) && !here.query.vacature) return false;
+  if (command.kind === 'chatVacancies' && (!chatId || !chatVacancies.vacancies.value.length)) return false;
+  text.value = '';
+  aylaActions.clearSteps();
+  if (command.kind === 'item') {
+    await navigateTo(evidencePage(command.itemId, chatId));
+    return true;
+  }
+  if (command.kind === 'chatVacancies') {
+    await navigateTo(`/ayla/${encodeURIComponent(chatId!)}`);
+    return true;
+  }
+  const run = await aylaActions.run([command.action], chatId);
+  if (!run) return true;
+  if (run.said.length) conversation.say(run.said.join(' '));
+  if (run.opens && conversationId.value === chatId) await navigateTo(run.opens);
+  return true;
+}
+
+/** A choice or words that may be an instruction for the app: carried out at once, or else sent to Ayla. */
+async function ask(questionText: string) {
+  if (!(await runAppCommand(questionText))) send(questionText);
+}
+
+/** The page a plain "open mijn kluis" or "open mijn meldingen" asks for, when the web has it and it is not open yet. */
+function pageAskedFor(questionText: string) {
+  const askedScreen = screenAskedFor(questionText);
+  const askedRoute = askedScreen ? getScreenRoute(askedScreen) : null;
+  const path = askedRoute?.path ?? pathAskedFor(questionText);
+  if (!path || !hasPageAt(router.getRoutes(), path) || router.currentRoute.value.path === path) return null;
+  return path;
 }
 
 async function send(questionText: string, input: 'text' | 'voice' = 'text') {
@@ -266,14 +342,17 @@ async function send(questionText: string, input: 'text' | 'voice' = 'text') {
   attachments.value = [];
   // Without new files, the ones sent earlier in this chat go along again, so Ayla keeps seeing the photo.
   const chatId = conversationId.value;
+  // Asked to open a page ("open kluis"): it opens at once, with the chat beside it, and Ayla answers there.
+  const askedPath = pageAskedFor(questionText);
+  if (askedPath && chatId) navigateTo(askedPath === '/' ? askedPath : placeWithChat(askedPath, { path: askedPath, query: {} }, chatId));
 
   const { failedText, failedAttachments } = await conversation.send({
     text: questionText,
     attachments: sentAttachments,
     ...(sentAttachments.length ? { carriedAttachments: [] } : { getCarriedAttachments: () => chatAttachmentsOf(chatId) }),
     input,
-    app: { ...aylaActions.appState(chatId), ...(props.seeing ? { seeing: props.seeing.slice(0, 200) } : {}) },
-    ...(props.screen ? { context: { screen: props.screen } } : {}),
+    app: { ...aylaActions.appState(chatId), ...(seeingNow.value ? { seeing: seeingNow.value.slice(0, 200) } : {}) },
+    ...(screenContext.value ? { context: screenContext.value } : {}),
     ...(chatProjectId.value ? { projectId: chatProjectId.value } : {}),
     ...(startsInPlan
       ? { planId: startsInPlan.id, ...(plans.state.value.newChat?.stepId ? { planStepId: plans.state.value.newChat.stepId } : {}) }
@@ -291,10 +370,8 @@ async function send(questionText: string, input: 'text' | 'voice' = 'text') {
       lock.state.value.isNewChatLocked = false;
       // On a screen such as the vault the chat stays where it was opened; only the home screen moves to /ayla/<id>.
       // Asked to open a screen ("open kluis"): Ayla takes you straight there, without a stop on /ayla/<id> first.
-      const askedScreen = props.screen ? null : screenAskedFor(questionText);
-      const askedRoute = askedScreen && getScreenRoute(askedScreen);
-      if (askedRoute && hasPageAt(router.getRoutes(), askedRoute.path)) {
-        navigateTo(askedRoute.path === '/' ? askedRoute.path : placeWithChat(askedRoute.path, { path: askedRoute.path, query: {} }, newId));
+      if (askedPath) {
+        navigateTo(askedPath === '/' ? askedPath : placeWithChat(askedPath, { path: askedPath, query: {} }, newId));
         return;
       }
       if (!props.screen) navigateTo(`/ayla/${newId}`);
@@ -355,7 +432,7 @@ function choose(label: string) {
     addToVault(label, getSuggestedSkills(reply), reply?.proposedAction?.vaultItem);
     return;
   }
-  send(label);
+  ask(label);
 }
 
 /** Ja to what waits for it: the answer and what she then did show in the chat, and she does it once. */
@@ -624,6 +701,7 @@ const isMailOpen = computed({
 });
 
 onMounted(() => {
+  voice.setInstructionHandler(runAppCommand);
   aylaActions.loadAppState();
   if (vacancyChat.state.value.pending) sendVacancyQuestion();
   text.value = readDraft(conversationId.value);
@@ -632,6 +710,8 @@ onMounted(() => {
   if (prompt && !text.value.trim()) text.value = prompt;
   if (plans.state.value.newChat) plans.state.value.newChat = { ...plans.state.value.newChat, prompt: null };
   if (plans.state.value.newChat && plans.state.value.status === 'idle') plans.load(true);
+  // "Open leidinggevende plus" is looked up in the vault: it is read now, so the instruction is carried out at once.
+  if (vault.state.value.status !== 'ready') vault.load();
   // The memory cards under replies need the notes the user already has.
   if (memory.state.value.status === 'idle') memory.load();
 });
@@ -639,6 +719,7 @@ onMounted(() => {
 // Leaving the home screen for another page drops the choice; arriving from a chat on the way to it keeps it.
 // useRoute() is still the route of the page that is closing; the router knows where we are going.
 onBeforeUnmount(() => {
+  voice.setInstructionHandler(null);
   if (router.currentRoute.value.path !== '/') {
     projects.state.value.newChatProjectId = null;
     lock.state.value.isNewChatLocked = false;

@@ -2196,3 +2196,22 @@ test('the question of a turn is stored a moment before the answer, so their orde
   const now = turnTimes()
   assert.ok(now.asked < now.answered)
 })
+
+test('opening one piece of evidence by its title reaches the iPhone and the web, never the Watch', () => {
+  const raw = [{ do: 'openEvidence', value: null, target: ' Leidinggevende PLUS ' }, { do: 'openEvidence', value: null, target: null }]
+  assert.deepEqual(cleanActions(raw, 'web'), [{ do: 'openEvidence', target: 'Leidinggevende PLUS' }])
+  assert.deepEqual(cleanActions(raw, 'phone'), [{ do: 'openEvidence', target: 'Leidinggevende PLUS' }])
+  assert.deepEqual(cleanActions(raw, 'watch'), [])
+  assert.ok(WEB_ACTIONS.includes('openEvidence'))
+})
+
+test('what is open on the page can be acted on as "dit", but never deleted that way', () => {
+  const raw = [
+    { do: 'archiveEvidence', value: null, target: 'dit' },
+    { do: 'moveToFolder', value: 'deze map', target: 'Stage LiveWall' },
+    { do: 'deleteEvidence', value: null, target: 'dit' },
+    { do: 'deletePlan', value: null, target: 'dit plan' },
+  ]
+  assert.deepEqual(cleanActions(raw, 'web'), [{ do: 'archiveEvidence', target: 'dit' }, { do: 'moveToFolder', value: 'deze map', target: 'Stage LiveWall' }])
+  assert.deepEqual(cleanActions([{ do: 'deleteEvidence', value: null, target: 'Diploma PXL' }], 'phone'), [{ do: 'deleteEvidence', target: 'Diploma PXL', confirm: true }])
+})

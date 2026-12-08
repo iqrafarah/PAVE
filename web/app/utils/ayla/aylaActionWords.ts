@@ -104,6 +104,7 @@ export function aylaActionTitle(action: AylaAppAction): string {
     case 'showShares': return 'Laten zien wat je deelt';
     case 'openProject': return `Project ${target} openen`;
     case 'openFolder': return `Map ${target} openen`;
+    case 'openEvidence': return `${target} openen`;
     case 'newChat': return 'Nieuwe chat starten';
     case 'openChat': return `Chat over ${target} openen`;
     case 'renameChat': return `Chat ${value} noemen`;

@@ -43,6 +43,15 @@ const deleteItemRef = useTemplateRef<{ open: () => void }>('confirmDeleteItem');
 const searchRef = useTemplateRef<{ focus: () => void }>('search');
 
 const state = computed(() => vault.state.value);
+// What is open here, for Ayla's chat on this page: "dit" and "deze map" are about it.
+const aylaOnScreen = useAylaOnScreen();
+watch(openedId, (itemId) => aylaOnScreen.show({ itemId }), { immediate: true });
+watch(
+  () => (typeof route.query.map === 'string' && route.query.map !== ALL_FOLDERS ? route.query.map : null),
+  (folderId) => aylaOnScreen.show({ folderId }),
+  { immediate: true },
+);
+onBeforeUnmount(() => aylaOnScreen.show({ itemId: null, folderId: null }));
 const visibleItems = computed(() => applyFilter(state.value.items, filter.value));
 const shownItems = computed(() => visibleItems.value.slice(0, shownCount.value));
 

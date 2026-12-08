@@ -11,7 +11,10 @@ struct AylaPlanActions {
     let chatPlan: PavePlan?
 
     func plan(named name: String?) -> PavePlan? {
-        guard let name, !name.isEmpty else { return chatPlan ?? (plans.plans.count == 1 ? plans.plans.first : nil) }
+        // "Dit plan": the plan that is open on the page; no name at all: the plan of this chat first.
+        let open = plans.plans.first { $0.id == plans.openPlanID }
+        if AylaAppAction.meansOnScreen(name) { return open ?? chatPlan ?? (plans.plans.count == 1 ? plans.plans.first : nil) }
+        guard let name, !name.isEmpty else { return chatPlan ?? open ?? (plans.plans.count == 1 ? plans.plans.first : nil) }
         let named = plans.plans.map { AylaAppCommand.Named(id: $0.id, name: $0.name) }
         return AylaAppAction.best(name, in: named).flatMap { found in plans.plans.first { $0.id == found.id } }
     }

@@ -68,7 +68,7 @@ public struct AylaAppAction: Codable, Equatable, Sendable {
         case "setVaultLayout": return PaveVaultLayout(rawValue: value).map(AylaAppCommand.vaultLayout)
         case "setVoiceText": return isOn.map(AylaAppCommand.voiceText)
         case "setChatsInSearch": return isOn.map(AylaAppCommand.chatsInSearch)
-        case "openFolder": return Self.best(target, in: folders).map { .vaultFolder(id: $0.id) }
+        case "openFolder": return Self.meansOnScreen(target) ? nil : Self.best(target, in: folders).map { .vaultFolder(id: $0.id) }
         case "openSavedVacancies": return .openSavedVacancies
         case "openVacancy": return place.map(AylaAppCommand.openVacancy)
         case "saveVacancy": return place.map { .saveVacancy($0) }
@@ -76,6 +76,13 @@ public struct AylaAppAction: Codable, Equatable, Sendable {
         case "close": return .close
         default: return nil
         }
+    }
+
+    /// "dit", "deze map", "het open bewijs": what is open on the page, instead of a name.
+    public static func meansOnScreen(_ name: String?) -> Bool {
+        guard let name else { return false }
+        let asked = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return asked.range(of: #"^(?:(?:dit|deze|die|dat|het|de|hier|hem|huidige|open|geopende|het open) ?)+(?:bewijs|bewijsstuk|item|map|plan)?$"#, options: .regularExpression) != nil
     }
 
     /// The thing a name means: the same name first, then a name that contains it or is contained in it, then one that
