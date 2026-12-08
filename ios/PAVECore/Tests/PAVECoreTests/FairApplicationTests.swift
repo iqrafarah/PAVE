@@ -3,6 +3,17 @@ import Testing
 @testable import PAVECore
 
 struct FairApplicationTests {
+    @Test func everyScanGetsItsOwnIdAndTheVacancyComesBack() {
+        let first = FairScanID.new(for: "fair-jumbo-planning")
+        let second = FairScanID.new(for: "fair-jumbo-planning")
+        #expect(first != second)
+        #expect(first.hasPrefix("fair-jumbo-planning~"))
+        #expect(FairScanID.vacancy(first) == "fair-jumbo-planning")
+        #expect(FairScanID.vacancy("fair-jumbo-planning") == "fair-jumbo-planning")
+        #expect(FairScanID.vacancy(FairScanID.new(for: "fair-jumbo-kassa")) == "fair-jumbo-kassa")
+        #expect(FairScanID.new(for: "fair-jumbo-planning").count <= 80)
+    }
+
     @Test func postersAndInboxKeysAreRead() {
         #expect(ShareLinks.scanned("pave://vacature/jumbo/fair-jumbo-planning") == .vacancy(slug: "jumbo", id: "fair-jumbo-planning"))
         let inbox = ShareLinks.inboxInApp("jumbo", key: "abcdefghijklmnopqrst")

@@ -132,14 +132,11 @@ public final class SupabaseShareService: ShareService, @unchecked Sendable {
     public func apply(_ card: FairApplicationCard, employer: String, vacancy: Vacancy) async throws -> FairApplication {
         let row: [String: Any] = [
             "employer_slug": employer,
-            "vacancy_id": vacancy.id,
+            "vacancy_id": FairScanID.new(for: vacancy.id),
             "vacancy_title": vacancy.title,
             "card": try JSONSerialization.jsonObject(with: JSONEncoder().encode(card)),
         ]
-        var urlRequest = try await request(restURL.appending(path: "fair_applications"), query: [("select", "*")], method: "POST", json: row)
-        // Applying again for the same vacancy replaces the card.
-        urlRequest.setValue("return=representation,resolution=merge-duplicates", forHTTPHeaderField: "Prefer")
-        urlRequest.url = URL(string: urlRequest.url!.absoluteString + "&on_conflict=user_id,employer_slug,vacancy_id")
+        let urlRequest = try await request(restURL.appending(path: "fair_applications"), query: [("select", "*")], method: "POST", json: row)
         let data = try await send(urlRequest, accepting: [200, 201])
         guard let kept = try? Self.decoder.decode([FairApplicationRow].self, from: data).first?.application else { throw ShareError.unavailable }
         return kept
@@ -173,7 +170,7 @@ public final class SupabaseShareService: ShareService, @unchecked Sendable {
         var application: FairApplication? {
             guard let status = FairApplication.Status(rawValue: status) else { return nil }
             return FairApplication(
-                id: id, employerSlug: employer_slug, vacancyID: vacancy_id, vacancyTitle: vacancy_title, card: card, status: status,
+                id: id, employerSlug: employer_slug, vacancyID: FairScanID.vacancy(vacancy_id), vacancyTitle: vacancy_title, card: card, status: status,
                 invitedFor: invited_for, invitationMessage: invitation_message, answer: answer.flatMap(FairApplication.Answer.init(rawValue:)), createdAt: created_at
             )
         }
@@ -330,5 +327,22 @@ public final class SupabaseShareService: ShareService, @unchecked Sendable {
                     .sorted { $0.date > $1.date }
             )
         }
+    }
+}
+
+/// Every scan at a fair stand is its own application. The database keeps one row per person, employer and vacancy id,
+/// so the id of each scan gets a short suffix: the same poster can be scanned again (a guest, or a demo on one account),
+/// and different vacancies of one company stay apart because the vacancy id itself is kept in front.
+public enum FairScanID {
+    static let separator = "~"
+
+    public static func new(for vacancyID: String) -> String {
+        vacancyID + separator + UUID().uuidString.prefix(8).lowercased()
+    }
+
+    /// The vacancy an application is for, without the scan suffix.
+    public static func vacancy(_ stored: String) -> String {
+        guard let range = stored.range(of: separator, options: .backwards) else { return stored }
+        return String(stored[..<range.lowerBound])
     }
 }
