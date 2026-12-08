@@ -37,6 +37,11 @@ watch(
   { flush: 'post' },
 );
 
+// A window that is already open when its page comes on screen (evidence opened from another page) shows at once.
+onMounted(() => {
+  if (isOpen.value && !dialogRef.value?.open) dialogRef.value?.showModal();
+});
+
 onBeforeUnmount(() => clearTimeout(closingTimer));
 
 function requestClose() {
