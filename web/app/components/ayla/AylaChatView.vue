@@ -680,6 +680,7 @@ const isMailOpen = computed({
 });
 
 onMounted(() => {
+  voice.setInstructionHandler(runAppCommand);
   aylaActions.loadAppState();
   if (vacancyChat.state.value.pending) sendVacancyQuestion();
   text.value = readDraft(conversationId.value);
@@ -697,6 +698,7 @@ onMounted(() => {
 // Leaving the home screen for another page drops the choice; arriving from a chat on the way to it keeps it.
 // useRoute() is still the route of the page that is closing; the router knows where we are going.
 onBeforeUnmount(() => {
+  voice.setInstructionHandler(null);
   if (router.currentRoute.value.path !== '/') {
     projects.state.value.newChatProjectId = null;
     lock.state.value.isNewChatLocked = false;

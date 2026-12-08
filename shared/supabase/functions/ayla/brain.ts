@@ -1185,7 +1185,7 @@ export function effortFor(request: AylaRequest, mayLook = false, turn: { justGra
 }
 
 const NEEDS_TARGET: readonly ActionKind[] = [
-  'openFolder', 'openChat', 'moveToFolder', 'archiveEvidence', 'allowAyla', 'requestVerification', 'deleteEvidence',
+  'openFolder', 'openEvidence', 'openChat', 'moveToFolder', 'archiveEvidence', 'allowAyla', 'requestVerification', 'deleteEvidence',
   'openPlan', 'openProject', 'markPlanStep', 'removePlanStep', 'deletePlan', 'readEvidence', 'linkPlanToProject',
   'renamePlanStep', 'describePlanStep', 'answerInvitation', 'addTalkToCalendar', 'addProjectSource', 'addToCalendar',
   'editEvidence', 'restoreEvidence', 'addSkill', 'linkEvidenceToStep', 'setStepDue', 'moveStep', 'setApplicationStatus', 'startPractice',
@@ -1225,7 +1225,7 @@ export function turnTimes(now = Date.now()) {
  * iPhone: chats in iPhone search (Spotlight), and summarizing or answering a mail (the web has no Ayla inside a mail).
  */
 export const WEB_ACTIONS: readonly ActionKind[] = [
-  'openSettingsPage', 'openMemory', 'openSavedVacancies', 'openFolder', 'back', 'close', 'newChat', 'openChat', 'renameChat', 'pinChat', 'archiveChat', 'setChatExpiry',
+  'openSettingsPage', 'openMemory', 'openSavedVacancies', 'openFolder', 'openEvidence', 'back', 'close', 'newChat', 'openChat', 'renameChat', 'pinChat', 'archiveChat', 'setChatExpiry',
   'setTheme', 'setTextSize', 'setDisplayMode', 'setVaultLayout', 'setVoiceText', 'setAnimations', 'setMemory', 'setFontStyle', 'setLanguage',
   'createFolder', 'moveToFolder', 'archiveEvidence', 'restoreEvidence', 'allowAyla', 'requestVerification', 'addSkill', 'editEvidence',
   'openVacancy', 'saveVacancy', 'makeVacancyPlan', 'startPractice', 'setApplicationStatus',

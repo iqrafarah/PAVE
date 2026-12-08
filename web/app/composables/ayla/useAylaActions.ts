@@ -537,6 +537,10 @@ export function useAylaActions() {
         const item = itemNamed(target);
         return item ? { outcome: DONE, opens: evidencePage(item.id, conversationId) } : { outcome: failed(AYLA_ACTION_NO_FOLDER(target ?? '')) };
       }
+      case 'openEvidence': {
+        const item = itemNamed(target);
+        return item ? { outcome: DONE, opens: evidencePage(item.id, conversationId) } : { outcome: failed(AYLA_ACTION_NO_ITEM(target ?? '')) };
+      }
       case 'newChat': return { outcome: DONE, opens: '/' };
       case 'openChat': {
         const found = bestNamed(target, chats.visibleConversations.value.map((entry) => ({ id: entry.id, name: entry.title })));

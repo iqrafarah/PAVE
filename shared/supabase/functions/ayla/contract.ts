@@ -111,7 +111,7 @@ export interface Choice { id: string; label: string }
  * them up, the model never gets a list of them.
  */
 export const ACTIONS = [
-  'openSettingsPage', 'openMemory', 'openSavedVacancies', 'openFolder', 'back', 'close',
+  'openSettingsPage', 'openMemory', 'openSavedVacancies', 'openFolder', 'openEvidence', 'back', 'close',
   'newChat', 'openChat', 'renameChat', 'pinChat', 'archiveChat', 'setChatExpiry',
   'setTheme', 'setTextSize', 'setDisplayMode', 'setVaultLayout', 'setVoiceText', 'setChatsInSearch', 'setAnimations', 'setMemory',
   'createFolder', 'moveToFolder', 'archiveEvidence', 'allowAyla', 'requestVerification',

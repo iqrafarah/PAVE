@@ -3075,7 +3075,12 @@ struct AylaChatScreen: View {
         }
         switch action.kind {
         case "openFolder":
-            return .failed(AylaMessages.actionNoFolder(action.target ?? ""))
+            // She cannot tell a folder from evidence by its name: no folder called this, then the evidence called this opens.
+            guard let item = item() else { return .failed(AylaMessages.actionNoFolder(action.target ?? "")) }
+            openPage(AylaReply.Navigation(screen: .vaultItem, itemId: item.id))
+        case "openEvidence":
+            guard let item = item() else { return .failed(AylaMessages.actionNoItem(action.target ?? "")) }
+            openPage(AylaReply.Navigation(screen: .vaultItem, itemId: item.id))
         case "openSettingsPage", "setTheme", "setTextSize", "setDisplayMode", "setVaultLayout", "setVoiceText", "setChatsInSearch", "openVacancy", "saveVacancy":
             return .failed(AylaMessages.actionUnknownValue)
         case "openMemory":

@@ -12,7 +12,7 @@ interface TitledItem {
 }
 
 // The pages Ayla's chat sits on (useScreenChat): the open chat goes along to them in ?chat=<id>.
-const CHAT_CARRYING_PATHS = ['/kluis', '/vacatures', '/plan', '/berichten', '/profiel', '/meldingen', '/instellingen'];
+const CHAT_CARRYING_PATHS = ['/kluis', '/vacatures', '/plan', '/berichten', '/profiel', '/meldingen', '/instellingen', '/sollicitaties'];
 const CHAT_PAGE = /^\/ayla\/(?!geheugen$)([^/]+)$/;
 const OPENS = /\b(open|opent|openen|toon|tonen|bekijk|bekijken)\b|\blaat\b.*\bzien\b|^\s*(ga |breng me )?naar\b/i;
 // A question longer than this is about more than opening one thing.
