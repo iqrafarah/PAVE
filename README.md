@@ -446,7 +446,7 @@ TODO: vastleggen of en hoe de iOS-app is verspreid (TestFlight of alleen via Xco
 | Live webapplicatie | [pave.iqrafarah.nl](https://pave.iqrafarah.nl) |
 | Figma | [FEDDIES](https://www.figma.com/design/BUWfw1yK963U7h2eQd9OCS/FEDDIES?node-id=906-5248) |
 | Notion | [PAVE Home](https://app.notion.com/p/Home-30a966164b7082409b2001f290d1025e) |
-| Supabase-project | Toegang via een uitnodiging van de projecteigenaar (TODO: naam). Project-ref en sleutels staan bewust niet in deze repository; vraag ze aan de beheerder. |
+| Supabase-project | Toegang via een uitnodiging van de projecteigenaar, Iqra Farah. Project-ref en sleutels staan bewust niet in deze repository; vraag ze aan de beheerder. |
 
 ## 16. Team
 
