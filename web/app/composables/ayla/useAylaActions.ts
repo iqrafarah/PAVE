@@ -109,6 +109,7 @@ export function useAylaActions() {
   const fair = useFairInvitations();
   const sources = useAylaProjectSources();
   const email = useEmail();
+  const { onScreen } = useAylaOnScreen();
 
   const shown = useState<ActionSteps>('ayla-action-steps', () => ({ conversationId: null, steps: [] }));
   // The evidence whose verification form Ayla opened; the chat shows the form and clears this.
@@ -167,7 +168,10 @@ export function useAylaActions() {
   const namedPlans = () => activePlans().map((plan) => ({ id: plan.id, name: plan.name, plan }));
 
   function planNamed(name: string | undefined, conversationId: string | null): Plan | null {
-    if (!name) return plans.planOfConversation(conversationId) ?? (activePlans().length === 1 ? activePlans()[0]! : null);
+    // "Dit plan", or no name at all: the plan that is open on the page comes first.
+    const open = activePlans().find((plan) => plan.id === onScreen.value.planId);
+    if (open && (!name || meansOnScreen(name))) return open;
+    if (!name || meansOnScreen(name)) return plans.planOfConversation(conversationId) ?? (activePlans().length === 1 ? activePlans()[0]! : null);
     return bestNamed(name, namedPlans())?.plan ?? null;
   }
 
@@ -183,10 +187,16 @@ export function useAylaActions() {
   }
 
   function itemNamed(title: string | undefined, items: VaultItem[] = vault.state.value.items) {
+    // "Dit": the piece of evidence that is open on the page.
+    if (meansOnScreen(title)) return items.find((item) => item.id === onScreen.value.itemId) ?? null;
     return bestNamed(title, items.map((item) => ({ id: item.id, name: item.title, item })))?.item ?? null;
   }
 
   function folderNamed(name: string | undefined) {
+    if (meansOnScreen(name)) {
+      const open = vault.state.value.folders.find((folder) => folder.id === onScreen.value.folderId);
+      return open ? { id: open.id, name: open.name } : null;
+    }
     return bestNamed(name, vault.state.value.folders.map((folder) => ({ id: folder.id, name: folder.name }))) ?? null;
   }
 

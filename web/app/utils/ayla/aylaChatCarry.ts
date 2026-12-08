@@ -57,6 +57,13 @@ function plainWords(text: string) {
     .filter((word) => word.length >= 2 && !SMALL_WORDS.has(word));
 }
 
+const THIS = /^(?:(?:dit|deze|die|dat|het|de|hier|hem|huidige|open|geopende|het open) ?)+(?:bewijs|bewijsstuk|item|map|plan)?$/i;
+
+/** "dit", "deze map", "het open bewijs": what is open on the page, instead of a name. */
+export function meansOnScreen(name: string | null | undefined) {
+  return Boolean(name) && THIS.test(name!.trim());
+}
+
 /** A short question that asks to open or show something. */
 export function asksToOpen(text: string) {
   return text.trim().length <= MAX_OPEN_QUESTION && OPENS.test(text);

@@ -1235,6 +1235,10 @@ export const WEB_ACTIONS: readonly ActionKind[] = [
   'deleteChat', 'deleteEvidence', 'signOut', 'forgetAll', 'removePlanStep', 'deletePlan', 'answerInvitation', 'addProjectSource', 'attachToEvidence', 'readEvidence',
 ]
 
+const DELETES: readonly ActionKind[] = ['deleteEvidence', 'deletePlan', 'removePlanStep']
+/** "dit", "deze map", "het open bewijs": what is open on the page, which the app fills in itself. */
+const ON_SCREEN = /^(?:(?:dit|deze|die|dat|het|de|hier|hem|huidige|open|geopende|het open) ?)+(?:bewijs|bewijsstuk|item|map|plan)?$/i
+
 export function cleanActions(raw: unknown, device: AylaRequest['device']): AppAction[] {
   if (!Array.isArray(raw)) return []
   const onWatch = device === 'watch'
@@ -1251,6 +1255,8 @@ export function cleanActions(raw: unknown, device: AylaRequest['device']): AppAc
     const value = word(entry.value)
     const target = word(entry.target)
     if ((NEEDS_TARGET.includes(kind) && !target) || (NEEDS_VALUE.includes(kind) && !value)) continue
+    // Deleting is never done to "dit": the question before it must name what goes, so the user knows what Ja means.
+    if (DELETES.includes(kind) && ON_SCREEN.test(target)) continue
     // A moment in the calendar is a real date, as the app reads it.
     if (kind === 'addToCalendar' && !CALENDAR_DATE.test(value)) continue
     if (kind === 'setStepDue' && value !== 'none' && !/^\d{4}-\d{2}-\d{2}$/.test(value)) continue

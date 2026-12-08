@@ -26,6 +26,29 @@ struct VaultScreen: View {
     @State private var existingFolder: VaultFolder?
     @Environment(PaveCameraControl.self) private var cameraControl: PaveCameraControl?
 
+    /// The folder that is open, when it is one of your own ("Alle mappen" is none).
+    private var openFolderID: String? {
+        guard let route = path.last, route != .all else { return nil }
+        return route.id
+    }
+
+    /// Tells the vault what is open on screen, and that nothing is once the vault closes.
+    private struct OpenInVault: ViewModifier {
+        let model: VaultModel
+        let itemID: String?
+        let folderID: String?
+
+        func body(content: Content) -> some View {
+            content
+                .onChange(of: itemID, initial: true) { _, id in model.openItemID = id }
+                .onChange(of: folderID, initial: true) { _, id in model.openFolderID = id }
+                .onDisappear {
+                    model.openItemID = nil
+                    model.openFolderID = nil
+                }
+        }
+    }
+
     private struct FolderRoute: Hashable {
         let id: String
 
@@ -112,6 +135,8 @@ struct VaultScreen: View {
                     driver?.vaultDepth = depth
                 }
                 .onDisappear { driver?.vaultDepth = 0 }
+                // What is open here, for Ayla: "dit" and "deze map" are about it.
+                .modifier(OpenInVault(model: model, itemID: openedItem?.id, folderID: openFolderID))
                 // A folder that is gone (deleted here or on another device) closes.
                 .onChange(of: model.folders.map(\.id)) { _, ids in
                     path.removeAll { $0 != .all && !ids.contains($0.id) }

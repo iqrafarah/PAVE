@@ -2204,3 +2204,14 @@ test('opening one piece of evidence by its title reaches the iPhone and the web,
   assert.deepEqual(cleanActions(raw, 'watch'), [])
   assert.ok(WEB_ACTIONS.includes('openEvidence'))
 })
+
+test('what is open on the page can be acted on as "dit", but never deleted that way', () => {
+  const raw = [
+    { do: 'archiveEvidence', value: null, target: 'dit' },
+    { do: 'moveToFolder', value: 'deze map', target: 'Stage LiveWall' },
+    { do: 'deleteEvidence', value: null, target: 'dit' },
+    { do: 'deletePlan', value: null, target: 'dit plan' },
+  ]
+  assert.deepEqual(cleanActions(raw, 'web'), [{ do: 'archiveEvidence', target: 'dit' }, { do: 'moveToFolder', value: 'deze map', target: 'Stage LiveWall' }])
+  assert.deepEqual(cleanActions([{ do: 'deleteEvidence', value: null, target: 'Diploma PXL' }], 'phone'), [{ do: 'deleteEvidence', target: 'Diploma PXL', confirm: true }])
+})

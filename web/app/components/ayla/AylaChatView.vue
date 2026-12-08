@@ -140,6 +140,27 @@ const SCREEN_PILLS: Partial<Record<AylaScreen, { label: string; icon: PaveAssetI
   settings: { label: SETTINGS_TITLE, icon: 'IconSettings' },
 };
 const screenPill = computed(() => props.pill ?? (props.screen ? SCREEN_PILLS[props.screen] ?? null : null));
+// What is open on this page, in a few words for Ayla (iOS seeingNow): the page, and that a folder, a piece of
+// evidence or a plan is open. Names from the vault stay here; a plan's name she already knows.
+const { onScreen } = useAylaOnScreen();
+const seeingNow = computed(() => {
+  if (props.seeing) return props.seeing;
+  if (props.screen === 'vault') {
+    if (onScreen.value.itemId) return 'de kluis, met één bewijsstuk open';
+    if (onScreen.value.folderId) return 'de kluis, in een map';
+    return 'de kluis';
+  }
+  if (props.screen === 'plans') {
+    const plan = plans.find(onScreen.value.planId);
+    return plan ? `het plan "${plan.name.replace(/"/g, "'")}", helemaal open` : 'de lijst met plannen';
+  }
+  return null;
+});
+// One piece of evidence open in the vault goes along as itself: Ayla sees it when she may, and "dit" is about it.
+const screenContext = computed(() => {
+  if (!props.screen) return null;
+  return props.screen === 'vault' && onScreen.value.itemId ? { screen: 'vaultItem' as const, itemId: onScreen.value.itemId } : { screen: props.screen };
+});
 const errorMessage = computed(() => (state.value.error ? getAylaErrorMessage(state.value.error) : null));
 const errorAction = computed(() => (state.value.error ? ERROR_ACTIONS[state.value.error] : undefined));
 // The user's question that Ayla's newest answer is about.
@@ -330,8 +351,8 @@ async function send(questionText: string, input: 'text' | 'voice' = 'text') {
     attachments: sentAttachments,
     ...(sentAttachments.length ? { carriedAttachments: [] } : { getCarriedAttachments: () => chatAttachmentsOf(chatId) }),
     input,
-    app: { ...aylaActions.appState(chatId), ...(props.seeing ? { seeing: props.seeing.slice(0, 200) } : {}) },
-    ...(props.screen ? { context: { screen: props.screen } } : {}),
+    app: { ...aylaActions.appState(chatId), ...(seeingNow.value ? { seeing: seeingNow.value.slice(0, 200) } : {}) },
+    ...(screenContext.value ? { context: screenContext.value } : {}),
     ...(chatProjectId.value ? { projectId: chatProjectId.value } : {}),
     ...(startsInPlan
       ? { planId: startsInPlan.id, ...(plans.state.value.newChat?.stepId ? { planStepId: plans.state.value.newChat.stepId } : {}) }

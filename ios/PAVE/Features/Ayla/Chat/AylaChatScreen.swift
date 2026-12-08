@@ -2725,6 +2725,10 @@ struct AylaChatScreen: View {
         vaultDetent = next == .vacancies ? .fraction(0.62) : .large
         shelf = next
         model.showScreen(next.screen)
+        if next == .vault {
+            let vault = vault
+            model.itemOnScreen = { vault?.openItemID }
+        }
     }
 
     /// A page Ayla opens, from her answer or the button under it: over the chat, like the start chips, so the
@@ -3026,9 +3030,12 @@ struct AylaChatScreen: View {
         case .settings?:
             return pageDriver.settingsDepth > 0 ? "een pagina van Instellingen\(pageDriver.settingsPage.map { " (\($0.title))" } ?? "")" : "Instellingen"
         case .vault?:
-            return pageDriver.vaultDepth > 0 ? "de kluis, in een map of bij een bewijsstuk" : "de kluis"
+            if vault?.openItemID != nil { return "de kluis, met één bewijsstuk open" }
+            return pageDriver.vaultDepth > 0 ? "de kluis, in een map" : "de kluis"
         case .notifications?: return "de meldingen"
-        case .plan?: return "het plan"
+        case .plan?:
+            guard let open = plans?.plans.first(where: { $0.id == plans?.openPlanID }) else { return "de lijst met plannen" }
+            return "het plan \"\(open.name.replacingOccurrences(of: "\"", with: "'"))\", helemaal open"
         case .profile?: return "het profiel"
         case .vacancies?:
             if pageDriver.vacancy != nil { return "één vacature, helemaal open" }
@@ -3062,11 +3069,14 @@ struct AylaChatScreen: View {
             }
         }
         func item() -> VaultItem? {
+            // "Dit": the piece of evidence that is open in the vault.
+            if AylaAppAction.meansOnScreen(action.target) { return vault?.items.first { $0.id == vault?.openItemID } }
             let named = (vault?.items ?? []).map { AylaAppCommand.Named(id: $0.id, name: $0.title) }
             return AylaAppAction.best(action.target, in: named).flatMap { found in vault?.items.first { $0.id == found.id } }
         }
         func folder(_ name: String?) -> VaultFolder? {
-            AylaAppAction.best(name, in: folders).flatMap { found in vault?.folders.first { $0.id == found.id } }
+            if AylaAppAction.meansOnScreen(name) { return vault?.folders.first { $0.id == vault?.openFolderID } }
+            return AylaAppAction.best(name, in: folders).flatMap { found in vault?.folders.first { $0.id == found.id } }
         }
         /// The open conversation, once the list knows it (a new one takes a moment).
         func chat() async -> AylaConversation? {

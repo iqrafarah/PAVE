@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { evidencePage, isOnAylaScreen, itemAskedFor, openChatIdOf, placeWithChat } from '../app/utils/ayla/aylaChatCarry.ts';
+import { evidencePage, isOnAylaScreen, itemAskedFor, meansOnScreen, openChatIdOf, placeWithChat } from '../app/utils/ayla/aylaChatCarry.ts';
 
 const onChat = { path: '/ayla/abc', query: {} };
 const onVault = { path: '/kluis', query: { chat: 'abc', map: 'stages' } };
@@ -66,4 +66,9 @@ test('nothing opens when the question names no evidence or two fit equally well'
   assert.equal(itemAskedFor('ik ben op zoek naar een stage zoals die bij Studio Noord', items), null);
   assert.equal(itemAskedFor('laat me weten wat je van mijn propedeuse vindt', items), null);
   assert.equal(itemAskedFor('open mijn propedeuse en vertel me daarna uitgebreid welke vacatures daar het beste bij passen', items), null);
+});
+
+test('"dit" and the like mean what is open on the page, a name never does', () => {
+  for (const words of ['dit', 'Deze', 'deze map', 'dit bewijs', 'het open bewijs', 'dit plan']) assert.equal(meansOnScreen(words), true, words);
+  for (const words of ['Diploma HBO-ICT', 'de map Stages', 'Krediet', '', undefined]) assert.equal(meansOnScreen(words), false, String(words));
 });

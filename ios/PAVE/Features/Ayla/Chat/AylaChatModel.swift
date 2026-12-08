@@ -32,6 +32,8 @@ final class AylaChatModel {
     /// every question in it, so Ayla knows what "dit" means. Only the id travels; the server reads the item itself and
     /// only when the user allowed Ayla to use it.
     private(set) var context: AylaRequest.Context?
+    /// The piece of evidence that is open in the vault over the chat, asked of the vault when a question is sent.
+    @ObservationIgnored var itemOnScreen: (() -> String?)?
     /// A practice interview for this vacancy is going on: every question goes along with it until it stops.
     private(set) var practice: Vacancy?
     /// A practice that just ended, from which entry it began: its report can be made.
@@ -867,7 +869,11 @@ final class AylaChatModel {
             nextTask = nil
             return task
         }
-        guard let practice else { return context }
+        guard let practice else {
+            // One piece of evidence open in the vault goes along as itself: Ayla sees it when she may, and "dit" is about it.
+            if context?.screen == .vault, context?.itemIds == nil, let id = itemOnScreen?() { return AylaRequest.Context(screen: .vaultItem, itemId: id) }
+            return context
+        }
         let sent = AylaRequest.Context(screen: .vacancies, itemIds: context?.itemIds, vacancy: .init(practice), task: .interview)
         if endsPractice || AylaMessages.endsPractice(text) {
             finishedPractice = (practice, practiceStart)
