@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
-import { wishIn, wishText, WISH_QUESTION, planForWish, goOnText, wishPlanText, wishPlanChosen, asksForStudies, wishWayChosen, wishLead, wishLookPurpose, alreadySo, asksAboutShown, asksToMakeApplication, vacancyInTalk, withoutLookingNow, shownNames, asksForWork, asksToSave, moreThanOneRound, writesEnglish, announcesSearchOnly, answer, asksBeforeDoing, confirmable, declinedOffer, entriesSoFar, ownWords, vaultScope, bestFirst, sitesFromName, cleanActions, cleanTitle, effortFor, resultsMessage, siteFits, withLogos, consentAskSoFar, vacancySearchSoFar, withMatches, consentAskIn, endsWithOpenQuestion, partialText, titleFrom, toPastMessage, withAttachments, withoutConsentAsk, withoutRepeatedQuestion, namesPlan, mayMakePlan, saysStepIs, WEB_ACTIONS } from '../brain.ts'
+import { wishIn, wishText, WISH_QUESTION, planForWish, goOnText, wishPlanText, wishPlanChosen, asksForStudies, wishWayChosen, wishLead, wishLookPurpose, alreadySo, asksAboutShown, asksToMakeApplication, vacancyInTalk, withoutLookingNow, shownNames, asksForWork, asksToSave, moreThanOneRound, writesEnglish, announcesSearchOnly, answer, asksBeforeDoing, confirmable, declinedOffer, entriesSoFar, ownWords, vaultScope, bestFirst, sitesFromName, cleanActions, cleanTitle, effortFor, resultsMessage, siteFits, withLogos, consentAskSoFar, vacancySearchSoFar, withMatches, consentAskIn, endsWithOpenQuestion, partialText, titleFrom, toPastMessage, withAttachments, withoutConsentAsk, withoutRepeatedQuestion, namesPlan, mayMakePlan, saysStepIs, WEB_ACTIONS, turnTimes } from '../brain.ts'
 import { needsConfirmation, parseRequest } from '../contract.ts'
 import { cleanPurpose, grantsWholeVault, revokesVault, saysNo, saysYes, vaultConsent } from '../consent.ts'
 import { MODELS, modelsFor, openRouterCompletion, textOf, usageFrom } from '../openrouter.ts'
@@ -2188,3 +2188,11 @@ test('reading evidence aloud on the Watch: the action waits for Ja there, and af
   assert.match(buildSystemPrompt({ device: 'watch', input: 'voice' }), /readEvidence \(target: de titel van het bewijs/)
 })
 
+
+test('the question of a turn is stored a moment before the answer, so their order is kept', () => {
+  const times = turnTimes(Date.parse('2026-12-08T19:57:00.000Z'))
+  assert.equal(times.asked, '2026-12-08T19:57:00.000Z')
+  assert.equal(times.answered, '2026-12-08T19:57:00.001Z')
+  const now = turnTimes()
+  assert.ok(now.asked < now.answered)
+})
