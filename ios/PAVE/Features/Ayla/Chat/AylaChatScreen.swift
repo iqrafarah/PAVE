@@ -140,8 +140,7 @@ struct AylaChatScreen: View {
     /// Making a CV and a letter for a vacancy ("Solliciteren").
     @State private var application: ApplicationStudioModel?
     /// A new application for a company PAVE did not know, asked by Ayla or the Watch: the form, then the studio.
-    @State private var makesNewApplication = false
-    @State private var newApplicationCompany = ""
+    @State private var newApplication: NewApplicationRequest?
     @State private var newApplicationVacancy: Vacancy?
     /// The application a task came from, offered at the top until the user goes back or moves on.
     @State private var backToApplication: Vacancy?
@@ -464,12 +463,12 @@ struct AylaChatScreen: View {
             }
         }
         // The studio opens once this sheet is gone, so the two are never on screen together.
-        .sheet(isPresented: $makesNewApplication, onDismiss: {
+        .sheet(item: $newApplication, onDismiss: {
             guard let vacancy = newApplicationVacancy else { return }
             newApplicationVacancy = nil
             openApplication(for: vacancy)
-        }) {
-            ApplicationNewSheet(company: newApplicationCompany) { newApplicationVacancy = $0 }
+        }) { request in
+            ApplicationNewSheet(company: request.company) { newApplicationVacancy = $0 }
         }
         .sheet(item: $calendarMoment) { moment in
             AylaCalendarEditor(moment: moment) { calendarMoment = nil }
@@ -832,8 +831,7 @@ struct AylaChatScreen: View {
             case .application(let vacancy): openApplication(for: vacancy)
             case .newApplication(let company):
                 if isTalking { stopVoice() }
-                newApplicationCompany = company
-                makesNewApplication = true
+                newApplication = NewApplicationRequest(company: company)
             case .search: askAyla(AylaMessages.vacancySearchAsk)
             }
         }
@@ -3618,4 +3616,10 @@ struct EvidenceEdit: Identifiable {
     let item: VaultItem
     let changes: String?
     var id: String { item.id }
+}
+
+/// A new application for a company PAVE did not know; the sheet is built from it, so it always has the company.
+private struct NewApplicationRequest: Identifiable {
+    let id = UUID()
+    let company: String
 }
