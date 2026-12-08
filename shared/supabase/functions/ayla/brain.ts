@@ -1213,6 +1213,14 @@ const CALENDAR_DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(T([01]\d|2[0
 export const WATCH_ACTIONS: readonly ActionKind[] = ['addPlanStep', 'markPlanStep', 'answerInvitation', 'openApplication', 'makeVacancyPlan', 'openPlan', 'addToCalendar', 'saveVacancy', 'setApplicationStatus', 'openVacancies', 'shareWith', 'quickShare', 'readEvidence']
 
 /**
+ * When the question and the answer of one turn were said: the question a moment before the answer. Stored in one go
+ * they would get the same time, their order would not be kept, and a Ja to her question could be read as said before it.
+ */
+export function turnTimes(now = Date.now()) {
+  return { asked: new Date(now).toISOString(), answered: new Date(now + 1).toISOString() }
+}
+
+/**
  * What the website carries out itself (web/app/composables/ayla/useAylaActions.ts). Everything else stays with the
  * iPhone: chats in iPhone search (Spotlight), and summarizing or answering a mail (the web has no Ayla inside a mail).
  */

@@ -1,7 +1,7 @@
 // Ayla's brain: one endpoint for web, iPhone and Watch. See docs/ayla.md.
 // It runs with the user's own session, so row level security applies to every query.
 import { createClient } from 'jsr:@supabase/supabase-js@2'
-import { answer, CONSENT_HISTORY_LIMIT, type StoredMessage, titleFrom, toPastMessage } from './brain.ts'
+import { answer, CONSENT_HISTORY_LIMIT, type StoredMessage, titleFrom, toPastMessage, turnTimes } from './brain.ts'
 import { educationSearch } from './educations.ts'
 import { webLookup } from './lookups.ts'
 import { localizedReply } from './localize.ts'
@@ -128,11 +128,12 @@ Deno.serve(async (req) => {
     // A user message keeps only the names of its files in `reply`, so the chat shows them again; the files' text
     // is never stored.
     const attachments = request.attachments?.length ? { attachments: request.attachments.map((file) => file.name) } : null
-    const answer = { conversation_id: conversationId, role: 'ayla', text: reply.text, device: request.device, reply }
+    const times = turnTimes()
+    const answer = { conversation_id: conversationId, role: 'ayla', text: reply.text, device: request.device, reply, created_at: times.answered }
     // A turn the app sent itself (what came of Ayla's actions) is not something the user said: only her answer is kept.
     const rows = request.results?.length
       ? [answer]
-      : [{ conversation_id: conversationId, role: 'user', text: request.text, device: request.device, reply: attachments }, answer]
+      : [{ conversation_id: conversationId, role: 'user', text: request.text, device: request.device, reply: attachments, created_at: times.asked }, answer]
     const { error } = await supabase.from('ayla_messages').insert(rows)
     return !error
   }

@@ -26,6 +26,8 @@ const router = useRouter();
 const conversation = useAylaConversation();
 const { isMenuOpen, closeMenu } = useMainMenu();
 const { openPanel } = useAylaPanel();
+// A chat that is open goes along to the next place, so you keep working in it there.
+const carry = useChatCarry();
 
 // On Ayla's screens the chat history is part of the menu: the logo is the only way to open a sidebar.
 const showsChats = computed(() => route.meta.showsChats === true);
@@ -107,7 +109,7 @@ watch(() => route.fullPath, () => { if (!onboarding.isTourActive.value) closeMen
         <LayoutPaveLogo class="ml-3 h-6 w-11.5" />
         <span class="flex-1" />
         <NuxtLink
-          to="/meldingen"
+          :to="carry.to('/meldingen')"
           data-onboarding="notifications"
           :aria-current="route.path === '/meldingen' ? 'page' : undefined"
           :class="route.path === '/meldingen' ? 'ring-2 ring-brand' : ''"
@@ -123,7 +125,7 @@ watch(() => route.fullPath, () => { if (!onboarding.isTourActive.value) closeMen
         <li v-for="place in MAIN_PLACES" :key="place.label">
           <NuxtLink
             v-if="hasPage(place.path)"
-            :to="place.path"
+            :to="carry.to(place.path)"
             :data-onboarding="({ '/': 'ayla', '/kluis': 'vault', '/vacatures': 'vacancies', '/plan': 'plan', '/berichten': 'messages', '/profiel': 'profile' } as Record<string, string>)[place.path]"
             :aria-current="isPlaceActive(place, route.path) ? 'page' : undefined"
             :class="isPlaceActive(place, route.path) ? 'bg-tint text-brand' : 'text-heading hover:bg-tile'"
