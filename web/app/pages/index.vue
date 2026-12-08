@@ -44,6 +44,9 @@ onMounted(async () => {
           class="flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 py-8 text-center"
         >
           <AylaTypingTitle :text="heading" :is-ready="isAccountLoaded" />
+          <p class="mt-3 max-w-105.25 text-sm font-medium text-subtle">
+            {{ AYLA_HOME_INTRO }}
+          </p>
           <ul v-if="shortcuts.length" class="mt-5.75 flex flex-wrap justify-center gap-3.5">
             <li v-for="shortcut in shortcuts" :key="shortcut.id">
               <NuxtLink

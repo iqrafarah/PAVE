@@ -306,6 +306,7 @@ export const SHARE_RECIPIENT_FOOTER =
 
 // Wie keek er
 export const SHARE_REPORT = 'Wie keek er';
+export const SHARE_REPORT_HINT = 'Wie wat van je zag en wanneer, en wat nog te zien is.';
 export const SHARE_REPORT_ACTIVE = 'Nu gedeeld';
 export const SHARE_REPORT_VIEWS = 'Bekeken';
 export const SHARE_REPORT_DOWNLOADS = 'Gedownload';
