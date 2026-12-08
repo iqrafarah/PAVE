@@ -44,7 +44,7 @@ struct VacanciesScreen: View {
                     }
                     VacancyList(
                         vacancies: latest.vacancies, model: model, tab: $tab, search: latest.search, usedData: latest.usedData,
-                        foundEmptyMessage: AylaMessages.vacancyFoundEmptyOnPage,
+                        foundEmptyMessage: nil,
                         onOpenApplication: openApplication,
                         reload: reload,
                         onOpen: { opened = $0 },

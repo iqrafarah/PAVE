@@ -29,7 +29,7 @@ struct ShareReportSheet: View {
                         .foregroundStyle(Color.inkMuted)
                         .fixedSize(horizontal: false, vertical: true)
                     if days.isEmpty {
-                        PaveEmptyState(icon: .iconEyeSolid, title: SharingMessages.whoLookedEmptyTitle, message: SharingMessages.whoLookedEmpty)
+                        PaveEmptyState(icon: .iconEyeSolid, title: SharingMessages.whoLookedEmptyTitle)
                             .padding(.top, 20)
                     } else {
                         ForEach(days) { day in

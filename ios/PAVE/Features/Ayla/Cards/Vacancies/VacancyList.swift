@@ -13,8 +13,8 @@ struct VacancyList: View {
     var search: VacancySearch?
     var usedData: [AylaVaultCategory] = []
     var onChooseData: (() -> Void)?
-    /// What the empty "Gevonden" says; in the chat it points at the text field below.
-    var foundEmptyMessage = AylaMessages.vacancyFoundEmpty
+    /// What the empty "Gevonden" says under its title; in the chat it points at the text field below, on the page nothing.
+    var foundEmptyMessage: String? = AylaMessages.vacancyFoundEmpty
     /// Opens the overview of an application that was made before.
     var onOpenApplication: ((Vacancy) -> Void)?
     /// Changes when an application may have changed elsewhere, such as in the studio over this list.
