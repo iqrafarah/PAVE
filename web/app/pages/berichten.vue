@@ -185,7 +185,7 @@ onBeforeUnmount(() => clearTimeout(undoTimer));
             />
             <EmailListSkeleton v-else-if="status === 'idle' || status === 'loading'" />
 
-            <!-- No mailbox yet: what Berichten is for, and connecting one. -->
+            <!-- No mailbox yet: connect one. -->
             <div v-else-if="!email.hasAccount.value" class="flex flex-1 flex-col items-center gap-4 py-16">
               <LayoutEmptyState icon="IconEnvelopeSolid" :title="MESSAGES_NO_ACCOUNT_TITLE" :message="MESSAGES_NO_ACCOUNT_MESSAGE" />
               <button

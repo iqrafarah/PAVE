@@ -148,7 +148,7 @@ onMounted(() => {
               icon="IconBriefcase"
               icon-class="size-6"
               :title="tab === 'saved' ? VACANCY_SAVED_EMPTY_TITLE : VACANCY_FOUND_EMPTY_TITLE"
-              :message="tab === 'saved' ? VACANCY_SAVED_EMPTY : VACANCY_FOUND_EMPTY_ON_PAGE"
+              :message="tab === 'saved' ? VACANCY_SAVED_EMPTY : undefined"
             />
             <button
               v-if="tab === 'found'"

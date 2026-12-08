@@ -23,8 +23,6 @@ export const VACANCY_FOUND_LOAD_FAILED = 'Wat Ayla laatst vond kon niet worden g
 export const VACANCY_RETRY = 'Opnieuw proberen';
 
 export const VACANCY_FOUND_EMPTY_TITLE = 'Nog geen vacatures';
-export const VACANCY_FOUND_EMPTY_ON_PAGE =
-  'Vraag Ayla om vacatures te zoeken die bij je passen. Wat ze vindt, staat daarna ook hier.';
 export const VACANCY_SAVED_EMPTY_TITLE = 'Nog niets bewaard';
 export const VACANCY_SAVED_EMPTY =
   'Klik op Bewaren bij een vacature om hem hier terug te vinden, ook op je andere apparaten.';

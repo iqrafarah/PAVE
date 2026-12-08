@@ -2,7 +2,7 @@
 definePageMeta({ showsChats: true });
 useHead({ title: 'Ayla - PAVE' });
 
-// Pills under the intro (Figma Start), each opening with Ayla's chatbox on it, as on the iPhone. Kluis, Plan and Profiel
+// Pills under the greeting (Figma Start), each opening with Ayla's chatbox on it, as on the iPhone. Kluis, Plan and Profiel
 // until you choose others in Instellingen › Weergave.
 const homeShortcuts = useHomeShortcuts();
 const shortcuts = homeShortcuts.shortcuts;

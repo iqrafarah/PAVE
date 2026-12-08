@@ -148,58 +148,59 @@ const shareButton =
               <ShareRow v-for="share in sharing.live.value" :key="share.id" :share="share" @open="show({ deel: share.id })" />
               <div v-if="!sharing.live.value.length" class="flex flex-col items-center gap-1 px-4 py-8 text-center">
                 <h3 class="text-sm font-semibold text-heading">{{ SHARE_NOTHING_SHARED }}</h3>
-                <p class="text-xs text-subtle">{{ SHARE_NOTHING_SHARED_HINT }}</p>
               </div>
             </SharePanel>
           </template>
 
           <!-- Selecties and Meer side by side, their titles on one line. -->
           <div class="grid items-start gap-6 lg:grid-cols-2">
-            <SharePanel v-if="state.status === 'ready'" :title="SHARE_SELECTIONS">
-              <div v-for="selection in selections" :key="selection.id" class="flex items-center gap-2 pr-3">
-                <button type="button" :class="listRow" class="min-w-0 flex-1 hover:bg-surface" :title="SHARE_SELECTION_EDIT" @click="editSelection(selection)">
-                  <ShareTileIcon :name="SHARE_TEMPLATE_ICONS[selection.template]" />
-                  <span class="flex min-w-0 flex-col gap-0.5">
-                    <span class="line-clamp-2 text-sm font-semibold text-heading">{{ selection.name }}</span>
-                    <span class="text-xs text-subtle">{{ shareSelectionSummary(selection) }}</span>
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  :disabled="!canShare"
-                  :aria-label="SHARE_SELECTION_SHARE_LABEL(selection.name)"
-                  :class="shareButton"
-                  @click="openShare({ kind: 'selection', id: selection.id })"
-                >
-                  {{ SHARE_SELECTION_SHARE }}
-                </button>
-              </div>
-              <div v-for="template in openTemplates" :key="template" class="flex items-center gap-2 pr-3">
-                <button
-                  type="button"
-                  :disabled="!canShare"
-                  :class="listRow"
-                  class="min-w-0 flex-1 hover:bg-surface"
-                  :title="SHARE_SELECTION_NEW"
-                  @click="makeSelection(template)"
-                >
-                  <ShareTileIcon :name="SHARE_TEMPLATE_ICONS[template]" />
-                  <span class="flex min-w-0 flex-col gap-0.5">
-                    <span class="text-sm font-semibold text-heading">{{ SHARE_TEMPLATE_TITLES[template] }}</span>
-                    <span class="text-xs text-subtle">{{ SHARE_TEMPLATE_HINTS[template] }}</span>
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  :disabled="!canShare"
-                  :aria-label="SHARE_SELECTION_SHARE_LABEL(SHARE_TEMPLATE_TITLES[template])"
-                  :class="shareButton"
-                  @click="openShare({ kind: 'template', template })"
-                >
-                  {{ SHARE_SELECTION_SHARE }}
-                </button>
-              </div>
-            </SharePanel>
+            <div v-if="state.status === 'ready'" class="flex min-w-0 flex-col gap-1.5">
+              <SharePanel :title="SHARE_SELECTIONS">
+                <div v-for="selection in selections" :key="selection.id" class="flex items-center gap-2 pr-3">
+                  <button type="button" :class="listRow" class="min-w-0 flex-1 hover:bg-surface" :title="SHARE_SELECTION_EDIT" @click="editSelection(selection)">
+                    <ShareTileIcon :name="SHARE_TEMPLATE_ICONS[selection.template]" />
+                    <span class="flex min-w-0 flex-col gap-0.5">
+                      <span class="line-clamp-2 text-sm font-semibold text-heading">{{ selection.name }}</span>
+                      <span class="text-xs text-subtle">{{ shareSelectionSummary(selection) }}</span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    :disabled="!canShare"
+                    :aria-label="SHARE_SELECTION_SHARE_LABEL(selection.name)"
+                    :class="shareButton"
+                    @click="openShare({ kind: 'selection', id: selection.id })"
+                  >
+                    {{ SHARE_SELECTION_SHARE }}
+                  </button>
+                </div>
+                <div v-for="template in openTemplates" :key="template" class="flex items-center gap-2 pr-3">
+                  <button
+                    type="button"
+                    :disabled="!canShare"
+                    :class="listRow"
+                    class="min-w-0 flex-1 hover:bg-surface"
+                    :title="SHARE_SELECTION_NEW"
+                    @click="makeSelection(template)"
+                  >
+                    <ShareTileIcon :name="SHARE_TEMPLATE_ICONS[template]" />
+                    <span class="flex min-w-0 flex-col gap-0.5">
+                      <span class="text-sm font-semibold text-heading">{{ SHARE_TEMPLATE_TITLES[template] }}</span>
+                      <span class="text-xs text-subtle">{{ SHARE_TEMPLATE_HINTS[template] }}</span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    :disabled="!canShare"
+                    :aria-label="SHARE_SELECTION_SHARE_LABEL(SHARE_TEMPLATE_TITLES[template])"
+                    :class="shareButton"
+                    @click="openShare({ kind: 'template', template })"
+                  >
+                    {{ SHARE_SELECTION_SHARE }}
+                  </button>
+                </div>
+              </SharePanel>
+            </div>
 
             <div class="flex flex-col gap-5 lg:col-start-2">
               <SharePanel :title="SHARE_MORE">

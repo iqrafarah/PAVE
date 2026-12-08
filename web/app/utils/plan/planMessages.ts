@@ -4,7 +4,6 @@ import type { PlanStep, PlanStepKind, PlanStepStatus } from '~/types/plan';
 
 export const PLAN_TITLE = 'Plan';
 export const PLAN_EMPTY_TITLE = 'Je hebt nog geen plan';
-export const PLAN_EMPTY_MESSAGE = 'Maak een plan voor een doel waar je naartoe wilt werken. Ayla helpt je stap voor stap.';
 export const PLAN_NEW = 'Nieuw plan';
 export const PLAN_CREATE = 'Maken';
 export const PLAN_SAVE = 'Bewaren';
