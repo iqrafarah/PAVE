@@ -136,7 +136,9 @@ public final class SupabaseShareService: ShareService, @unchecked Sendable {
             "vacancy_title": vacancy.title,
             "card": try JSONSerialization.jsonObject(with: JSONEncoder().encode(card)),
         ]
-        let urlRequest = try await request(restURL.appending(path: "fair_applications"), query: [("select", "*")], method: "POST", json: row)
+        var urlRequest = try await request(restURL.appending(path: "fair_applications"), query: [("select", "*")], method: "POST", json: row)
+        // Without it the database saves the row but sends nothing back, and the app would report a failure.
+        urlRequest.setValue("return=representation", forHTTPHeaderField: "Prefer")
         let data = try await send(urlRequest, accepting: [200, 201])
         guard let kept = try? Self.decoder.decode([FairApplicationRow].self, from: data).first?.application else { throw ShareError.unavailable }
         return kept

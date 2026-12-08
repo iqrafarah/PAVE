@@ -54,7 +54,11 @@ struct MainFairSheets: ViewModifier {
                     model: sharing, template: choice.template, recipientOrganisation: choice.organisation, duration: choice.duration,
                     withApplication: choice.withApplication, doneTitle: SharingMessages.backToAyla
                 ) { aylaShare = nil }
+                // Like the employer's card above: the composer reads the profile, so it has to be passed on here too.
                 .environment(vault)
+                .environment(profile)
+                .environment(sharing)
+                .environment(model)
             }
     }
 }
