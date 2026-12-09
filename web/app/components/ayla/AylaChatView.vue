@@ -733,9 +733,9 @@ defineExpose({ openFilePicker });
 
 <template>
   <div class="relative flex min-h-0 flex-1 flex-col" :style="isFloating ? { '--ayla-float-height': `${floatHeight + 24}px` } : undefined">
-    <!-- On a screen such as the vault the screen stays; the conversation shows in the chat list and above the chatbox. -->
+    <!-- On a screen such as the vault or Meldingen the page stays; the conversation shows in the chat list and above the chatbox. -->
     <AylaCanvas
-      v-if="!screen && (hasMessages || isReadingFiles)"
+      v-if="!isFloating && (hasMessages || isReadingFiles)"
       :latest-answer="latestAnswer"
       :is-writing="state.isWriting"
       :is-reading-files="isReadingFiles"
