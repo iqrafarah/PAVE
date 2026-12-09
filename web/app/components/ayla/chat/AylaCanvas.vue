@@ -71,7 +71,7 @@ const hasExtras = computed(
         <AylaCalendarCard v-for="(event, index) in calendarEvents" :key="`${latestAnswer.id}-${index}`" :title="event.title" :moment="event.moment" />
         <AylaSources v-if="sources.length" :sources="sources" />
         <PlanEditCard v-if="planEdit" :key="planEdit.id" :edit="planEdit" />
-        <AylaNavigationButton v-if="navigation" :screen="navigation.screen" />
+        <AylaNavigationButton v-if="navigation" :screen="navigation.screen" :item-id="navigation.itemId" :conversation-id="conversationId" />
         <AylaMemorySuggestion
           v-if="memorySuggestions.length"
           :suggestions="memorySuggestions"

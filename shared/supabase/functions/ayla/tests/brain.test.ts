@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
-import { wishIn, wishText, WISH_QUESTION, planForWish, goOnText, wishPlanText, wishPlanChosen, asksForStudies, wishWayChosen, wishLead, wishLookPurpose, alreadySo, asksAboutShown, asksToMakeApplication, vacancyInTalk, withoutLookingNow, shownNames, asksForWork, asksToSave, moreThanOneRound, writesEnglish, announcesSearchOnly, answer, asksBeforeDoing, confirmable, declinedOffer, entriesSoFar, ownWords, vaultScope, bestFirst, sitesFromName, cleanActions, cleanTitle, effortFor, resultsMessage, siteFits, withLogos, consentAskSoFar, vacancySearchSoFar, withMatches, consentAskIn, endsWithOpenQuestion, partialText, titleFrom, toPastMessage, withAttachments, withoutConsentAsk, withoutRepeatedQuestion, namesPlan, mayMakePlan, saysStepIs, WEB_ACTIONS } from '../brain.ts'
+import { wishIn, wishText, WISH_QUESTION, planForWish, goOnText, wishPlanText, wishPlanChosen, asksForStudies, wishWayChosen, wishLead, wishLookPurpose, alreadySo, asksAboutShown, asksToMakeApplication, vacancyInTalk, withoutLookingNow, shownNames, asksForWork, asksToSave, moreThanOneRound, writesEnglish, announcesSearchOnly, answer, asksBeforeDoing, confirmable, declinedOffer, entriesSoFar, ownWords, vaultScope, bestFirst, sitesFromName, cleanActions, cleanTitle, effortFor, resultsMessage, siteFits, withLogos, consentAskSoFar, vacancySearchSoFar, withMatches, consentAskIn, endsWithOpenQuestion, partialText, titleFrom, toPastMessage, withAttachments, withoutConsentAsk, withoutRepeatedQuestion, namesPlan, mayMakePlan, saysStepIs, WEB_ACTIONS, turnTimes } from '../brain.ts'
 import { needsConfirmation, parseRequest } from '../contract.ts'
 import { cleanPurpose, grantsWholeVault, revokesVault, saysNo, saysYes, vaultConsent } from '../consent.ts'
 import { MODELS, modelsFor, openRouterCompletion, textOf, usageFrom } from '../openrouter.ts'
@@ -2188,3 +2188,30 @@ test('reading evidence aloud on the Watch: the action waits for Ja there, and af
   assert.match(buildSystemPrompt({ device: 'watch', input: 'voice' }), /readEvidence \(target: de titel van het bewijs/)
 })
 
+
+test('the question of a turn is stored a moment before the answer, so their order is kept', () => {
+  const times = turnTimes(Date.parse('2026-12-08T19:57:00.000Z'))
+  assert.equal(times.asked, '2026-12-08T19:57:00.000Z')
+  assert.equal(times.answered, '2026-12-08T19:57:00.001Z')
+  const now = turnTimes()
+  assert.ok(now.asked < now.answered)
+})
+
+test('opening one piece of evidence by its title reaches the iPhone and the web, never the Watch', () => {
+  const raw = [{ do: 'openEvidence', value: null, target: ' Leidinggevende PLUS ' }, { do: 'openEvidence', value: null, target: null }]
+  assert.deepEqual(cleanActions(raw, 'web'), [{ do: 'openEvidence', target: 'Leidinggevende PLUS' }])
+  assert.deepEqual(cleanActions(raw, 'phone'), [{ do: 'openEvidence', target: 'Leidinggevende PLUS' }])
+  assert.deepEqual(cleanActions(raw, 'watch'), [])
+  assert.ok(WEB_ACTIONS.includes('openEvidence'))
+})
+
+test('what is open on the page can be acted on as "dit", but never deleted that way', () => {
+  const raw = [
+    { do: 'archiveEvidence', value: null, target: 'dit' },
+    { do: 'moveToFolder', value: 'deze map', target: 'Stage LiveWall' },
+    { do: 'deleteEvidence', value: null, target: 'dit' },
+    { do: 'deletePlan', value: null, target: 'dit plan' },
+  ]
+  assert.deepEqual(cleanActions(raw, 'web'), [{ do: 'archiveEvidence', target: 'dit' }, { do: 'moveToFolder', value: 'deze map', target: 'Stage LiveWall' }])
+  assert.deepEqual(cleanActions([{ do: 'deleteEvidence', value: null, target: 'Diploma PXL' }], 'phone'), [{ do: 'deleteEvidence', target: 'Diploma PXL', confirm: true }])
+})

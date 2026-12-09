@@ -30,6 +30,8 @@ let cues: VoiceCue[] = [];
 const BAND_COUNT = 12;
 let silenceTimer: ReturnType<typeof setTimeout> | undefined;
 let speechController: AbortController | null = null;
+// What the chat on screen does with words that are an instruction for the app; true when it carried them out.
+let instructionHandler: ((text: string) => Promise<boolean>) | null = null;
 let attempt = 0;
 
 function getRecognitionConstructor(): SpeechRecognitionConstructor | null {
@@ -184,6 +186,12 @@ export function useAylaVoice() {
     session.value.state = 'thinking';
     player?.blip('think');
     const current = attempt;
+
+    // "Open leidinggevende plus", "zet het thema op blauw": the app does it at once, and Ayla listens on.
+    if (instructionHandler && (await instructionHandler(question))) {
+      if (current === attempt && session.value.state === 'thinking') listen();
+      return;
+    }
 
     await conversation.send({
       text: question,
@@ -354,7 +362,13 @@ export function useAylaVoice() {
     return { text: VOICE_HINT, kind: 'status' as const };
   }
 
+  /** The chat on screen takes spoken instructions for the app; null when it closes. */
+  function setInstructionHandler(handler: ((text: string) => Promise<boolean>) | null) {
+    instructionHandler = handler;
+  }
+
   return {
+    setInstructionHandler,
     session,
     isCompact,
     isActive,

@@ -109,6 +109,7 @@ export function useAylaActions() {
   const fair = useFairInvitations();
   const sources = useAylaProjectSources();
   const email = useEmail();
+  const { onScreen } = useAylaOnScreen();
 
   const shown = useState<ActionSteps>('ayla-action-steps', () => ({ conversationId: null, steps: [] }));
   // The evidence whose verification form Ayla opened; the chat shows the form and clears this.
@@ -167,7 +168,10 @@ export function useAylaActions() {
   const namedPlans = () => activePlans().map((plan) => ({ id: plan.id, name: plan.name, plan }));
 
   function planNamed(name: string | undefined, conversationId: string | null): Plan | null {
-    if (!name) return plans.planOfConversation(conversationId) ?? (activePlans().length === 1 ? activePlans()[0]! : null);
+    // "Dit plan", or no name at all: the plan that is open on the page comes first.
+    const open = activePlans().find((plan) => plan.id === onScreen.value.planId);
+    if (open && (!name || meansOnScreen(name))) return open;
+    if (!name || meansOnScreen(name)) return plans.planOfConversation(conversationId) ?? (activePlans().length === 1 ? activePlans()[0]! : null);
     return bestNamed(name, namedPlans())?.plan ?? null;
   }
 
@@ -183,10 +187,16 @@ export function useAylaActions() {
   }
 
   function itemNamed(title: string | undefined, items: VaultItem[] = vault.state.value.items) {
+    // "Dit": the piece of evidence that is open on the page.
+    if (meansOnScreen(title)) return items.find((item) => item.id === onScreen.value.itemId) ?? null;
     return bestNamed(title, items.map((item) => ({ id: item.id, name: item.title, item })))?.item ?? null;
   }
 
   function folderNamed(name: string | undefined) {
+    if (meansOnScreen(name)) {
+      const open = vault.state.value.folders.find((folder) => folder.id === onScreen.value.folderId);
+      return open ? { id: open.id, name: open.name } : null;
+    }
     return bestNamed(name, vault.state.value.folders.map((folder) => ({ id: folder.id, name: folder.name }))) ?? null;
   }
 
@@ -308,10 +318,10 @@ export function useAylaActions() {
     switch (action.do) {
       case 'openSettingsPage': {
         const path = AYLA_SETTINGS_PAGES[value.toLowerCase()];
-        return path ? open(path) : { outcome: failed(AYLA_ACTION_UNKNOWN_VALUE) };
+        return path ? open(path, withChat(path, {}, conversationId)) : { outcome: failed(AYLA_ACTION_UNKNOWN_VALUE) };
       }
       case 'openMemory': return open(MEMORY_PAGE_PATH);
-      case 'openNotifications': return open(AYLA_NOTIFICATIONS_PATH);
+      case 'openNotifications': return open(AYLA_NOTIFICATIONS_PATH, withChat(AYLA_NOTIFICATIONS_PATH, {}, conversationId));
       case 'openSavedVacancies': return open(AYLA_VACANCIES_PATH, withChat(AYLA_VACANCIES_PATH, { tab: 'bewaard' }, conversationId));
       case 'openApplications': return open(AYLA_VACANCIES_PATH, withChat(AYLA_VACANCIES_PATH, { tab: 'sollicitaties' }, conversationId));
       case 'showShares': return open(AYLA_PROFILE_PATH, withChat(AYLA_PROFILE_PATH, {}, conversationId));
@@ -319,7 +329,7 @@ export function useAylaActions() {
         // By its job or company first; a place on the cards means that vacancy (iOS: known ?? counted ?? on the cards).
         const byPlace = target ? null : shownVacancy(value);
         const found = byPlace ? null : await findApplication(target);
-        if (found) return open(AYLA_APPLICATION_PATH(found.id));
+        if (found) return open(AYLA_APPLICATION_PATH(found.id), withChat(AYLA_APPLICATION_PATH(found.id), {}, conversationId));
         // None yet: the CV maker starts one for the vacancy she means (iOS model.request(.application)).
         const meant = byPlace ?? (await vacancyMeant(action));
         if (meant && 'problem' in meant) return { outcome: failed(meant.problem) };
@@ -330,7 +340,7 @@ export function useAylaActions() {
           return open(APPLY_NEW_ROUTE, { path: APPLY_NEW_ROUTE, query: { zelf: '1', bedrijf: company } });
         }
         const existing = await findApplication(`${meant.vacancy.title} ${meant.vacancy.company}`);
-        if (existing && existing.id === meant.vacancy.id) return open(AYLA_APPLICATION_PATH(existing.id));
+        if (existing && existing.id === meant.vacancy.id) return open(AYLA_APPLICATION_PATH(existing.id), withChat(AYLA_APPLICATION_PATH(existing.id), {}, conversationId));
         try {
           sessionStorage.setItem(VACANCY_APPLY_STORAGE_KEY, JSON.stringify(meant.vacancy));
         } catch {
@@ -532,7 +542,14 @@ export function useAylaActions() {
       }
       case 'openFolder': {
         const folder = folderNamed(target);
-        return folder ? { outcome: DONE, opens: folderPage(folder.id, conversationId) } : { outcome: failed(AYLA_ACTION_NO_FOLDER(target ?? '')) };
+        if (folder) return { outcome: DONE, opens: folderPage(folder.id, conversationId) };
+        // She cannot tell a folder from a piece of evidence by its name: no folder called this, then the evidence called this opens.
+        const item = itemNamed(target);
+        return item ? { outcome: DONE, opens: evidencePage(item.id, conversationId) } : { outcome: failed(AYLA_ACTION_NO_FOLDER(target ?? '')) };
+      }
+      case 'openEvidence': {
+        const item = itemNamed(target);
+        return item ? { outcome: DONE, opens: evidencePage(item.id, conversationId) } : { outcome: failed(AYLA_ACTION_NO_ITEM(target ?? '')) };
       }
       case 'newChat': return { outcome: DONE, opens: '/' };
       case 'openChat': {

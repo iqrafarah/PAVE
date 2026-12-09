@@ -1185,7 +1185,7 @@ export function effortFor(request: AylaRequest, mayLook = false, turn: { justGra
 }
 
 const NEEDS_TARGET: readonly ActionKind[] = [
-  'openFolder', 'openChat', 'moveToFolder', 'archiveEvidence', 'allowAyla', 'requestVerification', 'deleteEvidence',
+  'openFolder', 'openEvidence', 'openChat', 'moveToFolder', 'archiveEvidence', 'allowAyla', 'requestVerification', 'deleteEvidence',
   'openPlan', 'openProject', 'markPlanStep', 'removePlanStep', 'deletePlan', 'readEvidence', 'linkPlanToProject',
   'renamePlanStep', 'describePlanStep', 'answerInvitation', 'addTalkToCalendar', 'addProjectSource', 'addToCalendar',
   'editEvidence', 'restoreEvidence', 'addSkill', 'linkEvidenceToStep', 'setStepDue', 'moveStep', 'setApplicationStatus', 'startPractice',
@@ -1213,11 +1213,19 @@ const CALENDAR_DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(T([01]\d|2[0
 export const WATCH_ACTIONS: readonly ActionKind[] = ['addPlanStep', 'markPlanStep', 'answerInvitation', 'openApplication', 'makeVacancyPlan', 'openPlan', 'addToCalendar', 'saveVacancy', 'setApplicationStatus', 'openVacancies', 'shareWith', 'quickShare', 'readEvidence']
 
 /**
+ * When the question and the answer of one turn were said: the question a moment before the answer. Stored in one go
+ * they would get the same time, their order would not be kept, and a Ja to her question could be read as said before it.
+ */
+export function turnTimes(now = Date.now()) {
+  return { asked: new Date(now).toISOString(), answered: new Date(now + 1).toISOString() }
+}
+
+/**
  * What the website carries out itself (web/app/composables/ayla/useAylaActions.ts). Everything else stays with the
  * iPhone: chats in iPhone search (Spotlight), and summarizing or answering a mail (the web has no Ayla inside a mail).
  */
 export const WEB_ACTIONS: readonly ActionKind[] = [
-  'openSettingsPage', 'openMemory', 'openSavedVacancies', 'openFolder', 'back', 'close', 'newChat', 'openChat', 'renameChat', 'pinChat', 'archiveChat', 'setChatExpiry',
+  'openSettingsPage', 'openMemory', 'openSavedVacancies', 'openFolder', 'openEvidence', 'back', 'close', 'newChat', 'openChat', 'renameChat', 'pinChat', 'archiveChat', 'setChatExpiry',
   'setTheme', 'setTextSize', 'setDisplayMode', 'setVaultLayout', 'setVoiceText', 'setAnimations', 'setMemory', 'setFontStyle', 'setLanguage',
   'createFolder', 'moveToFolder', 'archiveEvidence', 'restoreEvidence', 'allowAyla', 'requestVerification', 'addSkill', 'editEvidence',
   'openVacancy', 'saveVacancy', 'makeVacancyPlan', 'startPractice', 'setApplicationStatus',
@@ -1226,6 +1234,10 @@ export const WEB_ACTIONS: readonly ActionKind[] = [
   'linkEvidenceToStep', 'setStepDue', 'moveStep', 'addTalkToCalendar', 'openMail', 'writeMail',
   'deleteChat', 'deleteEvidence', 'signOut', 'forgetAll', 'removePlanStep', 'deletePlan', 'answerInvitation', 'addProjectSource', 'attachToEvidence', 'readEvidence',
 ]
+
+const DELETES: readonly ActionKind[] = ['deleteEvidence', 'deletePlan', 'removePlanStep']
+/** "dit", "deze map", "het open bewijs": what is open on the page, which the app fills in itself. */
+const ON_SCREEN = /^(?:(?:dit|deze|die|dat|het|de|hier|hem|huidige|open|geopende|het open) ?)+(?:bewijs|bewijsstuk|item|map|plan)?$/i
 
 export function cleanActions(raw: unknown, device: AylaRequest['device']): AppAction[] {
   if (!Array.isArray(raw)) return []
@@ -1243,6 +1255,8 @@ export function cleanActions(raw: unknown, device: AylaRequest['device']): AppAc
     const value = word(entry.value)
     const target = word(entry.target)
     if ((NEEDS_TARGET.includes(kind) && !target) || (NEEDS_VALUE.includes(kind) && !value)) continue
+    // Deleting is never done to "dit": the question before it must name what goes, so the user knows what Ja means.
+    if (DELETES.includes(kind) && ON_SCREEN.test(target)) continue
     // A moment in the calendar is a real date, as the app reads it.
     if (kind === 'addToCalendar' && !CALENDAR_DATE.test(value)) continue
     if (kind === 'setStepDue' && value !== 'none' && !/^\d{4}-\d{2}-\d{2}$/.test(value)) continue

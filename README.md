@@ -13,7 +13,7 @@ PAVE bestaat uit een webapp (Nuxt) en een iOS-app (SwiftUI) met één gedeelde S
 ## Functionaliteiten
 
 **Werkend op web en iOS**
-- Inloggen met verplichte tweestapsverificatie (TOTP), wachtwoord vergeten met e-mailcode
+- Account aanmaken met e-mailcode, inloggen met verplichte tweestapsverificatie (TOTP), wachtwoord vergeten met e-mailcode
 - Ayla: chat met streaming, spraakmodus, geheugen, projecten, chatgeschiedenis
 - Kluis: bewijs toevoegen (ook door Ayla laten invullen), mappen, bestanden, verificatie aanvragen
 - Vacatures zoeken en bewaren, cv en brief met Ayla, sollicitaties bijhouden, oefengesprek
@@ -31,7 +31,6 @@ PAVE bestaat uit een webapp (Nuxt) en een iOS-app (SwiftUI) met één gedeelde S
 | Wallet (iOS) | Gesimuleerd: een verzonnen wallet, zonder koppeling met een echte wallet |
 | Meldingen | Geen echte push; de app ververst zelf |
 | E-mail (Berichten) | Alleen iCloud Mail |
-| Registreren | Alleen op web |
 | Apple Watch | Afhankelijk van `ayla-listen`, niet getest op een echte Watch |
 
 iOS loopt op een aantal punten voor op web, zie [docs/web-gelijktrekken.md](docs/web-gelijktrekken.md).

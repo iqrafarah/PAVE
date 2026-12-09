@@ -163,6 +163,19 @@ function toFile(canvas: HTMLCanvasElement, name: string, type: string) {
   );
 }
 
+/** Website logos may be WebP, GIF or ICO; the vault needs PNG or JPEG. PNG keeps the logo's transparency. */
+async function websiteLogo(logo: NonNullable<VaultEvidenceProposal['logo']>) {
+  const image = await load(`data:${logo.mimeType || 'image/png'};base64,${logo.data}`);
+  if (!image) return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
+  const context = canvas.getContext('2d');
+  if (!context) return null;
+  context.drawImage(image, 0, 0);
+  return toFile(canvas, 'logo.png', 'image/png');
+}
+
 /** The part of a picture Ayla pointed at; without a box the whole picture. */
 async function cut(base64: string, box: VaultEvidenceBox | null, name: string) {
   const image = await load(`data:image/jpeg;base64,${base64}`);
@@ -225,11 +238,10 @@ export async function aylaPictures(
     const whole = proposal.logoBox ? null : await part(files, reading, proposal.logoDocument, null, 'logo.jpg');
     if (whole) result.logo = whole;
     else if (proposal.logo) {
-      const type = proposal.logo.mimeType || 'image/png';
-      const bytes = Uint8Array.from(atob(proposal.logo.data), (character) => character.charCodeAt(0));
-      result.logo = new File([bytes], `logo.${type.split('/')[1]?.split('+')[0] ?? 'png'}`, { type });
-      result.logoSource = proposal.logo.source;
-    } else if (proposal.logoBox) result.logo = await part(files, reading, proposal.logoDocument, proposal.logoBox, 'logo.jpg');
+      result.logo = await websiteLogo(proposal.logo);
+      if (result.logo) result.logoSource = proposal.logo.source;
+    }
+    if (!result.logo && proposal.logoBox) result.logo = await part(files, reading, proposal.logoDocument, proposal.logoBox, 'logo.jpg');
   }
   if (wantsCover) result.cover = await part(files, reading, proposal.coverDocument, proposal.coverBox, 'omslag.jpg');
   return result;

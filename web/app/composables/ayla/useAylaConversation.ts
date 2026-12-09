@@ -23,6 +23,9 @@ export interface AylaActionRequest {
   continues: boolean;
   // The page her answer opens, once the actions are done.
   screen: AylaScreen | null;
+  // The piece of evidence her answer points to, and the question it answers: it may name the evidence instead.
+  itemId: string | null;
+  asked: string;
 }
 
 /** The vault item a new chat is about ("Vraag Ayla over dit bewijs"): every question then goes with it. */
@@ -98,6 +101,7 @@ export function useAylaConversation() {
   const plans = usePlans();
   const chats = useAylaChats();
   const vacancyChat = useVacancyChat();
+  const vault = useVault();
 
   function stop() {
     stopController?.abort();
@@ -204,6 +208,8 @@ export function useAylaConversation() {
         },
         onStatus(status) {
           state.value.activity = vacancyActivity(status);
+          // What she finds shows as cards in the chat: asked on a page such as the vault, the chat opens.
+          showChat();
         },
         onReply(reply) {
           answer.text = reply.text;
@@ -211,11 +217,12 @@ export function useAylaConversation() {
           answer.isWriting = false;
           state.value.announcement = `${AYLA_NAME}: ${reply.text}`;
           const actions = actionsToRun(reply);
+          if (getVacancyBlocks(reply).length || getEducations(reply).length) showChat();
           // Her actions come first: the page her answer opens waits until they are done.
           if (actions.length) {
-            actionRequest.value = { id: reply.id, actions, continues: reply.continues === true, screen: reply.navigation?.screen ?? null };
+            actionRequest.value = { id: reply.id, actions, continues: reply.continues === true, screen: reply.navigation?.screen ?? null, itemId: reply.navigation?.itemId ?? null, asked };
           } else {
-            openRequestedScreen(reply, asked);
+            void openRequestedScreen(reply, asked);
           }
           // Only an answer that just came in: opening an older chat never applies its plan changes again.
           plans.followReply(reply, state.value.conversationId ?? reply.conversationId, asked);
@@ -328,14 +335,44 @@ export function useAylaConversation() {
     say(otherwise ?? AYLA_ACTION_COULD_NOT_CONTINUE);
   }
 
+  /** Her search results are cards in the chat itself: from a page such as the vault, the chat opens. */
+  function showChat() {
+    const chat = state.value.conversationId;
+    if (!chat || isOnAylaScreen(router.currentRoute.value.path)) return;
+    navigateTo(`/ayla/${encodeURIComponent(chat)}`);
+  }
+
+  /**
+   * The one piece of evidence her answer opens: the one she points to, or the one the question names when she only
+   * points to the vault (she sees no titles until you let her look).
+   */
+  async function itemToOpen(navigation: { screen: AylaScreen | null; itemId?: string | null } | null | undefined, asked: string): Promise<string | null> {
+    const screen = navigation?.screen ?? null;
+    if (screen === 'vaultItem' && navigation?.itemId) return navigation.itemId;
+    // Also when she points nowhere: a short "open leidinggevende plus" names the evidence itself.
+    const mayName = !screen || screen === 'vault' || screen === 'vaultItem';
+    if (!mayName || !asksToOpen(asked) || screenAskedFor(asked) || pathAskedFor(asked)) return null;
+    if (vault.state.value.status !== 'ready') await vault.load();
+    return itemAskedFor(asked, vault.state.value.items)?.id ?? null;
+  }
+
   /** The user asked Ayla to open a part of PAVE ("ga naar mijn kluis"): opening changes nothing, so no confirmation. */
-  function openRequestedScreen(reply: AylaReply, asked: string) {
+  async function openRequestedScreen(reply: AylaReply, asked: string) {
+    const itemId = offersToAddEvidence(reply) ? null : await itemToOpen(reply.navigation, asked);
+    if (itemId) {
+      const chat = state.value.conversationId;
+      setTimeout(() => state.value.conversationId === chat && navigateTo(evidencePage(itemId, chat)), 800);
+      return;
+    }
     // The model does not always fill in `navigation`; a plain "open mijn kluis" is understood from the question itself.
     const screen = reply.navigation?.screen ?? screenAskedFor(asked);
     if (offersToAddEvidence(reply)) return;
     // Meldingen is no screen of the contract; a plain "open mijn meldingen" opens it all the same.
     const path = screen ? null : pathAskedFor(asked);
-    if (path && hasPageAt(router.getRoutes(), path) && router.currentRoute.value.path !== path) setTimeout(() => navigateTo(path), 800);
+    if (path && hasPageAt(router.getRoutes(), path) && router.currentRoute.value.path !== path) {
+      const chatNow = state.value.conversationId;
+      setTimeout(() => navigateTo(placeWithChat(path, { path, query: {} }, chatNow)), 800);
+    }
     if (!screen) return;
     // Vacancies Ayla just found are already in the middle of this chat.
     if (screen === 'vacancies' && latestVacancySearch(reply)) return;
@@ -343,9 +380,9 @@ export function useAylaConversation() {
     if (!route || !hasPageAt(router.getRoutes(), route.path)) return;
     if (router.currentRoute.value.path === route.path) return;
     // A short pause so the answer ("Ik open je kluis") can be read first.
-    // The vault keeps the chat open next to it (?chat=<id>), so the conversation carries on there without reloading.
+    // Every page Ayla's chat sits on keeps it open next to it (?chat=<id>), so the conversation carries on there.
     const chat = state.value.conversationId;
-    const to = screen === 'vault' && chat ? { path: route.path, query: { chat } } : route.path;
+    const to = route.path === '/' ? route.path : placeWithChat(route.path, { path: route.path, query: {} }, chat);
     setTimeout(() => navigateTo(to), 800);
   }
 
@@ -384,6 +421,7 @@ export function useAylaConversation() {
     changeLastTurn,
     actionRequest,
     takeActionRequest,
+    itemToOpen,
     say,
     confirmActions,
     continueAfter,

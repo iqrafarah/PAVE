@@ -20,6 +20,9 @@ final class VaultModel {
     var problem: String?
     /// An item to open in the vault, for example from Ayla's "Open Eindstage".
     var itemToOpen: String?
+    /// The piece of evidence and the folder that are open in the vault right now, so Ayla's "dit" is about them.
+    var openItemID: String?
+    var openFolderID: String?
     /// An item whose verification result just came in, opened from its notification: its status turns from "In
     /// afwachting" into the result once, then this is cleared.
     var statusNews: String?

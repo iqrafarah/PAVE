@@ -13,6 +13,7 @@ enum AylaActionWords {
         case "openMemory": return "Openen wat Ayla onthoudt"
         case "openSavedVacancies": return "Bewaarde vacatures openen"
         case "openFolder": return "Map \(target) openen"
+        case "openEvidence": return "\(target) openen"
         case "back": return "Een stap terug"
         case "close": return "Sluiten"
         case "newChat": return "Nieuwe chat starten"

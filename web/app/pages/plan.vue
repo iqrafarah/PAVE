@@ -16,6 +16,10 @@ const state = computed(() => plans.state.value);
 const openId = computed(() => (typeof route.query[QUERY_KEY] === 'string' ? route.query[QUERY_KEY] : null));
 const opened = computed(() => plans.find(openId.value));
 const hasPlans = computed(() => state.value.plans.length > 0);
+// The plan that is open, for Ayla's chat on this page: "dit plan" is about it.
+const aylaOnScreen = useAylaOnScreen();
+watch(openId, (planId) => aylaOnScreen.show({ planId }), { immediate: true });
+onBeforeUnmount(() => aylaOnScreen.show({ planId: null }));
 
 function open(id: string | null) {
   const query = { ...route.query };
